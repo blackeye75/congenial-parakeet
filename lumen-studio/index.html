@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en" data-pal="violet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen Studio</title>
+<meta name="claude:search" content="An immersive portfolio website for a design and development studio, set in a night landscape of hills, stars, fireflies and a still lake. A 3D logo made of twenty thousand shaded WebGL particles pulses every two seconds and stretches toward the cursor like a magnet. Headline letters turn italic with a prism colour split under the cursor, and the scene pans with mouse movement. Violet or lime palette, loading screen with sound option, like an award-winning agency site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a studio showreel at night, hushed and cinematic
+   IDEA a night landscape you walk into; the studio mark is a living swarm that breathes and reaches for you
+   PICTURE WebGL swarm of ~20k shaded particles in a thick 3D mark over a parallax hill-and-lake scene
+   COLOUR fixed night palettes: violet (#1b0b30 sky, #9a35ff to white swarm) or lime (#040805 sky, #2f6b0a to white swarm)
+   TYPE Instrument Serif (uppercase + italic) display, JetBrains Mono captions, Inter body
+   LAYOUT hero: mark top centre, caption left, headline across the bottom; phone: same, stacked tighter */
+:root{color-scheme:dark;--line:#ffffff1f;--ink:#f3eefa;--mute:#b6abc4}
+:root[data-pal=violet]{--bg:#120720;--bg2:#1a0b2e;--acc:#b77bff;--accink:#14061f;--sky0:#12061f;--sky1:#2a1048;--sky2:#4a2378;--h1:#2b1446;--h2:#1a0a2c;--h3:#0b0412;--lake0:#3a1c62;--lake1:#0e0618;--haze:#c9a0ff}
+:root[data-pal=lime]{--bg:#040805;--bg2:#08100a;--acc:#c6ff3d;--accink:#081004;--sky0:#020403;--sky1:#0a1a0e;--sky2:#163018;--h1:#0b170d;--h2:#060e07;--h3:#020402;--lake0:#0d2010;--lake1:#020403;--haze:#c6ff3d;--mute:#a4ad9c;--ink:#eef2e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body.locked{overflow:hidden}
+a{color:inherit}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:.92;margin:0;text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance}
+h1 em,h2 em{text-transform:none;font-style:italic;display:block}
+h2{font-size:clamp(48px,7vw,104px)}
+h3{font-size:clamp(28px,3.2vw,44px)}
+p{margin:0}
+.mono{font:500 12px/1.5 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.02em}
+.band{position:relative;z-index:2;padding:clamp(72px,10vw,160px) max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.wrap{max-width:1240px;margin:0 auto}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* fixed layers */
+#scene,#gl,#glow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#scene{z-index:0}
+#gl{z-index:1;transition:opacity .4s}
+#glow{z-index:1;background:radial-gradient(160px circle at var(--mx,-999px) var(--my,-999px),#ffffff1c,transparent 70%)}
+.star{animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.fly{animation:fly var(--d,9s) ease-in-out infinite alternate}
+@keyframes fly{to{transform:translate(var(--fx,30px),var(--fy,-20px))}}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:60;background:#0b0a0d;display:grid;grid-template-rows:1fr auto;transition:opacity .8s,visibility .8s}
+#loader.out{opacity:0;visibility:hidden}
+#loader .mid{display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
+.logo{font:400 26px "Instrument Serif",Georgia,serif;text-decoration:none;letter-spacing:.01em}
+.logo span{color:var(--acc)}
+#loader .mid .mono{color:var(--mute);max-width:30ch}
+#enter{display:grid;gap:12px;justify-items:center;margin-top:36px;opacity:0;transform:translateY(10px);transition:.6s}
+#enter.on{opacity:1;transform:none}
+.pill{min-height:46px;padding:0 24px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.pill:hover{background:var(--acc);color:var(--accink)}
+.textbtn{background:none;border:0;color:var(--mute);font:500 14px Inter,sans-serif;cursor:pointer;min-height:44px;padding:0 12px}
+.textbtn:hover{color:var(--ink)}
+#loader .row{display:grid;grid-template-columns:repeat(7,auto);justify-content:space-between;gap:12px;padding:14px max(2vw,16px) 22px;border-top:1px solid #ffffff22;position:relative;color:var(--mute)}
+#loader .row::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:var(--p,0%);background:var(--acc)}
+#loader .row b{color:var(--acc);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px max(2vw,16px)}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none;padding:10px 0;display:inline-block;font:500 12px "JetBrains Mono",monospace;text-transform:uppercase}
+nav ul a:hover{color:var(--acc)}
+nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.ico{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.ico svg{width:17px;height:17px}
+#snd[aria-pressed=false] .w{display:none}
+.talk{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#ffffff12;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:14px;backdrop-filter:blur(8px)}
+.talk:hover{background:var(--acc);color:var(--accink)}
+
+/* hero */
+.hero{position:relative;z-index:2;min-height:100svh;display:grid;align-content:end;padding:100px max(2vw,16px) clamp(24px,4vw,48px)}
+.hero .cap{position:absolute;left:max(2vw,16px);top:40%;max-width:26ch}
+.hero h1{font-size:clamp(56px,7.4vw,140px);display:grid;grid-template-columns:auto 1fr;column-gap:clamp(24px,6vw,110px);align-items:end;cursor:default}
+.hero h1 em{grid-column:1;grid-row:1;font-size:.62em;align-self:start;margin-top:-.4em}
+.hero h1 .l{grid-column:2;display:block}
+.hero h1 .l:first-of-type{grid-row:1;align-self:end}
+.ch{display:inline-block;white-space:pre}
+.bp{display:inline-block;width:0;height:0;vertical-align:baseline}
+#tx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.hero h1.gltx{color:transparent}
+.glitch{animation:none}
+body.entered .glitch{animation:gl .9s steps(2,end) both}
+@keyframes gl{0%{opacity:0;text-shadow:-8px 0 #ff2e7e,8px 0 #2ee6ff;clip-path:inset(30% 0 40% 0)}25%{opacity:1;text-shadow:6px 0 #ff2e7e,-6px 0 #2ee6ff;clip-path:inset(0 0 60% 0)}50%{text-shadow:-3px 0 #ff2e7e,3px 0 #2ee6ff;clip-path:inset(50% 0 0 0)}75%{text-shadow:2px 0 #ff2e7e,-2px 0 #2ee6ff;clip-path:inset(-30% -5%)}100%{text-shadow:none;clip-path:inset(-30% -5%)}}
+
+#pal{position:fixed;left:max(2vw,16px);bottom:max(2vw,16px);z-index:21;display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:999px;background:#0000004d;backdrop-filter:blur(8px)}
+#pal button{min-height:32px;padding:0 12px 0 8px;border-radius:999px;border:0;background:none;color:var(--mute);font:500 12px "JetBrains Mono",monospace;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:6px}
+#pal button i{width:12px;height:12px;border-radius:50%}
+#pal button[aria-pressed=true]{background:#ffffff1a;color:var(--ink)}
+
+/* lower sections (unchanged content) */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:60svh}
+.tag{display:inline-block;padding:4px 10px;border-radius:4px;background:var(--acc);color:var(--accink);margin-bottom:28px}
+.split h2 .arrow{color:var(--acc);font-style:normal;margin-right:.3em}
+.split .sub{margin-top:32px;color:var(--mute);max-width:40ch}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(48px,8vw,96px)}
+.pillar{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:12px;align-content:start}
+.pillar .mono{color:var(--acc)}
+.pillar p,.svc p,.lead p,.step p,.note{color:var(--mute)}
+.svc{list-style:none;margin:56px 0 0;padding:0;border-top:1px solid var(--line)}
+.svc li{display:grid;grid-template-columns:5em minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);transition:padding .35s,color .35s}
+.svc li:hover{padding-left:20px;color:var(--acc)}
+.svc .mono{color:var(--mute)}
+.lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:56px}
+.card{display:grid;gap:14px;text-decoration:none;align-content:start}
+.card .art{aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);position:relative}
+.card .art svg{position:absolute;inset:-6%;width:112%;height:112%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card:hover .art svg{transform:scale(1.06)}
+.card .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.card .meta .mono{color:var(--mute)}
+.card:nth-child(even){margin-top:clamp(0px,8vw,120px)}
+.note{font-size:13px;margin-top:28px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:56px}
+.step{border-top:1px solid var(--acc);padding-top:20px;display:grid;gap:10px;align-content:start}
+.step .mono{color:var(--acc)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.contact h2{font-size:clamp(64px,10vw,150px)}
+.contact .mail{margin-top:28px;font-size:18px}
+.contact .mail a{color:var(--acc)}
+form{display:grid;gap:16px;padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,textarea,select{font:16px Inter,sans-serif;padding:13px 14px;border-radius:6px;border:1px solid #ffffff2e;background:#ffffff08;color:var(--ink);width:100%}
+select option{background:var(--bg2)}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ffffff2e;background:none;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.send{min-height:48px;border-radius:999px;border:0;background:var(--acc);color:var(--accink);font:600 16px Inter,sans-serif;cursor:pointer}
+#sent{min-height:1.5em;color:var(--acc);font-size:14px}
+footer{position:relative;z-index:2;padding:28px max(2vw,16px);border-top:1px solid var(--line);background:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;color:var(--mute)}
+footer ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+footer a{text-decoration:none;padding:10px 0;display:inline-block}
+footer a:hover{color:var(--acc)}
+#orb{position:fixed;right:max(2vw,16px);bottom:max(2vw,16px);z-index:21;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--acc) 40%,#fff) 30%,var(--acc) 62%,color-mix(in srgb,var(--acc) 40%,#000) 100%);box-shadow:0 0 30px color-mix(in srgb,var(--acc) 55%,transparent)}
+
+@media(max-width:860px){nav ul{display:none}nav{grid-template-columns:1fr auto}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .split,.contact .wrap{grid-template-columns:minmax(0,1fr);min-height:0}
+  .hero h1{grid-template-columns:minmax(0,1fr);font-size:clamp(44px,13vw,80px)}
+  .hero h1 em,.hero h1 .l,.hero h1 .l:first-of-type{grid-column:1;grid-row:auto}
+  .hero .cap{position:static;margin-bottom:20px}
+  .pillars,.work{grid-template-columns:minmax(0,1fr)}
+  .card:nth-child(even){margin-top:0}
+  .svc li{grid-template-columns:3em minmax(0,1fr)}
+  .svc p{grid-column:2}
+  #loader .row{grid-template-columns:repeat(4,auto)}
+  #loader .row .x{display:none}
+  #pal{bottom:auto;top:70px}
+}
+@media(max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.star,.fly,body.entered .glitch{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<svg id="scene" aria-hidden="true"></svg>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+
+<div id="loader" role="dialog" aria-label="Welcome">
+  <div class="mid">
+    <span class="logo">lum<span>en</span></span>
+    <span class="mono">Independent websites and digital products for brands that want to be felt</span>
+    <div id="enter">
+      <button class="pill" id="withSound" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>Enter with sound</button>
+      <button class="textbtn" id="noSound" type="button">Enter without sound</button>
+    </div>
+  </div>
+  <div class="row mono" id="lrow"><span>Experience</span><span class="x">is loading…</span><span class="x">please</span><span class="x">wait</span><b id="pct">000%</b><span>out of</span><span>100%</span></div>
+</div>
+
+<nav aria-label="Main">
+  <a class="logo" href="#top">lum<span>en</span></a>
+  <ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#contact">Contact</a></li></ul>
+  <div class="right">
+    <button class="ico" id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M17 8a5 5 0 0 1 0 8"/></svg></button>
+    <a class="talk" href="#contact">Let’s talk <span aria-hidden="true">↳</span></a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="tx" aria-hidden="true"></canvas>
+  <p class="cap mono">Independent websites and digital products for brands that want to be felt</p>
+  <h1 class="glitch" id="h1" aria-label="Built to be felt before it’s understood"><em>Built</em><span class="l">to be felt</span><span class="l">before it’s</span><span class="l">understood</span></h1>
+</header>
+
+<section class="band" id="about" data-shape="sphere">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <span class="tag mono">Approach</span>
+        <h2><em>We design</em><span class="arrow">↳</span>the feeling first, then the pixels</h2>
+        <p class="sub">A small studio of designers and developers. The people you meet on day one are the people who ship your launch.</p>
+      </div>
+      <div class="space" aria-hidden="true"></div>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><span class="mono">Craft</span><h3>One room</h3><p>Strategy, design and code sit together, so the idea survives all the way to production.</p></div>
+      <div class="pillar"><span class="mono">Motion</span><h3>Alive</h3><p>Animation explains, guides and rewards. It is part of the interface, never decoration.</p></div>
+      <div class="pillar"><span class="mono">Design</span><h3>On purpose</h3><p>Every colour, curve and pixel has a job. If it has none, it goes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="services" data-shape="dust">
+  <div class="wrap">
+    <h2><em>What</em>we do</h2>
+    <ul class="svc" id="svc"></ul>
+  </div>
+</section>
+
+<section class="band" id="work" data-shape="dust">
+  <div class="wrap">
+    <div class="lead"><h2><em>Selected</em>work</h2><p>A few recent launches across brand, product and commerce.</p></div>
+    <div class="work" id="cards"></div>
+    <p class="note">Sample projects and artwork. Swap in your own case studies.</p>
+  </div>
+</section>
+
+<section class="band" id="process" data-shape="dust">
+  <div class="wrap">
+    <h2><em>How</em>it runs</h2>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band contact" id="contact" data-shape="ring">
+  <div class="wrap">
+    <div>
+      <h2><em>Let’s</em>talk</h2>
+      <p class="mail">Write to <a href="mailto:hello@lumen.studio">hello@lumen.studio</a></p>
+      <p class="mono" style="color:var(--mute);margin-top:12px">Replies within two working days</p>
+    </div>
+    <form id="f" novalidate>
+      <label for="nm">Your name<input id="nm" autocomplete="name" required></label>
+      <label for="em">Email<input id="em" type="email" autocomplete="email" required></label>
+      <div><label id="tl" style="margin-bottom:8px">What do you need?</label><div class="chips" id="chips" role="group" aria-labelledby="tl"></div></div>
+      <label for="bd">Budget<select id="bd"><option>Under $10k</option><option selected>$10k to $30k</option><option>$30k to $80k</option><option>$80k and up</option></select></label>
+      <label for="msg">Tell us about it<textarea id="msg"></textarea></label>
+      <button class="send" type="submit">Send brief ↳</button>
+      <p id="sent" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">© 2026 Lumen Studio</span>
+    <ul class="mono"><li><a href="https://www.instagram.com/">Instagram</a></li><li><a href="https://www.linkedin.com/">LinkedIn</a></li><li><a href="https://www.behance.net/">Behance</a></li><li><a href="#top">Back to top ↑</a></li></ul>
+  </div>
+</footer>
+
+
+<a id="orb" href="#contact" aria-label="Start a project"></a>
+<div id="pal" role="group" aria-label="Palette"><button type="button" data-p="violet" aria-pressed="true"><i style="background:#b77bff"></i>Violet</button><button type="button" data-p="lime" aria-pressed="false"><i style="background:#c6ff3d"></i>Lime</button></div>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const root = document.documentElement;
+
+// ---------- lower-section content ----------
+const services = [['Marketing websites','Launch sites and brand homes built to convert and be shared.'],['Brand identity','Logos, type and motion rules that hold together everywhere.'],['Product design','Research, flows and interfaces for apps people enjoy.'],['Web applications','Fast, accessible front ends on Vue, Nuxt or React.'],['E-commerce','Headless storefronts with pages that sell the feeling.'],['Motion and 3D','Scroll stories, WebGL scenes and micro-interactions.'],['Design systems','Tokens, components and docs your team can grow with.']];
+$('svc').innerHTML = services.map((s,i)=>`<li><span class="mono">(${String(i+1).padStart(2,'0')})</span><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('');
+const projects = [['Halcyon','Brand · Website · 2026','rings'],['Northwind Labs','Product · SaaS · 2025','bars'],['Atelier Noor','E-commerce · 2025','waves'],['Pulse Health','Mobile app · 2024','dots']];
+const art = kind => {
+  let g = '';
+  if (kind==='rings') for (let i=0;i<14;i++) g += `<circle cx="${280+rnd()*40}" cy="${210+rnd()*30}" r="${20+i*20}" fill="none" style="stroke:var(--acc)" stroke-opacity="${1-i/15}" stroke-width="${i%3?1:3}"/>`;
+  if (kind==='bars') for (let i=0;i<22;i++){const h=40+rnd()*300;g += `<rect x="${20+i*26}" y="${400-h}" width="16" height="${h}" rx="8" style="fill:${i===15?'var(--acc)':'#ffffff14'}"/>`;}
+  if (kind==='waves') for (let i=0;i<18;i++){const y=60+i*20;g += `<path d="M0 ${y} C150 ${y-60+rnd()*40} 400 ${y+60} 600 ${y-20}" fill="none" style="stroke:${i%4?'#ffffff1c':'var(--acc)'}" stroke-width="2"/>`;}
+  if (kind==='dots') for (let x=0;x<20;x++) for (let y=0;y<14;y++){const d=Math.hypot(x-13,y-6);g += `<circle cx="${20+x*30}" cy="${20+y*30}" r="${Math.max(1.5,10-d*.9)}" style="fill:${d<4?'var(--acc)':'#ffffff1c'}"/>`;}
+  return `<svg viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
+};
+$('cards').innerHTML = projects.map(p=>`<a class="card" href="#contact"><div class="art">${art(p[2])}</div><div class="meta"><h3>${p[0]}</h3><span class="mono">${p[1]}</span></div></a>`).join('');
+const steps = [['Week 1','Discover','Workshops, goals and a sharp brief everyone signs off.'],['Weeks 2–3','Design','Moodboards, key screens and motion tests you can click.'],['Weeks 4–7','Build','Production code, CMS and weekly demos on a live link.'],['Week 8','Launch','QA on real devices, handover and support after go-live.']];
+$('steps').innerHTML = steps.map(s=>`<div class="step"><span class="mono">${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
+$('chips').innerHTML = ['Website','Brand','Product','E-commerce','Motion'].map((n,i)=>`<button type="button" id="need-${i}" aria-pressed="${i===0}">${n}</button>`).join('');
+$('chips').addEventListener('click', e=>{const b=e.target.closest('button'); if(b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true');});
+$('f').addEventListener('submit', e=>{
+  e.preventDefault();
+  const nm=$('nm'), em=$('em'), out=$('sent');
+  if (!nm.value.trim()) { out.textContent='Please add your name.'; nm.focus(); return; }
+  if (!em.value || !em.validity.valid) { out.textContent='Please add a valid email.'; em.focus(); return; }
+  out.textContent='This demo form does not send yet. Email hello@lumen.studio to reach the studio.';
+});
+
+// ---------- shared pointer + camera state ----------
+let W=innerWidth, H=innerHeight;
+const ptr = {x:W/2, y:H*.3, px:W/2, py:H*.3, vx:0, vy:0, in:false, nx:0, ny:0};
+const cam = {x:0, y:0};               // eased camera pan, in CSS px at the horizon depth
+addEventListener('pointermove', e=>{ ptr.x=e.clientX; ptr.y=e.clientY; ptr.in=true; ptr.nx=e.clientX/W*2-1; ptr.ny=e.clientY/H*2-1; });
+document.addEventListener('pointerleave', ()=>{ ptr.in=false; });
+addEventListener('blur', ()=>{ ptr.in=false; });
+
+// ---------- night scene with depth layers ----------
+// Measured from the reference: horizon pans ~1.25% of viewport width each side, eased with a ~0.9s time constant.
+const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2};
+{
+  const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160;
+  const ridge = (base, amp, n, s) => { seed=s; let d=`M${X0} ${hz}`; for(let i=0;i<=n;i++){const x=X0+i/n*(X1-X0); const y=base-amp*(.35+.65*rnd())*(0.6+0.4*Math.sin(i*.7)); d+=` L${x.toFixed(0)} ${y.toFixed(0)}`;} return d+` L${X1} ${hz} Z`; };
+  seed=3; let stars='';
+  for(let i=0;i<170;i++){const r=rnd()<.08?1.7:.4+rnd()*.9; stars+=`<circle class="star" cx="${(X0+rnd()*(X1-X0)).toFixed(0)}" cy="${(rnd()*hz*.85).toFixed(0)}" r="${r.toFixed(1)}" fill="#fff6ff" style="animation-delay:${(rnd()*4).toFixed(2)}s;opacity:${(.35+rnd()*.6).toFixed(2)}"/>`;}
+  seed=8; let flies='';
+  for(let i=0;i<16;i++){flies+=`<circle class="fly" cx="${(rnd()*VW).toFixed(0)}" cy="${(hz-260+rnd()*330).toFixed(0)}" r="${(5+rnd()*5).toFixed(1)}" fill="url(#ff)" style="--d:${(6+rnd()*8).toFixed(1)}s;--fx:${(rnd()*80-40).toFixed(0)}px;--fy:${(rnd()*60-30).toFixed(0)}px;animation-delay:-${(rnd()*8).toFixed(1)}s"/>`;}
+  const far=ridge(hz-40,90,26,5), mid=ridge(hz-10,70,40,9), near=ridge(hz+4,40,64,21);
+  const refl = (d,fill) => `<path d="${d}" style="fill:${fill}" transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38"/>`;
+  const sc = $('scene');
+  sc.setAttribute('viewBox',`0 0 ${VW} ${VH}`); sc.setAttribute('preserveAspectRatio','xMidYMax slice');
+  sc.innerHTML = `
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky0)"/><stop offset=".6" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lake0)"/><stop offset="1" style="stop-color:var(--lake1)"/></linearGradient>
+    <radialGradient id="cl"><stop offset="0" style="stop-color:var(--haze)" stop-opacity=".12"/><stop offset="1" style="stop-color:var(--haze)" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ff"><stop offset="0" stop-color="#fff3c4"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bg)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient>
+  </defs>
+  <rect x="${X0}" width="${X1-X0}" height="${hz+2}" fill="url(#sky)"/>
+  <g id="Lstars">${stars}<ellipse cx="420" cy="250" rx="460" ry="100" fill="url(#cl)"/><ellipse cx="1240" cy="170" rx="380" ry="80" fill="url(#cl)"/><ellipse cx="880" cy="430" rx="560" ry="90" fill="url(#cl)"/></g>
+  <rect x="${X0}" y="${hz}" width="${X1-X0}" height="${VH-hz}" fill="url(#lake)"/>
+  <g id="Lfar"><path d="${far}" style="fill:var(--h1)"/>${refl(far,'var(--h1)')}</g>
+  <g id="Lmid"><path d="${mid}" style="fill:var(--h2)"/>${refl(mid,'var(--h2)')}${Array.from({length:14},(_,i)=>`<rect x="${(VW*.2+((i*137)%700)).toFixed(0)}" y="${hz+20+i*22}" width="${60+(i*53)%160}" height="1.5" style="fill:var(--haze)" opacity="${(.2-i*.012).toFixed(3)}"/>`).join('')}</g>
+  <rect id="lakeP" x="${X0}" y="${hz}" width="${X1-X0}" height="${VH-hz}" style="fill:var(--haze)" opacity="0"/>
+  <g id="Lnear"><path d="${near}" style="fill:var(--h3)"/>${refl(near,'var(--h3)')}</g>
+  <g id="Lfly">${flies}</g>
+  <rect x="${X0}" y="${VH*.74}" width="${X1-X0}" height="${VH*.26}" fill="url(#fade)"/>`;
+}
+const layerEls = Object.fromEntries(Object.keys(LAYERS).map(k=>[k, $('L'+k)]));
+const applyCamToScene = () => {
+  const s = Math.max(W/1600, H/1000);   // px per viewBox unit under "slice"
+  for (const k in LAYERS) layerEls[k].setAttribute('transform', `translate(${(cam.x*LAYERS[k]/s).toFixed(2)} ${(cam.y*LAYERS[k]/s).toFixed(2)})`);
+};
+
+// ---------- headline flowmap distortion ----------
+// Decoded from the reference: cursor velocity is stamped into a small fading "flowmap" texture; the headline is
+// redrawn in WebGL and sampled at uv + flow, so it warps AGAINST the cursor's motion. R, G and B sample at
+// 1, .83 and .67 of that offset, so the colour ghosts trail opposite the movement and grow with speed.
+const h1 = $('h1'), hero = $('top');
+for (const node of h1.children) {
+  const txt = node.textContent; node.textContent=''; node.setAttribute('aria-hidden','true');
+  for (const c of txt) { const s=document.createElement('span'); s.className='ch'; s.textContent=c; node.appendChild(s); }
+  const bp=document.createElement('i'); bp.className='bp'; node.appendChild(bp);   // baseline probe
+}
+const tx = $('tx'), g2 = reduce ? null : tx.getContext('webgl2', {premultipliedAlpha:true, alpha:true, antialias:false});
+let txOK = false, txOn = false, tTex, flowA, flowB, pFlow, pText, FS = 128;
+const fm = {vx:0, vy:0, tvx:0, tvy:0, lx:0, ly:0, lt:0, moved:false};
+addEventListener('pointermove', e=>{ const dtm = e.timeStamp - fm.lt; if (fm.lt && dtm > 0 && dtm < 100) { fm.tvx = (e.clientX-fm.lx)/dtm; fm.tvy = (e.clientY-fm.ly)/dtm; fm.moved = true; } fm.lx=e.clientX; fm.ly=e.clientY; fm.lt=e.timeStamp; });
+if (g2 && g2.getExtension('EXT_color_buffer_float')) { try {
+  const csh=(t,s)=>{const o=g2.createShader(t);g2.shaderSource(o,s);g2.compileShader(o);if(!g2.getShaderParameter(o,g2.COMPILE_STATUS))throw g2.getShaderInfoLog(o);return o;};
+  const cprog=fs=>{const p=g2.createProgram();g2.attachShader(p,csh(g2.VERTEX_SHADER,'#version 300 es\nin vec2 p; out vec2 uv; void main(){ uv=p*.5+.5; gl_Position=vec4(p,0.,1.); }'));g2.attachShader(p,csh(g2.FRAGMENT_SHADER,fs));g2.bindAttribLocation(p,0,'p');g2.linkProgram(p);if(!g2.getProgramParameter(p,g2.LINK_STATUS))throw g2.getProgramInfoLog(p);return p;};
+  const tex=(w,h,ifmt,fmt,type)=>{const t=g2.createTexture();g2.bindTexture(g2.TEXTURE_2D,t);g2.texImage2D(g2.TEXTURE_2D,0,ifmt,w,h,0,fmt,type,null);
+    for(const [k,v] of [[g2.TEXTURE_MIN_FILTER,g2.LINEAR],[g2.TEXTURE_MAG_FILTER,g2.LINEAR],[g2.TEXTURE_WRAP_S,g2.CLAMP_TO_EDGE],[g2.TEXTURE_WRAP_T,g2.CLAMP_TO_EDGE]]) g2.texParameteri(g2.TEXTURE_2D,k,v); return t;};
+  const flow=()=>{const t=tex(FS,FS,g2.RGBA16F,g2.RGBA,g2.HALF_FLOAT),f=g2.createFramebuffer();g2.bindFramebuffer(g2.FRAMEBUFFER,f);g2.framebufferTexture2D(g2.FRAMEBUFFER,g2.COLOR_ATTACHMENT0,g2.TEXTURE_2D,t,0);g2.clearColor(0,0,0,0);g2.clear(g2.COLOR_BUFFER_BIT);return {t,f};};
+  flowA=flow(); flowB=flow(); tTex=tex(1,1,g2.RGBA,g2.RGBA,g2.UNSIGNED_BYTE);
+  pFlow=cprog(`#version 300 es
+    precision highp float; in vec2 uv; out vec4 o;
+    uniform sampler2D tPrev; uniform vec2 uMouse, uVel; uniform float uAsp, uFall, uDiss;
+    void main(){ vec4 c = texture(tPrev, uv)*uDiss; vec2 d = uv-uMouse; d.x *= uAsp;
+      vec3 stamp = vec3(uVel, 1.0-pow(1.0-min(1.0,length(uVel)),3.0));
+      c.rgb = mix(c.rgb, stamp, smoothstep(uFall, 0.0, length(d))); o = c; }`);
+  pText=cprog(`#version 300 es
+    precision highp float; in vec2 uv; out vec4 o;
+    uniform sampler2D tText, tFlow; uniform vec2 uK; uniform vec3 uInk;
+    void main(){ vec2 f = texture(tFlow, uv).xy*uK;
+      float r = texture(tText, uv+f).a, g = texture(tText, uv+f*.83).a, b = texture(tText, uv+f*.67).a;
+      o = vec4(uInk*vec3(r,g,b), max(r,max(g,b))); }`);
+  const qb=g2.createBuffer(); g2.bindBuffer(g2.ARRAY_BUFFER,qb); g2.bufferData(g2.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g2.STATIC_DRAW);
+  g2.enableVertexAttribArray(0); g2.vertexAttribPointer(0,2,g2.FLOAT,false,0,0);
+  txOK = true;
+} catch(e) { console.warn(e); } }
+// Paint the headline into a texture at the exact DOM glyph positions (per-letter left edge, per-line baseline).
+const drawText = () => {
+  if (!txOK) return;
+  const r = hero.getBoundingClientRect(), d = Math.min(devicePixelRatio||1, 2);
+  tx.width = r.width*d|0; tx.height = r.height*d|0;
+  const c = document.createElement('canvas'); c.width = tx.width; c.height = tx.height; const x = c.getContext('2d');
+  x.scale(d,d); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+  for (const line of h1.children) {
+    const base = line.querySelector('.bp').getBoundingClientRect().top - r.top;
+    for (const s of line.querySelectorAll('.ch')) {
+      const cs = getComputedStyle(s), b = s.getBoundingClientRect();
+      x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      x.fillText(cs.textTransform === 'uppercase' ? s.textContent.toUpperCase() : s.textContent, b.left - r.left, base);
+    }
+  }
+  g2.bindTexture(g2.TEXTURE_2D, tTex); g2.pixelStorei(g2.UNPACK_FLIP_Y_WEBGL, true);
+  g2.texImage2D(g2.TEXTURE_2D, 0, g2.RGBA, g2.RGBA, g2.UNSIGNED_BYTE, c);
+};
+const textOn = () => { if (!txOK) return; drawText(); txOn = true; h1.classList.add('gltx'); };
+addEventListener('resize', () => { if (txOn) drawText(); });
+const textFrame = dt => {
+  if (!txOn) return;
+  const r = hero.getBoundingClientRect(); if (r.bottom < 0) return;
+  // OGL-flowmap smoothing: chase the latest sample at .5 while moving, fall to zero at .1 when idle
+  const k = fm.moved ? .5 : .1; fm.vx += ((fm.moved?fm.tvx:0)-fm.vx)*k; fm.vy += ((fm.moved?fm.tvy:0)-fm.vy)*k; fm.moved = false;
+  let vx = fm.vx, vy = -fm.vy; const l = Math.hypot(vx,vy); if (l > 4) { vx *= 4/l; vy *= 4/l; }
+  g2.bindFramebuffer(g2.FRAMEBUFFER, flowB.f); g2.viewport(0,0,FS,FS); g2.useProgram(pFlow);
+  g2.activeTexture(g2.TEXTURE0); g2.bindTexture(g2.TEXTURE_2D, flowA.t); g2.uniform1i(g2.getUniformLocation(pFlow,'tPrev'),0);
+  g2.uniform2f(g2.getUniformLocation(pFlow,'uMouse'), ptr.in ? (ptr.x-r.left)/r.width : -9, ptr.in ? 1-(ptr.y-r.top)/r.height : -9);
+  g2.uniform2f(g2.getUniformLocation(pFlow,'uVel'), vx, vy);
+  g2.uniform1f(g2.getUniformLocation(pFlow,'uAsp'), r.width/r.height);
+  g2.uniform1f(g2.getUniformLocation(pFlow,'uFall'), 115/r.height);          // ~115px radius: 2–3 letters
+  g2.uniform1f(g2.getUniformLocation(pFlow,'uDiss'), Math.pow(.975, dt*60)); // fades in ~0.5s
+  g2.drawArrays(g2.TRIANGLE_STRIP,0,4);
+  [flowA, flowB] = [flowB, flowA];
+  g2.bindFramebuffer(g2.FRAMEBUFFER, null); g2.viewport(0,0,tx.width,tx.height); g2.clearColor(0,0,0,0); g2.clear(g2.COLOR_BUFFER_BIT);
+  g2.useProgram(pText);
+  g2.activeTexture(g2.TEXTURE0); g2.bindTexture(g2.TEXTURE_2D, tTex); g2.uniform1i(g2.getUniformLocation(pText,'tText'),0);
+  g2.activeTexture(g2.TEXTURE1); g2.bindTexture(g2.TEXTURE_2D, flowA.t); g2.uniform1i(g2.getUniformLocation(pText,'tFlow'),1);
+  g2.uniform2f(g2.getUniformLocation(pText,'uK'), 10/r.width, 10/r.height);  // 10px of shift per px/ms of cursor speed
+  const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
+  g2.uniform3f(g2.getUniformLocation(pText,'uInk'), (n>>16&255)/255, (n>>8&255)/255, (n&255)/255);
+  g2.drawArrays(g2.TRIANGLE_STRIP,0,4);
+};
+
+// ---------- WebGL particle mark ----------
+const PAL = {
+  violet: [[.40,.07,.85],[.62,.15,1.0],[.84,.28,1.0],[1.0,.60,1.0],[1.0,.92,1.0]],
+  lime:   [[.12,.32,.04],[.37,.66,.07],[.78,1.0,.24],[.92,1.0,.70],[1.0,1.0,.94]],
+};
+let pal = 'violet';
+const gl = $('gl').getContext('webgl', {antialias:false, premultipliedAlpha:true, alpha:true, depth:true});
+let glOK = !!gl;
+let N=0, home, pos, vel, white, rb, jit, pk, colArr, sizeArr, bPos, bWhite, bRb, bCol, bSize, bHue, progP, glyphH=300;
+const sh = (type, src) => { const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+const prog = (vs, fs) => { const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); return p; };
+
+// Build the volumetric mark: a rounded L with a moon, puffed into 3D using a blurred mask as thickness.
+const buildMark = n => {
+  const S=220, o=document.createElement('canvas'); o.width=o.height=S; const g=o.getContext('2d');
+  g.fillStyle=g.strokeStyle='#fff'; g.lineCap='round'; g.lineJoin='round'; g.lineWidth=S*.23;
+  g.beginPath(); g.moveTo(S*.3,S*.14); g.lineTo(S*.3,S*.82); g.lineTo(S*.78,S*.82); g.stroke();
+  g.beginPath(); g.arc(S*.72,S*.32,S*.15,0,7); g.fill();
+  const d=g.getImageData(0,0,S,S).data, m=new Float32Array(S*S);
+  for(let i=0;i<S*S;i++) m[i]=d[i*4+3]/255;
+  // separable box blur x2 ≈ gaussian, gives a 0..1 "pillow" height inside the mask
+  const blur=(src,r)=>{const t=new Float32Array(S*S),out=new Float32Array(S*S);
+    for(let y=0;y<S;y++){let acc=0;for(let x=-r;x<S;x++){if(x+r<S)acc+=src[y*S+x+r];if(x-r-1>=0)acc-=src[y*S+x-r-1];if(x>=0)t[y*S+x]=acc/(2*r+1);}}
+    for(let x=0;x<S;x++){let acc=0;for(let y=-r;y<S;y++){if(y+r<S)acc+=t[(y+r)*S+x];if(y-r-1>=0)acc-=t[(y-r-1)*S+x];if(y>=0)out[y*S+x]=acc/(2*r+1);}}
+    return out;};
+  const b=blur(blur(m,9),9), inside=[];
+  for(let i=0;i<S*S;i++) if(m[i]>.5) inside.push(i);
+  const out=new Float32Array(n*3), tone=new Float32Array(n);
+  for(let k=0;k<n;k++){
+    const i=inside[Math.random()*inside.length|0], x=i%S+Math.random(), y=(i/S|0)+Math.random();
+    const th=Math.sqrt(clamp((b[i]-.25)/.75,0,1));         // thickness profile, round like a pillow
+    const z=(Math.random()*2-1)*th*.16;
+    out[k*3]=x/S-.5; out[k*3+1]=y/S-.5; out[k*3+2]=z;
+    tone[k]=clamp(.55*Math.random() + .45*(1-(x/S*.4 + y/S*.6)) + z*1.2, 0, 1); // lower-left deeper, upper/front lighter
+  }
+  return {pts:out, tone};
+};
+const paint = () => {
+  const P=PAL[pal];
+  for(let k=0;k<N;k++){
+    const t=home.tone[k]*(P.length-1.001), i=t|0, f=t-i, a=P[i], b=P[i+1];
+    const spark = home.spark[k];
+    colArr[k*3]  = spark?1:a[0]+(b[0]-a[0])*f; colArr[k*3+1]=spark?1:a[1]+(b[1]-a[1])*f; colArr[k*3+2]=spark?1:a[2]+(b[2]-a[2])*f;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,bCol); gl.bufferData(gl.ARRAY_BUFFER,colArr,gl.STATIC_DRAW);
+};
+const initGL = () => {
+  progP = prog(`
+    attribute vec3 aPos; attribute float aWhite, aRb, aHue, aSize; attribute vec3 aCol;
+    uniform vec2 uRes; uniform vec2 uC; uniform float uDpr, uF, uSize, uFlash;
+    varying vec3 vCol; varying float vW, vRb, vHue;
+    void main(){
+      float k = uF/(uF - aPos.z);
+      vec2 s = uC + aPos.xy*k;
+      gl_Position = vec4(s/uRes*2.0-1.0, -aPos.z/4000.0, 1.0); gl_Position.y *= -1.0;
+      gl_PointSize = aSize*k*uDpr*uSize;
+      vCol = aCol; vW = clamp(aWhite + uFlash*.65, 0.0, 1.0); vRb = aRb; vHue = aHue;
+    }`,`
+    precision mediump float; varying vec3 vCol; varying float vW, vRb, vHue;
+    void main(){
+      vec2 c = gl_PointCoord*2.0-1.0; float r = dot(c,c); if(r>1.0) discard;
+      float shade = .78 + .32*(1.0-r) + .25*smoothstep(.35,.0,length(c-vec2(-.35,-.35)));
+      vec3 prism = mix(vec3(1.0), clamp(abs(mod(vHue*6.0+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.), .85);
+      vec3 col = mix(mix(vCol, vec3(1.0,.97,1.0), vW), prism, vRb);
+      gl_FragColor = vec4(col*shade, 1.0);
+    }`);
+  [bPos,bWhite,bRb,bCol,bSize,bHue] = [0,0,0,0,0,0].map(()=>gl.createBuffer());
+};
+const buildParticles = () => {
+  N = W < 700 ? 9000 : 22000;
+  const m = buildMark(N);
+  home = {pts:m.pts, tone:m.tone, spark:new Uint8Array(N)};
+  pos=new Float32Array(N*3); vel=new Float32Array(N*3); white=new Float32Array(N); rb=new Float32Array(N); jit=new Float32Array(N*2); pk=new Float32Array(N);
+  colArr=new Float32Array(N*3); sizeArr=new Float32Array(N); const hue=new Float32Array(N);
+  for(let k=0;k<N;k++){
+    home.spark[k] = Math.random()<.05;
+    const a=Math.random()*6.283; jit[k*2]=Math.cos(a); jit[k*2+1]=Math.sin(a);
+    hue[k] = Math.random();
+    pk[k] = Math.random()<.3 ? .1+Math.random()*.35 : 1;   // ~30% resist the pusher, so the hole keeps a few prism particles
+    sizeArr[k] = home.spark[k] ? 2.2+Math.random()*1.5 : 4.6+Math.random()*3.8;
+    pos[k*3]=(Math.random()-.5)*W; pos[k*3+1]=(Math.random()-.5)*H; pos[k*3+2]=0;  // fly in from scattered on first frames
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,bSize); gl.bufferData(gl.ARRAY_BUFFER,sizeArr,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,bHue); gl.bufferData(gl.ARRAY_BUFFER,hue,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,bPos); gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,bWhite); gl.bufferData(gl.ARRAY_BUFFER,white,gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,bRb); gl.bufferData(gl.ARRAY_BUFFER,rb,gl.DYNAMIC_DRAW);
+  paint();
+};
+let dpr=1;
+const sizeGL = () => {
+  dpr = Math.min(devicePixelRatio||1, 2);
+  const cv=$('gl'); cv.width=W*dpr|0; cv.height=H*dpr|0;
+  glyphH = Math.min(H*.36, W*.42);
+};
+if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false; console.warn(e); } }
+
+// Pulse measured from the reference: every 2.0s a white flash (decay ~0.22s), shared by the mark, spray and lake.
+const pulseAt = t => { const ph = t % 2; const flash = Math.exp(-ph/.22);
+  const env = ph < .55 ? 1-Math.pow(1-ph/.55,3) : .5+.5*Math.cos(Math.PI*(ph-.55)/1.45);
+  return {flash, swell: env, beat: Math.floor(t/2)}; };
+
+// Cursor = a round pusher (position-based constraint), not an attractor: it clears a clean hole and bulldozes
+// particles while it moves; a soft spring brings them home once it leaves.
+const hm = {x:-1e4, y:-1e4};
+let lastBeat = -1;
+// Spray pool: on every beat ~700 particles are thrown off the mark's surface, drift outward with drag,
+// and shrink to nothing over 0.9–1.7s. Rendered with the same shader as the mark.
+let E=0, ePos, eVel, eAge, eLife, eS0, eSize, eCol, eWhite, eZero, beP, beW, beZ, beC, beS;
+const buildSpray = () => {
+  E = W < 700 ? 260 : 700;
+  ePos=new Float32Array(E*3); eVel=new Float32Array(E*3); eAge=new Float32Array(E).fill(9); eLife=new Float32Array(E).fill(1);
+  eS0=new Float32Array(E); eSize=new Float32Array(E); eCol=new Float32Array(E*3); eWhite=new Float32Array(E).fill(.35); eZero=new Float32Array(E);
+  [beP,beW,beZ,beC,beS]=[0,0,0,0,0].map(()=>gl.createBuffer());
+  for (const [b,a] of [[beP,ePos],[beW,eWhite],[beZ,eZero],[beC,eCol],[beS,eSize]]) { gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW); }
+};
+if (glOK) buildSpray();
+const rand3 = () => { const a=Math.random()*6.283, z=Math.random()*2-1, r=Math.sqrt(1-z*z); return [Math.cos(a)*r, Math.sin(a)*r, z]; };
+const onBeat = g => {
+  // 1) a light repulsion kick: every particle nudged outward on its own noisy path, so the mark loosens and
+  //    grows a few percent instead of scaling as a block; the spring pulls it back over ~0.6s
+  for (let k=0;k<N;k++) {
+    const i=k*3, l=Math.hypot(pos[i],pos[i+1],pos[i+2])+1e-3, r=rand3(), s=(.5+1.3*Math.random())*g;
+    vel[i]+=(pos[i]/l*.6+r[0]*.4)*s; vel[i+1]+=(pos[i+1]/l*.6+r[1]*.4)*s; vel[i+2]+=(pos[i+2]/l*.6+r[2]*.4)*s;
+  }
+  // 2) throw spray from the surface: pick the outermost of three random particles
+  for (let j=0;j<E;j++) {
+    let k=Math.random()*N|0; for (let n=0;n<2;n++){ const q=Math.random()*N|0; if (Math.hypot(pos[q*3],pos[q*3+1]) > Math.hypot(pos[k*3],pos[k*3+1])) k=q; }
+    const i=k*3, o=j*3, l=Math.hypot(pos[i],pos[i+1],pos[i+2])+1e-3, r=rand3(), s=(1.5+4*Math.random())*g;
+    ePos[o]=pos[i]; ePos[o+1]=pos[i+1]; ePos[o+2]=pos[i+2];
+    eVel[o]=(pos[i]/l*.7+r[0]*.5)*s; eVel[o+1]=(pos[i+1]/l*.7+r[1]*.5)*s-.4*g; eVel[o+2]=(pos[i+2]/l*.7+r[2]*.5)*s;
+    eCol[o]=colArr[i]; eCol[o+1]=colArr[i+1]; eCol[o+2]=colArr[i+2];
+    eAge[j]=0; eLife[j]=.9+.8*Math.random(); eS0[j]=2.5+3*Math.random();
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,beC); gl.bufferSubData(gl.ARRAY_BUFFER,0,eCol);
+};
+const simAndDraw = (t, dt) => {
+  const f = dt*60;
+  const {flash, beat} = pulseAt(t);
+  const sc = glyphH, g = glyphH/300;
+  const cx = W/2 + cam.x, cy = Math.max(110, H*.27) + glyphH*.05 + cam.y*.6;
+  const yaw = .22*Math.sin(t*.35) + cam.x/W*.6, pitch = .08*Math.sin(t*.27);
+  const cyw=Math.cos(yaw), syw=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  if (ptr.in) { const e=1-Math.exp(-dt*18); hm.x += (ptr.x-hm.x)*e; hm.y += (ptr.y-hm.y)*e; if (hm.x < -5e3) { hm.x=ptr.x; hm.y=ptr.y; } }
+  else { hm.x = hm.y = -1e4; }
+  const mx = hm.x - cx, my = hm.y - cy;
+  const R = glyphH*.22, R2 = R*R;
+  if (beat !== lastBeat) { if (lastBeat >= 0) onBeat(g); lastBeat = beat; }
+  // fixed 60Hz physics: 1 step per frame at 60fps, up to 3 on slow frames, so feel is the same everywhere
+  const steps = Math.max(1, Math.min(3, Math.round(f))), sdt = 1/60;
+  const ks = .03, damp = .9, push = .55;
+  const hp=home.pts;
+  for(let st=0; st<steps; st++){
+  for(let k=0;k<N;k++){
+    const i=k*3;
+    const x=hp[i]*sc, y=hp[i+1]*sc, z=hp[i+2]*sc;
+    const x1=x*cyw+z*syw, z1=-x*syw+z*cyw; const y1=y*cp-z1*sp, z2=y*sp+z1*cp;
+    vel[i]  = (vel[i]  + (x1-pos[i])*ks)*damp;
+    vel[i+1]= (vel[i+1]+ (y1-pos[i+1])*ks)*damp;
+    vel[i+2]= (vel[i+2]+ (z2-pos[i+2])*ks)*damp;
+    pos[i]+=vel[i]; pos[i+1]+=vel[i+1]; pos[i+2]+=vel[i+2];
+    let dx=pos[i]-mx, dy=pos[i+1]-my; const d2=dx*dx+dy*dy;
+    let d = 1e9;
+    if (d2 < R2) {               // resolve the pusher constraint: move out toward the ring, keep a little of that as momentum
+      d = Math.sqrt(d2); if (d < .01) { dx=jit[k*2]; dy=jit[k*2+1]; d=1; } else { dx/=d; dy/=d; }
+      const o=(R-d)*push*pk[k]; pos[i]+=dx*o; pos[i+1]+=dy*o; vel[i]+=dx*o*.06; vel[i+1]+=dy*o*.06;
+    } else if (ptr.in) d = Math.sqrt(d2);
+    const sv = Math.hypot(vel[i],vel[i+1]);
+    const rbT = ptr.in ? clamp((1.15*R-d)/(.6*R),0,1)*(pk[k]<1 ? .9 : .25+.55*Math.min(1,sv/3)) : 0;
+    rb[k] += (rbT-rb[k])*.35;
+    const disp = Math.hypot(pos[i]-x1, pos[i+1]-y1);
+    const wT = Math.max(clamp((disp-10)/(glyphH*.3),0,.9), ptr.in ? .8*Math.exp(-d2/(4.8*R2)) : 0);
+    white[k] += (wT-white[k])*(wT>white[k]?.12:.025);
+  }
+  for (let j=0;j<E;j++) {        // spray: drag outward, shrink to zero by end of life
+    const o=j*3; eVel[o]*=.97; eVel[o+1]*=.97; eVel[o+2]*=.97; ePos[o]+=eVel[o]; ePos[o+1]+=eVel[o+1]; ePos[o+2]+=eVel[o+2];
+    eAge[j]+=sdt; const a=eAge[j]/eLife[j]; eSize[j] = a<1 ? eS0[j]*Math.pow(1-a,1.3) : 0;
+  }}
+  const cv=$('gl');
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,cv.width,cv.height);
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  gl.useProgram(progP);
+  const bind=(buf,name,size,data)=>{const l=gl.getAttribLocation(progP,name); gl.bindBuffer(gl.ARRAY_BUFFER,buf); if(data) gl.bufferSubData(gl.ARRAY_BUFFER,0,data); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0); return l;};
+  gl.uniform2f(gl.getUniformLocation(progP,'uRes'),W,H); gl.uniform2f(gl.getUniformLocation(progP,'uC'),cx,cy);
+  gl.uniform1f(gl.getUniformLocation(progP,'uDpr'),dpr); gl.uniform1f(gl.getUniformLocation(progP,'uF'),1400);
+  gl.uniform1f(gl.getUniformLocation(progP,'uSize'),g); gl.uniform1f(gl.getUniformLocation(progP,'uFlash'),flash);
+  let locs=[bind(bPos,'aPos',3,pos), bind(bWhite,'aWhite',1,white), bind(bRb,'aRb',1,rb), bind(bCol,'aCol',3), bind(bSize,'aSize',1), bind(bHue,'aHue',1)];
+  gl.drawArrays(gl.POINTS,0,N);
+  locs=[bind(beP,'aPos',3,ePos), bind(beW,'aWhite',1), bind(beZ,'aRb',1), bind(beC,'aCol',3), bind(beS,'aSize',1,eSize), bind(beZ,'aHue',1)];
+  gl.drawArrays(gl.POINTS,0,E);
+  locs.forEach(l=>gl.disableVertexAttribArray(l));
+};
+
+// ---------- main loop ----------
+let last=performance.now(), t0=last, visible=true, heroOn=true;
+const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; $('gl').style.opacity = heroOn ? 1 : 0; }, {threshold:.15});
+heroIO.observe($('top'));
+document.addEventListener('visibilitychange', ()=>{ visible=!document.hidden; last=performance.now(); });
+const loop = now => {
+  requestAnimationFrame(loop);
+  if (!visible) return;
+  const dt = Math.min(.05, (now-last)/1000); last=now;
+  const t = (now-t0)/1000;
+  // pointer velocity in px/frame, smoothed
+  ptr.vx += ((ptr.x-ptr.px) - ptr.vx)*.25; ptr.vy += ((ptr.y-ptr.py) - ptr.vy)*.25; ptr.px=ptr.x; ptr.py=ptr.y;
+  // camera pan: target = -nx * 1.25% W, eased with tau 0.9s
+  const e = 1-Math.exp(-dt/.9);
+  cam.x += ((ptr.in ? -ptr.nx : 0)*W*.0125 - cam.x)*e; cam.y += ((ptr.in ? -ptr.ny : 0)*H*.006 - cam.y)*e;
+  applyCamToScene();
+  root.style.setProperty('--mx', ptr.x+'px'); root.style.setProperty('--my', ptr.y+'px');
+  textFrame(dt);
+  $('lakeP').setAttribute('opacity', (.07*pulseAt(t).flash).toFixed(3));
+  if (glOK && heroOn) simAndDraw(t, dt);
+};
+addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; if(glOK){ sizeGL(); } });
+if (reduce) { if (glOK) { for (let i=0;i<240;i++) simAndDraw(1.5, 1/60); } applyCamToScene(); }
+else requestAnimationFrame(loop);
+
+// ---------- palette ----------
+$('pal').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+  pal=b.dataset.p; root.dataset.pal=pal; for(const x of $('pal').children) x.setAttribute('aria-pressed', String(x===b));
+  try{ localStorage.setItem('lumen-pal',pal); }catch(_){}
+  if(glOK){ paint(); if(reduce) simAndDraw(1.5,1/60); } });
+try{ const p=localStorage.getItem('lumen-pal'); if(p&&PAL[p]) $('pal').querySelector(`[data-p="${p}"]`).click(); }catch(_){}
+
+// ---------- sound: soft generated pad ----------
+let ac=null, master=null;
+const setSound=on=>{ if(!ac) return; master.gain.setTargetAtTime(on?.06:0,ac.currentTime,.6); $('snd').setAttribute('aria-pressed',String(on)); if(on) ac.resume(); };
+const startSound=()=>{
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain(); master.gain.value=0; master.connect(ac.destination);
+    const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.connect(master);
+    [110,164.81,220,246.94].forEach((f,i)=>{const o=ac.createOscillator(); o.type=i%2?'triangle':'sine'; o.frequency.value=f; o.detune.value=(i-1.5)*6;
+      const g=ac.createGain(); g.gain.value=.18; const l=ac.createOscillator(); l.frequency.value=.05+i*.03; const lg=ac.createGain(); lg.gain.value=.12; l.connect(lg); lg.connect(g.gain);
+      o.connect(g); g.connect(lp); o.start(); l.start();});
+    setSound(true);
+  }catch(e){ ac=null; }
+};
+$('snd').addEventListener('click',()=>{ if(!ac){ startSound(); return; } setSound($('snd').getAttribute('aria-pressed')!=='true'); });
+
+// ---------- loader ----------
+const enter=withSound=>{
+  if(withSound) startSound();
+  $('loader').classList.add('out'); document.body.classList.remove('locked'); document.body.classList.add('entered');
+  setTimeout(()=>$('loader').remove(),900);
+  setTimeout(textOn, reduce?0:950);   // after the glitch entrance, hand the headline to WebGL
+};
+$('withSound').addEventListener('click',()=>enter(true));
+$('noSound').addEventListener('click',()=>enter(false));
+{
+  const s0=performance.now(), dur=reduce?0:1800;
+  let fontsOk=false; document.fonts.ready.then(()=>fontsOk=true); setTimeout(()=>fontsOk=true,4000);
+  const tick=now=>{
+    let k=dur?Math.min(1,(now-s0)/dur):1; if(!fontsOk) k=Math.min(k,.9);
+    const v=Math.round((1-(1-k)**3)*100);
+    $('pct').textContent=String(v).padStart(3,'0')+'%'; $('lrow').style.setProperty('--p',v+'%');
+    if(v<100) requestAnimationFrame(tick); else { $('enter').classList.add('on'); $('withSound').focus({preventScroll:true}); }
+  };
+  requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>

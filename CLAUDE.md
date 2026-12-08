@@ -1,5 +1,13 @@
 # CLAUDE.md
 
+## Layout
+
+- `lumen-studio/`: the Lumen Studio landing page, a single self-contained HTML page (WebGL particle mark, flowmap text, night scene).
+  Edit `src/tpl.html` (hero and scripts) or `src/sections.html` (lower sections), then run `./lumen-studio/build.sh` to regenerate `index.html`.
+  Also published as a private claude.ai artifact: https://claude.ai/artifact/MLSmFvu2D1tkFigcvGtwtj
+- `face-filter-kit/`: face filter kit (web preview, shared shaders, Expo module), moved here from `blackeye75/filtters`.
+- `docs/design-systems/`: reference design systems.
+
 ## Design systems
 
 ### Emotion-agency (reference design system)
