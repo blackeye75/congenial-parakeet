@@ -430,7 +430,7 @@ const PAL = {
 let pal = 'violet';
 const gl = $('gl').getContext('webgl', {antialias:false, premultipliedAlpha:true, alpha:true, depth:true});
 let glOK = !!gl;
-let N=0, home, pos, vel, white, rb, jit, pk, colArr, sizeArr, bPos, bWhite, bRb, bCol, bSize, bHue, progP, glyphH=300;
+let markExt=1, N=0, home, pos, vel, white, rb, jit, pk, colArr, sizeArr, bPos, bWhite, bRb, bCol, bSize, bHue, progP, glyphH=300;
 const sh = (type, src) => { const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
 const prog = (vs, fs) => { const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); return p; };
 
@@ -471,22 +471,26 @@ const paint = () => {
 const initGL = () => {
   progP = prog(`
     attribute vec3 aPos; attribute float aWhite, aRb, aHue, aSize; attribute vec3 aCol;
-    uniform vec2 uRes; uniform vec2 uC; uniform float uDpr, uF, uSize, uFlash;
-    varying vec3 vCol; varying float vW, vRb, vHue;
+    uniform vec2 uRes; uniform vec2 uC; uniform float uDpr, uF, uSize, uBurst, uU;
+    varying vec3 vCol; varying float vW, vRb, vHue, vB;
     void main(){
       float k = uF/(uF - aPos.z);
       vec2 s = uC + aPos.xy*k;
       gl_Position = vec4(s/uRes*2.0-1.0, -aPos.z/4000.0, 1.0); gl_Position.y *= -1.0;
       gl_PointSize = aSize*k*uDpr*uSize;
-      vCol = aCol; vW = clamp(aWhite + uFlash*.65, 0.0, 1.0); vRb = aRb; vHue = aHue;
+      vCol = aCol; vW = aWhite; vRb = aRb; vHue = aHue;
+      float r = length(aPos)/uU, cg0 = 1.0-smoothstep(0.,7.,r), cg1 = 1.0-smoothstep(0.,7.*(1.+.3*uBurst),r);
+      vB = uBurst + .3*(cg1*cg1 - cg0*cg0);   // extra brightness this beat (reference: x(1+burst), wider centre glow)
     }`,`
-    precision mediump float; varying vec3 vCol; varying float vW, vRb, vHue;
+    precision mediump float; varying vec3 vCol; varying float vW, vRb, vHue, vB;
     void main(){
       vec2 c = gl_PointCoord*2.0-1.0; float r = dot(c,c); if(r>1.0) discard;
       float shade = .78 + .32*(1.0-r) + .25*smoothstep(.35,.0,length(c-vec2(-.35,-.35)));
       vec3 prism = mix(vec3(1.0), clamp(abs(mod(vHue*6.0+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.), .85);
       vec3 col = mix(mix(vCol, vec3(1.0,.97,1.0), vW), prism, vRb);
-      gl_FragColor = vec4(col*shade, 1.0);
+      col = pow(pow(col*shade, vec3(2.2))*(1.0 + vB), vec3(1.0/2.2));   // brighten in linear light like the reference
+      col = mix(col, vec3(1.0,.97,1.0), smoothstep(.25,.95,vB*.5)*.25);   // reference 'blowout' toward white
+      gl_FragColor = vec4(min(col, 1.0), 1.0);
     }`);
   [bPos,bWhite,bRb,bCol,bSize,bHue] = [0,0,0,0,0,0].map(()=>gl.createBuffer());
 };
@@ -494,6 +498,7 @@ const buildParticles = () => {
   N = W < 700 ? 9000 : 22000;
   const m = buildMark(N);
   home = {pts:m.pts, tone:m.tone, spark:new Uint8Array(N)};
+  markExt = Math.max(...[0,1,2].map(a=>{ let lo=1e9, hi=-1e9; for(let k=a;k<N*3;k+=3){ lo=Math.min(lo,m.pts[k]); hi=Math.max(hi,m.pts[k]); } return hi-lo; }));   // longest side, in glyphH units
   pos=new Float32Array(N*3); vel=new Float32Array(N*3); white=new Float32Array(N); rb=new Float32Array(N); jit=new Float32Array(N*2); pk=new Float32Array(N);
   colArr=new Float32Array(N*3); sizeArr=new Float32Array(N); const hue=new Float32Array(N);
   for(let k=0;k<N;k++){
@@ -519,49 +524,85 @@ const sizeGL = () => {
 };
 if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false; console.warn(e); } }
 
-// Pulse measured from the reference: every 2.0s a white flash (decay ~0.22s), shared by the mark, spray and lake.
-const pulseAt = t => { const ph = t % 2; const flash = Math.exp(-ph/.22);
-  const env = ph < .55 ? 1-Math.pow(1-ph/.55,3) : .5+.5*Math.cos(Math.PI*(ph-.55)/1.45);
-  return {flash, swell: env, beat: Math.floor(t/2)}; };
+// ---- Pulse, ported from the reference's own maths (their units: the logo's longest side = 11u) ----
+// Beat: fires when (t*0.5)%1 enters [.8,.9) => every 2s. burst jumps to 1 and decays *0.05 per second.
+// Mark: each step, vel += normalize(p)*burst*.024 and target *= 1+burst*.045, against a soft spring
+// (k=.005*(1+.5*dist)), damping .93 and velocity viscosity (~.9 on incoherent motion). Every particle,
+// inner or outer, is pushed the same ~0.8u (7% of the logo) outward: it puffs, it does not scale.
+// Peak at ~0.6s, mostly back by ~1.8s. We run that 1D response once and offset every target by it.
+// Spray: 1600 particles from random points of the shape, speed 3..12u/s, life 2.3s*(.6..1.4),
+// decelerating, swirling, shrinking to 30% and fading out over the second half of life (additive).
+// While the cursor is on the mark (and 1.5s after) the beat is suppressed, as in the reference.
+const PULSE = { SPEED:.5, DECAY:.05, KICK:.024, SCALE:.045, K:.005, DAMP:.93*.9, SPAWN:1600, LIFE:2.3, VMIN:3, VMAX:12 };
+let burst = 0, puff = 0, puffV = 0, prevWin = false, holdT = 0;
+const pulseStep = () => {          // one 60Hz step of the outward push response
+  puffV += burst*PULSE.KICK; puffV += -puff*PULSE.K*(1+.5*Math.abs(puff)); puffV *= PULSE.DAMP; puff += puffV*.5;
+  burst *= Math.pow(PULSE.DECAY, 1/60);
+};
+const pulseBeat = (t, dt, interacting) => {   // returns true on the frame a beat fires
+  holdT = interacting ? 1.5 : Math.max(0, holdT - dt);
+  const ph = (t*PULSE.SPEED) % 1, win = ph > .8 && ph < .9;
+  const fire = win && !prevWin && holdT <= 0; prevWin = win;
+  if (holdT > 0 && interacting) burst = 0;
+  if (fire) burst = 1;
+  return fire;
+};
 
 // Cursor = a round pusher (position-based constraint), not an attractor: it clears a clean hole and bulldozes
 // particles while it moves; a soft spring brings them home once it leaves.
 const hm = {x:-1e4, y:-1e4};
-let lastBeat = -1;
-// Spray pool: on every beat ~700 particles are thrown off the mark's surface, drift outward with drag,
-// and shrink to nothing over 0.9–1.7s. Rendered with the same shader as the mark.
-let E=0, ePos, eVel, eAge, eLife, eS0, eSize, eCol, eWhite, eZero, beP, beW, beZ, beC, beS;
+let E=0, eNext=0, eT0, eLife, eSpawn, eVelA, ePhase, progS, bS=[];
 const buildSpray = () => {
-  E = W < 700 ? 260 : 700;
-  ePos=new Float32Array(E*3); eVel=new Float32Array(E*3); eAge=new Float32Array(E).fill(9); eLife=new Float32Array(E).fill(1);
-  eS0=new Float32Array(E); eSize=new Float32Array(E); eCol=new Float32Array(E*3); eWhite=new Float32Array(E).fill(.35); eZero=new Float32Array(E);
-  [beP,beW,beZ,beC,beS]=[0,0,0,0,0].map(()=>gl.createBuffer());
-  for (const [b,a] of [[beP,ePos],[beW,eWhite],[beZ,eZero],[beC,eCol],[beS,eSize]]) { gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW); }
+  E = W < 700 ? 2000 : 3000;
+  eT0=new Float32Array(E).fill(-1); eLife=new Float32Array(E); eSpawn=new Float32Array(E*3); eVelA=new Float32Array(E*3); ePhase=new Float32Array(E).map(Math.random);
+  progS = prog(`
+    attribute vec3 aSpawn, aVel; attribute float aT0, aLife, aPhase;
+    uniform vec2 uRes, uC; uniform float uDpr, uF, uU, uTime, uSize;
+    varying float vAlpha, vAge;
+    void main(){
+      float age = uTime - aT0, p = clamp(age/aLife, 0.0, 1.0);
+      if (p >= 1.0 || aT0 < 0.0) { gl_Position = vec4(0.,0.,-2.,1.); gl_PointSize = 0.; vAlpha = 0.; return; }
+      vec3 q = aSpawn + aVel*age*(1.0 - p*.6);
+      float sw = age*(2.0 + aPhase*3.0);
+      vec3 rad = normalize(q + vec3(.001));
+      vec3 up = abs(rad.y) < .99 ? vec3(0.,1.,0.) : vec3(1.,0.,0.);
+      vec3 tg = normalize(cross(rad, up)), bt = cross(rad, tg);
+      float sr = (.9 + aPhase*.5)*(1.0 - p);
+      q += tg*sin(sw)*sr + bt*cos(sw)*sr;
+      float wf = 3.0 + aPhase*4.0, wa = .4*(1.0 - p*.8);
+      q.x += sin(age*wf + aPhase*6.28)*wa; q.y += cos(age*wf*.7 + aPhase*4.0)*wa*.6;
+      vAlpha = smoothstep(0., .05, p)*(1.0 - smoothstep(.4, 1., p)); vAge = p;
+      vec3 a = q*uU; a.y = -a.y;                        // reference is y-up, screen is y-down
+      float k = uF/(uF - a.z);
+      gl_Position = vec4((uC + a.xy*k)/uRes*2.0-1.0, -a.z/4000.0, 1.0); gl_Position.y *= -1.0;
+      gl_PointSize = clamp(uSize*(1.0 - p*.7)*(.7 + aPhase*.6)*k*uDpr, 1.0, 60.0);
+    }`,`
+    precision mediump float; uniform vec3 uCol, uGlow; varying float vAlpha, vAge;
+    void main(){
+      float d = length(gl_PointCoord - .5); if (d > .5) discard;
+      float core = 1.0 - smoothstep(0., .15, d), glow = pow(1.0 - smoothstep(0., .5, d), 2.0);
+      vec3 col = mix(uGlow, uCol, smoothstep(0., .3, vAge)) + uGlow*core*.8;
+      col *= 1.5 + core*2.0;
+      float a = glow*vAlpha; gl_FragColor = vec4(col*a, a);   // premultiplied: adds light, keeps the page behind
+    }`);
+  bS = [0,0,0,0,0].map(()=>gl.createBuffer());
 };
 if (glOK) buildSpray();
-const rand3 = () => { const a=Math.random()*6.283, z=Math.random()*2-1, r=Math.sqrt(1-z*z); return [Math.cos(a)*r, Math.sin(a)*r, z]; };
-const onBeat = g => {
-  // 1) a light repulsion kick: every particle nudged outward on its own noisy path, so the mark loosens and
-  //    grows a few percent instead of scaling as a block; the spring pulls it back over ~0.6s
-  for (let k=0;k<N;k++) {
-    const i=k*3, l=Math.hypot(pos[i],pos[i+1],pos[i+2])+1e-3, r=rand3(), s=(.5+1.3*Math.random())*g;
-    vel[i]+=(pos[i]/l*.6+r[0]*.4)*s; vel[i+1]+=(pos[i+1]/l*.6+r[1]*.4)*s; vel[i+2]+=(pos[i+2]/l*.6+r[2]*.4)*s;
+let markU = 1;                    // px per reference unit, set per frame
+const spawnSpray = t => {         // pick random points of the shape (current positions), throw them outward
+  for (let j=0;j<PULSE.SPAWN;j++) {
+    const a=eNext, k=Math.random()*N|0, x=pos[k*3]/markU, y=-pos[k*3+1]/markU, z=pos[k*3+2]/markU;
+    const l=Math.hypot(x,y,z)+.001, g=PULSE.VMIN+Math.random()*(PULSE.VMAX-PULSE.VMIN);
+    eSpawn[a*3]=x; eSpawn[a*3+1]=y; eSpawn[a*3+2]=z;
+    eVelA[a*3]=(x/l+(Math.random()-.5)*.6)*g; eVelA[a*3+1]=(y/l+(Math.random()-.5)*.6)*g; eVelA[a*3+2]=(z/l+(Math.random()-.5)*.6)*g;
+    eT0[a]=t; eLife[a]=PULSE.LIFE*(.6+Math.random()*.8); ePhase[a]=Math.random(); eNext=(a+1)%E;
   }
-  // 2) throw spray from the surface: pick the outermost of three random particles
-  for (let j=0;j<E;j++) {
-    let k=Math.random()*N|0; for (let n=0;n<2;n++){ const q=Math.random()*N|0; if (Math.hypot(pos[q*3],pos[q*3+1]) > Math.hypot(pos[k*3],pos[k*3+1])) k=q; }
-    const i=k*3, o=j*3, l=Math.hypot(pos[i],pos[i+1],pos[i+2])+1e-3, r=rand3(), s=(1.5+4*Math.random())*g;
-    ePos[o]=pos[i]; ePos[o+1]=pos[i+1]; ePos[o+2]=pos[i+2];
-    eVel[o]=(pos[i]/l*.7+r[0]*.5)*s; eVel[o+1]=(pos[i+1]/l*.7+r[1]*.5)*s-.4*g; eVel[o+2]=(pos[i+2]/l*.7+r[2]*.5)*s;
-    eCol[o]=colArr[i]; eCol[o+1]=colArr[i+1]; eCol[o+2]=colArr[i+2];
-    eAge[j]=0; eLife[j]=.9+.8*Math.random(); eS0[j]=2.5+3*Math.random();
-  }
-  gl.bindBuffer(gl.ARRAY_BUFFER,beC); gl.bufferSubData(gl.ARRAY_BUFFER,0,eCol);
+  [eSpawn,eVelA,eT0,eLife,ePhase].forEach((d,i)=>{ gl.bindBuffer(gl.ARRAY_BUFFER,bS[i]); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); });
 };
 const simAndDraw = (t, dt) => {
   const f = dt*60;
-  const {flash, beat} = pulseAt(t);
   const sc = glyphH, g = glyphH/300;
+  markU = glyphH*markExt/11;
   const cx = W/2 + cam.x, cy = Math.max(110, H*.27) + glyphH*.05 + cam.y*.6;
   const yaw = .22*Math.sin(t*.35) + cam.x/W*.6, pitch = .08*Math.sin(t*.27);
   const cyw=Math.cos(yaw), syw=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
@@ -569,19 +610,24 @@ const simAndDraw = (t, dt) => {
   else { hm.x = hm.y = -1e4; }
   const mx = hm.x - cx, my = hm.y - cy;
   const R = glyphH*.22, R2 = R*R;
-  if (beat !== lastBeat) { if (lastBeat >= 0) onBeat(g); lastBeat = beat; }
+  const onMark = ptr.in && Math.hypot(ptr.x-cx, ptr.y-cy) < 6.5*markU;   // reference: ray hits a sphere of r = 6.5u
+  if (pulseBeat(t, dt, onMark)) spawnSpray(t);
   // fixed 60Hz physics: 1 step per frame at 60fps, up to 3 on slow frames, so feel is the same everywhere
-  const steps = Math.max(1, Math.min(3, Math.round(f))), sdt = 1/60;
+  const steps = Math.max(1, Math.min(3, Math.round(f)));
   const ks = .03, damp = .9, push = .55;
   const hp=home.pts;
   for(let st=0; st<steps; st++){
+  pulseStep();
+  const grow = 1 + burst*PULSE.SCALE, off = puff*markU;
   for(let k=0;k<N;k++){
     const i=k*3;
     const x=hp[i]*sc, y=hp[i+1]*sc, z=hp[i+2]*sc;
     const x1=x*cyw+z*syw, z1=-x*syw+z*cyw; const y1=y*cp-z1*sp, z2=y*sp+z1*cp;
-    vel[i]  = (vel[i]  + (x1-pos[i])*ks)*damp;
-    vel[i+1]= (vel[i+1]+ (y1-pos[i+1])*ks)*damp;
-    vel[i+2]= (vel[i+2]+ (z2-pos[i+2])*ks)*damp;
+    const il = off/(Math.hypot(x1,y1,z2)+.001);                        // same outward offset for every particle
+    const tx=x1*grow+x1*il, ty=y1*grow+y1*il, tz=z2*grow+z2*il;
+    vel[i]  = (vel[i]  + (tx-pos[i])*ks)*damp;
+    vel[i+1]= (vel[i+1]+ (ty-pos[i+1])*ks)*damp;
+    vel[i+2]= (vel[i+2]+ (tz-pos[i+2])*ks)*damp;
     pos[i]+=vel[i]; pos[i+1]+=vel[i+1]; pos[i+2]+=vel[i+2];
     let dx=pos[i]-mx, dy=pos[i+1]-my; const d2=dx*dx+dy*dy;
     let d = 1e9;
@@ -592,27 +638,31 @@ const simAndDraw = (t, dt) => {
     const sv = Math.hypot(vel[i],vel[i+1]);
     const rbT = ptr.in ? clamp((1.15*R-d)/(.6*R),0,1)*(pk[k]<1 ? .9 : .25+.55*Math.min(1,sv/3)) : 0;
     rb[k] += (rbT-rb[k])*.35;
-    const disp = Math.hypot(pos[i]-x1, pos[i+1]-y1);
+    const disp = Math.hypot(pos[i]-tx, pos[i+1]-ty);
     const wT = Math.max(clamp((disp-10)/(glyphH*.3),0,.9), ptr.in ? .8*Math.exp(-d2/(4.8*R2)) : 0);
     white[k] += (wT-white[k])*(wT>white[k]?.12:.025);
-  }
-  for (let j=0;j<E;j++) {        // spray: drag outward, shrink to zero by end of life
-    const o=j*3; eVel[o]*=.97; eVel[o+1]*=.97; eVel[o+2]*=.97; ePos[o]+=eVel[o]; ePos[o+1]+=eVel[o+1]; ePos[o+2]+=eVel[o+2];
-    eAge[j]+=sdt; const a=eAge[j]/eLife[j]; eSize[j] = a<1 ? eS0[j]*Math.pow(1-a,1.3) : 0;
   }}
   const cv=$('gl');
   gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,cv.width,cv.height);
-  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
   gl.useProgram(progP);
-  const bind=(buf,name,size,data)=>{const l=gl.getAttribLocation(progP,name); gl.bindBuffer(gl.ARRAY_BUFFER,buf); if(data) gl.bufferSubData(gl.ARRAY_BUFFER,0,data); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0); return l;};
-  gl.uniform2f(gl.getUniformLocation(progP,'uRes'),W,H); gl.uniform2f(gl.getUniformLocation(progP,'uC'),cx,cy);
-  gl.uniform1f(gl.getUniformLocation(progP,'uDpr'),dpr); gl.uniform1f(gl.getUniformLocation(progP,'uF'),1400);
-  gl.uniform1f(gl.getUniformLocation(progP,'uSize'),g); gl.uniform1f(gl.getUniformLocation(progP,'uFlash'),flash);
-  let locs=[bind(bPos,'aPos',3,pos), bind(bWhite,'aWhite',1,white), bind(bRb,'aRb',1,rb), bind(bCol,'aCol',3), bind(bSize,'aSize',1), bind(bHue,'aHue',1)];
+  const bind=(p,buf,name,size,data)=>{const l=gl.getAttribLocation(p,name); gl.bindBuffer(gl.ARRAY_BUFFER,buf); if(data) gl.bufferSubData(gl.ARRAY_BUFFER,0,data); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0); return l;};
+  const u1=(p,n,v)=>gl.uniform1f(gl.getUniformLocation(p,n),v), u2=(p,n,a,b)=>gl.uniform2f(gl.getUniformLocation(p,n),a,b);
+  u2(progP,'uRes',W,H); u2(progP,'uC',cx,cy); u1(progP,'uDpr',dpr); u1(progP,'uF',1400);
+  u1(progP,'uSize',g); u1(progP,'uBurst',burst); u1(progP,'uU',markU);
+  let locs=[bind(progP,bPos,'aPos',3,pos), bind(progP,bWhite,'aWhite',1,white), bind(progP,bRb,'aRb',1,rb), bind(progP,bCol,'aCol',3), bind(progP,bSize,'aSize',1), bind(progP,bHue,'aHue',1)];
   gl.drawArrays(gl.POINTS,0,N);
-  locs=[bind(beP,'aPos',3,ePos), bind(beW,'aWhite',1), bind(beZ,'aRb',1), bind(beC,'aCol',3), bind(beS,'aSize',1,eSize), bind(beZ,'aHue',1)];
-  gl.drawArrays(gl.POINTS,0,E);
   locs.forEach(l=>gl.disableVertexAttribArray(l));
+  // spray: additive, tested against the mark's depth but not writing it
+  gl.useProgram(progS); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+  u2(progS,'uRes',W,H); u2(progS,'uC',cx,cy); u1(progS,'uDpr',dpr); u1(progS,'uF',1400); u1(progS,'uU',markU); u1(progS,'uTime',t);
+  u1(progS,'uSize',9*g);
+  const P=PAL[pal], sc3=(n,c)=>gl.uniform3f(gl.getUniformLocation(progS,n),c[0],c[1],c[2]);
+  sc3('uCol', P[2]); sc3('uGlow', P[3]);
+  locs=[bind(progS,bS[0],'aSpawn',3), bind(progS,bS[1],'aVel',3), bind(progS,bS[2],'aT0',1), bind(progS,bS[3],'aLife',1), bind(progS,bS[4],'aPhase',1)];
+  if (eT0[0] !== undefined) gl.drawArrays(gl.POINTS,0,E);
+  locs.forEach(l=>gl.disableVertexAttribArray(l));
+  gl.depthMask(true); gl.disable(gl.BLEND);
 };
 
 // ---------- main loop ----------
@@ -633,7 +683,7 @@ const loop = now => {
   applyCamToScene();
   root.style.setProperty('--mx', ptr.x+'px'); root.style.setProperty('--my', ptr.y+'px');
   textFrame(dt);
-  $('lakeP').setAttribute('opacity', (.07*pulseAt(t).flash).toFixed(3));
+  $('lakeP').setAttribute('opacity', (.07*burst).toFixed(3));
   if (glOK && heroOn) simAndDraw(t, dt);
 };
 addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; if(glOK){ sizeGL(); } });
