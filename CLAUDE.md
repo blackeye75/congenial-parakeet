@@ -1,0 +1,29 @@
+# CLAUDE.md
+
+## Design systems
+
+### Emotion-agency (reference design system)
+
+Full spec, recorded verbatim: [docs/design-systems/emotion-agency.md](docs/design-systems/emotion-agency.md).
+Use it when building pages or UI inspired by emotion-agency.com (e.g. the "Lumen Studio" landing page).
+
+Quick reference:
+- **Colors:** primary `#7114ff` (CTAs/links only, the one chromatic accent) · on-primary `#ffffff` ·
+  ink `#000000` · body `#aaaaaa` · canvas `#ffffff` · canvas-soft `#f5efff` (cards).
+  `#319f43` (green) and `#ff3b30` (red) are listed as text colors; treat them as success/error.
+- **Type:** IBM Plex Mono (fallbacks Courier New, Roboto Mono, Noto Sans Mono); PP Neue Montreal as an extra face.
+  Scale: 72/90 · 60/75 · 50/63 · 46/58 · 42/53 · 36/45 (display, -0.03em) · 28/35 · 24/30 · 20/25 · 16/20 (body).
+  Display weight ≥ 500. Sentence-case headlines; all-caps only for eyebrows/labels.
+- **Radius:** 0 · 16 (inputs, pills) · 24 (buttons, cards) · 40 · 50.
+- **Spacing:** 16 · 20 · 24 · 28 · 32 · 36 · 40 · 52 · 88. Container ~1280px.
+- **Breakpoints:** mobile < 768 · tablet 768–1023 · desktop ≥ 1024.
+- **Components:** buttons pad 28×36, radius 24 (primary = violet, secondary = black, tertiary = white with black border);
+  card = canvas-soft, pad 36, radius 24; input = radius 16, pad 28×32, black border; footer = black, pad 52×36.
+- **Elevation:** flat → 1px hairline → canvas-soft fill → 4px-blur shadow (modals, dropdowns).
+
+Known inconsistencies in the source spec (resolve these when applying it):
+- The font list says IBM Plex Mono, but the type tokens say `system-ui, sans-serif`. Prefer IBM Plex Mono.
+- "Don't use pure white/black" conflicts with canvas `#ffffff` and ink `#000000`. Use the hex values as given.
+- `{typography.button-md}` is referenced but never defined. Use body-sm (20/25) for buttons.
+- body-lg … caption are all weight 700, which contradicts "heavy weights only for emphasis". Use 400 for body text.
+- The hairline border uses `mute` (`#ff3b30`, red). That is probably an extraction error, so use `#aaaaaa`.
