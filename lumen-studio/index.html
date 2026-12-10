@@ -361,6 +361,9 @@ const glOpts = {antialias:false, premultipliedAlpha:true, alpha:true, depth:true
 const gl = $('gl').getContext('webgl2', glOpts) || $('gl').getContext('webgl', glOpts);
 let glOK = !!gl;
 const fxOK = glOK && typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext && !!gl.getExtension('EXT_color_buffer_float') && !reduce;
+// GPU simulation (their GPGPU setup) wherever float render targets exist; the CPU port below is the fallback.
+const gpuOK = fxOK;
+let SZ = 0, simA = null, simB = null, tgtTex = null, progSim = null, progG = null, bTC = null, simAcc = 0;
 let markExt=1, N=0, home, pos, vel, glowA, scatA, spdA, colArr, bPos, bGlow, bScat, bSpd, bCol, bHash, progP, glyphH=300;
 const sh = (type, src) => { const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
 const prog = (vs, fs) => { const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.bindAttribLocation(p,0,'aQuad'); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); return p; };
@@ -368,6 +371,7 @@ const U = {};   // uniform setter: u(prog, name, ...values)
 const u = (p, n, ...v) => { const l = (U[n+p.__id] ??= gl.getUniformLocation(p,n)); if (Array.isArray(v[0])) v = v[0];
   [, gl.uniform1f, gl.uniform2f, gl.uniform3f, gl.uniform4f][v.length].call(gl, l, ...v); };
 let pid = 0; const tag = p => (p.__id = ++pid, p);
+const bindQuad = () => { gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0); };
 
 // Build the volumetric mark: a rounded L with a moon, puffed into 3D using a blurred mask as thickness.
 const buildMark = n => {
@@ -485,6 +489,195 @@ const initGL = () => {
   quadBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
   if (!fxOK) return;
   const VQ = `attribute vec2 aQuad; varying vec2 vUv; void main(){ vUv = aQuad*.5+.5; gl_Position = vec4(aQuad, 0., 1.); }`;
+  const VQ3 = `#version 300 es
+    in vec2 aQuad; out vec2 vUv; void main(){ vUv = aQuad*.5+.5; gl_Position = vec4(aQuad, 0., 1.); }`;
+  // Their compute shader, verbatim except the interaction mask: they project with the camera's MVP,
+  // we project with our own (rotation uRot, px per unit uU, focal uF around uC) and measure in px/height.
+  progSim = tag(prog(VQ3, `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+uniform vec2 resolution; uniform float time, delta;
+uniform float springStiffness, damping, viscosity, flowStrength, flowScale, flowSpeed, returnSharpness, scatterDuration;
+uniform float pulseAmplitude, burstIntensity;
+uniform vec2 uMouse, uMouseVel, uC, uView; uniform float uAspect, uImpulseScale, uU, uF;
+uniform mat3 uRot; uniform vec3 uCamRight, uCamUp; uniform float uInteractForce;
+uniform float repulsionStrength, repulsionRadius;
+uniform sampler2D texturePosition, textureVelocity, textureTarget;
+in vec2 vUv;
+layout(location = 0) out vec4 outPosition;
+layout(location = 1) out vec4 outVelocity;
+uvec2 _pcg3d16(uvec3 p) {
+  uvec3 v = p * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v.x += v.y * v.z; v.y += v.z * v.x;
+  return v.xy;
+}
+vec3 _gradient3d(uint hash) {
+  vec3 g = vec3(uvec3(hash) & uvec3(0x80000u, 0x40000u, 0x20000u));
+  return g * (1.0 / vec3(0x40000, 0x20000, 0x10000)) - 1.0;
+}
+vec3 BitangentNoise3D(vec3 p) {
+  const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+  vec3 i = floor(p + dot(p, C.yyy));
+  vec3 x0 = p - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz);
+  vec3 l = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy);
+  vec3 i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy;
+  vec3 x3 = x0 - D.yyy;
+  i = i + 32768.5;
+  uvec2 hash0 = _pcg3d16(uvec3(i));
+  uvec2 hash1 = _pcg3d16(uvec3(i + i1));
+  uvec2 hash2 = _pcg3d16(uvec3(i + i2));
+  uvec2 hash3 = _pcg3d16(uvec3(i + 1.0));
+  vec3 p00 = _gradient3d(hash0.x); vec3 p01 = _gradient3d(hash0.y);
+  vec3 p10 = _gradient3d(hash1.x); vec3 p11 = _gradient3d(hash1.y);
+  vec3 p20 = _gradient3d(hash2.x); vec3 p21 = _gradient3d(hash2.y);
+  vec3 p30 = _gradient3d(hash3.x); vec3 p31 = _gradient3d(hash3.y);
+  vec4 m = clamp(0.5 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0, 1.0);
+  vec4 mt = m * m;
+  vec4 m4 = mt * mt;
+  mt = mt * m;
+  vec4 pdotx = vec4(dot(p00, x0), dot(p10, x1), dot(p20, x2), dot(p30, x3));
+  vec4 temp = mt * pdotx;
+  vec3 gradient0 = -8.0 * (temp.x * x0 + temp.y * x1 + temp.z * x2 + temp.w * x3);
+  gradient0 += m4.x * p00 + m4.y * p10 + m4.z * p20 + m4.w * p30;
+  pdotx = vec4(dot(p01, x0), dot(p11, x1), dot(p21, x2), dot(p31, x3));
+  temp = mt * pdotx;
+  vec3 gradient1 = -8.0 * (temp.x * x0 + temp.y * x1 + temp.z * x2 + temp.w * x3);
+  gradient1 += m4.x * p01 + m4.y * p11 + m4.z * p21 + m4.w * p31;
+  return cross(gradient0, gradient1) * 3918.76;
+}
+void main() {
+  vec2 uv = vUv;
+  vec4 posData = texture(texturePosition, uv);
+  vec4 velData = texture(textureVelocity, uv);
+  vec4 targetData = texture(textureTarget, uv);
+  vec3 pos = posData.xyz; vec3 vel = velData.xyz; vec3 target = targetData.xyz;
+
+  float pulse = 1.0 + burstIntensity * pulseAmplitude * 0.15;
+  target *= pulse;
+  vel += normalize(pos + vec3(0.001)) * burstIntensity * pulseAmplitude * 0.08;
+
+  vec3 vp = uRot * pos * uU;
+  float interactMask = 0.0;
+  if (uF - vp.z > 0.0) {
+    vec2 sp = uC + vp.xy * (uF / (uF - vp.z));
+    interactMask = 1.0 - smoothstep(0.05, 0.12, length(sp - uMouse) / uView.y);
+  }
+  vec2 fluidVelXY = vec2(uMouseVel.x * uAspect, uMouseVel.y) * 50.0 * uImpulseScale * interactMask;
+  float rawLen = length(fluidVelXY);
+  fluidVelXY *= min(1.0, 1.5 / max(rawLen, 1e-4));
+  float fluidMag = min(rawLen, 1.5) * uInteractForce;
+  vec3 fluidDisp = uCamRight * fluidVelXY.x + uCamUp * fluidVelXY.y;
+  vel += fluidDisp * 0.07 * uInteractForce;
+
+  vec3 toTarget = target - pos;
+  float dist = length(toTarget);
+  float scatter = velData.w;
+  float threshold = 1.0 / max(returnSharpness, 1.0);
+  float holdFactor = smoothstep(0.0, threshold, scatter);
+  float invFluidStrength = max(0.3, 1.0 - fluidMag * 0.8);
+  float springReduction = invFluidStrength * (1.0 - holdFactor * 0.6);
+  springReduction = max(springReduction, 0.2);
+  float distAmp = mix(1.0 + dist * 0.5, 1.0, scatter);
+  float springK = springStiffness * distAmp * springReduction;
+  vel += toTarget * springK * delta;
+
+  vec3 flowPos = pos * flowScale + vec3(0.0, 0.0, time * flowSpeed);
+  float mouseFlowBoost = 1.0 + fluidMag * 2.6;
+  vel += BitangentNoise3D(flowPos) * flowStrength * mouseFlowBoost;
+
+  vec2 repUvStep = vec2(1.0 / resolution.x, 1.0 / resolution.y) * 2.0;
+  vec3 repulsionForce = vec3(0.0);
+  for (int i = 0; i < 2; i++) {
+    vec2 off = i == 0 ? vec2(1.0, 1.0) : vec2(-1.0, -1.0);
+    vec3 neighborPos = texture(texturePosition, uv + off * repUvStep).xyz;
+    vec3 diff = pos - neighborPos;
+    float neighborDist = length(diff);
+    if (neighborDist > 0.001 && neighborDist < repulsionRadius * 10.0) {
+      float repulse = 1.0 / (neighborDist * neighborDist + 0.1);
+      repulsionForce += normalize(diff) * repulse * repulsionStrength;
+    }
+  }
+  vel += repulsionForce;
+
+  float uvStep = 1.0 / resolution.x;
+  vec3 velSum = vel;
+  velSum += texture(textureVelocity, uv + vec2(uvStep, uvStep)).xyz;
+  velSum += texture(textureVelocity, uv + vec2(-uvStep, -uvStep)).xyz;
+  vel = mix(vel, velSum / 3.0, viscosity);
+  vel *= damping;
+  float vMag = length(vel);
+  vel *= min(1.0, 6.0 / max(vMag, 1e-4));
+
+  float targetScatter = clamp(fluidMag * 2.5, 0.0, 1.0);
+  float newScatter;
+  if (targetScatter > scatter) newScatter = scatter + (targetScatter - scatter) * min(1.0, delta * 15.0);
+  else newScatter = scatter - delta / max(scatterDuration, 0.01);
+  newScatter = clamp(newScatter, 0.0, 1.0);
+
+  float dt60 = delta * 60.0;
+  vec3 newPos = pos + vel * dt60;
+
+  float prevGlow = posData.w;
+  float speed = length(vel);
+  float velGlow = clamp((speed - 0.05) * 2.5, 0.0, 1.0);
+  float scatterGlow = newScatter * 0.7;
+  float impulseMag = length(uMouseVel) * 50.0 * uImpulseScale * interactMask;
+  float proxGlow = min(impulseMag * 1.5, 0.8);
+  float targetGlow = clamp(velGlow + proxGlow + scatterGlow, 0.0, 1.0);
+  float glow = targetGlow > prevGlow ? prevGlow + (targetGlow - prevGlow) * min(1.0, delta * 12.0)
+                                     : prevGlow + (targetGlow - prevGlow) * min(1.0, delta * 3.0);
+  outPosition = vec4(newPos, clamp(glow, 0.0, 1.0));
+  outVelocity = vec4(vel, newScatter);
+}`));
+  // Their particle render shader, reading the simulation textures; our projection.
+  progG = tag(prog(`#version 300 es
+    in vec2 texCoord; in vec3 color; in float aHash;
+    uniform sampler2D positionTexture, velocityTexture; uniform float extrapolateTau;
+    uniform mat3 uRot; uniform vec2 uRes, uC; uniform float uDpr, uF, uSize, uU, uBurst, uCgPulse, uTime;
+    uniform vec3 uGlowC, uCgC, uEnergyC, uTintC;
+    out vec3 vColor, vAdd, vBoost, vFx;
+    void main(){
+      vec4 pd = texture(positionTexture, texCoord), vd = texture(velocityTexture, texCoord);
+      vec3 pos = pd.xyz + vd.xyz*extrapolateTau;
+      float glow = pd.w, scatter = vd.w, speed = length(vd.xyz);
+      float cg = 1.0 - smoothstep(0.0, 7.0*uCgPulse, length(pos)); cg *= cg;
+      vColor = color;
+      vAdd = uGlowC*glow*1.5 + uCgC*cg + uEnergyC*smoothstep(.05,.5,speed)*.5;
+      vBoost = uTintC*(1.3*(1.0 + glow*.4 + cg*.3 + uBurst));
+      float key = clamp(glow*.7 + uBurst*.5 + scatter*.45 + smoothstep(.08,.45,speed)*.45, 0.0, 1.0);
+      vFx = vec3(1.0 + .05*sin(uTime*1.5 + aHash*6.28318), scatter*.2, smoothstep(.25,.95,key)*.25);
+      vec3 a = uRot*pos*uU;
+      float k = uF/(uF - a.z);
+      gl_Position = vec4((uC + a.xy*k)/uRes*2.0-1.0, -a.z/4000.0, 1.0); gl_Position.y *= -1.0;
+      gl_PointSize = clamp(uSize*k*uDpr*(1.0 + glow*.35), 2.0, 100.0)*.84;
+    }`, `#version 300 es
+    precision mediump float;
+    in vec3 vColor, vAdd, vBoost, vFx;
+    uniform vec3 uL, uHalf, uRimCool, uRimWarm, uSpec;
+    out vec4 o;
+    void main(){
+      vec2 uv = (gl_PointCoord - .5)*.84; float dist = length(uv);
+      if (dist > .42) discard;
+      vec3 n = vec3(uv.x, -uv.y, sqrt(max(0.0, .25 - dist*dist)))*2.0;
+      float NdotL = max(dot(n, uL), 0.0);
+      float diffuse = NdotL*.4 + .6, shadow = smoothstep(-.3, .4, n.y)*.25 + .75;
+      float rim = 1.0 - max(n.z, 0.0), rim2 = rim*rim;
+      vec3 c = vColor*diffuse*shadow*1.2;
+      float bl = 1.0 - NdotL; c += vColor*(bl*bl*.18);
+      c += mix(uRimWarm, uRimCool, rim2)*(rim2*rim*.4);
+      float sN = max(dot(n, uHalf), 0.0), s2 = sN*sN, s4 = s2*s2, s8 = s4*s4;
+      c += uSpec*(s8*s8*s8*.25);
+      c += vAdd;
+      c = mix(c, vec3(dot(c, vec3(.299,.587,.114))), vFx.y);
+      c *= vFx.x;
+      c = mix(c*vBoost, vec3(1.8), vFx.z);
+      float a = 1.0 - smoothstep(.36, .42, dist);
+      o = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0/2.2))*a, a);
+    }`));
   // Headline: a textured quad placed on the hero's rect each frame.
   progT = tag(prog(`attribute vec2 aQuad; uniform vec4 uRect; varying vec2 vUv;
     void main(){ vUv = aQuad*.5+.5; gl_Position = vec4(uRect.xy + vUv*uRect.zw, 0., 1.); }`,`
@@ -553,7 +746,69 @@ const initGL = () => {
       gl_FragColor = vec4(pow(clamp(f.rgb, 0.0, 1.0), vec3(1.0/2.2)), min(f.a, 1.0));
     }`));
 };
+// GPU state: position (xyz + glow) and velocity (xyz + scatter) in RGBA32F, ping-ponged with two outputs.
+const ftex = data => { const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,SZ,SZ,0,gl.RGBA,gl.FLOAT,data);
+  for (const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+  return t; };
+const simTarget = (p, v) => { const f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,p,0); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,v,0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); return {f, p, v}; };
+const IMPULSE = 1.3;   // their uImpulseScale = 43.5/cameraDistance; estimated (the push is capped, so it only matters for slow moves)
+const SIMU = {springStiffness:.6, damping:.93, viscosity:.15, flowStrength:.0025, flowScale:.9, flowSpeed:.5,
+  repulsionStrength:.005, repulsionRadius:8e-4, scatterDuration:.35, returnSharpness:4, pulseAmplitude:.3, delta:1/120};
+const gpuStep = () => {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, simB.f); gl.viewport(0,0,SZ,SZ);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simA.p);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, simA.v);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  [simA, simB] = [simB, simA];
+};
+const gpuUniforms = o => {    // o: per-frame values; constants come from SIMU (their Ns/zn tables)
+  gl.useProgram(progSim);
+  for (const k in SIMU) u(progSim, k, SIMU[k]);
+  u(progSim,'resolution',SZ,SZ); u(progSim,'time',o.time); u(progSim,'burstIntensity',o.burst);
+  u(progSim,'uMouse',o.mx,o.my); u(progSim,'uMouseVel',o.mvx,o.mvy); u(progSim,'uC',o.cx,o.cy); u(progSim,'uView',W,H);
+  u(progSim,'uAspect',W/H); u(progSim,'uImpulseScale',IMPULSE); u(progSim,'uU',o.U); u(progSim,'uF',1400);
+  u(progSim,'uInteractForce',o.force); u(progSim,'uCamRight',o.right); u(progSim,'uCamUp',o.up);
+  gl.uniformMatrix3fv(gl.getUniformLocation(progSim,'uRot'), false, o.rot);
+  gl.uniform1i(gl.getUniformLocation(progSim,'texturePosition'),0); gl.uniform1i(gl.getUniformLocation(progSim,'textureVelocity'),1); gl.uniform1i(gl.getUniformLocation(progSim,'textureTarget'),2);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tgtTex);
+  gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); bindQuad();
+};
+const rotOf = (yaw, roll) => {  // view = roll * yaw; returns column-major mat3 + model-space camera right/up
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cr=Math.cos(roll), sr=Math.sin(roll);
+  const r0=[cy*cr,-sr,sy*cr], r1=[cy*sr,cr,sy*sr], r2=[-sy,0,cy];
+  return {rot:[r0[0],r1[0],r2[0], r0[1],r1[1],r2[1], r0[2],r1[2],r2[2]], right:r0, up:r1.map(v=>-v)};  // screen up = -y
+};
 const buildParticles = () => {
+  if (gpuOK) {
+    // their particleTextureSize: 280 (78,400) on strong devices, 220 (48,400) on weak or touch ones
+    const weak = matchMedia('(hover: none) and (pointer: coarse)').matches || (navigator.deviceMemory ?? 8) <= 4 || W < 700;
+    SZ = weak ? 220 : 280; N = SZ*SZ;
+    const m = buildMark(N); home = {pts:m.pts};
+    markExt = Math.max(...[0,1,2].map(a=>{ let lo=1e9, hi=-1e9; for(let k=a;k<N*3;k+=3){ lo=Math.min(lo,m.pts[k]); hi=Math.max(hi,m.pts[k]); } return hi-lo; }));
+    const s = 11/markExt, tgt = new Float32Array(N*4), p0 = new Float32Array(N*4), v0 = new Float32Array(N*4), tc = new Float32Array(N*2);
+    for (let k=0;k<N;k++) {
+      tgt[k*4]=m.pts[k*3]*s; tgt[k*4+1]=m.pts[k*3+1]*s; tgt[k*4+2]=m.pts[k*3+2]*s; tgt[k*4+3]=1;      // model units, logo = 11u
+      const a=Math.random()*Math.PI*2, b=Math.acos(2*Math.random()-1), r=4*Math.cbrt(Math.random()); // their INITIAL_SPHERE_RADIUS
+      p0[k*4]=r*Math.sin(b)*Math.cos(a); p0[k*4+1]=r*Math.sin(b)*Math.sin(a); p0[k*4+2]=r*Math.cos(b); v0[k*4+3]=1;
+      tc[k*2]=(k%SZ+.5)/SZ; tc[k*2+1]=((k/SZ|0)+.5)/SZ;
+    }
+    home.tgt = tgt;
+    for (const o of [simA, simB]) if (o) { gl.deleteTexture(o.p); gl.deleteTexture(o.v); gl.deleteFramebuffer(o.f); }
+    if (tgtTex) gl.deleteTexture(tgtTex);
+    tgtTex = ftex(tgt); simA = simTarget(ftex(p0), ftex(v0)); simB = simTarget(ftex(p0), ftex(v0));
+    bTC ??= gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bTC); gl.bufferData(gl.ARRAY_BUFFER,tc,gl.STATIC_DRAW);
+    const hash = new Float32Array(N); for (let k=0;k<N;k++){ const f=(tc[k*2]*127.1+tc[k*2+1]*311.7)*43758.5453; hash[k]=f-Math.floor(f); }
+    gl.bindBuffer(gl.ARRAY_BUFFER,bHash); gl.bufferData(gl.ARRAY_BUFFER,hash,gl.STATIC_DRAW);
+    colArr = new Float32Array(N*3); paint();
+    // their warmUpParticles(120): the logo is already formed on the first frame
+    const r = rotOf(0,0); gpuUniforms({time:0, burst:0, mx:-1e5, my:-1e5, mvx:0, mvy:0, cx:W/2, cy:H/3, U:1, force:0, ...r});
+    for (let i=0;i<120;i++) { u(progSim,'time',i/120); gpuStep(); }
+    gl.disableVertexAttribArray(0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return;
+  }
   N = W < 700 ? 9000 : 22000;
   const m = buildMark(N);
   home = {pts:m.pts};
@@ -617,7 +872,6 @@ const WK = {TAIL:-1/(60*Math.log(.96)), GRIP:22, WIDTH:.063, INK_RATE:600, FASTE
 WK.QUIET = WK.TAIL*7;
 const wk = {px:0, py:0, moved:false, ax:0, ay:0, cont:false, idle:0, quiet:1e9, last:-1, from:[0,0], to:[0,0]};
 addEventListener('pointermove', e => { wk.px = e.clientX; wk.py = e.clientY; wk.moved = true; });
-const bindQuad = () => { gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0); };
 const wakeStep = ts => {          // returns whether the wake is alive (their QUIET window)
   const L = wk.last < 0 ? 0 : Math.min(ts - wk.last, WK.MAX_DT); wk.last = ts; if (L <= 0) return false;
   wk.quiet += L; let fx = 0, fy = 0;
@@ -663,7 +917,8 @@ if (glOK) buildSpray();
 let markU = 1;                    // px per reference unit (their logo's longest side = 11u)
 const spawnSpray = t => {         // random points of the shape, thrown outward
   for (let j=0;j<PULSE.SPAWN;j++) {
-    const a=eNext, k=Math.random()*N|0, x=pos[k*3]/markU, y=-pos[k*3+1]/markU, z=pos[k*3+2]/markU;
+    const a=eNext, k=Math.random()*N|0;
+    const x = gpuOK ? home.tgt[k*4] : pos[k*3]/markU, y = -(gpuOK ? home.tgt[k*4+1] : pos[k*3+1]/markU), z = gpuOK ? home.tgt[k*4+2] : pos[k*3+2]/markU;
     const l=Math.hypot(x,y,z)+.001, g=PULSE.VMIN+Math.random()*(PULSE.VMAX-PULSE.VMIN);
     eSpawn[a*3]=x; eSpawn[a*3+1]=y; eSpawn[a*3+2]=z;
     eVelA[a*3]=(x/l+(Math.random()-.5)*.6)*g; eVelA[a*3+1]=(y/l+(Math.random()-.5)*.6)*g; eVelA[a*3+2]=(z/l+(Math.random()-.5)*.6)*g;
@@ -676,7 +931,7 @@ const spawnSpray = t => {         // random points of the shape, thrown outward
 // Cursor: smoothed NDC position/velocity; inside a soft screen circle (5%..12% of the viewport height) the
 // particles are pushed along the cursor's velocity (capped), springs loosen ("scatter", 0.35s), and the
 // curl flow is boosted. A still cursor does nothing; after 3s of no movement interaction fades out.
-const SIM = {K:.6, DAMP:.93, VISC:.15, FLOW:.0025, FLOW_SCALE:.9, FLOW_SPEED:.5, SCATTER:.35, SHARP:4, IMPULSE:1.3, DT:1/120};
+const SIM = {K:.6, DAMP:.93, VISC:.15, FLOW:.0025, FLOW_SCALE:.9, FLOW_SPEED:.5, SCATTER:.35, SHARP:4, IMPULSE, DT:1/120};
 const sm = {x:0, y:0, vx:0, vy:0, seeded:false, still:9};
 addEventListener('mousemove', () => { sm.still = 0; });
 // Divergence-free flow: cross of two gradients of sine fields, a cheap stand-in for their BitangentNoise3D.
@@ -705,6 +960,14 @@ const simAndDraw = (t, dt) => {
   const lF = sm.still < 3 ? 1 : Math.max(0, 1-(sm.still-3));          // uInteractForce
   const onMark = ptr.in && Math.hypot(ptr.x-cx, ptr.y-cy) < 6.5*markU;  // ray vs sphere r = 6.5u
   if (pulseBeat(t, dt, onMark)) spawnSpray(t);
+  if (gpuOK) {
+    // their fixed-step loop: one step when the frame is ~1/60s, otherwise accumulate (capped at 1/30s)
+    const r = rotOf(yaw, roll);
+    gpuUniforms({time:t, burst, mx:ptr.x, my:ptr.y, mvx:sm.vx, mvy:sm.vy, cx, cy, U:markU, force:lF, ...r});
+    if (Math.abs(dt-1/60) < 1/60*.05) gpuStep();
+    else for (simAcc += clamp(dt,0,1/30); simAcc >= 1/60; simAcc -= 1/60) gpuStep();
+    gl.disableVertexAttribArray(0);
+  } else {
   const asp = W/H, fvx = sm.vx*asp*50*SIM.IMPULSE, fvy = sm.vy*50*SIM.IMPULSE, imp = Math.hypot(sm.vx, sm.vy)*50*SIM.IMPULSE;
   const steps = Math.max(1, Math.min(3, Math.round(dt*60)));
   const hp = home.pts, Uu = markU, D = SIM.DT, bk = burst*.3*.08, grow = 1 + burst*.3*.15, nz = [0,0,0];
@@ -742,6 +1005,7 @@ const simAndDraw = (t, dt) => {
     const tg=clamp(clamp((spd-.05)*2.5,0,1) + Math.min(imp*mask*1.5,.8) + ns*.7, 0, 1), gw=glowA[k];
     glowA[k] = gw + (tg-gw)*(tg>gw ? Math.min(1,D*12) : Math.min(1,D*3));
   }}
+  }
   const cv=$('gl'), fxOn = fxOK && wakeStep(performance.now()/1000);
   const P = PCOL[pal];
   // scene: into the offscreen buffer when the wake is alive (so it can be distorted), else straight to screen
@@ -760,16 +1024,31 @@ const simAndDraw = (t, dt) => {
     }
   }
   gl.enable(gl.DEPTH_TEST);
-  gl.useProgram(progP);
   const bind=(p,buf,name,size,data)=>{const l=gl.getAttribLocation(p,name); gl.bindBuffer(gl.ARRAY_BUFFER,buf); if(data) gl.bufferSubData(gl.ARRAY_BUFFER,0,data); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0); return l;};
+  const Lv=[.5,.8,.6], ll=Math.hypot(...Lv), Ln=Lv.map(v=>v/ll), Hv=[Ln[0],Ln[1],Ln[2]+1], hl=Math.hypot(...Hv), Hn=Hv.map(v=>v/hl);
+  let locs;
+  if (gpuOK) {
+    const pg = progG; gl.useProgram(pg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simA.p); gl.uniform1i(gl.getUniformLocation(pg,'positionTexture'),0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, simA.v); gl.uniform1i(gl.getUniformLocation(pg,'velocityTexture'),1);
+    gl.uniformMatrix3fv(gl.getUniformLocation(pg,'uRot'), false, rotOf(yaw, roll).rot);
+    u(pg,'extrapolateTau',simAcc); u(pg,'uRes',W,H); u(pg,'uC',cx,cy); u(pg,'uDpr',dpr); u(pg,'uF',1400); u(pg,'uSize',SZ>250 ? 4.1*g : 4.6*g); u(pg,'uU',markU);
+    u(pg,'uBurst',burst); u(pg,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(pg,'uTime',t);
+    u(pg,'uGlowC',lin(P.glow)); u(pg,'uCgC',lin(P.cg)); u(pg,'uEnergyC',lin(P.energy)); u(pg,'uTintC',lin(P.tint));
+    u(pg,'uL',Ln); u(pg,'uHalf',Hn); u(pg,'uRimCool',lin(P.rimCool)); u(pg,'uRimWarm',lin(P.rimWarm)); u(pg,'uSpec',lin(P.spec));
+    locs=[bind(pg,bTC,'texCoord',2), bind(pg,bCol,'color',3), bind(pg,bHash,'aHash',1)];
+    gl.drawArrays(gl.POINTS,0,N);
+    locs.forEach(l=>gl.disableVertexAttribArray(l)); gl.activeTexture(gl.TEXTURE0);
+  } else {
+  gl.useProgram(progP);
   u(progP,'uRes',W,H); u(progP,'uC',cx,cy); u(progP,'uDpr',dpr); u(progP,'uF',1400); u(progP,'uSize',7.7*g); u(progP,'uU',markU);
   u(progP,'uBurst',burst); u(progP,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(progP,'uTime',t);
   u(progP,'uGlowC',lin(P.glow)); u(progP,'uCgC',lin(P.cg)); u(progP,'uEnergyC',lin(P.energy)); u(progP,'uTintC',lin(P.tint));
-  const L=[.5,.8,.6], ll=Math.hypot(...L), Ln=L.map(v=>v/ll), Hh=[Ln[0],Ln[1],Ln[2]+1], hl=Math.hypot(...Hh);
-  u(progP,'uL',Ln); u(progP,'uHalf',Hh.map(v=>v/hl)); u(progP,'uRimCool',lin(P.rimCool)); u(progP,'uRimWarm',lin(P.rimWarm)); u(progP,'uSpec',lin(P.spec));
-  let locs=[bind(progP,bPos,'aPos',3,pos), bind(progP,bGlow,'aGlow',1,glowA), bind(progP,bScat,'aScat',1,scatA), bind(progP,bSpd,'aSpeed',1,spdA), bind(progP,bCol,'aCol',3), bind(progP,bHash,'aHash',1)];
+  u(progP,'uL',Ln); u(progP,'uHalf',Hn); u(progP,'uRimCool',lin(P.rimCool)); u(progP,'uRimWarm',lin(P.rimWarm)); u(progP,'uSpec',lin(P.spec));
+  locs=[bind(progP,bPos,'aPos',3,pos), bind(progP,bGlow,'aGlow',1,glowA), bind(progP,bScat,'aScat',1,scatA), bind(progP,bSpd,'aSpeed',1,spdA), bind(progP,bCol,'aCol',3), bind(progP,bHash,'aHash',1)];
   gl.drawArrays(gl.POINTS,0,N);
   locs.forEach(l=>gl.disableVertexAttribArray(l));
+  }
   // spray: additive, tested against the mark's depth but not writing it
   gl.useProgram(progS); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
   u(progS,'uRes',W,H); u(progS,'uC',cx,cy); u(progS,'uDpr',dpr); u(progS,'uF',1400); u(progS,'uU',markU); u(progS,'uTime',t);
