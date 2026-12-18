@@ -308,14 +308,18 @@ addEventListener('blur', ()=>{ ptr.in=false; });
 // Parallax factor per layer (1 = the mark's depth). The scene turns about the mark with the mouse, so a layer shifts by
 // F*angle*(1 - L): layers behind the mark move against the cursor, layers in front move with it.
 const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2};
+const BG = {stars:[], flies:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
 {
   const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160;
   const ridge = (base, amp, n, s) => { seed=s; let d=`M${X0} ${hz}`; for(let i=0;i<=n;i++){const x=X0+i/n*(X1-X0); const y=base-amp*(.35+.65*rnd())*(0.6+0.4*Math.sin(i*.7)); d+=` L${x.toFixed(0)} ${y.toFixed(0)}`;} return d+` L${X1} ${hz} Z`; };
   seed=3; let stars='';
-  for(let i=0;i<170;i++){const r=rnd()<.08?1.7:.4+rnd()*.9; stars+=`<circle class="star" cx="${(X0+rnd()*(X1-X0)).toFixed(0)}" cy="${(rnd()*hz*.85).toFixed(0)}" r="${r.toFixed(1)}" fill="#fff6ff" style="animation-delay:${(rnd()*4).toFixed(2)}s;opacity:${(.35+rnd()*.6).toFixed(2)}"/>`;}
+  for(let i=0;i<170;i++){const r=+(rnd()<.08?1.7:.4+rnd()*.9).toFixed(1), x=+(X0+rnd()*(X1-X0)).toFixed(0), y=+(rnd()*hz*.85).toFixed(0), dl=+(rnd()*4).toFixed(2), op=+(.35+rnd()*.6).toFixed(2);
+    BG.stars.push(x,y,r,0, op,dl,0,0); stars+=`<circle class="star" cx="${x}" cy="${y}" r="${r}" fill="#fff6ff" style="animation-delay:${dl}s;opacity:${op}"/>`;}
   seed=8; let flies='';
-  for(let i=0;i<16;i++){flies+=`<circle class="fly" cx="${(rnd()*VW).toFixed(0)}" cy="${(hz-260+rnd()*330).toFixed(0)}" r="${(5+rnd()*5).toFixed(1)}" fill="url(#ff)" style="--d:${(6+rnd()*8).toFixed(1)}s;--fx:${(rnd()*80-40).toFixed(0)}px;--fy:${(rnd()*60-30).toFixed(0)}px;animation-delay:-${(rnd()*8).toFixed(1)}s"/>`;}
+  for(let i=0;i<16;i++){const x=+(rnd()*VW).toFixed(0), y=+(hz-260+rnd()*330).toFixed(0), r=+(5+rnd()*5).toFixed(1), d=+(6+rnd()*8).toFixed(1), fx=+(rnd()*80-40).toFixed(0), fy=+(rnd()*60-30).toFixed(0), dl=+(rnd()*8).toFixed(1);
+    BG.flies.push(x,y,r,1, d,fx,fy,dl); flies+=`<circle class="fly" cx="${x}" cy="${y}" r="${r}" fill="url(#ff)" style="--d:${d}s;--fx:${fx}px;--fy:${fy}px;animation-delay:-${dl}s"/>`;}
   const far=ridge(hz-40,90,26,5), mid=ridge(hz-10,70,40,9), near=ridge(hz+4,40,64,21);
+  Object.assign(BG, {VW, VH, hz, X0, X1, far, mid, near});
   const refl = (d,fill) => `<path d="${d}" style="fill:${fill}" transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38"/>`;
   const sc = $('scene');
   sc.setAttribute('viewBox',`0 0 ${VW} ${VH}`); sc.setAttribute('preserveAspectRatio','xMidYMax slice');
@@ -353,7 +357,6 @@ const stepIntro = now => {
   const u = clamp((s - 2.09)/1.5, 0, 1); intro.ui = 1 - (1-u)*(1-u);
   for (const el of introUI) el.style.opacity = intro.ui;
   if (heroDec) decodeStep(heroDec, clamp(s - 1.59, 0, 1), now/1000);   // 1s, linear, from 1.59s
-  $('scene').style.filter = intro.ring < 1 ? `saturate(${sstep(0, .8, intro.ring).toFixed(3)})` : '';
   if (s >= 3) intro.done = true;
   if (s >= 3.59) { intro.start = -1; for (const el of introUI) el.style.opacity = ''; document.body.classList.remove('locked');
     if (heroDec) { heroDec.el.textContent = heroDec.text; heroDec = null; } }
@@ -410,8 +413,13 @@ const applyCamToScene = () => {
   const px = (W/2 - (W - 1600*s)/2)/s, py = (markCY() - (H - 1000*s))/s, F = 1.1*H;   // focal ~ 50deg fov
   // yaw: lateral F*yaw*(1-L); pitch (applied at 10%): vertical; roll = -yaw about the view axis, turning the whole world
   $('world').setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)})`);
+  const co = Math.cos(-look.yaw), si = Math.sin(-look.yaw);
+  const aff = (z, dx, dy) => { const ex = dx + px*(1 - z), ey = dy + py*(1 - z);   // p' = R(z p + e - P) + P
+    return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
+  BG.world = aff(1, 0, 0); BG.map = [(W - 1600*s)/2, H - 1000*s, s];
   for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + .43*intro.push*L);
     const dx = -F*look.yaw*(1 - L) + shake.x*L, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
+    BG.m[k] = aff(z, dx/s, dy/s);
     layerEls[k].setAttribute('transform', `translate(${(dx/s).toFixed(2)} ${(dy/s).toFixed(2)})` + (z < 1 ? ` translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${z.toFixed(4)}) translate(${(-px).toFixed(1)} ${(-py).toFixed(1)})` : '')); }
 };
 
@@ -978,6 +986,95 @@ const sizeGL = () => {
 };
 if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false; console.warn(e); } }
 
+// ---- The night scene in WebGL, so the wake and the intro ring bend it like the rest of their 3D world ----
+// Same geometry and transforms as the SVG (which stays as the fallback and behind the lower sections).
+// Hills are strips down to the horizon, mirrored at .38 for the lake; stars twinkle like the CSS (4s, .25 at 50%,
+// ease-in-out per half) and fireflies drift like their CSS (alternate, ease-in-out); colours come from the palette vars.
+let bgOn = false, progB, progBP, bBG, bStar, bFly, bgSeg = {}, bgCol = {};
+const hexRGB = h => { h = h.trim().replace('#',''); if (h.length === 3) h = [...h].map(c => c+c).join(''); const n = parseInt(h, 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
+const readBG = () => { const cs = getComputedStyle(root); for (const k of ['sky0','sky1','sky2','lake0','lake1','haze','h1','h2','h3','bg']) bgCol[k] = hexRGB(cs.getPropertyValue('--'+k)); };
+if (glOK && fxOK) { try {
+  const V = `attribute vec2 aPos; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; varying vec2 vP;
+    void main(){ vP = aPos; vec2 q = uMap.xy + (uM*vec3(aPos, 1.)).xy*uMap.z; gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.); }`;
+  progB = tag(prog(V, `precision highp float;
+    uniform float uKind, uOp; uniform vec3 uC0, uC1, uC2; uniform vec2 uYR, uA; uniform float uStop; uniform vec4 uEll; varying vec2 vP;
+    void main(){
+      vec3 c = uC0; float a = uOp;
+      if (uKind > 1.5) { a *= .12*clamp(1. - length((vP - uEll.xy)/uEll.zw), 0., 1.); }        // radial haze, stop-opacity .12 -> 0
+      else if (uKind > .5) { float t = clamp((vP.y - uYR.x)/(uYR.y - uYR.x), 0., 1.);            // vertical gradient over the rect
+        c = t < uStop ? mix(uC0, uC1, t/uStop) : mix(uC1, uC2, (t - uStop)/max(1. - uStop, 1e-4)); a *= mix(uA.x, uA.y, t); }
+      gl_FragColor = vec4(c*a, a);
+    }`));
+  progBP = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT, uDpr;
+    varying float vOp, vKind, vR;
+    void main(){
+      vec2 p = aA.xy; float op = 1.;
+      if (aA.w < .5) { op = aB.x; float t = uT - aB.y;
+        if (t > 0.) { float h = fract(t/4.)*2.; h = h < 1. ? h : 2. - h; op = mix(aB.x, .25, h*h*(3. - 2.*h)); } }
+      else { float ph = (uT + aB.w)/aB.x, k = floor(ph), f = ph - k; if (mod(k, 2.) > .5) f = 1. - f; p += aB.yz*f*f*(3. - 2.*f); }
+      vec2 q = uMap.xy + (uM*vec3(p, 1.)).xy*uMap.z;
+      vR = aA.z*uMap.z*uDpr; vOp = op; vKind = aA.w;
+      gl_PointSize = 2.*vR + 2.;
+      gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.);
+    }`, `precision highp float; varying float vOp, vKind, vR;
+    void main(){
+      float d = length(gl_PointCoord*2. - 1.)*(vR + 1.);
+      if (vKind < .5) { float a = clamp(vR + .5 - d, 0., 1.)*min(1., vR*2.)*vOp; gl_FragColor = vec4(vec3(1., .965, 1.)*a, a); return; }
+      float u = d/vR; vec3 c; float a;   // #fff3c4 1 -> .25 #ffd27a .8 -> 1 #ffb84d 0
+      if (u < .25) { c = mix(vec3(1., .953, .769), vec3(1., .824, .478), u/.25); a = mix(1., .8, u/.25); }
+      else { float k = clamp((u - .25)/.75, 0., 1.); c = mix(vec3(1., .824, .478), vec3(1., .722, .302), k); a = .8*(1. - k); }
+      gl_FragColor = vec4(c*a, a);
+    }`));
+  const {VW, VH, hz, X0, X1} = BG, v = [];
+  const seg = (name, mode, pts) => { bgSeg[name] = [mode, v.length/2, pts.length/2]; v.push(...pts); };
+  const rect = (x0, y0, x1, y1) => [x0,y0, x1,y0, x0,y1, x1,y0, x1,y1, x0,y1];
+  const strip = (d, flip) => { const out = []; for (const m of d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)) { const x = +m[1], y = +m[2]; out.push(x, flip ? 2*hz - y : y, x, hz); } return out; };
+  seg('sky', gl.TRIANGLES, rect(X0, -120, X1, hz + 2));
+  seg('lake', gl.TRIANGLES, rect(X0, hz, X1, VH + 120));
+  seg('lakeP', gl.TRIANGLES, rect(X0, hz, X1, VH));
+  seg('fade', gl.TRIANGLES, rect(X0, VH*.74, X1, VH + 120));
+  BG.ell = [[420,250,460,100],[1240,170,380,80],[880,430,560,90]];
+  BG.ell.forEach((e, i) => seg('ell'+i, gl.TRIANGLES, rect(e[0]-e[2], e[1]-e[3], e[0]+e[2], e[1]+e[3])));
+  BG.lines = Array.from({length:14}, (_, i) => { const x = VW*.2 + ((i*137)%700), y = hz + 20 + i*22, w = 60 + (i*53)%160; return [x, y, w, .2 - i*.012]; });
+  seg('lines', gl.TRIANGLES, BG.lines.flatMap(([x, y, w]) => rect(x, y, x + w, y + 1.5)));
+  for (const k of ['far','mid','near']) { seg(k, gl.TRIANGLE_STRIP, strip(BG[k], false)); seg(k+'R', gl.TRIANGLE_STRIP, strip(BG[k], true)); }
+  bBG = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  bStar = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bStar); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.stars), gl.STATIC_DRAW);
+  bFly = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bFly); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.flies), gl.STATIC_DRAW);
+  readBG(); bgOn = true;
+} catch(e) { bgOn = false; console.warn(e); } }
+const m3 = a => [a[0], a[1], 0, a[2], a[3], 0, a[4], a[5], 1];
+const drawBG = t => {
+  const map = BG.map, col = bgCol;
+  gl.useProgram(progB); gl.bindBuffer(gl.ARRAY_BUFFER, bBG);
+  const la = gl.getAttribLocation(progB, 'aPos'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
+  u(progB,'uMap',...map); u(progB,'uView',W,H);
+  const M = a => gl.uniformMatrix3fv(gl.getUniformLocation(progB,'uM'), false, m3(a));
+  const flat = (name, c, op) => { u(progB,'uKind',0); u(progB,'uC0',...c); u(progB,'uOp',op); const [md, f, n] = bgSeg[name]; gl.drawArrays(md, f, n); };
+  const grad = (name, c0, c1, c2, stop, y0, y1, a0, a1) => { u(progB,'uKind',1); u(progB,'uC0',...c0); u(progB,'uC1',...c1); u(progB,'uC2',...c2);
+    u(progB,'uStop',stop); u(progB,'uYR',y0,y1); u(progB,'uA',a0,a1); u(progB,'uOp',1); const [md, f, n] = bgSeg[name]; gl.drawArrays(md, f, n); };
+  const {VH, hz} = BG;
+  M(BG.world); grad('sky', col.sky0, col.sky1, col.sky2, .6, -120, hz + 2, 1, 1);
+  const stars = () => { gl.useProgram(progBP); gl.bindBuffer(gl.ARRAY_BUFFER, bStar); pts(BG.m.stars, BG.stars.length/8); };
+  const pts = (a, n) => { const A = gl.getAttribLocation(progBP,'aA'), B = gl.getAttribLocation(progBP,'aB');
+    gl.enableVertexAttribArray(A); gl.vertexAttribPointer(A, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(B); gl.vertexAttribPointer(B, 4, gl.FLOAT, false, 32, 16);
+    gl.uniformMatrix3fv(gl.getUniformLocation(progBP,'uM'), false, m3(a)); u(progBP,'uMap',...map); u(progBP,'uView',W,H); u(progBP,'uT',t); u(progBP,'uDpr',dpr);
+    gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(A); gl.disableVertexAttribArray(B); };
+  gl.disableVertexAttribArray(la); stars();
+  gl.useProgram(progB); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
+  M(BG.m.stars); u(progB,'uKind',2); u(progB,'uC0',...col.haze); u(progB,'uOp',1);
+  BG.ell.forEach((e, i) => { u(progB,'uEll',...e); const [md, f, n] = bgSeg['ell'+i]; gl.drawArrays(md, f, n); });
+  M(BG.world); grad('lake', col.lake0, col.lake1, col.lake1, 1, hz, VH + 120, 1, 1);
+  M(BG.m.far); flat('far', col.h1, 1); flat('farR', col.h1, .38);
+  M(BG.m.mid); flat('mid', col.h2, 1); flat('midR', col.h2, .38);
+  u(progB,'uKind',0); u(progB,'uC0',...col.haze); BG.lines.forEach((l, i) => { u(progB,'uOp',l[3]); gl.drawArrays(gl.TRIANGLES, bgSeg.lines[1] + i*6, 6); });
+  M(BG.world); if (burst > .001) flat('lakeP', col.haze, .07*burst);
+  M(BG.m.near); flat('near', col.h3, 1); flat('nearR', col.h3, .38);
+  M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
+  gl.disableVertexAttribArray(la);
+  gl.useProgram(progBP); gl.bindBuffer(gl.ARRAY_BUFFER, bFly); pts(BG.m.fly, BG.flies.length/8);
+};
+
 // ---- Headline texture (drawn at the exact DOM glyph positions, then shown through the wake) ----
 let txOn = false, tTex = null, tRectW = 1, tRectH = 1;
 const drawText = () => {
@@ -1146,6 +1243,7 @@ const simAndDraw = (t, dt) => {
   gl.bindFramebuffer(gl.FRAMEBUFFER, fxOn ? sceneFB.f : null); gl.viewport(0,0,cv.width,cv.height);
   gl.clearColor(0,0,0,0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  if (bgOn) { gl.disable(gl.DEPTH_TEST); drawBG(t); }
   if (txOn && tTex) {
     const r = hero.getBoundingClientRect();
     if (r.bottom > 0) {
@@ -1208,7 +1306,9 @@ const simAndDraw = (t, dt) => {
 
 // ---------- main loop ----------
 let last=performance.now(), t0=last, visible=true, heroOn=true;
-const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; $('gl').style.opacity = heroOn ? 1 : 0; }, {threshold:.15});
+let svgT = 0;
+const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; $('gl').style.opacity = heroOn ? 1 : 0;
+  clearTimeout(svgT); if (!heroOn || !bgOn) $('scene').style.visibility = ''; else svgT = setTimeout(()=>{ if (heroOn) $('scene').style.visibility = 'hidden'; }, 450); }, {threshold:.15});
 heroIO.observe($('top'));
 document.addEventListener('visibilitychange', ()=>{ visible=!document.hidden; last=performance.now(); });
 const loop = now => {
@@ -1245,7 +1345,7 @@ else {
 $('pal').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
   pal=b.dataset.p; root.dataset.pal=pal; for(const x of $('pal').children) x.setAttribute('aria-pressed', String(x===b));
   try{ localStorage.setItem('lumen-pal',pal); }catch(_){}
-  if(glOK){ paint(); if(reduce) simAndDraw(1.5,1/60); } });
+  if(glOK){ paint(); if(bgOn) readBG(); if(reduce) simAndDraw(1.5,1/60); } });
 try{ const p=localStorage.getItem('lumen-pal'); if(p&&PCOL[p]) $('pal').querySelector(`[data-p="${p}"]`).click(); }catch(_){}
 
 // ---------- sound: soft generated pad ----------
