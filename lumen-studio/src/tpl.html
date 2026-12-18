@@ -268,9 +268,10 @@ const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2};
   <rect x="${X0}" y="${VH*.74}" width="${X1-X0}" height="${VH*.26}" fill="url(#fade)"/>`;
 }
 const layerEls = Object.fromEntries(Object.keys(LAYERS).map(k=>[k, $('L'+k)]));
+const shake = {x:0, y:0};   // pulse tremor, added on top of the parallax camera
 const applyCamToScene = () => {
   const s = Math.max(W/1600, H/1000);   // px per viewBox unit under "slice"
-  for (const k in LAYERS) layerEls[k].setAttribute('transform', `translate(${(cam.x*LAYERS[k]/s).toFixed(2)} ${(cam.y*LAYERS[k]/s).toFixed(2)})`);
+  for (const k in LAYERS) layerEls[k].setAttribute('transform', `translate(${((cam.x+shake.x)*LAYERS[k]/s).toFixed(2)} ${((cam.y+shake.y)*LAYERS[k]/s).toFixed(2)})`);
 };
 
 // ---------- WebGL: particle mark + headline + fluid wake, in one WebGL2 context ----------
@@ -883,7 +884,7 @@ const simAndDraw = (t, dt) => {
   const f = clamp(dt*60, 0, 2);
   const sc = glyphH, g = glyphH/300;
   markU = glyphH*markExt/11;
-  const cx = W/2 + cam.x, cy = Math.max(110, H*.27) + glyphH*.05 + cam.y*.6;
+  const cx = W/2 + cam.x + shake.x, cy = Math.max(110, H*.27) + glyphH*.05 + (cam.y + shake.y)*.6;
   // their AUTO_ROTATE: yaw 0.8deg over 12s, roll 0.4deg over 17s (plus our small parallax yaw)
   const yaw = .8*Math.PI/180*Math.sin(t*2*Math.PI/12) + cam.x/W*.6, roll = .4*Math.PI/180*Math.sin(t*2*Math.PI/17);
   const cyw=Math.cos(yaw), syw=Math.sin(yaw), cp=Math.cos(roll), sp=Math.sin(roll);
@@ -1018,6 +1019,10 @@ const loop = now => {
   // camera pan: target = -nx * 1.25% W, eased with tau 0.9s
   const e = 1-Math.exp(-dt/.9);
   cam.x += ((ptr.in ? -ptr.nx : 0)*W*.0125 - cam.x)*e; cam.y += ((ptr.in ? -ptr.ny : 0)*H*.006 - cam.y)*e;
+  // their camera shake slot: while burst > .01 the camera moves by sin(t*40)*A, cos(t*52)*A*.7,
+  // A = burst * SCENE_PULSE_STRENGTH (0.1 scene units); one unit is markU px at the mark's depth
+  const sa = burst > .01 ? burst*.1*markU : 0;
+  shake.x = Math.sin(t*40)*sa; shake.y = Math.cos(t*40*1.3)*sa*.7;
   applyCamToScene();
   root.style.setProperty('--mx', ptr.x+'px'); root.style.setProperty('--my', ptr.y+'px');
   $('lakeP').setAttribute('opacity', (.07*burst).toFixed(3));
