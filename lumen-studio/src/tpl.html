@@ -280,11 +280,50 @@ const stepIntro = now => {
   intro.title = expoScale(10, 2, clamp((s - .84)/1.5, 0, 1));
   const u = clamp((s - 2.09)/1.5, 0, 1); intro.ui = 1 - (1-u)*(1-u);
   for (const el of introUI) el.style.opacity = intro.ui;
+  if (decode) decodeStep(clamp(s - 1.59, 0, 1), now/1000);   // 1s, linear, from 1.59s
   $('scene').style.filter = intro.ring < 1 ? `saturate(${sstep(0, .8, intro.ring).toFixed(3)})` : '';
   if (s >= 3) intro.done = true;
-  if (s >= 3.59) { intro.start = -1; for (const el of introUI) el.style.opacity = ''; document.body.classList.remove('locked'); }
+  if (s >= 3.59) { intro.start = -1; for (const el of introUI) el.style.opacity = ''; document.body.classList.remove('locked');
+    if (decode) { decode.el.textContent = decode.text; decode = null; } }
 };
 let introUI = [];
+// Paragraph decode (their glyphDecode + line layout). Per visual line, character i of the line (plus .12 per word gap)
+// enters when progress*span passes it, span = chars + pauses + WAVE; its own progress cp = (p*span - i)/WAVE:
+// cp < .5 cycles symbols at 10fps in the accent, < .75 holds the accent, then fades to the text colour over .15.
+const DEC = {wave:14, fps:10, scrambleEnd:.5, accentEnd:.75, wordPause:.12, fade:.15, set:'[]{}!@#$%^&*_+-=|;:<>?/~0123456789'};
+let decode = null;
+const decodeBuild = el => {
+  const text = el.textContent, chars = []; el.textContent = '';
+  for (const c of text) { const sp = document.createElement('span'); sp.textContent = c; el.appendChild(sp); chars.push({sp, c, skip:/\s/.test(c)}); }
+  let idx = 0, o = 0, words = 0, l = 0, bottom = -Infinity, space = true, line = [];
+  const close = () => { const span = o + Math.max(0, words-1)*DEC.wordPause + DEC.wave; for (const x of line) x.span = span; line = []; };
+  for (const x of chars) {
+    if (x.skip) { space = true; continue; }
+    const r = x.sp.getBoundingClientRect();
+    if (!line.length || r.top >= bottom - r.height*.3) { close(); o = 0; words = 1; l = 0; }
+    else if (space) { words++; l += DEC.wordPause; }
+    space = false; x.idx = idx++; x.eff = o + l; o++; bottom = r.top + r.height; line.push(x);
+  }
+  close();
+  decode = {el, text, chars};
+};
+const decodeStep = (p, time) => {
+  const slot = Math.floor(time*DEC.fps) % 256;
+  for (const x of decode.chars) {
+    if (x.skip) continue;
+    const cp = (p*x.span - x.eff)/DEC.wave;
+    let ch = x.c, col = '', vis = '';
+    if (p < 1) {
+      if (cp <= 0) vis = 'hidden';
+      else if (cp < DEC.scrambleEnd) { const h = Math.sin(x.idx*12.9898 + slot*78.233)*43758.5453; ch = DEC.set[Math.floor((h - Math.floor(h))*DEC.set.length)]; col = 'var(--acc)'; }
+      else if (cp < DEC.accentEnd) col = 'var(--acc)';
+      else { const k = clamp((cp - DEC.accentEnd)/DEC.fade, 0, 1); col = k < 1 ? `color-mix(in srgb, var(--acc) ${((1-k)*100).toFixed(1)}%, currentColor)` : ''; }
+    }
+    if (x.sp.textContent !== ch) x.sp.textContent = ch;
+    if (x.sp.style.color !== col) x.sp.style.color = col;
+    if (x.sp.style.visibility !== vis) x.sp.style.visibility = vis;
+  }
+};
 const applyCamToScene = () => {
   const s = Math.max(W/1600, H/1000);   // px per viewBox unit under "slice"
   // intro push: nearer layers start smaller, scaled about the mark (centre x, 27% down)
@@ -1141,7 +1180,8 @@ $('snd').addEventListener('click',()=>{ if(!ac){ startSound(); return; } setSoun
 const enter=withSound=>{
   if(withSound) startSound();
   if (fxOK && glOK) {
-    introUI = [document.querySelector('nav'), document.querySelector('.hero .cap'), $('pal'), $('orb')];
+    introUI = [document.querySelector('nav'), $('pal'), $('orb')];
+    decodeBuild(document.querySelector('.hero .cap')); decodeStep(0, 0);
     for (const el of introUI) el.style.opacity = 0;
     $('loader').style.transition = 'opacity .3s, visibility .3s';
     textOn(); Object.assign(intro, {start:performance.now(), ring:0, push:1, title:0, ui:0, done:false});
