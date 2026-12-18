@@ -269,9 +269,28 @@ const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2};
 }
 const layerEls = Object.fromEntries(Object.keys(LAYERS).map(k=>[k, $('L'+k)]));
 const shake = {x:0, y:0};   // pulse tremor, added on top of the parallax camera
+// Intro (their IntroSequence): ring 3s on expoScale(8,2,power1.inOut); camera push on the same curve;
+// title noise reveal 1.5s on expoScale(10,2) from 0.84s; UI fades in over 1.5s (power1.out) from 2.09s.
+const intro = {start:-1, ring:1, push:0, title:1, ui:1, done:true};
+const expoScale = (a, b, p) => (a*Math.pow(b/a, p) - a)/(b - a);
+const stepIntro = now => {
+  if (intro.start < 0) return;
+  const s = Math.max(0, now - intro.start)/1000, q = Math.min(1, s/3), e = q < .5 ? 2*q*q : 1 - 2*(1-q)*(1-q);
+  intro.ring = expoScale(8, 2, e); intro.push = 1 - intro.ring;
+  intro.title = expoScale(10, 2, clamp((s - .84)/1.5, 0, 1));
+  const u = clamp((s - 2.09)/1.5, 0, 1); intro.ui = 1 - (1-u)*(1-u);
+  for (const el of introUI) el.style.opacity = intro.ui;
+  $('scene').style.filter = intro.ring < 1 ? `saturate(${sstep(0, .8, intro.ring).toFixed(3)})` : '';
+  if (s >= 3) intro.done = true;
+  if (s >= 3.59) { intro.start = -1; for (const el of introUI) el.style.opacity = ''; document.body.classList.remove('locked'); }
+};
+let introUI = [];
 const applyCamToScene = () => {
   const s = Math.max(W/1600, H/1000);   // px per viewBox unit under "slice"
-  for (const k in LAYERS) layerEls[k].setAttribute('transform', `translate(${((cam.x+shake.x)*LAYERS[k]/s).toFixed(2)} ${((cam.y+shake.y)*LAYERS[k]/s).toFixed(2)})`);
+  // intro push: nearer layers start smaller, scaled about the mark (centre x, 27% down)
+  const px = (W/2 - (W - 1600*s)/2)/s, py = (Math.max(110, H*.27) - (H - 1000*s)/2)/s;
+  for (const k in LAYERS) { const z = 1/(1 + .43*intro.push*LAYERS[k]);
+    layerEls[k].setAttribute('transform', `translate(${((cam.x+shake.x)*LAYERS[k]/s).toFixed(2)} ${((cam.y+shake.y)*LAYERS[k]/s).toFixed(2)})` + (z < 1 ? ` translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${z.toFixed(4)}) translate(${(-px).toFixed(1)} ${(-py).toFixed(1)})` : '')); }
 };
 
 // ---------- WebGL: particle mark + headline + fluid wake, in one WebGL2 context ----------
@@ -615,10 +634,38 @@ void main() {
       o = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0/2.2))*a, a);
     }`));
   // Headline: a textured quad placed on the hero's rect each frame.
+  // During the intro it runs their title reveal: a ring grows from the title's centre (radius = progress*1.2),
+  // with a travelling ripple that lifts glyphs toward the camera (seen as scaling about the view centre),
+  // an RGB split of |lift|*.1 and a violet edge glow. At progress 1 it is a plain textured quad.
   progT = tag(prog(`attribute vec2 aQuad; uniform vec4 uRect; varying vec2 vUv;
     void main(){ vUv = aQuad*.5+.5; gl_Position = vec4(uRect.xy + vUv*uRect.zw, 0., 1.); }`,`
-    precision mediump float; uniform sampler2D tText; uniform vec3 uInk; varying vec2 vUv;
-    void main(){ float a = texture2D(tText, vUv).a; gl_FragColor = vec4(uInk*a, a); }`));
+    precision highp float; uniform sampler2D tText; uniform vec3 uInk; uniform float uProg, uTime;
+    uniform vec4 uFrame; uniform vec2 uView, uOrigin, uSize;
+    varying vec2 vUv;
+    float cov(vec2 uv){ return (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) ? 0. : texture2D(tText, uv).a; }
+    void main(){
+      if (uProg >= 1.0) { float a = texture2D(tText, vUv).a; gl_FragColor = vec4(uInk*a, a); return; }
+      vec2 px = uOrigin + vec2(vUv.x, 1. - vUv.y)*uSize;          // screen px, y down
+      vec2 tuv = (px - uFrame.xy)/uFrame.zw;                        // title frame uv, y down
+      float prog = clamp(uProg, 0., 1.), radius = prog*1.2, bell = prog*(1. - prog)*4.;
+      float ring = length(tuv - .5) - radius;
+      float rip = sin(ring*4. - uTime)*exp(-ring*ring*12.);
+      float d = -rip*.32*bell, k = rip*bell*.03*.32;
+      vec2 cV = uView*.5, src = cV + (px - cV)*(1. - d) - (px - uFrame.xy - uFrame.zw*.5)*k;
+      vec2 suv = (src - uOrigin)/uSize; suv.y = 1. - suv.y;
+      tuv = (src - uFrame.xy)/uFrame.zw;
+      float dist = length(tuv - .5);
+      float gate = smoothstep(radius, radius - .15, dist);
+      float c = cov(suv)*gate;
+      vec3 tint = vec3(1.);
+      float chroma = abs(d)*.1;
+      if (chroma > 1e-5) {
+        vec2 off = normalize(tuv - .5 + .001)*chroma*uFrame.zw/uSize; off.y = -off.y;
+        tint.r = clamp(cov(suv + off)*2., 0., 1.); tint.b = clamp(cov(suv - off)*2., 0., 1.);
+      }
+      float glow = exp(-abs(dist - radius)*20.)*.4*bell;
+      gl_FragColor = vec4((uInk*tint + vec3(.7,.4,1.)*glow)*c, c);
+    }`));
   // Wake: their "Fluid/Wake" pass (self-advected velocity + ink, capsule brush along the pointer stroke).
   const TAIL = (-1/(60*Math.log(.96))).toFixed(5);
   progW = tag(prog(VQ, `precision highp float;
@@ -648,8 +695,11 @@ void main() {
   // Composite: their FluidEffect (distortion, velocity-driven chromatic aberration, dye, ASCII), in linear light.
   progC = tag(prog(VQ, `precision highp float;
     uniform sampler2D tFluid, tScene; uniform vec3 uColor; uniform vec2 uResolution;
-    uniform float uDistort, uIntensity, uBlend, uCA, uAscii;
+    uniform float uDistort, uIntensity, uBlend, uCA, uAscii, uRingT; uniform vec3 uBg;
     varying vec2 vUv;
+    float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+      return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + 1.), f.x), f.y); }
     vec4 scn(vec2 uv){ vec4 c = texture2D(tScene, uv); return vec4(pow(c.rgb, vec3(2.2)), c.a); }
     float asciiChar(float b, vec2 q){
       float lv = floor(b*6.0);
@@ -662,13 +712,32 @@ void main() {
     }
     void main(){
       vec2 uv = vUv;
+      // their intro transition (t = 1 - uTransition), RADIUS_SCALE 1.3, centre (.5,.5)
+      float t = uRingT, ringF = 0., reveal = 1., rca = 0., sat = 1.; vec2 ldir = vec2(0.);
+      if (t < .999) {
+        float aspect = uResolution.x/uResolution.y;
+        vec2 coord = (uv - .5)*vec2(aspect, 1.); float dc = length(coord);
+        float nv = vn(((uv - .5)*.8 + .5)*4.)*.65 + vn(((uv - .5)*.8 + .5)*9.)*.35 - .5;   // stands in for their noise.jpg
+        float circle = length(vec2(.5*aspect, .5))*1.3*t - dc + nv*.2*smoothstep(0., .4, t)*smoothstep(1., .6, t);
+        float pr = pow(clamp(1. - abs(circle*2.), 0., 1.), 10.);
+        float sr = pow(clamp(1. - abs((circle - .06)*1.), 0., 1.), 5.)*.3;
+        ringF = pow(1. - t, .6)*(pr + sr);
+        vec2 cell = floor(uv*20.)/20.;
+        vec2 cn = vec2(h21(cell*.5 + .25), h21(cell*.5 + .71)) - .5;
+        ldir = normalize(coord + .0001);
+        uv = clamp(uv + ldir*ringF*.04 + cn*ringF*.5, 0., 1.);
+        rca = ringF*.15 + (1. - t)*dc*.03;
+        float m = smoothstep(-.05, .05, circle);
+        sat = smoothstep(0., .8, m*t);
+        reveal = m*smoothstep(0., .08, t);
+      }
       vec3 fl = texture2D(tFluid, uv).rgb;
       float len = length(fl);
       vec2 duv = uv - fl.rg*uDistort*.001;
       vec2 dir = normalize(fl.rg + vec2(.001));
       float ca = len*uCA*.0008;
       vec4 tc = scn(duv);
-      if (ca > .0001) { tc.r = scn(duv + dir*ca).r; tc.b = scn(duv - dir*ca).b; }
+      if (ca > .0001 || rca > 0.) { tc.r = scn(duv + dir*ca + ldir*rca).r; tc.g = scn(duv + ldir*rca*.25).g; tc.b = scn(duv - dir*ca - ldir*rca).b; }
       vec3 dye = uColor*len;
       vec4 f = mix(tc, vec4(dye, 1.0), uBlend*.01*min(len, 1.0));
       f.rgb += dye*len*uIntensity*.0001;
@@ -677,6 +746,13 @@ void main() {
         vec4 cc = scn((cell + .5)*8.0/uResolution);
         float ch = asciiChar(dot(cc.rgb, vec3(.299,.587,.114)), q);
         f = mix(f, vec4(mix(f.rgb, vec3(1.0), ch*.3), f.a), clamp(len*uAscii*.04, 0.0, .5));
+      }
+      if (t < .999) {
+        float g = ringF*1.8;
+        f.rgb = mix(vec3(dot(f.rgb, vec3(.299,.587,.114))), f.rgb, sat);
+        f.rgb = (f.rgb + (1. - f.rgb)*g*.5)*(1. + g*.8);
+        f.a = max(f.a, max(f.r, max(f.g, f.b)));
+        f = f*reveal + vec4(uBg, 1.)*(1. - reveal);
       }
       f.a = max(f.a, max(f.r, max(f.g, f.b)));
       gl_FragColor = vec4(pow(clamp(f.rgb, 0.0, 1.0), vec3(1.0/2.2)), min(f.a, 1.0));
@@ -883,7 +959,7 @@ const sstep = (a, b, x) => { const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2
 const simAndDraw = (t, dt) => {
   const f = clamp(dt*60, 0, 2);
   const sc = glyphH, g = glyphH/300;
-  markU = glyphH*markExt/11;
+  markU = glyphH*markExt/11/(1 + .43*intro.push);
   const cx = W/2 + cam.x + shake.x, cy = Math.max(110, H*.27) + glyphH*.05 + (cam.y + shake.y)*.6;
   // their AUTO_ROTATE: yaw 0.8deg over 12s, roll 0.4deg over 17s (plus our small parallax yaw)
   const yaw = .8*Math.PI/180*Math.sin(t*2*Math.PI/12) + cam.x/W*.6, roll = .4*Math.PI/180*Math.sin(t*2*Math.PI/17);
@@ -895,7 +971,7 @@ const simAndDraw = (t, dt) => {
   if (sm.vx*sm.vx+sm.vy*sm.vy > 1e-8) sm.still = 0; else sm.still += dt;
   const lF = sm.still < 3 ? 1 : Math.max(0, 1-(sm.still-3));          // uInteractForce
   const onMark = ptr.in && Math.hypot(ptr.x-cx, ptr.y-cy) < 6.5*markU;  // ray vs sphere r = 6.5u
-  if (pulseBeat(t, dt, onMark)) spawnSpray(t);
+  if (pulseBeat(t, dt, onMark || !intro.done)) spawnSpray(t);
   if (gpuOK) {
     // their fixed-step loop: one step when the frame is ~1/60s, otherwise accumulate (capped at 1/30s)
     const r = rotOf(yaw, roll);
@@ -942,7 +1018,7 @@ const simAndDraw = (t, dt) => {
     glowA[k] = gw + (tg-gw)*(tg>gw ? Math.min(1,D*12) : Math.min(1,D*3));
   }}
   }
-  const cv=$('gl'), fxOn = fxOK && wakeStep(performance.now()/1000);
+  const cv=$('gl'), fxOn = fxOK && (wakeStep(performance.now()/1000) || intro.ring < 1);
   const P = PCOL[pal];
   // scene: into the offscreen buffer when the wake is alive (so it can be distorted), else straight to screen
   gl.bindFramebuffer(gl.FRAMEBUFFER, fxOn ? sceneFB.f : null); gl.viewport(0,0,cv.width,cv.height);
@@ -954,6 +1030,9 @@ const simAndDraw = (t, dt) => {
       gl.disable(gl.DEPTH_TEST); gl.useProgram(progT); bindQuad();
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tTex); gl.uniform1i(gl.getUniformLocation(progT,'tText'), 0);
       u(progT,'uRect', r.left/W*2-1, 1-(r.top+tRectH)/H*2, tRectW/W*2, tRectH/H*2);
+      const f = h1.getBoundingClientRect();
+      u(progT,'uProg',intro.title); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
+      u(progT,'uView',W,H); u(progT,'uOrigin',r.left,r.top); u(progT,'uSize',tRectW,tRectH);
       const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
       u(progT,'uInk', (n>>16&255)/255, (n>>8&255)/255, (n&255)/255);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
@@ -1001,6 +1080,7 @@ const simAndDraw = (t, dt) => {
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sceneTex); gl.uniform1i(gl.getUniformLocation(progC,'tScene'), 1);
   u(progC,'uColor',lin(P.dye)); u(progC,'uResolution',cv.width,cv.height);
   u(progC,'uDistort',.2); u(progC,'uIntensity',1); u(progC,'uBlend',.75); u(progC,'uCA',.04); u(progC,'uAscii',.1);
+  u(progC,'uRingT',intro.ring); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
 };
 
@@ -1026,7 +1106,9 @@ const loop = now => {
   applyCamToScene();
   root.style.setProperty('--mx', ptr.x+'px'); root.style.setProperty('--my', ptr.y+'px');
   $('lakeP').setAttribute('opacity', (.07*burst).toFixed(3));
+  stepIntro(performance.now());
   if (glOK && heroOn) simAndDraw(t, dt);
+  if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
 };
 addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; if(glOK){ sizeGL(); } });
 if (reduce) { if (glOK) { for (let i=0;i<240;i++) simAndDraw(1.5, 1/60); } applyCamToScene(); }
@@ -1058,6 +1140,14 @@ $('snd').addEventListener('click',()=>{ if(!ac){ startSound(); return; } setSoun
 // ---------- loader ----------
 const enter=withSound=>{
   if(withSound) startSound();
+  if (fxOK && glOK) {
+    introUI = [document.querySelector('nav'), document.querySelector('.hero .cap'), $('pal'), $('orb')];
+    for (const el of introUI) el.style.opacity = 0;
+    $('loader').style.transition = 'opacity .3s, visibility .3s';
+    textOn(); Object.assign(intro, {start:performance.now(), ring:0, push:1, title:0, ui:0, done:false});
+    setTimeout(()=>$('loader').remove(), 400);
+    return;
+  }
   $('loader').classList.add('out'); document.body.classList.remove('locked'); document.body.classList.add('entered');
   setTimeout(()=>$('loader').remove(),900);
   setTimeout(textOn, reduce?0:950);   // after the glitch entrance, hand the headline to WebGL
