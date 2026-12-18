@@ -22,6 +22,10 @@
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 body.locked{overflow:hidden}
+.dch{position:relative}
+.dch[data-s]{color:transparent!important}
+.dch[data-s]::after{content:attr(data-s);position:absolute;left:50%;top:0;transform:translateX(-50%);color:var(--acc)}
+.dec-wait{visibility:hidden}
 a{color:inherit}
 h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:.92;margin:0;text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance}
 h1 em,h2 em{text-transform:none;font-style:italic;display:block}
@@ -348,21 +352,27 @@ const stepIntro = now => {
   intro.title = expoScale(10, 2, clamp((s - .84)/1.5, 0, 1));
   const u = clamp((s - 2.09)/1.5, 0, 1); intro.ui = 1 - (1-u)*(1-u);
   for (const el of introUI) el.style.opacity = intro.ui;
-  if (decode) decodeStep(clamp(s - 1.59, 0, 1), now/1000);   // 1s, linear, from 1.59s
+  if (heroDec) decodeStep(heroDec, clamp(s - 1.59, 0, 1), now/1000);   // 1s, linear, from 1.59s
   $('scene').style.filter = intro.ring < 1 ? `saturate(${sstep(0, .8, intro.ring).toFixed(3)})` : '';
   if (s >= 3) intro.done = true;
   if (s >= 3.59) { intro.start = -1; for (const el of introUI) el.style.opacity = ''; document.body.classList.remove('locked');
-    if (decode) { decode.el.textContent = decode.text; decode = null; } }
+    if (heroDec) { heroDec.el.textContent = heroDec.text; heroDec = null; } }
 };
 let introUI = [];
 // Paragraph decode (their glyphDecode + line layout). Per visual line, character i of the line (plus .12 per word gap)
 // enters when progress*span passes it, span = chars + pauses + WAVE; its own progress cp = (p*span - i)/WAVE:
 // cp < .5 cycles symbols at 10fps in the accent, < .75 holds the accent, then fades to the text colour over .15.
 const DEC = {wave:14, fps:10, scrambleEnd:.5, accentEnd:.75, wordPause:.12, fade:.15, set:'[]{}!@#$%^&*_+-=|;:<>?/~0123456789'};
-let decode = null;
+let heroDec = null;
+// Lower paragraphs decode once as they scroll in (their screen reveal: 1s, linear); restored to plain text after.
+const decRun = [];
+const decTargets = [...document.querySelectorAll('.band .sub, .pillar p, .lead p')];
+const decStart = el => { const d = decodeBuild(el); decodeStep(d, 0, 0); d.t0 = performance.now(); decRun.push(d); };
+const stepDecodes = now => { for (let i = decRun.length - 1; i >= 0; i--) { const d = decRun[i], p = clamp((now - d.t0)/1000, 0, 1);
+  decodeStep(d, p, now/1000); if (p >= 1) { d.el.textContent = d.text; decRun.splice(i, 1); } } };
 const decodeBuild = el => {
   const text = el.textContent, chars = []; el.textContent = '';
-  for (const c of text) { const sp = document.createElement('span'); sp.textContent = c; el.appendChild(sp); chars.push({sp, c, skip:/\s/.test(c)}); }
+  for (const c of text) { const sp = document.createElement('span'); sp.className = 'dch'; sp.textContent = c; el.appendChild(sp); chars.push({sp, c, skip:/\s/.test(c)}); }
   let idx = 0, o = 0, words = 0, l = 0, bottom = -Infinity, space = true, line = [];
   const close = () => { const span = o + Math.max(0, words-1)*DEC.wordPause + DEC.wave; for (const x of line) x.span = span; line = []; };
   for (const x of chars) {
@@ -373,21 +383,22 @@ const decodeBuild = el => {
     space = false; x.idx = idx++; x.eff = o + l; o++; bottom = r.top + r.height; line.push(x);
   }
   close();
-  decode = {el, text, chars};
+  el.classList.remove('dec-wait');
+  return {el, text, chars};
 };
-const decodeStep = (p, time) => {
+const decodeStep = (d, p, time) => {
   const slot = Math.floor(time*DEC.fps) % 256;
-  for (const x of decode.chars) {
+  for (const x of d.chars) {
     if (x.skip) continue;
     const cp = (p*x.span - x.eff)/DEC.wave;
-    let ch = x.c, col = '', vis = '';
+    let ch = '', col = '', vis = '';
     if (p < 1) {
       if (cp <= 0) vis = 'hidden';
-      else if (cp < DEC.scrambleEnd) { const h = Math.sin(x.idx*12.9898 + slot*78.233)*43758.5453; ch = DEC.set[Math.floor((h - Math.floor(h))*DEC.set.length)]; col = 'var(--acc)'; }
+      else if (cp < DEC.scrambleEnd) { const h = Math.sin(x.idx*12.9898 + slot*78.233)*43758.5453; ch = DEC.set[Math.floor((h - Math.floor(h))*DEC.set.length)]; }
       else if (cp < DEC.accentEnd) col = 'var(--acc)';
       else { const k = clamp((cp - DEC.accentEnd)/DEC.fade, 0, 1); col = k < 1 ? `color-mix(in srgb, var(--acc) ${((1-k)*100).toFixed(1)}%, currentColor)` : ''; }
     }
-    if (x.sp.textContent !== ch) x.sp.textContent = ch;
+    if ((x.sp.dataset.s ?? '') !== ch) { if (ch) x.sp.dataset.s = ch; else delete x.sp.dataset.s; }
     if (x.sp.style.color !== col) x.sp.style.color = col;
     if (x.sp.style.visibility !== vis) x.sp.style.visibility = vis;
   }
@@ -1217,13 +1228,18 @@ const loop = now => {
   applyCamToScene();
   root.style.setProperty('--mx', ptr.x+'px'); root.style.setProperty('--my', ptr.y+'px');
   $('lakeP').setAttribute('opacity', (.07*burst).toFixed(3));
-  stepIntro(performance.now());
+  stepIntro(performance.now()); if (decRun.length) stepDecodes(performance.now());
   if (glOK && heroOn) simAndDraw(t, dt);
   if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
 };
 addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; if(glOK){ sizeGL(); } });
 if (reduce) { if (glOK) { for (let i=0;i<240;i++) simAndDraw(1.5, 1/60); } applyCamToScene(); }
-else requestAnimationFrame(loop);
+else {
+  requestAnimationFrame(loop);
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); decStart(e.target); } },
+    {rootMargin: '0px 0px -12% 0px', threshold: .5});
+  for (const el of decTargets) { el.classList.add('dec-wait'); io.observe(el); }
+}
 
 // ---------- palette ----------
 $('pal').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
@@ -1253,7 +1269,7 @@ const enter=withSound=>{
   if(withSound) startSound();
   if (fxOK && glOK) {
     introUI = [document.querySelector('nav'), $('pal'), $('orb')];
-    decodeBuild(document.querySelector('.hero .cap')); decodeStep(0, 0);
+    heroDec = decodeBuild(document.querySelector('.hero .cap')); decodeStep(heroDec, 0, 0);
     for (const el of introUI) el.style.opacity = 0;
     $('loader').style.transition = 'opacity .3s, visibility .3s';
     textOn(); Object.assign(intro, {start:performance.now(), ring:0, push:1, title:0, ui:0, done:false});
