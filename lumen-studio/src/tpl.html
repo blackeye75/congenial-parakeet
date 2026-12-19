@@ -1786,7 +1786,8 @@ const applyScr = now => {
     if (s.pillEl) { s.pillEl.style.opacity = s.pill; s.pillEl.style.transform = s.pillS < 1 ? `scale(${(.8 + .2*s.pillS).toFixed(3)})` : ''; }
     if (!txOn) s.title.style.opacity = s.noise*s.tOp;
     s.para.style.opacity = s.op;
-    if (!i && hxEl) hxEl.style.opacity = s.op*(intro.start >= 0 ? intro.ui : 1);   // fades in with the nav after the intro
+    // the red hero's column: only while the hero itself shows (its title or line is in), fading with it and, at first, with the nav
+    if (!i && hxEl) hxEl.style.opacity = s.noise > 0 || s.decode > 0 ? s.op*(intro.start >= 0 ? intro.ui : 1) : 0;
     if (s.decode !== s.dLast || (s.decode > 0 && s.decode < 1)) {
       s.dLast = s.decode;
       if (s.decode >= 1) { if (s.dec) { s.para.textContent = s.dec.text; s.dec = null; } }
