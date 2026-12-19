@@ -19,7 +19,7 @@
 :root[data-pal=violet]{--bg:#120720;--bg2:#1a0b2e;--acc:#b77bff;--accink:#14061f;--sky0:#12061f;--sky1:#2a1048;--sky2:#4a2378;--h1:#2b1446;--h2:#1a0a2c;--h3:#0b0412;--lake0:#3a1c62;--lake1:#0e0618;--haze:#c9a0ff}
 :root[data-pal=lime]{--bg:#040805;--bg2:#08100a;--acc:#c6ff3d;--accink:#081004;--sky0:#020403;--sky1:#0a1a0e;--sky2:#163018;--h1:#0b170d;--h2:#060e07;--h3:#020402;--lake0:#0d2010;--lake1:#020403;--haze:#c6ff3d;--mute:#a4ad9c;--ink:#eef2e6}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth;scroll-padding-top:80px;scroll-snap-type:y proximity}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 body.locked{overflow:hidden}
 .dch{position:relative}
@@ -85,7 +85,26 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .hero h1 .l:first-of-type{grid-row:1;align-self:end}
 .ch{display:inline-block;white-space:pre}
 .bp{display:inline-block;width:0;height:0;vertical-align:baseline}
-.hero h1.gltx{color:transparent}
+.hero h1.gltx,.st.gltx{color:transparent}
+/* story: the hero and four screens share one pinned stage; scrolling swaps screens (their storytelling page) */
+#home{position:relative;height:500svh}
+#stage{position:sticky;top:0;height:100svh;z-index:2}
+#stage .hero{z-index:auto}
+.snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
+.scr{position:absolute;inset:0;display:grid;padding:100px max(2vw,16px) clamp(24px,4vw,48px);visibility:hidden;pointer-events:none}
+.scr .tag{justify-self:start;margin-bottom:20px;transform-origin:left center}
+.st{font-size:clamp(48px,6.2vw,118px)}
+.st>*{display:block}
+.st>em{display:inline-block;margin-right:.22em}
+.st>em+.l{display:inline-block}
+.scr .sp{max-width:40ch;margin-top:22px}
+.s1{align-content:start;padding-top:17vh}
+.s2{align-content:end;grid-template-columns:minmax(0,1fr) auto;column-gap:40px}
+.s2 .tag,.s2 .st{grid-column:1}.s2 .sp{grid-column:2;grid-row:2;align-self:end;margin:0 64px 0 0}
+.s3{align-content:start;justify-content:end;padding-top:17vh}
+.s4{align-content:end;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(24px,6vw,110px)}
+.s4 .tag{grid-column:1;grid-row:1}.s4 .sp{grid-column:1;grid-row:2;margin:0 0 20px;max-width:30ch}
+.s4 .st{grid-column:2;grid-row:1/4;align-self:end}
 .glitch{animation:none}
 body.entered .glitch{animation:gl .9s steps(2,end) both}
 @keyframes gl{0%{opacity:0;text-shadow:-8px 0 #ff2e7e,8px 0 #2ee6ff;clip-path:inset(30% 0 40% 0)}25%{opacity:1;text-shadow:6px 0 #ff2e7e,-6px 0 #2ee6ff;clip-path:inset(0 0 60% 0)}50%{text-shadow:-3px 0 #ff2e7e,3px 0 #2ee6ff;clip-path:inset(50% 0 0 0)}75%{text-shadow:2px 0 #ff2e7e,-2px 0 #2ee6ff;clip-path:inset(-30% -5%)}100%{text-shadow:none;clip-path:inset(-30% -5%)}}
@@ -149,6 +168,10 @@ footer a:hover{color:var(--acc)}
   .hero h1{grid-template-columns:minmax(0,1fr);font-size:clamp(44px,13vw,80px)}
   .hero h1 em,.hero h1 .l,.hero h1 .l:first-of-type{grid-column:1;grid-row:auto}
   .hero .cap{position:static;margin-bottom:20px}
+  .st{font-size:clamp(40px,11vw,72px)}
+  .s1,.s2,.s3,.s4{align-content:end;justify-content:stretch;grid-template-columns:minmax(0,1fr);padding-top:100px}
+  .s2 .sp,.s4 .sp,.s4 .st,.s4 .tag{grid-column:1;grid-row:auto;margin:20px 0 0}
+  .scr .sp{padding-right:56px}
   .pillars,.work{grid-template-columns:minmax(0,1fr)}
   .card:nth-child(even){margin-top:0}
   .svc li{grid-template-columns:3em minmax(0,1fr)}
@@ -187,10 +210,19 @@ footer a:hover{color:var(--acc)}
   </div>
 </nav>
 
+<div id="home">
+<div id="stage">
 <header class="hero" id="top">
   <p class="cap mono">Independent websites and digital products for brands that want to be felt</p>
   <h1 class="glitch" id="h1" aria-label="Built to be felt before it’s understood"><em>Built</em><span class="l">to be felt</span><span class="l">before it’s</span><span class="l">understood</span></h1>
 </header>
+<section class="scr s1" aria-label="Approach"><span class="tag mono">Approach</span><h2 class="st"><em>We</em><span class="l">shape</span><span class="l">↳ how your</span><span class="l">brand feels</span><span class="l">online</span></h2><p class="sp mono">Websites and digital products where strategy, design and code are made in one room</p></section>
+<section class="scr s2" aria-label="Feeling"><span class="tag mono">Feeling</span><h2 class="st"><span class="l">Motion</span><span class="l">↳ with meaning</span></h2><p class="sp mono">Every curve, delay and response is tuned until the interface feels alive under your hand</p></section>
+<section class="scr s3" aria-label="Craft"><div><span class="tag mono">Craft</span><h2 class="st"><span class="l">Care</span><em>in</em><span class="l">every detail</span></h2><p class="sp mono">If a colour, line or pixel has no job, it goes. What stays has earned its place</p></div></section>
+<section class="scr s4" aria-label="People"><span class="tag mono">People</span><p class="sp mono">The people you meet on day one are the people who launch your product</p><h2 class="st"><em>One</em><span class="l">small team</span><span class="l">that ships</span><span class="l">what it designs</span></h2></section>
+</div>
+<i class="snap" style="top:80px"></i><i class="snap" style="top:calc(100svh + 80px)"></i><i class="snap" style="top:calc(200svh + 80px)"></i><i class="snap" style="top:calc(300svh + 80px)"></i><i class="snap" style="top:calc(400svh + 80px)"></i>
+</div>
 
 <section class="band" id="about" data-shape="sphere">
   <div class="wrap">
@@ -299,7 +331,8 @@ $('f').addEventListener('submit', e=>{
 // ---------- shared pointer + camera state ----------
 let W=innerWidth, H=innerHeight;
 const ptr = {x:W/2, y:H*.3, px:W/2, py:H*.3, vx:0, vy:0, in:false, nx:0, ny:0};
-const look = {yaw:0, pitch:0};        // their mouse rotation of the scene about the mark, smoothed (radians)
+const look = {yaw:0, pitch:0};
+const story = {p:0, e:0, yaw:0, pan:0, cx:0, cy:0, z:1, on:false};   // scroll story camera (orbit yaw, mark anchor/zoom, background pan)        // their mouse rotation of the scene about the mark, smoothed (radians)
 addEventListener('pointermove', e=>{ ptr.x=e.clientX; ptr.y=e.clientY; ptr.in=true; ptr.nx=e.clientX/W*2-1; ptr.ny=e.clientY/H*2-1; });
 document.addEventListener('pointerleave', ()=>{ ptr.in=false; });
 addEventListener('blur', ()=>{ ptr.in=false; });
@@ -418,7 +451,7 @@ const applyCamToScene = () => {
     return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
   BG.world = aff(1, 0, 0); BG.map = [(W - 1600*s)/2, H - 1000*s, s];
   for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + .43*intro.push*L);
-    const dx = -F*look.yaw*(1 - L) + shake.x*L, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
+    const dx = -F*(look.yaw + story.pan)*(1 - L) + shake.x*L, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
     BG.m[k] = aff(z, dx/s, dy/s);
     layerEls[k].setAttribute('transform', `translate(${(dx/s).toFixed(2)} ${(dy/s).toFixed(2)})` + (z < 1 ? ` translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${z.toFixed(4)}) translate(${(-px).toFixed(1)} ${(-py).toFixed(1)})` : '')); }
 };
@@ -427,7 +460,7 @@ const applyCamToScene = () => {
 // Everything below is ported from the reference's own shaders and constants (decoded from its bundle).
 // Their scene is linear colour, no tone mapping, sRGB output; we do the same per fragment.
 const h1 = $('h1'), hero = $('top');
-for (const node of h1.children) {
+for (const node of [...h1.children, ...document.querySelectorAll('.st > *')]) {
   const txt = node.textContent; node.textContent=''; node.setAttribute('aria-hidden','true');
   for (const c of txt) { const s=document.createElement('span'); s.className='ch'; s.textContent=c; node.appendChild(s); }
   const bp=document.createElement('i'); bp.className='bp'; node.appendChild(bp);   // baseline probe
@@ -770,11 +803,11 @@ void main() {
   progT = tag(prog(`attribute vec2 aQuad; uniform vec4 uRect; varying vec2 vUv;
     void main(){ vUv = aQuad*.5+.5; gl_Position = vec4(uRect.xy + vUv*uRect.zw, 0., 1.); }`,`
     precision highp float; uniform sampler2D tText; uniform vec3 uInk; uniform float uProg, uTime;
-    uniform vec4 uFrame; uniform vec2 uView, uOrigin, uSize;
+    uniform vec4 uFrame; uniform vec2 uView, uOrigin, uSize; uniform float uA;
     varying vec2 vUv;
     float cov(vec2 uv){ return (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) ? 0. : texture2D(tText, uv).a; }
     void main(){
-      if (uProg >= 1.0) { float a = texture2D(tText, vUv).a; gl_FragColor = vec4(uInk*a, a); return; }
+      if (uProg >= 1.0) { float a = texture2D(tText, vUv).a; gl_FragColor = vec4(uInk*a, a)*uA; return; }
       vec2 px = uOrigin + vec2(vUv.x, 1. - vUv.y)*uSize;          // screen px, y down
       vec2 tuv = (px - uFrame.xy)/uFrame.zw;                        // title frame uv, y down
       float prog = clamp(uProg, 0., 1.), radius = prog*1.2, bell = prog*(1. - prog)*4.;
@@ -794,7 +827,7 @@ void main() {
         tint.r = clamp(cov(suv + off)*2., 0., 1.); tint.b = clamp(cov(suv - off)*2., 0., 1.);
       }
       float glow = exp(-abs(dist - radius)*20.)*.4*bell;
-      gl_FragColor = vec4((uInk*tint + vec3(.7,.4,1.)*glow)*c, c);
+      gl_FragColor = vec4((uInk*tint + vec3(.7,.4,1.)*glow)*c, c)*uA;
     }`));
   // Wake: their "Fluid/Wake" pass (self-advected velocity + ink, capsule brush along the pointer stroke).
   const TAIL = (-1/(60*Math.log(.96))).toFixed(5);
@@ -932,6 +965,32 @@ const rotOf = (yaw, roll) => {  // view = roll * yaw; returns column-major mat3 
   const r0=[cy*cr,-sr,sy*cr], r1=[cy*sr,cr,sy*sr], r2=[-sy,0,cy];
   return {rot:[r0[0],r1[0],r2[0], r0[1],r1[1],r2[1], r0[2],r1[2],r2[2]], right:r0, up:r1.map(v=>-v)};  // screen up = -y
 };
+// Story shapes: their particle worker's generators (cube, ball, heart, torus) at their sizes (SHAPE_SCALE 5),
+// in our model space (y down). The logo stays index 0.
+let SHP = null, shapeIdx = 0;
+const FLOW0 = {flowStrength:.0025, flowScale:.9, flowSpeed:.5};
+const FLOW = [null, null, {flowStrength:.003, flowScale:.4, flowSpeed:.6}, null, {flowStrength:.002, flowScale:.7, flowSpeed:.4}];
+const genShapes = n => {
+  const R = Math.random, T = 5, mk = f => { const a = new Float32Array(n*4); for (let k = 0; k < n; k++) { f(a, k*4); a[k*4+3] = 1; } return a; };
+  const cube = mk((a, i) => { const e = T*1.2, f = R()*6|0, h = (f & 1 ? -e : e)/2 + (R()-.5)*.15, u = (R()-.5)*e, v = (R()-.5)*e, ax = f >> 1;
+    a[i] = ax === 0 ? h : u; a[i+1] = ax === 1 ? h : ax === 0 ? u : v; a[i+2] = ax === 2 ? h : v; });
+  const ball = mk((a, i) => { const o = R()*Math.PI*2, b = Math.acos(2*R()-1), r = T*1.2*Math.cbrt(R());
+    a[i] = r*Math.sin(b)*Math.cos(o); a[i+1] = r*Math.sin(b)*Math.sin(o); a[i+2] = r*Math.cos(b); });
+  const heart = mk((a, i) => { const n7 = T*.7*.07, o = R()*Math.PI*2, e = Math.cbrt(R())*.6, z = (R()-.5)*4;
+    a[i] = 16*Math.sin(o)**3*n7 + (R()-.5)*e*1.5;
+    a[i+1] = -((13*Math.cos(o) - 5*Math.cos(2*o) - 2*Math.cos(3*o) - Math.cos(4*o))*n7 + (R()-.5)*e*1.5);
+    a[i+2] = z*.35*T*.7 + (R()-.5)*e; });
+  const torus = mk((a, i) => { const RR = T*.9, e = R()*Math.PI*2, q = R()*Math.PI*2, r = T*.3*Math.cbrt(R());
+    a[i] = (RR + r*Math.cos(q))*Math.cos(e); a[i+1] = (RR + r*Math.cos(q))*Math.sin(e); a[i+2] = r*Math.sin(q); });
+  return [cube, ball, heart, torus];
+};
+// their setTargetShape: swap the spring targets (the sim flies the particles over) and the shape's flow settings
+const setShape = i => {
+  if (!gpuOK || !SHP || i === shapeIdx) return;
+  shapeIdx = i;
+  gl.bindTexture(gl.TEXTURE_2D, tgtTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SZ, SZ, gl.RGBA, gl.FLOAT, SHP[i]);
+  Object.assign(SIMU, FLOW0, FLOW[i]);
+};
 const buildParticles = () => {
   if (gpuOK) {
     // their particleTextureSize: 280 (78,400) on strong devices, 220 (48,400) on weak or touch ones
@@ -946,7 +1005,8 @@ const buildParticles = () => {
       p0[k*4]=r*Math.sin(b)*Math.cos(a); p0[k*4+1]=r*Math.sin(b)*Math.sin(a); p0[k*4+2]=r*Math.cos(b); v0[k*4+3]=1;
       tc[k*2]=(k%SZ+.5)/SZ; tc[k*2+1]=((k/SZ|0)+.5)/SZ;
     }
-    home.tgt = tgt;
+    home.tgt = tgt; SHP = [tgt, ...genShapes(N)]; shapeIdx = 0;
+    Object.assign(SIMU, FLOW0);
     for (const o of [simA, simB]) if (o) { gl.deleteTexture(o.p); gl.deleteTexture(o.v); gl.deleteFramebuffer(o.f); }
     if (tgtTex) gl.deleteTexture(tgtTex);
     tgtTex = ftex(tgt); simA = simTarget(ftex(p0), ftex(v0)); simB = simTarget(ftex(p0), ftex(v0));
@@ -1087,14 +1147,19 @@ const drawBG = t => {
 };
 
 // ---- Headline texture (drawn at the exact DOM glyph positions, then shown through the wake) ----
-let txOn = false, tTex = null, tRectW = 1, tRectH = 1;
-const drawText = () => {
+let txOn = false;
+// one texture per title: the hero headline (drawn over the hero's rect) and each story title (its own rect, padded
+// so the ripple can lift glyphs past their box)
+const TX = [{title:h1, box:()=>hero.getBoundingClientRect()},
+  ...[...document.querySelectorAll('.st')].map(t => ({title:t, box:()=>{ const r = t.getBoundingClientRect(), q = r.height*.25;
+    return {left:r.left-q, top:r.top-q, width:r.width+2*q, height:r.height+2*q}; }}))];
+const drawText = o => {
   if (!fxOK || !glOK) return;
-  const r = hero.getBoundingClientRect(), d = dpr;
+  const r = o.box(), d = dpr;
   const c = document.createElement('canvas'); c.width = r.width*d|0; c.height = r.height*d|0; const x = c.getContext('2d');
-  tRectW = r.width; tRectH = r.height;
+  o.w = r.width; o.h = r.height;
   x.scale(d,d); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
-  for (const line of h1.children) {
+  for (const line of o.title.children) {
     const base = line.querySelector('.bp').getBoundingClientRect().top - r.top;
     for (const s of line.querySelectorAll('.ch')) {
       const cs = getComputedStyle(s), b = s.getBoundingClientRect();
@@ -1102,12 +1167,12 @@ const drawText = () => {
       x.fillText(cs.textTransform === 'uppercase' ? s.textContent.toUpperCase() : s.textContent, b.left - r.left, base);
     }
   }
-  tTex ??= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tTex);
+  o.tex ??= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o.tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   for (const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
 };
-const textOn = () => { if (!fxOK || !glOK) return; drawText(); txOn = true; h1.classList.add('gltx'); };
-addEventListener('resize', () => { if (txOn) requestAnimationFrame(drawText); });
+const textOn = () => { if (!fxOK || !glOK) return; for (const o of TX) { drawText(o); o.title.classList.add('gltx'); } txOn = true; };
+addEventListener('resize', () => { if (txOn) requestAnimationFrame(() => TX.forEach(drawText)); });
 
 // ---- Wake input (their pointer bookkeeping, in CSS px with y up) ----
 const WK = {TAIL:-1/(60*Math.log(.96)), GRIP:22, WIDTH:.063, INK_RATE:600, FASTEST:1000, SLOWEST:12, MAX_DT:1/30};
@@ -1189,10 +1254,10 @@ const sstep = (a, b, x) => { const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2
 const simAndDraw = (t, dt) => {
   const f = clamp(dt*60, 0, 2);
   const sc = glyphH, g = glyphH/300;
-  markU = glyphH*markExt/11/(1 + .43*intro.push);
-  const cx = W/2 + shake.x, cy = markCY() + shake.y*.6;
+  markU = glyphH*markExt/11/(1 + .43*intro.push)*(story.on ? story.z : 1);
+  const cx = (story.on ? story.cx : W/2) + shake.x, cy = (story.on ? story.cy : markCY()) + shake.y*.6;
   // their AUTO_ROTATE: yaw 0.8deg over 12s, roll 0.4deg over 17s (plus our small parallax yaw)
-  const yaw = .8*Math.PI/180*Math.sin(t*2*Math.PI/12) + look.yaw, roll = .4*Math.PI/180*Math.sin(t*2*Math.PI/17) - look.yaw;
+  const yaw = .8*Math.PI/180*Math.sin(t*2*Math.PI/12) + look.yaw + story.yaw, roll = .4*Math.PI/180*Math.sin(t*2*Math.PI/17) - look.yaw;
   const cyw=Math.cos(yaw), syw=Math.sin(yaw), cp=Math.cos(roll), sp=Math.sin(roll);
   // cursor smoothing (their particles.update)
   const mXn = ptr.x/W*2-1, mYn = -(ptr.y/H*2-1);
@@ -1256,16 +1321,19 @@ const simAndDraw = (t, dt) => {
   gl.bindFramebuffer(gl.FRAMEBUFFER, fxOn ? sceneFB.f : null); gl.viewport(0,0,cv.width,cv.height);
   gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if (bgOn && !fxOn) { gl.disable(gl.DEPTH_TEST); drawBG(t); }
-  if (txOn && tTex) {
-    const r = hero.getBoundingClientRect();
-    if (r.bottom > 0) {
+  if (txOn) {
+    const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
+    for (let i = 0; i < TX.length; i++) {
+      const o = TX[i], sc = SCR[i], pr = i ? sc.noise : Math.min(intro.title, sc.noise);
+      if (!o.tex || pr <= 0 || sc.tOp <= 0) continue;
+      const r = o.box();
+      if (r.top + r.height < 0 || r.top > H) continue;
       gl.disable(gl.DEPTH_TEST); gl.useProgram(progT); bindQuad();
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tTex); gl.uniform1i(gl.getUniformLocation(progT,'tText'), 0);
-      u(progT,'uRect', r.left/W*2-1, 1-(r.top+tRectH)/H*2, tRectW/W*2, tRectH/H*2);
-      const f = h1.getBoundingClientRect();
-      u(progT,'uProg',intro.title); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
-      u(progT,'uView',W,H); u(progT,'uOrigin',r.left,r.top); u(progT,'uSize',tRectW,tRectH);
-      const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex); gl.uniform1i(gl.getUniformLocation(progT,'tText'), 0);
+      u(progT,'uRect', r.left/W*2-1, 1-(r.top+o.h)/H*2, o.w/W*2, o.h/H*2);
+      const f = o.title.getBoundingClientRect();
+      u(progT,'uProg',pr); u(progT,'uA',sc.tOp); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
+      u(progT,'uView',W,H); u(progT,'uOrigin',r.left,r.top); u(progT,'uSize',o.w,o.h);
       u(progT,'uInk', (n>>16&255)/255, (n>>8&255)/255, (n&255)/255);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
     }
@@ -1279,7 +1347,7 @@ const simAndDraw = (t, dt) => {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simA.p); gl.uniform1i(gl.getUniformLocation(pg,'positionTexture'),0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, simA.v); gl.uniform1i(gl.getUniformLocation(pg,'velocityTexture'),1);
     gl.uniformMatrix3fv(gl.getUniformLocation(pg,'uRot'), false, rotOf(yaw, roll).rot);
-    u(pg,'extrapolateTau',simAcc); u(pg,'uRes',W,H); u(pg,'uC',cx,cy); u(pg,'uDpr',dpr); u(pg,'uF',1400); u(pg,'uSize',SZ>250 ? 4.1*g : 4.6*g); u(pg,'uU',markU);
+    u(pg,'extrapolateTau',simAcc); u(pg,'uRes',W,H); u(pg,'uC',cx,cy); u(pg,'uDpr',dpr); u(pg,'uF',1400); u(pg,'uSize',(SZ>250 ? 4.1*g : 4.6*g)*(story.on ? Math.sqrt(story.z) : 1)); u(pg,'uU',markU);
     u(pg,'uBurst',burst); u(pg,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(pg,'uTime',t);
     u(pg,'uGlowC',lin(P.glow)); u(pg,'uCgC',lin(P.cg)); u(pg,'uEnergyC',lin(P.energy)); u(pg,'uTintC',lin(P.tint));
     u(pg,'uL',Ln); u(pg,'uHalf',Hn); u(pg,'uRimCool',lin(P.rimCool)); u(pg,'uRimWarm',lin(P.rimWarm)); u(pg,'uSpec',lin(P.spec));
@@ -1288,7 +1356,7 @@ const simAndDraw = (t, dt) => {
     locs.forEach(l=>gl.disableVertexAttribArray(l)); gl.activeTexture(gl.TEXTURE0);
   } else {
   gl.useProgram(progP);
-  u(progP,'uRes',W,H); u(progP,'uC',cx,cy); u(progP,'uDpr',dpr); u(progP,'uF',1400); u(progP,'uSize',7.7*g); u(progP,'uU',markU);
+  u(progP,'uRes',W,H); u(progP,'uC',cx,cy); u(progP,'uDpr',dpr); u(progP,'uF',1400); u(progP,'uSize',7.7*g*(story.on ? Math.sqrt(story.z) : 1)); u(progP,'uU',markU);
   u(progP,'uBurst',burst); u(progP,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(progP,'uTime',t);
   u(progP,'uGlowC',lin(P.glow)); u(progP,'uCgC',lin(P.cg)); u(progP,'uEnergyC',lin(P.energy)); u(progP,'uTintC',lin(P.tint));
   u(progP,'uL',Ln); u(progP,'uHalf',Hn); u(progP,'uRimCool',lin(P.rimCool)); u(progP,'uRimWarm',lin(P.rimWarm)); u(progP,'uSpec',lin(P.spec));
@@ -1299,7 +1367,7 @@ const simAndDraw = (t, dt) => {
   // spray: additive, tested against the mark's depth but not writing it
   gl.useProgram(progS); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
   u(progS,'uRes',W,H); u(progS,'uC',cx,cy); u(progS,'uDpr',dpr); u(progS,'uF',1400); u(progS,'uU',markU); u(progS,'uTime',t);
-  u(progS,'uSize',9*g); u(progS,'uCol',lin(P.sprayCol)); u(progS,'uGlow',lin(P.sprayGlow));
+  u(progS,'uSize',9*g*(story.on ? Math.sqrt(story.z) : 1)); u(progS,'uCol',lin(P.sprayCol)); u(progS,'uGlow',lin(P.sprayGlow));
   locs=[bind(progS,bS[0],'aSpawn',3), bind(progS,bS[1],'aVel',3), bind(progS,bS[2],'aT0',1), bind(progS,bS[3],'aLife',1), bind(progS,bS[4],'aPhase',1)];
   gl.drawArrays(gl.POINTS,0,E);
   locs.forEach(l=>gl.disableVertexAttribArray(l));
@@ -1316,6 +1384,75 @@ const simAndDraw = (t, dt) => {
   u(progC,'uDistort',.2); u(progC,'uIntensity',1); u(progC,'uBlend',.75); u(progC,'uCA',.04); u(progC,'uAscii',.1);
   u(progC,'uRingT',intro.ring); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
+};
+
+// ---------- scroll story (their storytelling page) ----------
+// The hero is screen 0 of a pinned stage; four more screens follow. The nearest screen to the scroll position wins and
+// swaps in with their screen timeline (1.1s): the old title noise-hides (.4), its paragraph and tag fade (.15) and it
+// slides away; the new one slides in from (120, 80)px, its title noise-reveals (.5, expoScale(10,2)), its paragraph
+// decodes (.25, from 30%) and its tag pops from .8 (.5, power2.out). The smoothed scroll drives an orbit: the mark turns
+// a full circle, changes shape at their breakpoints (.2 .4 .7 .9) and moves to each screen's anchor.
+const SCR = [hero, ...document.querySelectorAll('.scr')].map((el, i) => ({el, title: i ? el.querySelector('.st') : h1,
+  para: el.querySelector(i ? '.sp' : '.cap'), pillEl: i ? el.querySelector('.tag') : null,
+  noise: +!i, decode: +!i, pill: +!i, pillS: +!i, tOp: 1, op: 1, sx: 0, sy: 0, dLast: i ? -1 : 1, dec: null}));
+let scrIdx = 0;
+const TW = [];
+const tween = (o, k, to, dur, ease, delay = 0) => TW.push({o, k, to, dur, ease, t0: performance.now()/1000 + delay, from: null});
+const stepTweens = now => { for (let i = TW.length - 1; i >= 0; i--) { const w = TW[i], q = w.dur > 0 ? (now - w.t0)/w.dur : 1;
+  if (q < 0) continue; w.from ??= w.o[w.k]; const p = Math.min(1, q); w.o[w.k] = w.from + (w.to - w.from)*w.ease(p); if (p >= 1) TW.splice(i, 1); } };
+const killTw = o => { for (let i = TW.length - 1; i >= 0; i--) if (TW[i].o === o) TW.splice(i, 1); };
+const E_SIN = p => Math.sin(p*Math.PI/2), E_P2 = p => 1 - (1-p)*(1-p), E_LIN = p => p, E_EXPO = p => expoScale(10, 2, p);
+const goScreen = (e, T = reduce ? 0 : 1.1) => {
+  const i = scrIdx, dir = e > i ? 1 : -1, a = SCR[i], b = SCR[e];
+  scrIdx = e;
+  for (const s of SCR) if (s !== a && s !== b) { killTw(s); Object.assign(s, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:0, sy:0}); }
+  killTw(a);
+  for (const k of ['noise', 'tOp', 'sx', 'sy']) tween(a, k, k === 'sx' ? -dir*120 : k === 'sy' ? -dir*80 : 0, T*.4, E_SIN);
+  tween(a, 'op', 0, T*.15, E_SIN); tween(a, 'pill', 0, T*.15, E_SIN);
+  killTw(b); Object.assign(b, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:dir*120, sy:dir*80});
+  const d = T*.12, dp = d + T*.5*.3, dt = dp + T*.25*.2;
+  tween(b, 'noise', 1, T*.5, E_EXPO, d); tween(b, 'sx', 0, T*.5, E_P2, d); tween(b, 'sy', 0, T*.5, E_P2, d);
+  tween(b, 'decode', 1, T*.25, E_LIN, dp); tween(b, 'pill', 1, T*.5, E_P2, dt); tween(b, 'pillS', 1, T*.5, E_P2, dt);
+};
+const applyScr = now => {
+  for (let i = 0; i < SCR.length; i++) {
+    const s = SCR[i], on = i === scrIdx, st = s.el.style;
+    const tr = s.sx || s.sy ? `translate(${s.sx.toFixed(1)}px,${s.sy.toFixed(1)}px)` : '';
+    if (st.transform !== tr) st.transform = tr;
+    if (i) { const v = s.noise > 0 || (s.decode > 0 && s.op > 0) || s.pill > 0 ? 'visible' : 'hidden'; if (st.visibility !== v) st.visibility = v; st.pointerEvents = on ? 'auto' : ''; }
+    else st.pointerEvents = on ? '' : 'none';
+    if (s.pillEl) { s.pillEl.style.opacity = s.pill; s.pillEl.style.transform = s.pillS < 1 ? `scale(${(.8 + .2*s.pillS).toFixed(3)})` : ''; }
+    if (!txOn) s.title.style.opacity = s.noise*s.tOp;
+    s.para.style.opacity = s.op;
+    if (s.decode !== s.dLast || (s.decode > 0 && s.decode < 1)) {
+      s.dLast = s.decode;
+      if (s.decode >= 1) { if (s.dec) { s.para.textContent = s.dec.text; s.dec = null; } }
+      else { s.dec ??= decodeBuild(s.para); decodeStep(s.dec, s.decode, now/1000); }
+    }
+  }
+};
+const ANCH = () => W < 768   // [x, y (fraction of the viewport; -1 = the hero's spot), zoom] per screen
+  ? [[.5,-1,1], [.5,.3,.85], [.5,.3,1.05], [.5,.3,.95], [.5,.3,.85]]
+  : [[.5,-1,1], [.7,.45,1.05], [.5,.33,1.35], [.3,.5,1.15], [.5,.36,1]];
+const SHAPE_YAW = [0, 0, 0, -75, 0];       // their SHAPE_CONFIGS rotation (deg), so the heart faces the camera
+const SHAPE_BP = [.2, .4, .7, .9];
+const storyTick = (now, dt) => {
+  const r = $('home').getBoundingClientRect(), p = clamp(-r.top/Math.max(1, r.height - H), 0, 1), n = SCR.length;
+  if (!intro.done) return;
+  const h = Math.round(p*(n - 1));
+  if (h !== scrIdx) goScreen(Math.abs(h - scrIdx) > 1 ? h : scrIdx + Math.sign(h - scrIdx));
+  stepTweens(now/1000); applyScr(now);
+  if (reduce) return;
+  story.e += (p - story.e)*(1 - Math.pow(.9, dt*60)); if (Math.abs(p - story.e) < 1e-4) story.e = p;
+  const e = story.e, q = e*(n - 1), i0 = Math.min(n - 2, Math.floor(q)), f = q - i0, sf = f*f*(3 - 2*f), A = ANCH();
+  const y = k => A[k][1] < 0 ? markCY()/H : A[k][1];
+  story.on = true;
+  story.yaw = -e*Math.PI*2 + (SHAPE_YAW[i0] + (SHAPE_YAW[i0+1] - SHAPE_YAW[i0])*f)*Math.PI/180;
+  story.cx = W*(A[i0][0] + (A[i0+1][0] - A[i0][0])*sf); story.cy = H*(y(i0) + (y(i0+1) - y(i0))*sf);
+  story.z = A[i0][2] + (A[i0+1][2] - A[i0][2])*sf;
+  story.pan = .15*Math.sin(e*Math.PI*2);
+  let k = 0; for (let j = SHAPE_BP.length - 1; j >= 0; j--) if (e > SHAPE_BP[j]) { k = j + 1; break; }
+  setShape(k);
 };
 
 // ---------- main loop ----------
@@ -1343,11 +1480,12 @@ const loop = now => {
   root.style.setProperty('--mx', ptr.x+'px'); root.style.setProperty('--my', ptr.y+'px');
   $('lakeP').setAttribute('opacity', (.07*burst).toFixed(3));
   stepIntro(performance.now()); if (decRun.length) stepDecodes(performance.now());
+  storyTick(performance.now(), dt);
   if (glOK && heroOn) simAndDraw(t, dt);
   if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
 };
 addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; if(glOK){ sizeGL(); } });
-if (reduce) { if (glOK) { for (let i=0;i<240;i++) simAndDraw(1.5, 1/60); } applyCamToScene(); }
+if (reduce) { if (glOK) { for (let i=0;i<240;i++) simAndDraw(1.5, 1/60); } applyCamToScene(); addEventListener('scroll', () => storyTick(performance.now(), 0), {passive:true}); }
 else {
   requestAnimationFrame(loop);
   const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); decStart(e.target); } },
