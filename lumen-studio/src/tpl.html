@@ -725,13 +725,11 @@ const u = (p, n, ...v) => { const l = (U[n+p.__id] ??= gl.getUniformLocation(p,n
 let pid = 0; const tag = p => (p.__id = ++pid, p);
 const bindQuad = () => { gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0); };
 
-// Build the volumetric mark: a mirrored P (stem on the right, bowl opening left), puffed into 3D using a blurred
-// mask as thickness. One stroke, centred in the square.
-const buildMark = n => {
+// Volumetric shapes from a 2D mask: sample inside it and puff it into 3D, using a blurred copy of the mask as a
+// pillow-shaped thickness. depth is the half-thickness at the middle, as a fraction of the mask size.
+const maskPts = (n, draw, depth) => {
   const S=220, o=document.createElement('canvas'); o.width=o.height=S; const g=o.getContext('2d');
-  g.fillStyle=g.strokeStyle='#fff'; g.lineCap='butt'; g.lineJoin='miter'; g.lineWidth=S*.15;   // square corners, flat foot
-  g.beginPath(); g.moveTo(S*.72,S*.93); g.lineTo(S*.72,S*.11); g.lineTo(S*.5,S*.11);
-  g.arc(S*.5,S*.34,S*.23,-Math.PI/2,Math.PI/2,true); g.lineTo(S*.72,S*.57); g.stroke();
+  g.fillStyle=g.strokeStyle='#fff'; draw(g, S);
   const d=g.getImageData(0,0,S,S).data, m=new Float32Array(S*S);
   for(let i=0;i<S*S;i++) m[i]=d[i*4+3]/255;
   // separable box blur x2 ≈ gaussian, gives a 0..1 "pillow" height inside the mask
@@ -745,11 +743,28 @@ const buildMark = n => {
   for(let k=0;k<n;k++){
     const i=inside[Math.random()*inside.length|0], x=i%S+Math.random(), y=(i/S|0)+Math.random();
     const th=Math.sqrt(clamp((b[i]-.25)/.75,0,1));         // thickness profile, round like a pillow
-    const z=(Math.random()*2-1)*th*.16;
+    const z=(Math.random()*2-1)*th*depth;
     out[k*3]=x/S-.5; out[k*3+1]=y/S-.5; out[k*3+2]=z;
     tone[k]=clamp(.55*Math.random() + .45*(1-(x/S*.4 + y/S*.6)) + z*1.2, 0, 1); // lower-left deeper, upper/front lighter
   }
   return {pts:out, tone};
+};
+// The mark: a mirrored P in letter proportions. Stem on the right at full height (flat foot, square top corner), bowl
+// opening left over the top half, stroke .1 of the box, counter close to 40% of the letter's height (it has to stay open
+// once the particles' glow and drift soften every edge).
+const drawP = (g, S) => {
+  g.lineCap='butt'; g.lineJoin='miter'; g.lineWidth=S*.1;
+  g.beginPath(); g.moveTo(S*.66,S*.93); g.lineTo(S*.66,S*.12); g.lineTo(S*.46,S*.12);
+  g.arc(S*.46,S*.32,S*.2,-Math.PI/2,Math.PI/2,true); g.lineTo(S*.66,S*.52); g.stroke();
+};
+const buildMark = n => maskPts(n, drawP, .07);
+// A filled heart (the classic 16 sin^3 curve), lobes up, .9 of the box wide
+const drawHeart = (g, S) => {
+  const k = S*.9/32, cx = S*.5, cy = S*.5 - 2.5*k;   // the curve spans y -17..12: centre it
+  g.beginPath();
+  for (let i = 0; i <= 200; i++) { const t = i/200*Math.PI*2;
+    g.lineTo(cx + 16*Math.sin(t)**3*k, cy - (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t))*k); }
+  g.fill();
 };
 // Reference colour generator (their worker's colours()): 11% near-white, the rest blends of the four violets.
 const genColors = () => {
@@ -1222,17 +1237,17 @@ const rotOf = (yaw, roll) => {  // view = roll * yaw; returns column-major mat3 
 // in our model space (y down). The logo stays index 0.
 let SHP = null, shapeIdx = 0;
 const FLOW0 = {flowStrength:.0025, flowScale:.9, flowSpeed:.5};
-const FLOW = [null, null, {flowStrength:.003, flowScale:.4, flowSpeed:.6}, null, {flowStrength:.002, flowScale:.7, flowSpeed:.4}];
+// ours: the mark drifts less than their default so the P's counter stays open
+const FLOW = [{flowStrength:.0012}, null, {flowStrength:.003, flowScale:.4, flowSpeed:.6}, null, {flowStrength:.002, flowScale:.7, flowSpeed:.4}];
 const genShapes = n => {
   const R = Math.random, T = 5, mk = f => { const a = new Float32Array(n*4); for (let k = 0; k < n; k++) { f(a, k*4); a[k*4+3] = 1; } return a; };
   const cube = mk((a, i) => { const e = T*1.2, f = R()*6|0, h = (f & 1 ? -e : e)/2 + (R()-.5)*.15, u = (R()-.5)*e, v = (R()-.5)*e, ax = f >> 1;
     a[i] = ax === 0 ? h : u; a[i+1] = ax === 1 ? h : ax === 0 ? u : v; a[i+2] = ax === 2 ? h : v; });
   const ball = mk((a, i) => { const o = R()*Math.PI*2, b = Math.acos(2*R()-1), r = T*1.2*Math.cbrt(R());
     a[i] = r*Math.sin(b)*Math.cos(o); a[i+1] = r*Math.sin(b)*Math.sin(o); a[i+2] = r*Math.cos(b); });
-  const heart = mk((a, i) => { const n7 = T*.7*.07, o = R()*Math.PI*2, e = Math.cbrt(R())*.6, z = (R()-.5)*4;
-    a[i] = 16*Math.sin(o)**3*n7 + (R()-.5)*e*1.5;
-    a[i+1] = -((13*Math.cos(o) - 5*Math.cos(2*o) - 2*Math.cos(3*o) - Math.cos(4*o))*n7 + (R()-.5)*e*1.5);
-    a[i+2] = z*.35*T*.7 + (R()-.5)*e; });
+  // ours: a filled, pillowed heart (theirs is an outline ring extruded deep, which reads poorly off-axis and mid-flight)
+  const hp = maskPts(n, drawHeart, .12).pts, HS = 10;
+  const heart = mk((a, i) => { const k = i/4*3; a[i] = hp[k]*HS; a[i+1] = hp[k+1]*HS; a[i+2] = hp[k+2]*HS; });
   const torus = mk((a, i) => { const RR = T*.9, e = R()*Math.PI*2, q = R()*Math.PI*2, r = T*.3*Math.cbrt(R());
     a[i] = (RR + r*Math.cos(q))*Math.cos(e); a[i+1] = (RR + r*Math.cos(q))*Math.sin(e); a[i+2] = r*Math.sin(q); });
   return [cube, ball, heart, torus];
@@ -1259,7 +1274,7 @@ const buildParticles = () => {
       tc[k*2]=(k%SZ+.5)/SZ; tc[k*2+1]=((k/SZ|0)+.5)/SZ;
     }
     home.tgt = tgt; SHP = [tgt, ...genShapes(N)]; shapeIdx = 0;
-    Object.assign(SIMU, FLOW0);
+    Object.assign(SIMU, FLOW0, FLOW[0]);
     for (const o of [simA, simB]) if (o) { gl.deleteTexture(o.p); gl.deleteTexture(o.v); gl.deleteFramebuffer(o.f); }
     if (tgtTex) gl.deleteTexture(tgtTex);
     tgtTex = ftex(tgt); simA = simTarget(ftex(p0), ftex(v0)); simB = simTarget(ftex(p0), ftex(v0));
