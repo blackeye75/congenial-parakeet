@@ -19,7 +19,7 @@
 :root[data-pal=violet]{--bg:#120720;--bg2:#1a0b2e;--acc:#b77bff;--accink:#14061f;--sky0:#12061f;--sky1:#2a1048;--sky2:#4a2378;--h1:#2b1446;--h2:#1a0a2c;--h3:#0b0412;--lake0:#3a1c62;--lake1:#0e0618;--haze:#c9a0ff}
 :root[data-pal=lime]{--bg:#040805;--bg2:#08100a;--acc:#c6ff3d;--accink:#081004;--sky0:#020403;--sky1:#0a1a0e;--sky2:#163018;--h1:#0b170d;--h2:#060e07;--h3:#020402;--lake0:#0d2010;--lake1:#020403;--haze:#c6ff3d;--mute:#a4ad9c;--ink:#eef2e6}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px;scroll-snap-type:y proximity}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 body.locked{overflow:hidden}
 .dch{position:relative}
@@ -99,7 +99,6 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .wd .w{opacity:.28}
 .more{justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border-radius:999px;text-decoration:none;font-size:14px;color:#fff;border:1px solid #ffffff2e;background:radial-gradient(120% 140% at 20% 0%,color-mix(in srgb,var(--acc) 55%,#111),#1b1424 70%);opacity:0}
 .more:hover{background:var(--acc);color:var(--accink)}
-.snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
 .scr{position:absolute;inset:0;display:grid;padding:100px max(2vw,16px) clamp(24px,4vw,48px);visibility:hidden;pointer-events:none}
 .scr .tag{justify-self:start;margin-bottom:20px;transform-origin:left center}
 .st{font-size:clamp(48px,6.2vw,118px)}
@@ -233,7 +232,7 @@ footer a:hover{color:var(--acc)}
 <section class="scr s3" aria-label="Craft"><div><span class="tag mono">Craft</span><h2 class="st"><span class="l">Care</span><em>in</em><span class="l">every detail</span></h2><p class="sp mono">If a colour, line or pixel has no job, it goes. What stays has earned its place</p></div></section>
 <section class="scr s4" aria-label="People"><span class="tag mono">People</span><p class="sp mono">The people you meet on day one are the people who launch your product</p><h2 class="st"><em>One</em><span class="l">small team</span><span class="l">that ships</span><span class="l">what it designs</span></h2></section>
 </div>
-<i class="snap" style="top:80px"></i><i class="snap" style="top:calc(100svh + 80px)"></i><i class="snap" style="top:calc(200svh + 80px)"></i><i class="snap" style="top:calc(300svh + 80px)"></i><i class="snap" style="top:calc(400svh + 80px)"></i><i class="snap" style="top:calc(500svh + 80px)"></i>
+
 </div>
 <section id="what" aria-label="What we do">
   <span class="tag mono">What we do</span>
@@ -391,7 +390,47 @@ const decodeStep = (d, p, time) => {
     if (x.sp.style.visibility !== vis) x.sp.style.visibility = vis;
   }
 };
-const markCY = () => Math.max(110, H*.27) + glyphH*.05;
+// Their camera: fov 50, starts at (5.44,-1.7,35.66) looking at the origin; the particles sit at (0,4.5,-7).
+// Story progress e orbits it a full turn around the particles' axis, closing to .6 of the radius (.85 on <=1024px)
+// and dropping 5 units at mid-turn; the look target steps through their SCREEN_LOOKAT_OFFSETS (mobile: 5 below the
+// particles). The particles turn by their SHAPE_CONFIGS yaw. The outro pulls the camera at the particles by w*1.6 and
+// turns it to look ahead; the intro starts it pushed by (0,12,12). We solve that camera each frame and express it as
+// the mark's screen anchor, px-per-unit and rotation, which the particle shaders project with exact perspective.
+const CAM = {POS:[5.44,-1.7,35.66], P0:[0,4.5,-7], LOOK:[[0,0,0],[0,5,5],[0,0,0],[0,5,5],[0,0,0]], MOB_LOOK:[0,-5,0],
+  YAW:[0,0,0,-75,0], PUSH:12, TAN:Math.tan(25*Math.PI/180)};
+let camLast = null;
+const markCY = () => camLast ? camLast.cy : H*.4;
+const camSolve = (t) => {
+  const mob = W <= 1024, e = story.e, [px0, py0, pz0] = CAM.POS, R0 = Math.hypot(px0, pz0);
+  const s2 = Math.sin(e*Math.PI)**2, R = R0 - (R0 - R0*(mob ? .85 : .6))*s2, th = Math.atan2(px0, pz0) + e*Math.PI*2;
+  let E = e > 0 ? [R*Math.sin(th), py0 - 5*s2, R*Math.cos(th)] : [px0, py0, pz0];
+  const P0 = CAM.P0, q4 = clamp(e, 0, 1)*4, i0 = Math.min(3, Math.floor(q4)), a = q4 - i0;
+  let T = mob ? P0.map((v, k) => v + CAM.MOB_LOOK[k]) : CAM.LOOK[i0].map((v, k) => v + (CAM.LOOK[i0+1][k] - v)*a);
+  const w = story.out;
+  if (w > 0) {   // their outro: position += (target - orbit)*w*(1+.6); look lerps to a point 200 ahead (smoothstep)
+    const D = P0.map((v, k) => v - E[k]), len = Math.hypot(...D) || 1, y = Math.min(w*1.6, 1 - .5/len), m = Math.min(1, w), sm = m*m*(3 - 2*m);
+    const ahead = P0.map((v, k) => v + D[k]*200/len);
+    E = E.map((v, k) => v + D[k]*y); T = T.map((v, k) => v + (ahead[k] - v)*sm);
+  }
+  E[1] += CAM.PUSH*intro.push; E[2] += CAM.PUSH*intro.push;
+  const nrm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x/l); }, cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const f = nrm(T.map((v, k) => v - E[k])), r = nrm(cross(f, [0,1,0])), u = cross(r, f), V = [r, u, f.map(x => -x)];
+  const yawS = (CAM.YAW[i0] + (CAM.YAW[i0+1] - CAM.YAW[i0])*a)*Math.PI/180, cs = Math.cos(yawS), sn = Math.sin(yawS);
+  const S = [[cs,0,sn],[0,1,0],[-sn,0,cs]];
+  // our model/view spaces are y-down: M = F V S F, F = diag(1,-1,1); then their auto-rotate + mouse turn in view space
+  const VS = V.map(row => [0,1,2].map(j => row[0]*S[0][j] + row[1]*S[1][j] + row[2]*S[2][j]));
+  const Fd = [1,-1,1], M = VS.map((row, i) => row.map((v, j) => v*Fd[i]*Fd[j]));
+  const yaw = .8*Math.PI/180*Math.sin(t*2*Math.PI/12) + look.yaw, roll = .4*Math.PI/180*Math.sin(t*2*Math.PI/17) - look.yaw;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cr = Math.cos(roll), sr = Math.sin(roll);
+  const Pm = [[cy*cr,-sr,sy*cr],[cy*sr,cr,sy*sr],[-sy,0,cy]];
+  const Tm = Pm.map(row => [0,1,2].map(j => row[0]*M[0][j] + row[1]*M[1][j] + row[2]*M[2][j]));
+  const d = P0.map((v, k) => v - E[k]), v0 = V.map(row => row[0]*d[0] + row[1]*d[1] + row[2]*d[2]), d0 = Math.max(.05, -v0[2]);
+  const fpx = H/2/CAM.TAN, ox = fpx*v0[0]/d0, oy = -fpx*v0[1]/d0;
+  camLast = {rot:[Tm[0][0],Tm[1][0],Tm[2][0], Tm[0][1],Tm[1][1],Tm[2][1], Tm[0][2],Tm[1][2],Tm[2][2]], right:Tm[0], up:Tm[1].map(v => -v),
+    U:fpx/d0, F:fpx, ox, oy, cx:W/2 + ox, cy:H/2 + oy, d0, imp:43.5/Math.max(1, Math.hypot(...d)), yaw, roll,
+    zoom:Math.hypot(...[0,1,2].map(k => P0[k] - CAM.POS[k]))/Math.max(.05, Math.hypot(...d))};
+  return camLast;
+};
 const applyCamToScene = () => {
   const s = Math.max(W/1600, H/1000);   // px per viewBox unit under "slice"
   // pivot = the mark's centre in viewBox units (xMidYMax slice)
@@ -402,7 +441,7 @@ const applyCamToScene = () => {
   const aff = (z, dx, dy) => { const ex = dx + px*(1 - z), ey = dy + py*(1 - z);   // p' = R(z p + e - P) + P
     return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
   BG.world = aff(1, 0, 0); BG.map = [(W - 1600*s)/2, H - 1000*s, s];
-  for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + .43*intro.push*L);
+  for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + (camLast && intro.push > 0 ? 1/camLast.zoom - 1 : 0)*L);
     const dx = -F*(look.yaw + story.pan)*(1 - L) + shake.x*L, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
     BG.m[k] = aff(z, dx/s, dy/s);
     layerEls[k].setAttribute('transform', `translate(${(dx/s).toFixed(2)} ${(dy/s).toFixed(2)})` + (z < 1 ? ` translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${z.toFixed(4)}) translate(${(-px).toFixed(1)} ${(-py).toFixed(1)})` : '')); }
@@ -488,13 +527,13 @@ const initGL = () => {
   // Particle: their vertex/fragment shader, with our projection (px around the mark's centre, focal 1400px).
   progP = tag(prog(`
     attribute vec3 aPos, aCol; attribute float aGlow, aScat, aSpeed, aHash;
-    uniform vec2 uRes, uC; uniform float uDpr, uF, uSize, uU, uBurst, uCgPulse, uTime;
+    uniform vec2 uRes, uC, uOff; uniform float uDpr, uF, uSize, uU, uBurst, uCgPulse, uTime;
     uniform vec3 uGlowC, uCgC, uEnergyC, uTintC;
     varying vec3 vColor, vAdd, vBoost, vFx;
     void main(){
       if (uF - aPos.z < 60.0) { gl_Position = vec4(0., 0., -2., 1.); gl_PointSize = 0.; return; }
       float k = uF/(uF - aPos.z);
-      gl_Position = vec4((uC + aPos.xy*k)/uRes*2.0-1.0, -aPos.z/4000.0, 1.0); gl_Position.y *= -1.0;
+      gl_Position = vec4((uC + uOff*(k - 1.0) + aPos.xy*k)/uRes*2.0-1.0, -aPos.z/(uU*60.0), 1.0); gl_Position.y *= -1.0;
       float cg = 1.0 - smoothstep(0.0, 7.0*uCgPulse, length(aPos)/uU); cg *= cg;
       vColor = aCol;
       vAdd = uGlowC*aGlow*1.5 + uCgC*cg + uEnergyC*smoothstep(.05,.5,aSpeed)*.5;
@@ -528,7 +567,7 @@ const initGL = () => {
   // Spray: their energy-burst shader (additive), same projection.
   progS = tag(prog(`
     attribute vec3 aSpawn, aVel; attribute float aT0, aLife, aPhase;
-    uniform vec2 uRes, uC; uniform float uDpr, uF, uU, uTime, uSize;
+    uniform vec2 uRes, uC, uOff; uniform float uDpr, uF, uU, uTime, uSize;
     varying float vAlpha, vAge;
     void main(){
       float age = uTime - aT0, p = clamp(age/aLife, 0.0, 1.0);
@@ -545,7 +584,8 @@ const initGL = () => {
       vAlpha = smoothstep(0., .05, p)*(1.0 - smoothstep(.4, 1., p)); vAge = p;
       vec3 a = q*uU; a.y = -a.y;
       float k = uF/(uF - a.z);
-      gl_Position = vec4((uC + a.xy*k)/uRes*2.0-1.0, -a.z/4000.0, 1.0); gl_Position.y *= -1.0;
+      if (uF - a.z < 60.0) { gl_Position = vec4(0.,0.,-2.,1.); gl_PointSize = 0.; vAlpha = 0.; vAge = 0.; return; }
+      gl_Position = vec4((uC + uOff*(k - 1.0) + a.xy*k)/uRes*2.0-1.0, -a.z/(uU*60.0), 1.0); gl_Position.y *= -1.0;
       gl_PointSize = clamp(uSize*(1.0 - p*.7)*(.7 + aPhase*.6)*k*uDpr, 1.0, 60.0);
     }`,`
     precision mediump float; uniform vec3 uCol, uGlow; varying float vAlpha, vAge;
@@ -569,7 +609,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 uniform vec2 resolution; uniform float time, delta;
 uniform float springStiffness, damping, viscosity, flowStrength, flowScale, flowSpeed, returnSharpness, scatterDuration;
 uniform float pulseAmplitude, burstIntensity;
-uniform vec2 uMouse, uMouseVel, uC, uView; uniform float uAspect, uImpulseScale, uU, uF;
+uniform vec2 uMouse, uMouseVel, uC, uOff, uView; uniform float uAspect, uImpulseScale, uU, uF;
 uniform mat3 uRot; uniform vec3 uCamRight, uCamUp; uniform float uInteractForce;
 uniform float repulsionStrength, repulsionRadius;
 uniform sampler2D texturePosition, textureVelocity, textureTarget;
@@ -634,7 +674,8 @@ void main() {
   vec3 vp = uRot * pos * uU;
   float interactMask = 0.0;
   if (uF - vp.z > 0.0) {
-    vec2 sp = uC + vp.xy * (uF / (uF - vp.z));
+    float kk = uF / (uF - vp.z);
+    vec2 sp = uC + uOff * (kk - 1.0) + vp.xy * kk;
     interactMask = 1.0 - smoothstep(0.05, 0.12, length(sp - uMouse) / uView.y);
   }
   vec2 fluidVelXY = vec2(uMouseVel.x * uAspect, uMouseVel.y) * 50.0 * uImpulseScale * interactMask;
@@ -708,7 +749,7 @@ void main() {
   progG = tag(prog(`#version 300 es
     in vec2 texCoord; in vec3 color; in float aHash;
     uniform sampler2D positionTexture, velocityTexture; uniform float extrapolateTau;
-    uniform mat3 uRot; uniform vec2 uRes, uC; uniform float uDpr, uF, uSize, uU, uBurst, uCgPulse, uTime;
+    uniform mat3 uRot; uniform vec2 uRes, uC, uOff; uniform float uDpr, uF, uSize, uU, uBurst, uCgPulse, uTime;
     uniform vec3 uGlowC, uCgC, uEnergyC, uTintC;
     out vec3 vColor, vAdd, vBoost, vFx;
     void main(){
@@ -724,8 +765,8 @@ void main() {
       vec3 a = uRot*pos*uU;
       if (uF - a.z < 60.0) { gl_Position = vec4(0., 0., -2., 1.); gl_PointSize = 0.; return; }
       float k = uF/(uF - a.z);
-      gl_Position = vec4((uC + a.xy*k)/uRes*2.0-1.0, -a.z/4000.0, 1.0); gl_Position.y *= -1.0;
-      gl_PointSize = clamp(uSize*k*uDpr*(1.0 + glow*.35), 2.0, 260.0)*.84;
+      gl_Position = vec4((uC + uOff*(k - 1.0) + a.xy*k)/uRes*2.0-1.0, -a.z/(uU*60.0), 1.0); gl_Position.y *= -1.0;
+      gl_PointSize = clamp(uSize*k*uDpr*(1.0 + glow*.35), 2.0, 100.0)*.84;   // their size*350/depth, clamp 2..100, *.84
     }`, `#version 300 es
     precision mediump float;
     in vec3 vColor, vAdd, vBoost, vFx;
@@ -920,7 +961,7 @@ const gpuUniforms = o => {    // o: per-frame values; constants come from SIMU (
   for (const k in SIMU) u(progSim, k, SIMU[k]);
   u(progSim,'resolution',SZ,SZ); u(progSim,'time',o.time); u(progSim,'burstIntensity',o.burst);
   u(progSim,'uMouse',o.mx,o.my); u(progSim,'uMouseVel',o.mvx,o.mvy); u(progSim,'uC',o.cx,o.cy); u(progSim,'uView',W,H);
-  u(progSim,'uAspect',W/H); u(progSim,'uImpulseScale',IMPULSE); u(progSim,'uU',o.U); u(progSim,'uF',1400);
+  u(progSim,'uAspect',W/H); u(progSim,'uImpulseScale',o.imp ?? IMPULSE); u(progSim,'uU',o.U); u(progSim,'uF',o.F ?? 1400); u(progSim,'uOff',o.ox ?? 0,o.oy ?? 0);
   u(progSim,'uInteractForce',o.force); u(progSim,'uCamRight',o.right); u(progSim,'uCamUp',o.up);
   gl.uniformMatrix3fv(gl.getUniformLocation(progSim,'uRot'), false, o.rot);
   gl.uniform1i(gl.getUniformLocation(progSim,'texturePosition'),0); gl.uniform1i(gl.getUniformLocation(progSim,'textureVelocity'),1); gl.uniform1i(gl.getUniformLocation(progSim,'textureTarget'),2);
@@ -1221,10 +1262,11 @@ const sstep = (a, b, x) => { const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2
 const simAndDraw = (t, dt) => {
   const f = clamp(dt*60, 0, 2);
   const sc = glyphH, g = glyphH/300;
-  markU = glyphH*markExt/11/(1 + .43*intro.push)*(story.on ? story.z*story.dolly : 1);
-  const cx = (story.on ? story.cx : W/2) + shake.x, cy = (story.on ? story.cy : markCY()) + shake.y*.6;
+  const cam = camSolve(t);
+  markU = cam.U;
+  const cx = cam.cx + shake.x, cy = cam.cy + shake.y*.6;
   // their AUTO_ROTATE: yaw 0.8deg over 12s, roll 0.4deg over 17s (plus our small parallax yaw)
-  const yaw = .8*Math.PI/180*Math.sin(t*2*Math.PI/12) + look.yaw + story.yaw, roll = .4*Math.PI/180*Math.sin(t*2*Math.PI/17) - look.yaw;
+  const yaw = cam.yaw, roll = cam.roll;   // CPU fallback turns the model by these only
   const cyw=Math.cos(yaw), syw=Math.sin(yaw), cp=Math.cos(roll), sp=Math.sin(roll);
   // cursor smoothing (their particles.update)
   const mXn = ptr.x/W*2-1, mYn = -(ptr.y/H*2-1);
@@ -1236,7 +1278,7 @@ const simAndDraw = (t, dt) => {
   if (pulseBeat(t, dt, onMark || !intro.done || story.out > 0)) spawnSpray(t);
   if (gpuOK) {
     // their fixed-step loop: one step when the frame is ~1/60s, otherwise accumulate (capped at 1/30s)
-    const r = rotOf(yaw, roll);
+    const r = {rot:cam.rot, right:cam.right, up:cam.up, F:cam.F, ox:cam.ox, oy:cam.oy, imp:cam.imp};
     gpuUniforms({time:t, burst, mx:ptr.x, my:ptr.y, mvx:sm.vx, mvy:sm.vy, cx, cy, U:markU, force:lF, ...r});
     if (Math.abs(dt-1/60) < 1/60*.05) gpuStep();
     else for (simAcc += clamp(dt,0,1/30); simAcc >= 1/60; simAcc -= 1/60) gpuStep();
@@ -1313,8 +1355,8 @@ const simAndDraw = (t, dt) => {
     const pg = progG; gl.useProgram(pg);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simA.p); gl.uniform1i(gl.getUniformLocation(pg,'positionTexture'),0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, simA.v); gl.uniform1i(gl.getUniformLocation(pg,'velocityTexture'),1);
-    gl.uniformMatrix3fv(gl.getUniformLocation(pg,'uRot'), false, rotOf(yaw, roll).rot);
-    u(pg,'extrapolateTau',simAcc); u(pg,'uRes',W,H); u(pg,'uC',cx,cy); u(pg,'uDpr',dpr); u(pg,'uF',1400); u(pg,'uSize',(SZ>250 ? 4.1*g : 4.6*g)*(story.on ? Math.sqrt(story.z)*story.dolly : 1)); u(pg,'uU',markU);
+    gl.uniformMatrix3fv(gl.getUniformLocation(pg,'uRot'), false, cam.rot);
+    u(pg,'extrapolateTau',simAcc); u(pg,'uRes',W,H); u(pg,'uC',cx,cy); u(pg,'uDpr',dpr); u(pg,'uF',cam.F); u(pg,'uOff',cam.ox,cam.oy); u(pg,'uSize',.6*350/cam.d0); u(pg,'uU',markU);
     u(pg,'uBurst',burst); u(pg,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(pg,'uTime',t);
     u(pg,'uGlowC',lin(P.glow)); u(pg,'uCgC',lin(P.cg)); u(pg,'uEnergyC',lin(P.energy)); u(pg,'uTintC',lin(P.tint));
     u(pg,'uL',Ln); u(pg,'uHalf',Hn); u(pg,'uRimCool',lin(P.rimCool)); u(pg,'uRimWarm',lin(P.rimWarm)); u(pg,'uSpec',lin(P.spec));
@@ -1323,7 +1365,7 @@ const simAndDraw = (t, dt) => {
     locs.forEach(l=>gl.disableVertexAttribArray(l)); gl.activeTexture(gl.TEXTURE0);
   } else {
   gl.useProgram(progP);
-  u(progP,'uRes',W,H); u(progP,'uC',cx,cy); u(progP,'uDpr',dpr); u(progP,'uF',1400); u(progP,'uSize',7.7*g*(story.on ? Math.sqrt(story.z)*story.dolly : 1)); u(progP,'uU',markU);
+  u(progP,'uRes',W,H); u(progP,'uC',cx,cy); u(progP,'uDpr',dpr); u(progP,'uF',cam.F); u(progP,'uOff',cam.ox,cam.oy); u(progP,'uSize',.6*350/cam.d0*1.9); u(progP,'uU',markU);
   u(progP,'uBurst',burst); u(progP,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(progP,'uTime',t);
   u(progP,'uGlowC',lin(P.glow)); u(progP,'uCgC',lin(P.cg)); u(progP,'uEnergyC',lin(P.energy)); u(progP,'uTintC',lin(P.tint));
   u(progP,'uL',Ln); u(progP,'uHalf',Hn); u(progP,'uRimCool',lin(P.rimCool)); u(progP,'uRimWarm',lin(P.rimWarm)); u(progP,'uSpec',lin(P.spec));
@@ -1334,8 +1376,9 @@ const simAndDraw = (t, dt) => {
   // spray: additive, tested against the mark's depth but not writing it
   if (story.out < .02) {
   gl.useProgram(progS); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
-  u(progS,'uRes',W,H); u(progS,'uC',cx,cy); u(progS,'uDpr',dpr); u(progS,'uF',1400); u(progS,'uU',markU); u(progS,'uTime',t);
-  u(progS,'uSize',9*g*(story.on ? Math.sqrt(story.z)*story.dolly : 1)); u(progS,'uCol',lin(P.sprayCol)); u(progS,'uGlow',lin(P.sprayGlow));
+  u(progS,'uRes',W,H); u(progS,'uC',cx,cy); u(progS,'uDpr',dpr); u(progS,'uF',cam.F); u(progS,'uOff',cam.ox,cam.oy); u(progS,'uU',markU); u(progS,'uTime',t);
+  u(progS,'uSize',.7*350/cam.d0);   // their energy burst SIZE .7, 350/depth
+  u(progS,'uCol',lin(P.sprayCol)); u(progS,'uGlow',lin(P.sprayGlow));
   locs=[bind(progS,bS[0],'aSpawn',3), bind(progS,bS[1],'aVel',3), bind(progS,bS[2],'aT0',1), bind(progS,bS[3],'aLife',1), bind(progS,bS[4],'aPhase',1)];
   gl.drawArrays(gl.POINTS,0,E);
   locs.forEach(l=>gl.disableVertexAttribArray(l));
@@ -1355,6 +1398,46 @@ const simAndDraw = (t, dt) => {
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
 };
 
+// ---------- smooth scroll (their Lenis: wheel eased with lerp .08; touch, keys and the scrollbar stay native) ----------
+const SS = {on: !reduce && matchMedia('(pointer: fine)').matches, target: scrollY, anim: scrollY, vel: 0, tw: null, lock: 0, set: scrollY};
+let touching = false;
+addEventListener('touchstart', () => { touching = true; }, {passive: true});
+addEventListener('touchend', () => { touching = false; }, {passive: true});
+const maxY = () => document.documentElement.scrollHeight - innerHeight;
+// their buildEasing: a cubic that leaves at the current velocity (px/frame*60) and lands at rest
+const ssTo = (y, dur) => {
+  const to = clamp(y, 0, maxY()), dist = Math.abs(to - SS.anim);
+  const r = dist < 1 ? 1 : clamp(Math.abs(SS.vel)*60*dur/dist, 0, 3), o = 3 - 2*r, a = r - 2;
+  SS.tw = {from: SS.anim, to, t0: performance.now(), dur: dur*1000, ease: dist < 1 ? (l => l) : (l => r*l + o*l*l + a*l*l*l)};
+};
+if (SS.on) {
+  root.style.scrollBehavior = 'auto';
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || e.target.closest?.('textarea, select')) return;
+    e.preventDefault();
+    if (document.body.classList.contains('locked') || performance.now() < SS.lock) return;
+    const k = e.deltaMode === 1 ? 100/6 : e.deltaMode === 2 ? innerHeight : 1;
+    if (SS.tw) { SS.tw = null; SS.target = SS.anim; }
+    SS.target = clamp(SS.target + e.deltaY*k, 0, maxY());
+  }, {passive: false});
+  addEventListener('scroll', () => { if (Math.abs(scrollY - SS.set) > 1.5) { SS.target = SS.anim = scrollY; SS.tw = null; } }, {passive: true});
+  document.addEventListener('click', e => {   // in-page links glide instead of jumping
+    const a = e.target.closest?.('a[href^="#"]'), el = a && document.querySelector(a.getAttribute('href'));
+    if (!el) return; e.preventDefault(); SS.tw = null;
+    SS.target = clamp(el.getBoundingClientRect().top + scrollY - (a.getAttribute('href') === '#top' ? 0 : 80), 0, maxY());
+    history.replaceState(null, '', a.getAttribute('href'));
+  });
+}
+const ssStep = (now, dt) => {
+  if (!SS.on) return;
+  if (Math.abs(scrollY - SS.set) > 1.5) { SS.target = SS.anim = scrollY; SS.tw = null; SS.set = scrollY; }   // moved by something else (keys, scrollbar, a jump)
+  const prev = SS.anim;
+  if (SS.tw) { const w = SS.tw, p = clamp((now - w.t0)/w.dur, 0, 1); SS.anim = w.from + (w.to - w.from)*w.ease(p); SS.target = SS.anim; if (p >= 1) SS.tw = null; }
+  else if (SS.anim !== SS.target) { SS.anim += (SS.target - SS.anim)*(1 - Math.exp(-.08*60*dt)); if (Math.abs(SS.target - SS.anim) < .5) SS.anim = SS.target; }
+  SS.vel = SS.anim - prev;
+  if (SS.anim !== prev) { SS.set = Math.round(SS.anim); scrollTo(0, SS.anim); }
+};
+
 // ---------- scroll story (their storytelling page) ----------
 // The hero is screen 0 of a pinned stage; four more screens follow. The nearest screen to the scroll position wins and
 // swaps in with their screen timeline (1.1s): the old title noise-hides (.4), its paragraph and tag fade (.15) and it
@@ -1371,7 +1454,7 @@ const stepTweens = now => { for (let i = TW.length - 1; i >= 0; i--) { const w =
   if (q < 0) continue; w.from ??= w.o[w.k]; const p = Math.min(1, q); w.o[w.k] = w.from + (w.to - w.from)*w.ease(p); if (p >= 1) TW.splice(i, 1); } };
 const killTw = o => { for (let i = TW.length - 1; i >= 0; i--) if (TW[i].o === o) TW.splice(i, 1); };
 const E_SIN = p => Math.sin(p*Math.PI/2), E_P2 = p => 1 - (1-p)*(1-p), E_LIN = p => p, E_EXPO = p => expoScale(10, 2, p);
-const goScreen = (e, T = reduce ? 0 : 1.1) => {
+const goScreen = (e, T = reduce ? 0 : 2.5) => {   // their TRANSITION_DURATION 2.5 scales the screen timeline
   const i = scrIdx, dir = e > i ? 1 : -1, a = SCR[i], b = SCR[e];
   scrIdx = e;
   for (const s of SCR) if (s !== a && s !== b) { killTw(s); Object.assign(s, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:0, sy:0}); }
@@ -1400,10 +1483,6 @@ const applyScr = now => {
     }
   }
 };
-const ANCH = () => W < 768   // [x, y (fraction of the viewport; -1 = the hero's spot), zoom] per screen
-  ? [[.5,-1,1], [.5,.3,.85], [.5,.3,1.05], [.5,.3,.95], [.5,.3,.85]]
-  : [[.5,-1,1], [.7,.45,1.05], [.5,.33,1.35], [.3,.5,1.15], [.5,.36,1]];
-const SHAPE_YAW = [0, 0, 0, -75, 0];       // their SHAPE_CONFIGS rotation (deg), so the heart faces the camera
 const SHAPE_BP = [.2, .4, .7, .9];
 // The last 20% of the stage's scroll is their outro: screens fade (1 - p/.8), the camera flies at the mark with
 // their 1.6x overshoot (through the torus hole) while turning to look at it, and from p = .5 their ring closes over
@@ -1425,13 +1504,34 @@ const setDark = on => {
   if (on) whatT0 = performance.now();
   else { whatT0 = -1; for (const w of whatW) w.style.opacity = ''; whatB.style.opacity = ''; whatB.style.transform = ''; }
 };
+// their transitionToScreen: play the screen timeline and glide the scroll to that screen's spot over 2.5s with an
+// easing that starts at the current scroll speed; the wheel is ignored for 1s (not while touching)
+const homeSpan = () => { const el = $('home'); return [el.offsetTop, el.offsetTop + el.offsetHeight - H]; };
+const toScreen = (d, now) => {
+  goScreen(d);
+  if (!SS.on || touching) return;
+  const [a, b] = homeSpan(), y = a + d/(SCR.length - 1)*.8*(b - a);
+  SS.lock = now + 1000; ssTo(y, 2.5);
+};
+// their outro idle snap: stopped inside the ring phase -> finish it (scrolling down) or go back to its start, over 1s
+let snapDir = 1, idleAt = 0;
+const outroSnap = (i, now) => {
+  if (!SS.on || touching || story.dark) return;
+  if (Math.abs(SS.vel) >= 2) snapDir = SS.vel > 0 ? 1 : -1;
+  const A = clamp((clamp((i - .8)/.2, 0, 1) - .5)/.5, 0, 1);
+  if (A <= 0 || SS.tw) { idleAt = now; return; }
+  if (Math.abs(SS.vel) >= 1 || SS.anim !== SS.target) { idleAt = now; return; }
+  if (now - idleAt < 100) return;
+  const [a, b] = homeSpan(); ssTo(snapDir > 0 ? b : a + .8*(b - a), 1);
+};
 const storyTick = (now, dt) => {
   const r = $('home').getBoundingClientRect(), i = clamp(-r.top/Math.max(1, r.height - H), 0, 1), n = SCR.length;
   if (!intro.done) return;
   const MAIN = .8;
-  story.i += reduce ? i - story.i : (i - story.i)*(1 - Math.pow(.9, dt*60)); if (Math.abs(i - story.i) < 1e-4) story.i = i;
+  story.i = i;   // the scroll itself is smoothed (their Lenis), so progress follows it directly
   const h = Math.round(Math.min(i, MAIN)/MAIN*(n - 1));
-  if (h !== scrIdx) goScreen(Math.abs(h - scrIdx) > 1 ? h : scrIdx + Math.sign(h - scrIdx));
+  if (h !== scrIdx) toScreen(Math.abs(h - scrIdx) > 1 ? h : scrIdx + Math.sign(h - scrIdx), now);
+  outroSnap(i, now);
   stepTweens(now/1000);
   story.out = clamp((story.i - MAIN)/(1 - MAIN), 0, 1);
   story.ring = clamp((story.out - .5)/.5, 0, 1);
@@ -1444,16 +1544,8 @@ const storyTick = (now, dt) => {
   setDark(i >= .999 && story.i >= .999);
   stepWhat(now);
   if (reduce) return;
-  const e = Math.min(story.i, MAIN)/MAIN, q = e*(n - 1), i0 = Math.min(n - 2, Math.floor(q)), f = q - i0, sf = f*f*(3 - 2*f), A = ANCH();
-  const y = k => A[k][1] < 0 ? markCY()/H : A[k][1];
-  story.on = true; story.e = e;
-  story.yaw = -e*Math.PI*2 + (SHAPE_YAW[i0] + (SHAPE_YAW[i0+1] - SHAPE_YAW[i0])*f)*Math.PI/180;
-  story.cx = W*(A[i0][0] + (A[i0+1][0] - A[i0][0])*sf); story.cy = H*(y(i0) + (y(i0+1) - y(i0))*sf);
-  story.z = A[i0][2] + (A[i0+1][2] - A[i0][2])*sf;
-  // outro camera: distance shrinks by out*(1 + .6) (clamped short of the plane), look turns to the mark (smoothstep)
-  const w = story.out, lk = w*w*(3 - 2*w);
-  story.dolly = 1/Math.max(.05, 1 - w*1.6);
-  story.cx += (W/2 - story.cx)*lk; story.cy += (H/2 - story.cy)*lk;
+  const e = Math.min(story.i, MAIN)/MAIN;
+  story.e = e;
   story.pan = .15*Math.sin(e*Math.PI*2);
   let k = 0; for (let j = SHAPE_BP.length - 1; j >= 0; j--) if (e > SHAPE_BP[j]) { k = j + 1; break; }
   setShape(k);
@@ -1483,6 +1575,7 @@ const loop = now => {
   applyCamToScene();
   root.style.setProperty('--mx', ptr.x+'px'); root.style.setProperty('--my', ptr.y+'px');
   $('lakeP').setAttribute('opacity', (.07*burst).toFixed(3));
+  ssStep(performance.now(), dt);
   stepIntro(performance.now()); if (decRun.length) stepDecodes(performance.now());
   storyTick(performance.now(), dt);
   if (glOK && heroOn && !story.dark) simAndDraw(t, dt);
