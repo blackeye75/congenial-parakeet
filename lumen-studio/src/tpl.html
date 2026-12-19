@@ -33,7 +33,6 @@ h2{font-size:clamp(48px,7vw,104px)}
 h3{font-size:clamp(28px,3.2vw,44px)}
 p{margin:0}
 .mono{font:500 12px/1.5 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.02em}
-.band{position:relative;z-index:2;padding:clamp(72px,10vw,160px) max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent)}
 .wrap{max-width:1240px;margin:0 auto}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
@@ -266,35 +265,82 @@ body.entered .glitch{animation:gl .9s steps(2,end) both}
 #pal button i{width:12px;height:12px;border-radius:50%}
 #pal button[aria-pressed=true]{background:#ffffff1a;color:var(--ink)}
 
-/* lower sections (unchanged content) */
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:60svh}
+/* About, process, contact: on the dark page, in the language of their About (approach block, ruled rows) and Contact
+   (title with the arrow, a form of label/field rows with underlines and a serif option list) pages */
 .tag{display:inline-block;padding:4px 10px;border-radius:4px;background:var(--acc);color:var(--accink);margin-bottom:28px}
-.split h2 .arrow{color:var(--acc);font-style:normal;margin-right:.3em}
-.split .sub{margin-top:32px;color:var(--mute);max-width:40ch}
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(48px,8vw,96px)}
-.pillar{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:12px;align-content:start}
-.pillar .mono{color:var(--acc)}
-.pillar p,.lead p,.step p,.note{color:var(--mute)}
-.lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
-.note{font-size:13px;margin-top:28px}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:56px}
-.step{border-top:1px solid var(--acc);padding-top:20px;display:grid;gap:10px;align-content:start}
-.step .mono{color:var(--acc)}
-.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
-.contact h2{font-size:clamp(64px,10vw,150px)}
-.contact .mail{margin-top:28px;font-size:18px}
-.contact .mail a{color:var(--acc)}
-form{display:grid;gap:16px;padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--bg) 80%,transparent)}
-label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
-input,textarea,select{font:16px Inter,sans-serif;padding:13px 14px;border-radius:6px;border:1px solid #ffffff2e;background:#ffffff08;color:var(--ink);width:100%}
-select option{background:var(--bg2)}
-textarea{min-height:110px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ffffff2e;background:none;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-.send{min-height:48px;border-radius:999px;border:0;background:var(--acc);color:var(--accink);font:600 16px Inter,sans-serif;cursor:pointer}
-#sent{min-height:1.5em;color:var(--acc);font-size:14px}
+.note{font-size:13px;margin-top:28px;color:#8f8f8f}
+.dk{position:relative;z-index:2;background:#111;color:#f2f2f2;padding:76px max(2vw,16px)}
+.dk.gl{background:transparent}
+body.nxon .gl{background:#111!important}   /* the hero window pauses the dark draw */
+.dk h2{font-size:96px;line-height:.8;text-wrap:initial}
+.dk h2 em{font-style:italic;text-transform:none}
+.slt>span{display:block}.slt .t1{font-style:italic;text-transform:none}
+.slt .t2{display:flex;position:relative}.slt .t2 i{position:absolute;left:0;font-style:normal;font-size:72px;line-height:.8}
+.slt [data-sl]{display:inline-block}
+.slt .t3{display:block}
+.dtx{margin:0;max-width:19.5rem;font-size:14px;font-weight:500;line-height:1.4;color:#f2f2f2}
+.apr{display:flex;justify-content:space-between;min-height:100svh;padding-top:0;padding-bottom:0;padding-right:0}
+.apc{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:96px 0 20px;width:48.5rem;flex-shrink:1}
+.apc .slt .t2 [data-sl]{margin-left:110px;transform:translateX(-110px)}
+.apc .slt .t3{margin-left:55px;transform:translateX(-55px)}
+.apmark{position:absolute;right:0;bottom:20px;width:64px;height:64px;color:var(--acc)}
+.apa{position:relative;overflow:hidden;flex-shrink:0;width:37.5rem;height:100svh;--ps:80px}
+.apa canvas{position:absolute;left:0;right:0;top:calc(var(--ps)*-1);width:100%;height:calc(100% + var(--ps)*2);object-fit:cover;will-change:transform}
+.rules{display:flex;flex-direction:column;gap:32px}
+.rule{display:flex;flex-direction:column;gap:16px;padding-bottom:16px}
+.rule i{display:block;height:1px;background:#f2f2f2}
+.rule .g12{row-gap:16px;align-items:start}
+.rule small{grid-column:1/span 2;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;color:#8f8f8f}
+.rule h3{grid-column:4/span 3;font-size:24px;line-height:.8;text-transform:none}
+.rule p{grid-column:8/span 4;margin:0;font-size:14px;font-weight:500;line-height:1.4}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:52px}
+.step{position:relative;display:flex;flex-direction:column;gap:16px;padding-top:16px;border-top:1px solid #f2f2f2}
+.step .mono{color:#8f8f8f}
+.step h3{font-size:42px;line-height:.8}
+.step p{margin:0;max-width:22rem;font-size:14px;font-weight:500;line-height:1.4}
+.ctc{align-items:start;row-gap:52px}
+.ctl{grid-column:1/span 5;display:flex;flex-direction:column;gap:24px}
+.ctl .slt .t2 [data-sl]{margin-left:100px;transform:translateX(-100px)}
+.ctl .dtx span{display:block}
+.ctl .dtx a{color:var(--acc)}
+.ctl .note{margin:0}
+.ctf{grid-column:7/-1}
+form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
+.fld{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;transition:color .3s ease}
+.fld:has(:focus-visible),.fld:has(input:focus,textarea:focus,select:focus){color:var(--acc)}
+.fld>label,.fld>.lb{font:500 20px/1 Inter,system-ui,sans-serif;text-transform:none;padding-top:10px}
+.fld b{color:#ff3b30;font-weight:500}
+.fld .in{width:20.25rem;flex-shrink:0}
+.fld input,.fld textarea,.fld select{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 0;border-bottom:1px solid #f2f2f24d;color:#f2f2f2;font:400 16px/1.4 Inter,system-ui,sans-serif;transition:border-color .3s}
+.fld textarea{min-height:96px;white-space:pre-wrap;overflow-wrap:break-word}
+.fld select{cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f2f2f2' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right center no-repeat}
+.fld select option{background:#111;color:#f2f2f2}
+.fld input::placeholder,.fld textarea::placeholder{color:#8f8f8f}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-bottom-color:var(--acc)}
+.chips{display:flex;flex-direction:column;gap:16px;width:20.25rem;flex-shrink:0}
+.chips button{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #f2f2f24d;cursor:pointer;color:#f2f2f2;font:400 24px/.8 "Instrument Serif",Georgia,serif;transition:color .3s ease}
+.chips button::before{content:"";width:20px;height:20px;box-sizing:border-box;flex-shrink:0;border:1px solid currentColor;border-radius:50%;background:radial-gradient(circle,var(--acc) 0 6px,transparent 6.5px) center/0 0 no-repeat;transition:background-size .2s}
+.chips button[aria-pressed=true]::before{background-size:100% 100%}
+.chips button:hover{color:var(--acc)}
+.chips button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.ffoot{display:flex;align-items:center;gap:40px;padding-top:20px}
+.ffoot .more{opacity:1;transform:none;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.ffoot .mono{color:#8f8f8f;max-width:11.75rem;line-height:1.15}
+#sent{min-height:1.5em;margin:0;color:var(--acc);font-size:14px}
+@media(max-width:1024px){
+  .dk{padding:50px max(2vw,16px)}
+  .dk h2{font-size:60px}.slt .t2 i{font-size:50px}
+  .apr{flex-direction:column;gap:40px;padding-right:max(2vw,16px);padding-bottom:50px;min-height:0}
+  .apc{width:auto;padding:50px 0 0}.apc .slt .t2 [data-sl]{margin-left:66px;transform:translateX(-66px)}.apc .slt .t3{margin-left:22px;transform:translateX(-22px)}
+  .apmark{position:static;width:48px;height:48px}
+  .apa{width:100%;height:70svh}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}
+  .step h3{font-size:36px}
+  .ctl,.ctf{grid-column:1/-1}.ctl .slt .t2 [data-sl]{margin-left:66px;transform:translateX(-66px)}
+}
+@media(max-width:768px){.rule small,.rule h3,.rule p{grid-column:1/-1}.rule h3{font-size:20px}}
+@media(max-width:640px){.fld{flex-direction:column;gap:12px}.fld .in,.chips{width:100%}.fld>label,.fld>.lb{font-size:16px;padding-top:0}.ffoot{flex-direction:column;align-items:flex-start;gap:16px}.dk h2{font-size:46px}}
+@media(max-width:360px){.dk h2{font-size:42px}}
 /* Footer and next page: their AppFooter (a full-screen dark close) and NextPage band, which is revealed from under
    the footer over its own height; overscrolling at the very bottom fills the ring and opens a window into the hero */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -362,9 +408,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-off
 @media(max-width:360px){.ftt{font-size:42px}}
 #orb{position:fixed;right:max(2vw,16px);bottom:max(2vw,16px);z-index:21;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--acc) 40%,#fff) 30%,var(--acc) 62%,color-mix(in srgb,var(--acc) 40%,#000) 100%);box-shadow:0 0 30px color-mix(in srgb,var(--acc) 55%,transparent)}
 
-@media(max-width:860px){nav ul{display:none}nav{grid-template-columns:1fr auto}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){nav ul{display:none}nav{grid-template-columns:1fr auto}}
 @media(max-width:700px){
-  .split,.contact .wrap{grid-template-columns:minmax(0,1fr);min-height:0}
   .hero h1{grid-template-columns:minmax(0,1fr);font-size:clamp(44px,13vw,80px)}
   .hero h1 em,.hero h1 .l,.hero h1 .l:first-of-type{grid-column:1;grid-row:auto}
   .hero .cap{margin:0 0 20px}
@@ -373,7 +418,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-off
   .s1,.s2,.s3,.s4{align-content:end;justify-content:stretch;grid-template-columns:minmax(0,1fr);padding-top:100px}
   .s2 .sp,.s4 .sp,.s4 .st,.s4 .tag{grid-column:1;grid-row:auto;margin:20px 0 0}
   .scr .sp{padding-right:56px}
-  .pillars{grid-template-columns:minmax(0,1fr)}
   #loader .row{grid-template-columns:repeat(4,auto)}
   #loader .row .x{display:none}
   #pal{bottom:auto;top:70px}
@@ -467,7 +511,7 @@ const root = document.documentElement;
 
 // ---------- lower-section content ----------
 const steps = [['Week 1','Discover','Workshops, goals and a sharp brief everyone signs off.'],['Weeks 2–3','Design','Moodboards, key screens and motion tests you can click.'],['Weeks 4–7','Build','Production code, CMS and weekly demos on a live link.'],['Week 8','Launch','QA on real devices, handover and support after go-live.']];
-$('steps').innerHTML = steps.map(s=>`<div class="step"><span class="mono">${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
+$('steps').innerHTML = steps.map((s,i)=>`<div class="step"><span class="mono">[0${i+1}] ${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
 $('chips').innerHTML = ['Website','Brand','Product','E-commerce','Motion'].map((n,i)=>`<button type="button" id="need-${i}" aria-pressed="${i===0}">${n}</button>`).join('');
 $('chips').addEventListener('click', e=>{const b=e.target.closest('button'); if(b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true');});
 $('f').addEventListener('submit', e=>{
@@ -552,7 +596,7 @@ const DEC = {wave:14, fps:10, scrambleEnd:.5, accentEnd:.75, wordPause:.12, fade
 let heroDec = null;
 // Lower paragraphs decode once as they scroll in (their screen reveal: 1s, linear); restored to plain text after.
 const decRun = [];
-const decTargets = [...document.querySelectorAll('.band .sub, .pillar p, .lead p')];
+const decTargets = [...document.querySelectorAll('.dk .sub, .rule p, .step p')];
 const decStart = el => { const d = decodeBuild(el); decodeStep(d, 0, 0); d.t0 = performance.now(); decRun.push(d); };
 const stepDecodes = now => { for (let i = decRun.length - 1; i >= 0; i--) { const d = decRun[i], p = clamp((now - d.t0)/1000, 0, 1);
   decodeStep(d, p, now/1000); if (p >= 1) { d.el.textContent = d.text; decRun.splice(i, 1); } } };
@@ -2077,7 +2121,7 @@ const darkDraw = t => {
   }
   gl.disableVertexAttribArray(0); gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
-  const top = Math.max(0, $('what').getBoundingClientRect().top), bot = Math.min(H, $('awards').getBoundingClientRect().bottom);
+  const top = Math.max(0, $('what').getBoundingClientRect().top), bot = Math.min(H, $('contact').getBoundingClientRect().bottom);
   if (bot <= top) return;
   const k = cv.height/H;
   gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((H - bot)*k), cv.width, Math.round((bot - top)*k));
@@ -2225,6 +2269,15 @@ const awRender = now => {
 let awOK = false;
 if (pjOn()) { try { awInit(); awOK = true; $('awards').classList.add('gl'); } catch (e) { console.warn(e); } }
 
+// ---------- about art ----------
+const abArt = $('abArt'); pjArt(abArt, 'blobs', 11);
+const abStep = () => {
+  const w = abArt.parentElement.getBoundingClientRect();
+  if (w.bottom < 0 || w.top > H) return;
+  const k = clamp((H - w.top)/(H + w.height), 0, 1);
+  abArt.style.transform = `translate3d(0,${((k - .5)*2*80).toFixed(1)}px,0)`;
+};
+
 // ---------- footer + next page ----------
 // Their footer title: "or a hunch" slides right as the arrow scales in (expoScale(8,2) .7s, back.out(1.7) .7s at 20%),
 // scrubbed while the title crosses the screen. Their NextPage band: over its own height it is revealed from under the
@@ -2235,7 +2288,18 @@ if (pjOn()) { try { awInit(); awOK = true; $('awards').classList.add('gl'); } ca
 const NXS = {T: 700, T_TOUCH: 200, PREVIEW: .15, WARM: .5, OVER: -.05, HYST: .15, EXPAND: 1, DELAY: .1, LATCH: .18, DECAY: .9,
   IDLE: 90, EPS: .001, SETTLE: .5, BLEED: .004};
 const nx = {o: 0, n: 0, p: 0, latched: false, fired: false, at: false, last: 0, ty: 0, py: scrollY, on: false, tw: null, r: 0};
-const nxEl = {r: $('nxr'), p: $('nxp'), c: $('nxc'), ft: $('ft'), bar: $('nxBar'), t: $('ftT')};
+const nxEl = {r: $('nxr'), p: $('nxp'), c: $('nxc'), ft: $('ft'), bar: $('nxBar')};
+const SLT = [$('ftT'), $('abT'), $('ctT')].map(el => ({el, ic: el.querySelector('i'), sl: [...el.querySelectorAll('b, [data-sl]')]}));
+const sltStep = () => {
+  for (const o of SLT) {
+    const r = o.el.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > H + 50) continue;
+    const n = o.sl.length, D = .7 + .07*(n - 1), tot = Math.max(D, .2*D + .7), tau = clamp((H - r.top)/(H + r.height), 0, 1)*tot;
+    o.sl.forEach((b, k) => { const ml = parseFloat(getComputedStyle(b).marginLeft) || 0;
+      b.style.transform = `translateX(${(-ml*(1 - awEase(clamp((tau - .07*k)/.7, 0, 1)))).toFixed(1)}px)`; });
+    o.ic.style.transform = `scale(${Math.max(0, E_BACK(clamp((tau - .2*D)/.7, 0, 1))).toFixed(3)})`;
+  }
+};
 const NXC = 2*Math.PI*48, nxT = matchMedia('(pointer: coarse)').matches ? NXS.T_TOUCH : NXS.T, nxPortal = glOK && !reduce;
 nxEl.bar.style.strokeDasharray = NXC; nxEl.bar.style.strokeDashoffset = NXC;
 const nxMeasure = () => { nx.r = nxEl.p.offsetHeight; nxEl.r.style.setProperty('--rd', nx.r + 'px'); };
@@ -2254,7 +2318,7 @@ const nxClip = (y, e) => {
 };
 const nxPortalOn = on => {
   if (nx.on === on) return;
-  nx.on = on;
+  nx.on = on; document.body.classList.toggle('nxon', on);
   if (!on) $('gl').style.clipPath = $('scene').style.clipPath = nxEl.ft.style.clipPath = '';
   glVis();
 };
@@ -2275,14 +2339,7 @@ const nxStep = (now, dt) => {
   const g = nx.r > 0 ? clamp((y - (max - nx.r))/nx.r, 0, 1) : 1;
   nxEl.p.style.transform = `translate3d(0,${(nx.r*g).toFixed(1)}px,0)`;
   nxEl.p.style.clipPath = `inset(${(nx.r*(1 - g)).toFixed(1)}px 0px 0px 0px)`;
-  // the footer title
-  const tr = nxEl.t.getBoundingClientRect();
-  if (tr.bottom > -50 && tr.top < H + 50) {
-    const sp = clamp((H - tr.top)/(H + tr.height), 0, 1)*.84, b = nxEl.t.querySelector('b'), ic = nxEl.t.querySelector('i');
-    const ml = parseFloat(getComputedStyle(b).marginLeft) || 0;
-    b.style.transform = `translateX(${(-ml*(1 - awEase(clamp(sp/.7, 0, 1)))).toFixed(1)}px)`;
-    ic.style.transform = `scale(${Math.max(0, E_BACK(clamp((sp - .14)/.7, 0, 1))).toFixed(3)})`;
-  }
+  sltStep(); abStep();
   if (nx.tw) {   // firing: open the window, then land
     const p = clamp((now - nx.tw.t0)/(NXS.EXPAND*1000), 0, 1), e = p < .5 ? 2*p*p : 1 - 2*(1 - p)*(1 - p);
     nxClip(nx.tw.y, nx.tw.from + (1 - nx.tw.from)*e);
@@ -2308,7 +2365,7 @@ const nxStep = (now, dt) => {
   }
   if (!nx.fired && nx.n >= nxT) { nx.fired = true; nxFire(now); }
 };
-if (reduce) { nxEl.p.style.position = 'static'; nxEl.r.style.setProperty('--rd', '0px'); nxEl.t.querySelector('b').style.transform = 'none'; }
+if (reduce) { nxEl.p.style.position = 'static'; nxEl.r.style.setProperty('--rd', '0px'); for (const o of SLT) o.sl.forEach(b => { b.style.transform = 'none'; }); }
 // copy the address: "Copied" for 1.2s
 let ftCopyT = 0;
 $('ftCopy').addEventListener('click', async () => {
@@ -2327,6 +2384,7 @@ heroIO.observe($('top'));
 const darkSeen = new Set();
 const darkIO = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? darkSeen.add(e.target) : darkSeen.delete(e.target); darkOn = darkSeen.size > 0; glVis(); });
 darkIO.observe($('what')); darkIO.observe($('projects')); darkIO.observe($('awards'));
+for (const el of document.querySelectorAll('.dk')) { darkIO.observe(el); if (awOK) el.classList.add('gl'); }
 document.addEventListener('visibilitychange', ()=>{ visible=!document.hidden; last=performance.now(); });
 const loop = now => {
   requestAnimationFrame(loop);

@@ -1,44 +1,44 @@
-<section class="band" id="about" data-shape="sphere">
-  <div class="wrap">
-    <div class="split">
-      <div>
-        <span class="tag mono">Approach</span>
-        <h2><em>We design</em><span class="arrow">↳</span>the feeling first, then the pixels</h2>
-        <p class="sub">A small studio of designers and developers. The people you meet on day one are the people who ship your launch.</p>
-      </div>
-      <div class="space" aria-hidden="true"></div>
-    </div>
-    <div class="pillars">
-      <div class="pillar"><span class="mono">Craft</span><h3>One room</h3><p>Strategy, design and code sit together, so the idea survives all the way to production.</p></div>
-      <div class="pillar"><span class="mono">Motion</span><h3>Alive</h3><p>Animation explains, guides and rewards. It is part of the interface, never decoration.</p></div>
-      <div class="pillar"><span class="mono">Design</span><h3>On purpose</h3><p>Every colour, curve and pixel has a job. If it has none, it goes.</p></div>
-    </div>
+<section class="dk apr" id="about" aria-labelledby="abT">
+  <div class="apc">
+    <h2 class="slt" id="abT" aria-label="We design the feeling first, then the pixels"><span class="t1" aria-hidden="true">We design</span><span class="t2" aria-hidden="true"><i>↪</i><span data-sl>the feeling</span></span><span class="t3" data-sl aria-hidden="true">first, then the pixels</span></h2>
+    <p class="dtx sub">A small studio of designers and developers. The people you meet on day one are the people who ship your launch.</p>
+    <svg class="apmark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M32 6v52M6 32h52M13.6 13.6l36.8 36.8M50.4 13.6L13.6 50.4"/><circle cx="32" cy="32" r="9" fill="currentColor" stroke="none"/></svg>
+  </div>
+  <div class="apa" aria-hidden="true"><canvas id="abArt" width="600" height="1000"></canvas></div>
+</section>
+
+<section class="dk" id="principles" aria-labelledby="prT">
+  <h2 id="prT">What we <em>hold to</em></h2>
+  <div class="rules" style="margin-top:52px">
+    <div class="rule"><i></i><div class="g12"><small>[01] Craft</small><h3>One room</h3><p>Strategy, design and code sit together, so the idea survives all the way to production.</p></div></div>
+    <div class="rule"><i></i><div class="g12"><small>[02] Motion</small><h3>Alive</h3><p>Animation explains, guides and rewards. It is part of the interface, never decoration.</p></div></div>
+    <div class="rule"><i></i><div class="g12"><small>[03] Design</small><h3>On purpose</h3><p>Every colour, curve and pixel has a job. If it has none, it goes.</p></div></div>
   </div>
 </section>
 
-<section class="band" id="process" data-shape="dust">
-  <div class="wrap">
-    <h2><em>How</em>it runs</h2>
-    <div class="steps" id="steps"></div>
-  </div>
+<section class="dk" id="process" aria-labelledby="psT">
+  <h2 id="psT"><em>How</em> it runs</h2>
+  <div class="steps" id="steps"></div>
 </section>
 
-<section class="band contact" id="contact" data-shape="ring">
-  <div class="wrap">
-    <div>
-      <h2><em>Let’s</em>talk</h2>
-      <p class="mail">Write to <a href="mailto:hello@lumen.studio">hello@lumen.studio</a></p>
-      <p class="mono" style="color:var(--mute);margin-top:12px">Replies within two working days</p>
+<section class="dk" id="contact" aria-labelledby="ctT">
+  <div class="g12 ctc">
+    <div class="ctl">
+      <h2 class="slt" id="ctT" aria-label="Let’s talk"><span class="t1" aria-hidden="true">Let’s</span><span class="t2" aria-hidden="true"><i>↪</i><span data-sl>talk</span></span></h2>
+      <p class="dtx"><span>Write to <a href="mailto:hello@lumen.studio">hello@lumen.studio</a></span><span>or tell us about it here.</span></p>
+      <p class="note mono">Replies within two working days</p>
     </div>
-    <form id="f" novalidate>
-      <label for="nm">Your name<input id="nm" autocomplete="name" required></label>
-      <label for="em">Email<input id="em" type="email" autocomplete="email" required></label>
-      <div><label id="tl" style="margin-bottom:8px">What do you need?</label><div class="chips" id="chips" role="group" aria-labelledby="tl"></div></div>
-      <label for="bd">Budget<select id="bd"><option>Under $10k</option><option selected>$10k to $30k</option><option>$30k to $80k</option><option>$80k and up</option></select></label>
-      <label for="msg">Tell us about it<textarea id="msg"></textarea></label>
-      <button class="send" type="submit">Send brief ↳</button>
-      <p id="sent" role="status"></p>
-    </form>
+    <div class="ctf">
+      <form id="f" novalidate>
+        <div class="fld"><label for="nm">Your name <b aria-hidden="true">*</b></label><div class="in"><input id="nm" autocomplete="name" placeholder="Jane Doe" required></div></div>
+        <div class="fld"><label for="em">Email <b aria-hidden="true">*</b></label><div class="in"><input id="em" type="email" autocomplete="email" placeholder="jane@company.com" required></div></div>
+        <div class="fld"><span class="lb" id="tl">What do you need?</span><div class="chips" id="chips" role="group" aria-labelledby="tl"></div></div>
+        <div class="fld"><label for="bd">Budget</label><div class="in"><select id="bd"><option>Under $10k</option><option selected>$10k to $30k</option><option>$30k to $80k</option><option>$80k and up</option></select></div></div>
+        <div class="fld"><label for="msg">Tell us about it</label><div class="in"><textarea id="msg" placeholder="Goals, timing, links"></textarea></div></div>
+        <div class="ffoot"><button class="more send" type="submit">Send brief <span aria-hidden="true">↳</span></button><p class="mono">A demo form: nothing is sent yet</p></div>
+        <p id="sent" role="status"></p>
+      </form>
+    </div>
   </div>
 </section>
 
