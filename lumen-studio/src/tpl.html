@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lumen Studio</title>
-<meta name="claude:search" content="An immersive portfolio website for a design and development studio, set in a night landscape of hills, stars, fireflies and a still lake. A 3D logo made of twenty thousand shaded WebGL particles pulses every two seconds and stretches toward the cursor like a magnet. Headline letters turn italic with a prism colour split under the cursor, and the scene pans with mouse movement. Violet or lime palette, loading screen with sound option, like an award-winning agency site.">
+<meta name="claude:search" content="An immersive portfolio website for a design and development studio, set in a night landscape of hills, stars, fireflies and a still lake. A 3D logo made of twenty thousand shaded WebGL particles pulses every two seconds and stretches toward the cursor like a magnet. Headline letters turn italic with a prism colour split under the cursor, and the scene pans with mouse movement. Violet, lime or red palette, loading screen with sound option, like an award-winning agency site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,10 +13,12 @@
    IDEA a night landscape you walk into; the studio mark is a living swarm that breathes and reaches for you
    PICTURE WebGL swarm of ~20k shaded particles in a thick 3D mark over a parallax hill-and-lake scene
    COLOUR fixed night palettes: violet (#1b0b30 sky, #9a35ff to white swarm) or lime (#040805 sky, #2f6b0a to white swarm)
+     or red (#030101 sky, #e8262b to white swarm)
    TYPE Instrument Serif (uppercase + italic) display, JetBrains Mono captions, Inter body
    LAYOUT hero: mark top centre, caption left, headline across the bottom; phone: same, stacked tighter */
 :root{color-scheme:dark;--line:#ffffff1f;--ink:#f3eefa;--mute:#b6abc4}
 :root[data-pal=violet]{--bg:#120720;--bg2:#1a0b2e;--acc:#b77bff;--accink:#14061f;--sky0:#12061f;--sky1:#2a1048;--sky2:#4a2378;--h1:#2b1446;--h2:#1a0a2c;--h3:#0b0412;--lake0:#3a1c62;--lake1:#0e0618;--haze:#c9a0ff}
+:root[data-pal=red]{--bg:#070203;--bg2:#100506;--acc:#ff3b3b;--accink:#160304;--sky0:#030101;--sky1:#1a0607;--sky2:#330b0d;--h1:#18070a;--h2:#0e0405;--h3:#040102;--lake0:#260a0c;--lake1:#040102;--haze:#ff5a5a;--mute:#b3a4a4;--ink:#f6ecec}
 :root[data-pal=lime]{--bg:#040805;--bg2:#08100a;--acc:#c6ff3d;--accink:#081004;--sky0:#020403;--sky1:#0a1a0e;--sky2:#163018;--h1:#0b170d;--h2:#060e07;--h3:#020402;--lake0:#0d2010;--lake1:#020403;--haze:#c6ff3d;--mute:#a4ad9c;--ink:#eef2e6}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -498,7 +500,7 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
 <!--SECTIONS-->
 
 <a id="orb" href="#contact" aria-label="Start a project"></a>
-<div id="pal" role="group" aria-label="Palette"><button type="button" data-p="violet" aria-pressed="true"><i style="background:#b77bff"></i>Violet</button><button type="button" data-p="lime" aria-pressed="false"><i style="background:#c6ff3d"></i>Lime</button></div>
+<div id="pal" role="group" aria-label="Palette"><button type="button" data-p="violet" aria-pressed="true"><i style="background:#b77bff"></i>Violet</button><button type="button" data-p="lime" aria-pressed="false"><i style="background:#c6ff3d"></i>Lime</button><button type="button" data-p="red" aria-pressed="false"><i style="background:#ff3b3b"></i>Red</button></div>
 
 <script>
 {
@@ -699,13 +701,16 @@ for (const node of [...h1.children, ...document.querySelectorAll('.st > *')]) {
   for (const c of txt) { const s=document.createElement('span'); s.className='ch'; s.textContent=c; node.appendChild(s); }
   const bp=document.createElement('i'); bp.className='bp'; node.appendChild(bp);   // baseline probe
 }
-const PCOL = {   // reference palette (violet) and a matching lime set
+const PCOL = {   // reference palette (violet) and matching lime and red sets
   violet: {PRIMARY:'#9047ff', SECONDARY:'#8844ee', TERTIARY:'#cc66ff', DEEP:'#6622cc', WHITE:'#e7f5f5',
     rimCool:'#66d9ff', rimWarm:'#f280ff', spec:'#bf99ff', glow:'#a659ff', tint:'#f2d9ff', energy:'#400d59', cg:'#d5b9ff',
     sprayCol:'#a93dff', sprayGlow:'#d29dfd', dye:'#352d3d'},
   lime:   {PRIMARY:'#8fe32a', SECONDARY:'#6cc21c', TERTIARY:'#c8ff5c', DEEP:'#3f8a0c', WHITE:'#f2f7e7',
     rimCool:'#66ffd9', rimWarm:'#f2ff80', spec:'#d9ff99', glow:'#9bff59', tint:'#eeffd9', energy:'#1f400d', cg:'#e2ffb9',
     sprayCol:'#8cff3d', sprayGlow:'#c8fd9d', dye:'#323d2d'},
+  red:    {PRIMARY:'#e8262b', SECONDARY:'#c41a22', TERTIARY:'#ff5a4d', DEEP:'#8a0c12', WHITE:'#f7eaea',
+    rimCool:'#ff9a6b', rimWarm:'#ff4d7a', spec:'#ff9e99', glow:'#ff4d4d', tint:'#ffdcd9', energy:'#4a0a0d', cg:'#ffbcb9',
+    sprayCol:'#ff3d3d', sprayGlow:'#fd9f9d', dye:'#3d2d2e'},
 };
 let pal = 'violet';
 const lin = hex => { const n=parseInt(hex.slice(1),16); return [n>>16&255,n>>8&255,n&255].map(c=>{ c/=255; return c<.04045 ? c/12.92 : Math.pow((c+.055)/1.055,2.4); }); };
@@ -2108,7 +2113,7 @@ const pjOn = () => !!progPJ;
 // their effect is built with blend and intensity x TINT .5 (Ar.TINT), so the trail stays a low, soft glow
 // DYE (ours) keeps the colour low: their dye is colour x the raw wake (up to ~150 for a fast stroke), which burns a
 // bright palette colour to a flat solid band; the warp, RGB split and ASCII still follow the full wake, as theirs
-const SMOKE = {violet: '#9047ff', lime: '#9be22e', TINT: .5, DYE: .08};
+const SMOKE = {violet: '#9047ff', lime: '#9be22e', red: '#e8262b', TINT: .5, DYE: .08};
 // the footer while the next-page window is open: the hero owns the canvas then, so paint the footer's slice on top of it
 const ftSmoke = () => {
   const f = $('ft').getBoundingClientRect(), top = Math.max(0, f.top), bot = Math.min(H, f.bottom, nx.top ?? H);
