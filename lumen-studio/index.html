@@ -77,9 +77,10 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .talk:hover{background:var(--acc);color:var(--accink)}
 
 /* hero */
-.hero{position:relative;z-index:2;min-height:100svh;display:grid;align-content:end;padding:100px max(2vw,16px) clamp(24px,4vw,48px)}
-.hero .cap{position:absolute;left:max(2vw,16px);top:40%;max-width:26ch}
-.hero h1{font-size:clamp(56px,7.4vw,140px);display:grid;grid-template-columns:auto 1fr;column-gap:clamp(24px,6vw,110px);align-items:end;cursor:default}
+.hero{position:relative;z-index:2;min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;padding:100px max(2vw,16px) clamp(24px,4vw,48px)}
+/* the intro line sits near 40% of the height, but always keeps a clear gap above the headline */
+.hero .cap{margin:max(0px,calc(38svh - 100px)) 0 clamp(44px,9svh,96px);max-width:26ch}
+.hero h1{margin-top:auto;font-size:clamp(44px,min(7.4vw,12svh),140px);display:grid;grid-template-columns:auto 1fr;column-gap:clamp(24px,6vw,110px);align-items:end;cursor:default}
 .hero h1 em{grid-column:1;grid-row:1;font-size:.62em;align-self:start;margin-top:-.4em}
 .hero h1 .l{grid-column:2;display:block}
 .hero h1 .l:first-of-type{grid-row:1;align-self:end}
@@ -126,10 +127,88 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 #what.static .tag,#what.static .wd,#what.static .more,#what.static .wlw,#what.static .wl li{opacity:1;transform:none}
 #what.static .wl{position:static}
 #what.static .wlw{height:auto}
+/* Projects: their staggered 12-column grid. The images are drawn in WebGL (class gl) so they can glitch at the
+   screen edges and ripple on hover; without WebGL the same canvases show as plain images */
+#what.gl,#projects.gl{background:transparent}
+#projects{position:relative;z-index:3;background:#111;color:#f2f2f2;padding:100px max(2vw,16px) 120px;--pg:16px}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--pg)}
+.pt{font-size:clamp(42px,6.67vw,96px);line-height:.8;align-items:end}
+.pt>*{display:block}
+.pt .p1{grid-column:1/span 3}
+.pt .p2{grid-column:4/span 4;font-style:italic;text-transform:none}
+.pt .p3{grid-column:8/span 1;overflow:clip;width:fit-content;align-self:center}
+.pt .p4{grid-column:span 3/-1}
+.aw{display:inline-block;position:relative}
+.aw i{display:block;animation:arw 2s cubic-bezier(.65,0,.35,1) infinite}
+.aw svg{display:block;width:.62em;height:.24em}
+.aw i+i{position:absolute;left:0;top:0;animation-delay:-1s}
+@keyframes arw{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.ptx{margin-top:32px}
+.ptx p{grid-column:4/span 4;max-width:21.4rem;margin:0;font-size:12px;line-height:1.15;text-align:justify;color:#f2f2f2}
+.plist{list-style:none;margin:52px 0 0;padding:0;row-gap:52px;align-items:start}
+.pj:nth-child(8n+1){grid-column:1/span 3}
+.pj:nth-child(8n+2){grid-column:7/span 2;margin-top:215px}
+.pj:nth-child(8n+3){grid-column:10/-1}
+.pj:nth-child(8n+4){grid-column:4/span 2}
+.pj:nth-child(8n+5){grid-column:8/span 3}
+.pj:nth-child(8n+6){grid-column:1/span 3}
+.pj:nth-child(8n+7){grid-column:6/span 2}
+.pj:nth-child(8n+8){grid-column:span 3/-1;margin-top:140px}
+.pj a{display:flex;flex-direction:column;gap:16px;color:inherit;text-decoration:none}
+.pa{position:relative;aspect-ratio:16/20;border-radius:24px;overflow:hidden;background:#1b1b1b}
+.pa.sm{aspect-ratio:16/18}
+.pa canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .3s}
+#projects.gl .pa{background:transparent}
+#projects.gl .pa canvas{opacity:0}
+.po{position:absolute;inset:0;padding:0 8px;display:flex;flex-direction:column;justify-content:center;gap:4px;opacity:0;transition:opacity .3s cubic-bezier(.65,0,.35,1);font-size:10px;line-height:1.2;color:#fff;pointer-events:none}
+.po .r{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.po .r:nth-child(1)>:first-child{grid-column:1/span 2}.po .r:nth-child(1)>:last-child{grid-column:span 2/-1;justify-self:end}
+.po .r:nth-child(2)>:first-child{grid-column:2/span 5}.po .r:nth-child(2)>:last-child{grid-column:8/span 4}
+.po .r:nth-child(3)>:first-child{grid-column:3/span 3}.po .r:nth-child(3)>:last-child{grid-column:6/span 6}
+.po .r:nth-child(4)>:first-child{grid-column:5/span 2}.po .r:nth-child(4)>:last-child{grid-column:span 4/-1;justify-self:end}
+.po .r:nth-child(5)>:first-child{grid-column:4/span 3}.po .r:nth-child(5)>:last-child{grid-column:7/span 4;justify-self:end}
+.po .r:nth-child(6)>:first-child{grid-column:1/span 3}.po .r:nth-child(6)>:last-child{grid-column:span 4/-1;justify-self:end;text-align:right}
+.po .r>:last-child{white-space:nowrap}
+.po b{display:block;font-weight:inherit}
+.pi{display:flex;flex-direction:column;gap:16px}
+.psc{margin:0;padding:0;list-style:none;font-size:10px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2f2f2}
+.psc li{display:inline}
+.psc li+li::before{content:"/";margin:0 1ch}
+.ptw{position:relative;overflow:hidden}
+.pic{position:absolute;left:0;top:50%;font-size:20px;line-height:1;color:var(--acc);transform:scale(.8) translate(-100%,-50%);transition:transform .3s cubic-bezier(.65,0,.35,1)}
+.ptl{margin:0;padding-bottom:4px;font-size:32px;line-height:.9;text-transform:none;transition:transform .3s cubic-bezier(.65,0,.35,1)}
+@media (hover:hover) and (min-width:1025px){
+  .pj a:hover .po{opacity:1}
+  .pj a:hover .pic{transform:scale(1) translateY(-50%)}
+  .pj a:hover .ptl{transform:translateX(34px)}
+  #projects:not(.gl) .pj a:hover canvas{filter:brightness(.8)}
+}
+.pfoot{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:72px}
+.pfoot .more{opacity:1;transform:none}
+.pfoot .note{margin:0;color:#8f8f8f}
+@media(max-width:1024px){
+  #projects{padding-top:72px;padding-bottom:88px}
+  .g12{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pt{font-size:60px}
+  .pt .p1{grid-column:1/span 2}.pt .p2{grid-column:span 2/-1}.pt .p3{display:none}.pt .p4{grid-column:span 3/-1;margin-top:8px}
+  .ptx{margin-top:28px}.ptx p{grid-column:1/-1}
+  .plist{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px;row-gap:32px}
+  .plist .pj:nth-child(n){grid-column:span 1;margin-top:0}
+  .po{display:none}
+  .ptl{font-size:28px}
+  .pfoot{margin-top:48px}
+}
+@media(max-width:640px){
+  .pt{font-size:46px}
+  .plist{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:28px}
+  .plist .pj:nth-child(n){grid-column:span 2}
+  .ptl{font-size:24px}
+}
+@media(max-width:360px){.pt{font-size:42px}.plist{grid-template-columns:minmax(0,1fr)}.plist .pj:nth-child(n){grid-column:1}}
 .more:hover{background:var(--acc);color:var(--accink)}
 .scr{position:absolute;inset:0;display:grid;padding:100px max(2vw,16px) clamp(24px,4vw,48px);visibility:hidden;pointer-events:none}
 .scr .tag{justify-self:start;margin-bottom:20px;transform-origin:left center}
-.st{font-size:clamp(48px,6.2vw,118px)}
+.st{font-size:clamp(40px,min(6.2vw,12svh),118px)}
 .st>*{display:block}
 .st>em{display:inline-block;margin-right:.22em}
 .st>em+.l{display:inline-block}
@@ -160,14 +239,6 @@ body.entered .glitch{animation:gl .9s steps(2,end) both}
 .pillar .mono{color:var(--acc)}
 .pillar p,.lead p,.step p,.note{color:var(--mute)}
 .lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
-.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:56px}
-.card{display:grid;gap:14px;text-decoration:none;align-content:start}
-.card .art{aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);position:relative}
-.card .art svg{position:absolute;inset:-6%;width:112%;height:112%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.card:hover .art svg{transform:scale(1.06)}
-.card .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-.card .meta .mono{color:var(--mute)}
-.card:nth-child(even){margin-top:clamp(0px,8vw,120px)}
 .note{font-size:13px;margin-top:28px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:56px}
 .step{border-top:1px solid var(--acc);padding-top:20px;display:grid;gap:10px;align-content:start}
@@ -199,13 +270,13 @@ footer a:hover{color:var(--acc)}
   .split,.contact .wrap{grid-template-columns:minmax(0,1fr);min-height:0}
   .hero h1{grid-template-columns:minmax(0,1fr);font-size:clamp(44px,13vw,80px)}
   .hero h1 em,.hero h1 .l,.hero h1 .l:first-of-type{grid-column:1;grid-row:auto}
-  .hero .cap{position:static;margin-bottom:20px}
+  .hero .cap{margin:0 0 20px}
+  .hero h1{margin-top:0}
   .st{font-size:clamp(40px,11vw,72px)}
   .s1,.s2,.s3,.s4{align-content:end;justify-content:stretch;grid-template-columns:minmax(0,1fr);padding-top:100px}
   .s2 .sp,.s4 .sp,.s4 .st,.s4 .tag{grid-column:1;grid-row:auto;margin:20px 0 0}
   .scr .sp{padding-right:56px}
-  .pillars,.work{grid-template-columns:minmax(0,1fr)}
-  .card:nth-child(even){margin-top:0}
+  .pillars{grid-template-columns:minmax(0,1fr)}
   #loader .row{grid-template-columns:repeat(4,auto)}
   #loader .row .x{display:none}
   #pal{bottom:auto;top:70px}
@@ -233,7 +304,7 @@ footer a:hover{color:var(--acc)}
 
 <nav aria-label="Main">
   <a class="logo" href="#top">lum<span>en</span></a>
-  <ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul><li><a href="#about">About</a></li><li><a href="#projects">Work</a></li><li><a href="#contact">Contact</a></li></ul>
   <div class="right">
     <button class="ico" id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M17 8a5 5 0 0 1 0 8"/></svg></button>
     <a class="talk" href="#contact">Let’s talk <span aria-hidden="true">↳</span></a>
@@ -269,6 +340,13 @@ footer a:hover{color:var(--acc)}
   </div>
 </div></section>
 
+<section id="projects" aria-labelledby="pjT">
+  <h2 class="pt g12" id="pjT" aria-label="Recent work we love"><span class="p1" aria-hidden="true">Recent</span><em class="p2" aria-hidden="true">work we</em><span class="p3" aria-hidden="true"><span class="aw"><i><svg viewBox="0 0 64 24" aria-hidden="true"><path d="M0 12h60M50 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></i><i><svg viewBox="0 0 64 24" aria-hidden="true"><path d="M0 12h60M50 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></i></span></span><span class="p4" aria-hidden="true">love</span></h2>
+  <div class="ptx g12"><p class="mono">Launches across brand, product and commerce, where the feeling came first and the numbers followed</p></div>
+  <ul class="plist g12" id="plist"></ul>
+  <div class="pfoot"><a class="more" href="#contact">Start a project <span aria-hidden="true">↳</span></a><p class="note mono">Sample projects and artwork</p></div>
+</section>
+
 <section class="band" id="about" data-shape="sphere">
   <div class="wrap">
     <div class="split">
@@ -284,14 +362,6 @@ footer a:hover{color:var(--acc)}
       <div class="pillar"><span class="mono">Motion</span><h3>Alive</h3><p>Animation explains, guides and rewards. It is part of the interface, never decoration.</p></div>
       <div class="pillar"><span class="mono">Design</span><h3>On purpose</h3><p>Every colour, curve and pixel has a job. If it has none, it goes.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="band" id="work" data-shape="dust">
-  <div class="wrap">
-    <div class="lead"><h2><em>Selected</em>work</h2><p>A few recent launches across brand, product and commerce.</p></div>
-    <div class="work" id="cards"></div>
-    <p class="note">Sample projects and artwork. Swap in your own case studies.</p>
   </div>
 </section>
 
@@ -342,16 +412,6 @@ const clamp = (v,a,b) => v<a?a:v>b?b:v;
 const root = document.documentElement;
 
 // ---------- lower-section content ----------
-const projects = [['Halcyon','Brand · Website · 2026','rings'],['Northwind Labs','Product · SaaS · 2025','bars'],['Atelier Noor','E-commerce · 2025','waves'],['Pulse Health','Mobile app · 2024','dots']];
-const art = kind => {
-  let g = '';
-  if (kind==='rings') for (let i=0;i<14;i++) g += `<circle cx="${280+rnd()*40}" cy="${210+rnd()*30}" r="${20+i*20}" fill="none" style="stroke:var(--acc)" stroke-opacity="${1-i/15}" stroke-width="${i%3?1:3}"/>`;
-  if (kind==='bars') for (let i=0;i<22;i++){const h=40+rnd()*300;g += `<rect x="${20+i*26}" y="${400-h}" width="16" height="${h}" rx="8" style="fill:${i===15?'var(--acc)':'#ffffff14'}"/>`;}
-  if (kind==='waves') for (let i=0;i<18;i++){const y=60+i*20;g += `<path d="M0 ${y} C150 ${y-60+rnd()*40} 400 ${y+60} 600 ${y-20}" fill="none" style="stroke:${i%4?'#ffffff1c':'var(--acc)'}" stroke-width="2"/>`;}
-  if (kind==='dots') for (let x=0;x<20;x++) for (let y=0;y<14;y++){const d=Math.hypot(x-13,y-6);g += `<circle cx="${20+x*30}" cy="${20+y*30}" r="${Math.max(1.5,10-d*.9)}" style="fill:${d<4?'var(--acc)':'#ffffff1c'}"/>`;}
-  return `<svg viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
-};
-$('cards').innerHTML = projects.map(p=>`<a class="card" href="#contact"><div class="art">${art(p[2])}</div><div class="meta"><h3>${p[0]}</h3><span class="mono">${p[1]}</span></div></a>`).join('');
 const steps = [['Week 1','Discover','Workshops, goals and a sharp brief everyone signs off.'],['Weeks 2–3','Design','Moodboards, key screens and motion tests you can click.'],['Weeks 4–7','Build','Production code, CMS and weekly demos on a live link.'],['Week 8','Launch','QA on real devices, handover and support after go-live.']];
 $('steps').innerHTML = steps.map(s=>`<div class="step"><span class="mono">${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
 $('chips').innerHTML = ['Website','Brand','Product','E-commerce','Motion'].map((n,i)=>`<button type="button" id="need-${i}" aria-pressed="${i===0}">${n}</button>`).join('');
@@ -938,7 +998,7 @@ void main() {
   // Composite: their FluidEffect (distortion, velocity-driven chromatic aberration, dye, ASCII), in linear light.
   progC = tag(prog(VQ, `precision highp float;
     uniform sampler2D tFluid, tScene; uniform vec3 uColor; uniform vec2 uResolution;
-    uniform float uDistort, uIntensity, uBlend, uCA, uAscii, uRingT, uOut; uniform vec3 uBg, uDark;
+    uniform float uDistort, uIntensity, uBlend, uCA, uAscii, uRingT, uOut, uFill; uniform vec3 uBg, uDark;
     varying vec2 vUv;
     float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
@@ -1020,6 +1080,7 @@ void main() {
         float gl = clamp(rf*1.8*.5*ef, 0., 1.); o = mix(o, vec3(1.), gl); oa = mix(oa, 1., gl);
         if (uOut >= .999) { o = uDark; oa = 1.; }
       }
+      if (uFill > .5) { o += uDark*(1. - oa); oa = 1.; }   // the dark page under the cards and the smoke
       gl_FragColor = vec4(o, oa);
     }`));
 };
@@ -1479,7 +1540,7 @@ const simAndDraw = (t, dt) => {
   u(progC,'uBgOn', bgOn ? 1 : 0); u(progC,'uBgK', BEND.K); u(progC,'uBgCA', BEND.CA);
   u(progC,'uColor',lin(P.dye)); u(progC,'uResolution',cv.width,cv.height);
   u(progC,'uDistort',.2); u(progC,'uIntensity',1); u(progC,'uBlend',.75); u(progC,'uCA',.04); u(progC,'uAscii',.1);
-  u(progC,'uRingT',intro.ring); u(progC,'uOut',story.ring); u(progC,'uDark',17/255,17/255,17/255); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
+  u(progC,'uRingT',intro.ring); u(progC,'uOut',story.ring); u(progC,'uFill',0); u(progC,'uDark',17/255,17/255,17/255); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
 };
 
@@ -1580,10 +1641,10 @@ const whatC = [...whatP.querySelectorAll('.c')];
 const PW1 = p => 1 - (1 - p)**2, PW2 = p => 1 - (1 - p)**3, PW3 = p => 1 - (1 - p)**4, E_BACK = p => { const c = 1.7, q = p - 1; return 1 + (c + 1)*q*q*q + c*q*q; };
 const seg = (x, a, d, ease) => ease(clamp((x - a)/d, 0, 1));
 // their "dial" sound for each new active service, generated here: a short soft click through the sound toggle
-const dial = () => {
+const dial = (f0 = 1900) => {
   if (!ac || $('snd').getAttribute('aria-pressed') !== 'true') return;
   const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-  o.type = 'triangle'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + .05);
+  o.type = 'triangle'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0*.37, t + .05);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.6, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + .08);
 };
@@ -1752,12 +1813,231 @@ const storyTick = (now, dt) => {
   setShape(k);
 };
 
+// ---------- projects ----------
+// Sample projects (ours) with procedural cover art drawn once into canvases. With WebGL the canvases become textures
+// on their card shader; without it they show as they are.
+const PJ = [
+  {name:'Halcyon', date:'14.02.2026', type:'Website', scope:['Brand','UI/UX','WebGL'], stack:['Nuxt','GSAP','Three.js'], art:'orb'},
+  {name:'Northwind Labs', date:'02.11.2025', type:'SaaS', scope:['Product','UI/UX','Frontend'], stack:['React','D3','Node'], art:'grid'},
+  {name:'Atelier Noor', date:'21.09.2025', type:'E-commerce', scope:['Brand','Frontend','Shop'], stack:['Shopify','Vue','GSAP'], art:'type'},
+  {name:'Pulse Health', date:'08.06.2025', type:'Mobile app', scope:['Product','iOS','Android'], stack:['Swift','Kotlin','Figma'], art:'device'},
+  {name:'Orbit Coffee', date:'30.03.2025', type:'Brand site', scope:['Identity','Website','Motion'], stack:['Astro','GSAP','Lottie'], art:'rings'},
+  {name:'Kite Mobility', date:'17.01.2025', type:'Web app', scope:['UX','Frontend','Maps'], stack:['Svelte','Mapbox','Go'], art:'waves'},
+  {name:'Vela Studio', date:'05.10.2024', type:'Portfolio', scope:['Motion','WebGL'], stack:['Three.js','GLSL'], art:'blobs'},
+  {name:'Fern & Field', date:'12.07.2024', type:'E-commerce', scope:['Brand','Shop','Content'], stack:['Next','Sanity','Stripe'], art:'bars'},
+];
+const pjSize = i => [2, 4, 7].includes(i % 8 + 1) ? 'sm' : '';   // their pattern: items 2, 4 and 7 of every 8 are shorter
+const pjArt = (cv, kind, k) => {
+  const g = cv.getContext('2d', {willReadFrequently: true}), w = cv.width, h = cv.height;
+  let sd = 1013 + k*7919; const R = () => (sd = sd*16807 % 2147483647)/2147483647;
+  const lg = (x0, y0, x1, y1, ...st) => { const q = g.createLinearGradient(x0, y0, x1, y1); st.forEach((c, i) => q.addColorStop(i/(st.length - 1), c)); return q; };
+  const rg = (x, y, r, ...st) => { const q = g.createRadialGradient(x, y, 0, x, y, r); st.forEach((c, i) => q.addColorStop(i/(st.length - 1), c)); return q; };
+  g.fillStyle = '#0d0d10'; g.fillRect(0, 0, w, h);
+  if (kind === 'orb') {
+    g.fillStyle = lg(0, 0, 0, h, '#05060c', '#141032'); g.fillRect(0, 0, w, h);
+    g.fillStyle = rg(w*.5, h*.52, w*.62, '#6d4bff66', '#00000000'); g.fillRect(0, 0, w, h);
+    g.fillStyle = rg(w*.42, h*.42, w*.42, '#fff6c8', '#ffb35c', '#ff4f9a', '#3a1a7a', '#120a2a'); g.beginPath(); g.arc(w*.5, h*.52, w*.36, 0, 7); g.fill();
+    g.strokeStyle = '#ffffff22'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(w*.5, h*.52, w*(.44 + i*.06), w*(.1 + i*.03), -.3, 0, 7); g.stroke(); }
+  } else if (kind === 'grid') {
+    g.fillStyle = lg(0, 0, 0, h, '#090b1f', '#2a0f4a', '#ff5ca8'); g.fillRect(0, 0, w, h);
+    g.fillStyle = lg(0, h*.18, 0, h*.5, '#ffe36b', '#ff4f7a'); g.beginPath(); g.arc(w*.5, h*.5, w*.28, Math.PI, 0); g.fill();
+    g.fillStyle = '#0b0618'; g.fillRect(0, h*.5, w, h*.5);
+    g.strokeStyle = '#ff5ce6'; g.lineWidth = 2;
+    for (let i = 0; i < 14; i++) { const y = h*.5 + (h*.5)*Math.pow(i/13, 2); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let i = -10; i <= 10; i++) { g.beginPath(); g.moveTo(w*.5 + i*w*.02, h*.5); g.lineTo(w*.5 + i*w*.16, h); g.stroke(); }
+  } else if (kind === 'type') {
+    g.fillStyle = lg(0, 0, w, h, '#efe6d8', '#d8c6ad'); g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1d1a17'; g.font = `italic ${h*.78|0}px "Instrument Serif", Georgia, serif`; g.textBaseline = 'alphabetic'; g.fillText('N', w*.1, h*.86);
+    g.fillStyle = '#b5482e'; g.beginPath(); g.arc(w*.74, h*.26, w*.12, 0, 7); g.fill();
+    g.fillStyle = '#1d1a17'; g.font = `500 ${w*.035|0}px "JetBrains Mono", monospace`; g.fillText('ATELIER NOOR — SS25', w*.1, h*.95);
+  } else if (kind === 'device') {
+    g.fillStyle = lg(0, 0, 0, h, '#c9d3dc', '#8c99a6'); g.fillRect(0, 0, w, h);
+    g.fillStyle = '#00000033'; g.beginPath(); g.ellipse(w*.5, h*.88, w*.3, h*.03, 0, 0, 7); g.fill();
+    const x = w*.28, y = h*.14, pw = w*.44, ph = h*.72;
+    g.fillStyle = '#111'; g.beginPath(); g.roundRect(x, y, pw, ph, w*.06); g.fill();
+    g.fillStyle = lg(0, y, 0, y + ph, '#ff6b6b', '#ffb36b'); g.beginPath(); g.roundRect(x + 10, y + 10, pw - 20, ph - 20, w*.05); g.fill();
+    g.fillStyle = '#ffffffd0'; for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(x + 26, y + ph*.42 + i*ph*.13, pw - 52, ph*.09, 12); g.fill(); }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x + pw*.5, y + ph*.24, pw*.14, 0, 7); g.fill();
+  } else if (kind === 'rings') {
+    g.fillStyle = lg(0, 0, 0, h, '#2b130a', '#0e0705'); g.fillRect(0, 0, w, h);
+    for (let i = 18; i > 0; i--) { g.strokeStyle = `hsla(${20 + i*3},90%,${40 + i*2}%,${.9 - i*.03})`; g.lineWidth = i % 3 ? 3 : 9; g.beginPath(); g.arc(w*.5, h*.55, i*w*.026, 0, 7); g.stroke(); }
+    g.fillStyle = '#f6e2c4'; g.font = `400 ${w*.12|0}px "Instrument Serif", Georgia, serif`; g.textAlign = 'center'; g.fillText('ORBIT', w*.5, h*.2);
+  } else if (kind === 'waves') {
+    g.fillStyle = lg(0, 0, w, h, '#03251f', '#0a4a5c'); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 22; i++) { g.strokeStyle = `hsla(${160 + i*4},85%,${45 + i*1.5}%,.85)`; g.lineWidth = 3; g.beginPath();
+      for (let x = 0; x <= w; x += 8) { const y = h*.15 + i*h*.035 + Math.sin(x/w*6 + i*.45)*h*.05; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  } else if (kind === 'blobs') {
+    g.fillStyle = '#120a1f'; g.fillRect(0, 0, w, h); g.filter = 'blur(40px)';
+    for (const [c, x, y, r] of [['#9047ff', .3, .3, .35], ['#ff4fd8', .7, .45, .3], ['#3dd6ff', .4, .75, .32], ['#c6ff3d', .75, .8, .18]]) { g.fillStyle = c; g.beginPath(); g.arc(w*x, h*y, w*r, 0, 7); g.fill(); }
+    g.filter = 'none';
+  } else if (kind === 'bars') {
+    g.fillStyle = lg(0, 0, 0, h, '#e9f1e2', '#c9dcc0'); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9; i++) { const bh = h*(.2 + R()*.55); g.fillStyle = ['#2f5d3a', '#78a35a', '#e0b13c', '#d9673b'][i % 4]; g.beginPath(); g.roundRect(w*.08 + i*w*.095, h*.9 - bh, w*.07, bh, w*.035); g.fill(); }
+  }
+  // fine grain so the flat areas still read as images
+  const im = g.getImageData(0, 0, w, h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (R() - .5)*14; d[i] += n; d[i+1] += n; d[i+2] += n; }
+  g.putImageData(im, 0, 0);
+};
+const plist = $('plist');
+plist.innerHTML = PJ.map((p, i) => `<li class="pj"><a href="#contact" aria-label="${p.name}, ${p.type}">
+  <div class="pa ${pjSize(i)}"><canvas width="640" height="${pjSize(i) ? 720 : 800}" aria-hidden="true"></canvas>
+    <div class="po mono" aria-hidden="true">
+      <div class="r"><span>Case</span><span><b>/${String(i + 1).padStart(2, '0')}</b></span></div>
+      <div class="r"><span>Launched:</span><span><b>${p.date}</b></span></div>
+      <div class="r"><span>Client:</span><span><b>${p.name}</b></span></div>
+      <div class="r"><span>Type:</span><span><b>${p.type}</b></span></div>
+      <div class="r"><span>Scope:</span><span>${p.scope.map(x => `<b>${x}</b>`).join('')}</span></div>
+      <div class="r"><span>Stack:</span><span>${p.stack.map(x => `<b>${x}</b>`).join('')}</span></div>
+    </div></div>
+  <div class="pi"><ul class="psc mono" aria-hidden="true">${p.scope.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="ptw"><span class="pic" aria-hidden="true">↳</span><h3 class="ptl">${p.name}</h3></div></div></a></li>`).join('');
+const PJC = [...plist.querySelectorAll('.pj')].map((li, i) => ({li, a: li.querySelector('a'), wrap: li.querySelector('.pa'), cv: li.querySelector('canvas'),
+  po: li.querySelector('.po'), tex: null, hover: 0, hv: null, dark: 0, dk: null, dec: null, dp: 0, dt: null}));
+const pjDraw = () => PJC.forEach((c, i) => pjArt(c.cv, PJ[i].art, i));
+pjDraw(); document.fonts.ready.then(() => { pjDraw(); for (const c of PJC) if (c.tex) pjUpload(c); });
+// their hover: ripple 0->1 linear .9s (out .6s from where it is), darken .2 over .3s, and the data sheet decodes in
+// over .7s (out .35s); a click sound with sound on
+const pjHoverOK = matchMedia('(hover: hover) and (min-width: 1025px)');
+for (const c of PJC) {
+  c.a.addEventListener('pointerenter', () => {
+    if (!pjHoverOK.matches) return;
+    const now = performance.now()/1000;
+    c.hover = 0; c.hv = {from: 0, to: 1, t0: now, dur: .9}; c.dk = {from: c.dark, to: .2, t0: now, dur: .3};
+    if (!c.dec) c.dec = [...c.po.querySelectorAll('.r > span:first-child, .po b')].map(decodeBuild);
+    c.dt = {from: 0, to: 1, t0: now, dur: .7}; dial(1300);
+  });
+  c.a.addEventListener('pointerleave', () => {
+    if (!pjHoverOK.matches) return;
+    const now = performance.now()/1000;
+    c.hv = {from: c.hover, to: 0, t0: now, dur: .6}; c.dk = {from: c.dark, to: 0, t0: now, dur: .3};
+    if (c.dec) c.dt = {from: c.dp, to: 0, t0: now, dur: .35};
+  });
+}
+const pjStep = now => {
+  const s = now/1000;
+  for (const c of PJC) {
+    if (c.hv) { const p = clamp((s - c.hv.t0)/c.hv.dur, 0, 1); c.hover = c.hv.from + (c.hv.to - c.hv.from)*p; if (p >= 1) c.hv = null; }
+    if (c.dk) { const p = clamp((s - c.dk.t0)/c.dk.dur, 0, 1); c.dark = c.dk.from + (c.dk.to - c.dk.from)*PW2(p); if (p >= 1) c.dk = null; }
+    if (c.dt) { const p = clamp((s - c.dt.t0)/c.dt.dur, 0, 1); c.dp = c.dt.from + (c.dt.to - c.dt.from)*p; for (const d of c.dec) decodeStep(d, c.dp, s); if (p >= 1) c.dt = null; }
+  }
+};
+// GL: their card material, re-expressed. Near the top and bottom 30% of the viewport the image breaks into a 20x20
+// grid of offsets, lenses toward the edge, smears, wobbles and splits its colour; scroll speed bulges it (fisheye);
+// hover sends a ripple ring out from the centre. Corners are a 24px rounded-box mask.
+const pjGL = fxOK && glOK;
+let progPJ = null, pjGrid = null, pjN = 0, pjVel = 0, pjLastY = scrollY;
+const PJS = {EDGE:.3, GRID:20, GRIDS:.15, LENS:.3, CA:.05, SMEAR:.5, LIQ:.05, LIQSPD:.001, FISH:.3, ATTACK:.1, DECAY:.08,
+  RMAX:1.4, RSHARP:10, RSTR:.12, RFREQ:12, RCHROMA:.05, RBRIGHT:1.2, SEG:16};
+const pjUpload = c => {
+  gl.bindTexture(gl.TEXTURE_2D, c.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c.cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+};
+const pjInit = () => {
+  progPJ = tag(prog(`attribute vec2 aQuad; varying vec2 vUv;
+    uniform vec4 uRect; uniform vec2 uView; uniform float uFish, uVel, uEdge, uVpTop, uVpBot;
+    void main(){
+      vUv = aQuad; vec2 q = aQuad - .5;
+      float vy = mix(uVpBot, uVpTop, aQuad.y), dc = abs(vy - .5)*2.;
+      float edge = smoothstep(1. - uEdge, 1., dc)*(1. - smoothstep(1., 1. + uEdge, dc));
+      q += q*uFish*edge*dot(q, q)*uVel;
+      vec2 px = uRect.xy + uRect.zw*.5 + vec2(q.x, -q.y)*uRect.zw;
+      gl_Position = vec4(px.x/uView.x*2. - 1., 1. - px.y/uView.y*2., 0., 1.);
+    }`, `precision highp float;
+    uniform sampler2D uTex; uniform vec2 uSize; uniform float uRadius, uImgAsp, uBoxAsp, uVpTop, uVpBot, uTime, uDarken, uHover;
+    uniform float uEdge, uGrid, uGridS, uLens, uCA, uSmear, uLiq, uLiqSpd, uRMax, uRSharp, uRStr, uRFreq, uRChroma, uRBright;
+    varying vec2 vUv;
+    float box(vec2 p, vec2 hs, float r){ vec2 q = abs(p) - hs + r; return min(max(q.x, q.y), 0.) + length(max(q, 0.)) - r; }
+    vec2 cell(vec2 c){ return vec2(fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453), fract(sin(dot(c, vec2(269.5, 183.3)))*43758.5453)) - .5; }
+    vec2 cover(vec2 uv){ if (uImgAsp > uBoxAsp) { float k = uBoxAsp/uImgAsp; uv.x = uv.x*k + (1. - k)*.5; } else { float k = uImgAsp/uBoxAsp; uv.y = uv.y*k + (1. - k)*.5; } return uv; }
+    void main(){
+      float vy = mix(uVpBot, uVpTop, vUv.y), dc = abs(vy - .5)*2.;
+      float e = smoothstep(1. - uEdge, 1., dc), e2 = e*e, dir = vy > .5 ? -1. : 1.;
+      vec2 n = cell(floor(vUv*uGrid)/uGrid);
+      vec2 uv = vUv + vec2(0., dir)*e2*uLens + n*e2*uGridS
+        + vec2(sin(vUv.y*25. + uTime*uLiqSpd)*e2*uLiq, -dir*e*e2*uSmear + cos(vUv.x*18. + uTime*uLiqSpd*.7)*e2*uLiq*.6);
+      vec2 rc = uv - .5; float rr = length(rc)*1.4142, rd = rr - uHover*uRMax;
+      float band = exp(-rd*rd*uRSharp), env = sin(uHover*3.14159), corner = 1. - smoothstep(.65, .95, rr);
+      vec2 rdir = rc/(rr + .0001);
+      uv += rdir*band*env*uRStr*sin(rd*uRFreq)*corner;
+      vec2 cad = vec2(n.x, dir)*e2*uCA + rdir*band*env*uRChroma*corner;
+      vec3 col = vec3(texture2D(uTex, cover(uv + cad)).r, texture2D(uTex, cover(uv)).g, texture2D(uTex, cover(uv - cad)).b);
+      col += col*band*env*uRBright*corner;
+      col *= 1. - uDarken;
+      vec2 px = vUv*uSize; float m = 1. - smoothstep(-.5, .5, box(px - uSize*.5, uSize*.5, uRadius));
+      gl_FragColor = vec4(col*m, m);
+    }`));
+  const S = PJS.SEG, v = [];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const a = [x/S, y/S], b = [(x+1)/S, y/S], c = [x/S, (y+1)/S], d = [(x+1)/S, (y+1)/S];
+    v.push(...a, ...b, ...c, ...c, ...b, ...d);
+  }
+  pjN = v.length/2; pjGrid = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pjGrid); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  for (const c of PJC) {
+    c.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, c.tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    pjUpload(c);
+  }
+  $('what').classList.add('gl'); $('projects').classList.add('gl');
+};
+if (pjGL) { try { pjInit(); } catch (e) { console.warn(e); } }
+const pjOn = () => !!progPJ;
+// the dark pages: cards into the scene buffer, then their fluid effect (main-content settings: dye #9047ff, blend 5,
+// intensity 2, distortion .4, CA .04, ASCII .1) over a #111 fill, only where the dark pages are on screen
+const SMOKE = {violet: '#9047ff', lime: '#9be22e'};
+const darkDraw = t => {
+  const cv = $('gl'), now = performance.now();
+  wakeStep(now/1000);
+  // their scroll velocity (px per frame, threshold 1), eased up by .1 and down by .08 per frame
+  const dy = Math.abs(scrollY - pjLastY); pjLastY = scrollY;
+  const tv = Math.min(dy, 1); pjVel += (tv - pjVel)*(tv > pjVel ? PJS.ATTACK : PJS.DECAY);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFB.f); gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(progPJ); gl.bindBuffer(gl.ARRAY_BUFFER, pjGrid); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  u(progPJ,'uView',W,H); u(progPJ,'uFish',PJS.FISH); u(progPJ,'uVel',pjVel); u(progPJ,'uEdge',PJS.EDGE); u(progPJ,'uTime',now);
+  u(progPJ,'uGrid',PJS.GRID); u(progPJ,'uGridS',PJS.GRIDS); u(progPJ,'uLens',PJS.LENS); u(progPJ,'uCA',PJS.CA); u(progPJ,'uSmear',PJS.SMEAR);
+  u(progPJ,'uLiq',PJS.LIQ); u(progPJ,'uLiqSpd',PJS.LIQSPD); u(progPJ,'uRMax',PJS.RMAX); u(progPJ,'uRSharp',PJS.RSHARP); u(progPJ,'uRStr',PJS.RSTR);
+  u(progPJ,'uRFreq',PJS.RFREQ); u(progPJ,'uRChroma',PJS.RCHROMA); u(progPJ,'uRBright',PJS.RBRIGHT);
+  gl.activeTexture(gl.TEXTURE0); gl.uniform1i(gl.getUniformLocation(progPJ,'uTex'), 0);
+  for (const c of PJC) {
+    const r = c.wrap.getBoundingClientRect();
+    if (r.bottom < -40 || r.top > H + 40 || !r.width) continue;
+    gl.bindTexture(gl.TEXTURE_2D, c.tex);
+    u(progPJ,'uRect',r.left,r.top,r.width,r.height); u(progPJ,'uVpTop',1 - r.top/H); u(progPJ,'uVpBot',1 - r.bottom/H);
+    u(progPJ,'uSize',r.width,r.height); u(progPJ,'uRadius',24); u(progPJ,'uImgAsp',c.cv.width/c.cv.height); u(progPJ,'uBoxAsp',r.width/r.height);
+    u(progPJ,'uDarken',c.dark); u(progPJ,'uHover',c.hover);
+    gl.drawArrays(gl.TRIANGLES, 0, pjN);
+  }
+  gl.disableVertexAttribArray(0); gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
+  const top = Math.max(0, $('what').getBoundingClientRect().top), bot = Math.min(H, $('projects').getBoundingClientRect().bottom);
+  if (bot <= top) return;
+  const k = cv.height/H;
+  gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((H - bot)*k), cv.width, Math.round((bot - top)*k));
+  gl.useProgram(progC); bindQuad();
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, wakeA.t); gl.uniform1i(gl.getUniformLocation(progC,'tFluid'), 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sceneTex); gl.uniform1i(gl.getUniformLocation(progC,'tScene'), 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bgFB.t); gl.uniform1i(gl.getUniformLocation(progC,'tBg'), 2);
+  u(progC,'uBgOn',0); u(progC,'uBgK',BEND.K); u(progC,'uBgCA',BEND.CA);
+  u(progC,'uColor',lin(SMOKE[pal] || SMOKE.violet)); u(progC,'uResolution',cv.width,cv.height);
+  u(progC,'uDistort',.4); u(progC,'uIntensity',2); u(progC,'uBlend',5); u(progC,'uCA',.04); u(progC,'uAscii',.1);
+  u(progC,'uRingT',1); u(progC,'uOut',0); u(progC,'uFill',1); u(progC,'uDark',17/255,17/255,17/255);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
+  gl.disable(gl.SCISSOR_TEST);
+};
+
 // ---------- main loop ----------
-let last=performance.now(), t0=last, visible=true, heroOn=true;
+let last=performance.now(), t0=last, visible=true, heroOn=true, darkOn=false;
+const glVis = () => { $('gl').style.opacity = heroOn || (darkOn && pjOn() && story.dark) ? 1 : 0; };
 let svgT = 0;
-const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; $('gl').style.opacity = heroOn ? 1 : 0;
+const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; glVis();
   clearTimeout(svgT); if (!heroOn || !bgOn) $('scene').style.visibility = ''; else svgT = setTimeout(()=>{ if (heroOn) $('scene').style.visibility = 'hidden'; }, 450); }, {threshold:.15});
 heroIO.observe($('top'));
+const darkSeen = new Set();
+const darkIO = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? darkSeen.add(e.target) : darkSeen.delete(e.target); darkOn = darkSeen.size > 0; glVis(); });
+darkIO.observe($('what')); darkIO.observe($('projects'));
 document.addEventListener('visibilitychange', ()=>{ visible=!document.hidden; last=performance.now(); });
 const loop = now => {
   requestAnimationFrame(loop);
@@ -1779,7 +2059,9 @@ const loop = now => {
   ssStep(performance.now(), dt);
   stepIntro(performance.now()); if (decRun.length) stepDecodes(performance.now());
   storyTick(performance.now(), dt);
-  if (glOK && heroOn && !story.dark) simAndDraw(t, dt);
+  pjStep(performance.now());
+  if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
+  else if (glOK && heroOn) simAndDraw(t, dt);
   if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
 };
 addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; if(glOK){ sizeGL(); } });
