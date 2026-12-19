@@ -21,6 +21,7 @@
 :root[data-pal=red]{--bg:#070203;--bg2:#100506;--acc:#ff3b3b;--accink:#160304;--sky0:#030101;--sky1:#1a0607;--sky2:#330b0d;--h1:#18070a;--h2:#0e0405;--h3:#040102;--lake0:#260a0c;--lake1:#040102;--haze:#ff5a5a;--mute:#b3a4a4;--ink:#f6ecec}
 :root[data-pal=lime]{--bg:#040805;--bg2:#08100a;--acc:#c6ff3d;--accink:#081004;--sky0:#020403;--sky1:#0a1a0e;--sky2:#163018;--h1:#0b170d;--h2:#060e07;--h3:#020402;--lake0:#0d2010;--lake1:#020403;--haze:#c6ff3d;--mute:#a4ad9c;--ink:#eef2e6}
 *{box-sizing:border-box;min-width:0}
+html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}   /* no scrollbar; scrolling still works */
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 body.locked{overflow:hidden}
@@ -88,6 +89,27 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .ch{display:inline-block;white-space:pre}
 .bp{display:inline-block;width:0;height:0;vertical-align:baseline}
 .hero h1.gltx,.st.gltx{color:transparent}
+/* red palette only: a bigger headline, and a right-hand column (eyebrow, display line with a red/blue glitch, list) */
+:root[data-pal=red] .hero h1{font-size:clamp(52px,min(9vw,13svh),168px)}
+@media(min-width:768px){   /* clears the palette switch under the bigger lines, and pulls the intro line up to make room */
+  :root[data-pal=red] .hero{padding-bottom:96px}
+  :root[data-pal=red] .hero .cap{margin:max(0px,calc(38svh - 140px)) 0 clamp(24px,5svh,64px)}
+}
+.hx{display:none}
+@media(min-width:1024px){
+  :root[data-pal=red] .hx{position:absolute;top:max(100px,calc(38svh - 40px));right:max(2vw,16px);display:flex;flex-direction:column;align-items:flex-end;gap:24px;text-align:right;pointer-events:auto}
+}
+.hx .tag{margin:0}
+.hxt{margin:0;font:400 clamp(44px,min(4.6vw,9svh),92px)/.9 "Instrument Serif",serif;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);animation:hxg 4.6s steps(1,end) infinite;cursor:default}
+.hxt em{text-transform:none;font-style:italic}
+.hxt:hover{animation-duration:.6s}
+@keyframes hxg{0%,84%,100%{text-shadow:none;transform:none}
+  86%{text-shadow:-3px 0 #ff2b3a,3px 0 #2e73ff;transform:translateX(2px) skewX(-4deg)}
+  88%{text-shadow:5px 0 #ff2b3a,-5px 0 #2e73ff;transform:translateX(-3px)}
+  90%{text-shadow:-2px 0 #ff2b3a,2px 0 #2e73ff;transform:none}
+  92%{text-shadow:none}}
+.hxl{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hxl b{color:var(--acc);font-weight:500}
 /* story: the hero and four screens share one pinned stage; scrolling swaps screens (their storytelling page) */
 #home{position:relative;height:600svh}
 #stage{position:sticky;top:0;height:100svh;z-index:2}
@@ -413,6 +435,7 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
 @media(max-width:860px){nav ul{display:none}nav{grid-template-columns:1fr auto}}
 @media(max-width:700px){
   .hero h1{grid-template-columns:minmax(0,1fr);font-size:clamp(44px,13vw,80px)}
+  :root[data-pal=red] .hero h1{font-size:clamp(48px,15vw,96px)}
   .hero h1 em,.hero h1 .l,.hero h1 .l:first-of-type{grid-column:1;grid-row:auto}
   .hero .cap{margin:0 0 20px}
   .hero h1{margin-top:0}
@@ -425,7 +448,7 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
   #pal{bottom:auto;top:70px}
 }
 @media(max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.star,.fly,body.entered .glitch{animation:none}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.hxt{animation:none}html{scroll-behavior:auto}.star,.fly,body.entered .glitch{animation:none}*{transition:none!important}}
 </style>
 </head>
 <body class="locked">
@@ -459,6 +482,11 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
 <header class="hero" id="top">
   <p class="cap mono">Independent websites and digital products for brands that want to be felt</p>
   <h1 class="glitch" id="h1" aria-label="Built to be felt before it’s understood"><em>Built</em><span class="l">to be felt</span><span class="l">before it’s</span><span class="l">understood</span></h1>
+  <aside class="hx" id="hx" aria-label="Studio">
+    <span class="tag mono">Now booking 2027</span>
+    <p class="hxt"><em>Felt</em> first,<br>built<br>to last</p>
+    <ul class="hxl mono"><li><b>[01]</b> <span>Brand worlds</span></li><li><b>[02]</b> <span>Websites and products</span></li><li><b>[03]</b> <span>Motion and WebGL</span></li></ul>
+  </aside>
 </header>
 <i id="veil" aria-hidden="true"></i>
 <section class="scr s1" aria-label="Approach"><span class="tag mono">Approach</span><h2 class="st"><em>We</em><span class="l">shape</span><span class="l">↳ how your</span><span class="l">brand feels</span><span class="l">online</span></h2><p class="sp mono">Websites and digital products where strategy, design and code are made in one room</p></section>
@@ -665,6 +693,7 @@ const stepIntro = now => {
   intro.title = expoScale(10, 2, clamp((s - .84)/1.5, 0, 1));
   const u = clamp((s - 2.09)/1.5, 0, 1); intro.ui = 1 - (1-u)*(1-u);
   for (const el of introUI) el.style.opacity = intro.ui;
+  if (s >= 2.09 && !intro.hx) { intro.hx = true; hxDecode(); }
   if (heroDec) decodeStep(heroDec, clamp(s - 1.59, 0, 1), now/1000);   // 1s, linear, from 1.59s
   if (s >= 3) intro.done = true;
   if (s >= 3.59) { intro.start = -1; for (const el of introUI) el.style.opacity = ''; document.body.classList.remove('locked');
@@ -680,6 +709,10 @@ let heroDec = null;
 const decRun = [];
 const decTargets = [...document.querySelectorAll('.dk .sub, .rule p, .step p')];
 const decStart = el => { const d = decodeBuild(el); decodeStep(d, 0, 0); d.t0 = performance.now(); decRun.push(d); };
+// the red hero's side column: its list lines decode in whenever the hero screen comes (back) into view
+const hxEl = document.getElementById('hx');
+const hxDecode = () => { if (reduce || pal !== 'red' || innerWidth < 1024 || !hxEl) return;
+  for (const li of hxEl.querySelectorAll('li span')) if (!decRun.some(d => d.el === li)) decStart(li); };
 const stepDecodes = now => { for (let i = decRun.length - 1; i >= 0; i--) { const d = decRun[i], p = clamp((now - d.t0)/1000, 0, 1);
   decodeStep(d, p, now/1000); if (p >= 1) { d.el.textContent = d.text; decRun.splice(i, 1); } } };
 const decodeBuild = el => {
@@ -1142,7 +1175,7 @@ void main() {
   progT = tag(prog(`attribute vec2 aQuad; uniform vec4 uRect; varying vec2 vUv;
     void main(){ vUv = aQuad*.5+.5; gl_Position = vec4(uRect.xy + vUv*uRect.zw, 0., 1.); }`,`
     precision highp float; uniform sampler2D tText; uniform vec3 uInk; uniform float uProg, uTime;
-    uniform vec4 uFrame; uniform vec2 uView, uOrigin, uSize; uniform float uA;
+    uniform vec4 uFrame; uniform vec2 uView, uOrigin, uSize; uniform float uA, uSplit; uniform vec3 uRed, uBlue, uGlowC;
     varying vec2 vUv;
     float cov(vec2 uv){ return (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) ? 0. : texture2D(tText, uv).a; }
     void main(){
@@ -1160,13 +1193,19 @@ void main() {
       float gate = smoothstep(radius, radius - .15, dist);
       float c = cov(suv)*gate;
       vec3 tint = vec3(1.);
-      float chroma = abs(d)*.1;
+      float chroma = abs(d)*.1, rr = c, bb = c;
       if (chroma > 1e-5) {
         vec2 off = normalize(tuv - .5 + .001)*chroma*uFrame.zw/uSize; off.y = -off.y;
         tint.r = clamp(cov(suv + off)*2., 0., 1.); tint.b = clamp(cov(suv - off)*2., 0., 1.);
+        rr = tint.r*gate; bb = tint.b*gate;
       }
       float glow = exp(-abs(dist - radius)*20.)*.4*bell;
-      gl_FragColor = vec4((uInk*tint + vec3(.7,.4,1.)*glow)*c, c)*uA;
+      if (uSplit > .5) {   // ours (red palette): a white core with red and blue fringes, in place of the green-cored split
+        float core = min(c, min(rr, bb));
+        vec3 col = uInk*core + uRed*max(rr - core, 0.) + uBlue*max(bb - core, 0.) + uInk*.35*max(c - max(rr, bb), 0.);
+        gl_FragColor = vec4(col + uGlowC*glow*c, clamp(max(c, max(rr, bb)), 0., 1.))*uA; return;
+      }
+      gl_FragColor = vec4((uInk*tint + uGlowC*glow)*c, c)*uA;
     }`));
   // Wake: their "Fluid/Wake" pass (self-advected velocity + ink, capsule brush along the pointer stroke).
   const TAIL = (-1/(60*Math.log(.96))).toFixed(5);
@@ -1689,6 +1728,8 @@ const simAndDraw = (t, dt) => {
       u(progT,'uProg',pr); u(progT,'uA',sc.tOp*(sc.g ?? 1)); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
       u(progT,'uView',W,H); u(progT,'uOrigin',r.left,r.top); u(progT,'uSize',o.w,o.h);
       u(progT,'uInk', (n>>16&255)/255, (n>>8&255)/255, (n&255)/255);
+      u(progT,'uSplit', pal === 'red' ? 1 : 0); u(progT,'uRed', 1, .17, .23); u(progT,'uBlue', .18, .45, 1);
+      if (pal === 'red') u(progT,'uGlowC', 1, .3, .35); else u(progT,'uGlowC', .7, .4, 1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
     }
   }
@@ -1805,7 +1846,7 @@ const killTw = o => { for (let i = TW.length - 1; i >= 0; i--) if (TW[i].o === o
 const E_SIN = p => Math.sin(p*Math.PI/2), E_P2 = p => 1 - (1-p)*(1-p), E_LIN = p => p, E_EXPO = p => expoScale(10, 2, p);
 const goScreen = (e, T = reduce ? 0 : 2.5) => {   // their TRANSITION_DURATION 2.5 scales the screen timeline
   const i = scrIdx, dir = e > i ? 1 : -1, a = SCR[i], b = SCR[e];
-  scrIdx = e;
+  scrIdx = e; if (e === 0) hxDecode();
   for (const s of SCR) if (s !== a && s !== b) { killTw(s); Object.assign(s, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:0, sy:0}); }
   killTw(a);
   for (const k of ['noise', 'tOp', 'sx', 'sy']) tween(a, k, k === 'sx' ? -dir*120 : k === 'sy' ? -dir*80 : 0, T*.4, E_SIN);
@@ -1825,6 +1866,7 @@ const applyScr = now => {
     if (s.pillEl) { s.pillEl.style.opacity = s.pill; s.pillEl.style.transform = s.pillS < 1 ? `scale(${(.8 + .2*s.pillS).toFixed(3)})` : ''; }
     if (!txOn) s.title.style.opacity = s.noise*s.tOp;
     s.para.style.opacity = s.op;
+    if (!i && hxEl) hxEl.style.opacity = s.op*(intro.start >= 0 ? intro.ui : 1);   // fades in with the nav after the intro
     if (s.decode !== s.dLast || (s.decode > 0 && s.decode < 1)) {
       s.dLast = s.decode;
       if (s.decode >= 1) { if (s.dec) { s.para.textContent = s.dec.text; s.dec = null; } }
@@ -2548,6 +2590,8 @@ else {
 // ---------- palette ----------
 $('pal').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
   pal=b.dataset.p; root.dataset.pal=pal; for(const x of $('pal').children) x.setAttribute('aria-pressed', String(x===b));
+  if (txOn) requestAnimationFrame(() => TX.forEach(drawText));
+  hxDecode();
   try{ localStorage.setItem('lumen-pal',pal); }catch(_){}
   if(glOK){ paint(); if(bgOn) readBG(); if(reduce) simAndDraw(1.5,1/60); } });
 try{ const p=localStorage.getItem('lumen-pal'); if(p&&PCOL[p]) $('pal').querySelector(`[data-p="${p}"]`).click(); }catch(_){}
