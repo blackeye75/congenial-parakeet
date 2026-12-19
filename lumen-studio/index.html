@@ -87,9 +87,18 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .bp{display:inline-block;width:0;height:0;vertical-align:baseline}
 .hero h1.gltx,.st.gltx{color:transparent}
 /* story: the hero and four screens share one pinned stage; scrolling swaps screens (their storytelling page) */
-#home{position:relative;height:500svh}
+#home{position:relative;height:600svh}
 #stage{position:sticky;top:0;height:100svh;z-index:2}
 #stage .hero{z-index:auto}
+#veil{position:absolute;inset:0;background:#111;opacity:0;pointer-events:none;z-index:1}
+/* dark page: sits over the stage's last viewport, shown once the outro ring has closed */
+#what{position:relative;z-index:3;margin-top:-100svh;min-height:100svh;background:#111;color:#f2f2f2;padding:100px max(2vw,16px) 48px;display:grid;align-content:start;gap:clamp(56px,14vh,170px);visibility:hidden}
+#what.on{visibility:visible}
+#what .tag{position:absolute;margin:0;left:max(2vw,16px);top:calc(100px + .45em)}
+.wd{font:400 clamp(28px,2.65vw,52px)/1.12 "Instrument Serif",Georgia,serif;max-width:21em;margin:0;text-indent:clamp(120px,16vw,300px);text-wrap:pretty}
+.wd .w{opacity:.28}
+.more{justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border-radius:999px;text-decoration:none;font-size:14px;color:#fff;border:1px solid #ffffff2e;background:radial-gradient(120% 140% at 20% 0%,color-mix(in srgb,var(--acc) 55%,#111),#1b1424 70%);opacity:0}
+.more:hover{background:var(--acc);color:var(--accink)}
 .snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
 .scr{position:absolute;inset:0;display:grid;padding:100px max(2vw,16px) clamp(24px,4vw,48px);visibility:hidden;pointer-events:none}
 .scr .tag{justify-self:start;margin-bottom:20px;transform-origin:left center}
@@ -172,6 +181,8 @@ footer a:hover{color:var(--acc)}
   .s1,.s2,.s3,.s4{align-content:end;justify-content:stretch;grid-template-columns:minmax(0,1fr);padding-top:100px}
   .s2 .sp,.s4 .sp,.s4 .st,.s4 .tag{grid-column:1;grid-row:auto;margin:20px 0 0}
   .scr .sp{padding-right:56px}
+  .wd{text-indent:0}
+  #what .tag{position:static;justify-self:start}
   .pillars,.work{grid-template-columns:minmax(0,1fr)}
   .card:nth-child(even){margin-top:0}
   .svc li{grid-template-columns:3em minmax(0,1fr)}
@@ -216,13 +227,19 @@ footer a:hover{color:var(--acc)}
   <p class="cap mono">Independent websites and digital products for brands that want to be felt</p>
   <h1 class="glitch" id="h1" aria-label="Built to be felt before it’s understood"><em>Built</em><span class="l">to be felt</span><span class="l">before it’s</span><span class="l">understood</span></h1>
 </header>
+<i id="veil" aria-hidden="true"></i>
 <section class="scr s1" aria-label="Approach"><span class="tag mono">Approach</span><h2 class="st"><em>We</em><span class="l">shape</span><span class="l">↳ how your</span><span class="l">brand feels</span><span class="l">online</span></h2><p class="sp mono">Websites and digital products where strategy, design and code are made in one room</p></section>
 <section class="scr s2" aria-label="Feeling"><span class="tag mono">Feeling</span><h2 class="st"><span class="l">Motion</span><span class="l">↳ with meaning</span></h2><p class="sp mono">Every curve, delay and response is tuned until the interface feels alive under your hand</p></section>
 <section class="scr s3" aria-label="Craft"><div><span class="tag mono">Craft</span><h2 class="st"><span class="l">Care</span><em>in</em><span class="l">every detail</span></h2><p class="sp mono">If a colour, line or pixel has no job, it goes. What stays has earned its place</p></div></section>
 <section class="scr s4" aria-label="People"><span class="tag mono">People</span><p class="sp mono">The people you meet on day one are the people who launch your product</p><h2 class="st"><em>One</em><span class="l">small team</span><span class="l">that ships</span><span class="l">what it designs</span></h2></section>
 </div>
-<i class="snap" style="top:80px"></i><i class="snap" style="top:calc(100svh + 80px)"></i><i class="snap" style="top:calc(200svh + 80px)"></i><i class="snap" style="top:calc(300svh + 80px)"></i><i class="snap" style="top:calc(400svh + 80px)"></i>
+<i class="snap" style="top:80px"></i><i class="snap" style="top:calc(100svh + 80px)"></i><i class="snap" style="top:calc(200svh + 80px)"></i><i class="snap" style="top:calc(300svh + 80px)"></i><i class="snap" style="top:calc(400svh + 80px)"></i><i class="snap" style="top:calc(500svh + 80px)"></i>
 </div>
+<section id="what" aria-label="What we do">
+  <span class="tag mono">What we do</span>
+  <p class="wd">↳ We design and build websites and digital products for brands that want to be felt, from a single launch page to a full product platform. We start with the feeling, then make every pixel earn its place</p>
+  <a class="more" href="#about">More about us <span aria-hidden="true">↳</span></a>
+</section>
 
 <section class="band" id="about" data-shape="sphere">
   <div class="wrap">
@@ -332,7 +349,7 @@ $('f').addEventListener('submit', e=>{
 let W=innerWidth, H=innerHeight;
 const ptr = {x:W/2, y:H*.3, px:W/2, py:H*.3, vx:0, vy:0, in:false, nx:0, ny:0};
 const look = {yaw:0, pitch:0};
-const story = {p:0, e:0, yaw:0, pan:0, cx:0, cy:0, z:1, on:false};   // scroll story camera (orbit yaw, mark anchor/zoom, background pan)        // their mouse rotation of the scene about the mark, smoothed (radians)
+const story = {p:0, e:0, yaw:0, pan:0, cx:0, cy:0, z:1, on:false, i:0, out:0, ring:0, dolly:1, dark:false};   // scroll story camera (orbit yaw, mark anchor/zoom, background pan)        // their mouse rotation of the scene about the mark, smoothed (radians)
 addEventListener('pointermove', e=>{ ptr.x=e.clientX; ptr.y=e.clientY; ptr.in=true; ptr.nx=e.clientX/W*2-1; ptr.ny=e.clientY/H*2-1; });
 document.addEventListener('pointerleave', ()=>{ ptr.in=false; });
 addEventListener('blur', ()=>{ ptr.in=false; });
@@ -540,6 +557,7 @@ const initGL = () => {
     uniform vec3 uGlowC, uCgC, uEnergyC, uTintC;
     varying vec3 vColor, vAdd, vBoost, vFx;
     void main(){
+      if (uF - aPos.z < 60.0) { gl_Position = vec4(0., 0., -2., 1.); gl_PointSize = 0.; return; }
       float k = uF/(uF - aPos.z);
       gl_Position = vec4((uC + aPos.xy*k)/uRes*2.0-1.0, -aPos.z/4000.0, 1.0); gl_Position.y *= -1.0;
       float cg = 1.0 - smoothstep(0.0, 7.0*uCgPulse, length(aPos)/uU); cg *= cg;
@@ -769,9 +787,10 @@ void main() {
       float key = clamp(glow*.7 + uBurst*.5 + scatter*.45 + smoothstep(.08,.45,speed)*.45, 0.0, 1.0);
       vFx = vec3(1.0 + .05*sin(uTime*1.5 + aHash*6.28318), scatter*.2, smoothstep(.25,.95,key)*.25);
       vec3 a = uRot*pos*uU;
+      if (uF - a.z < 60.0) { gl_Position = vec4(0., 0., -2., 1.); gl_PointSize = 0.; return; }
       float k = uF/(uF - a.z);
       gl_Position = vec4((uC + a.xy*k)/uRes*2.0-1.0, -a.z/4000.0, 1.0); gl_Position.y *= -1.0;
-      gl_PointSize = clamp(uSize*k*uDpr*(1.0 + glow*.35), 2.0, 100.0)*.84;
+      gl_PointSize = clamp(uSize*k*uDpr*(1.0 + glow*.35), 2.0, 260.0)*.84;
     }`, `#version 300 es
     precision mediump float;
     in vec3 vColor, vAdd, vBoost, vFx;
@@ -858,7 +877,7 @@ void main() {
   // Composite: their FluidEffect (distortion, velocity-driven chromatic aberration, dye, ASCII), in linear light.
   progC = tag(prog(VQ, `precision highp float;
     uniform sampler2D tFluid, tScene; uniform vec3 uColor; uniform vec2 uResolution;
-    uniform float uDistort, uIntensity, uBlend, uCA, uAscii, uRingT; uniform vec3 uBg;
+    uniform float uDistort, uIntensity, uBlend, uCA, uAscii, uRingT, uOut; uniform vec3 uBg, uDark;
     varying vec2 vUv;
     float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
@@ -927,7 +946,20 @@ void main() {
         f = f*reveal + vec4(uBg, 1.)*(1. - reveal);
       }
       f.a = max(f.a, max(f.r, max(f.g, f.b)));
-      gl_FragColor = vec4(pow(clamp(f.rgb, 0.0, 1.0), vec3(1.0/2.2)), min(f.a, 1.0));
+      vec3 o = pow(clamp(f.rgb, 0.0, 1.0), vec3(1.0/2.2)); float oa = min(f.a, 1.0);
+      if (uOut > .001) {   // their outro ring, in display colour: the dark page inside, a white rim, the scene outside
+        float aspect = uResolution.x/uResolution.y, to = min(uOut, 1.);
+        vec2 coord = (vUv - .5)*vec2(aspect, 1.); float dc = length(coord);
+        float nv = vn(((vUv - .5)*.8 + .5)*4.)*.65 + vn(((vUv - .5)*.8 + .5)*9.)*.35 - .5;
+        float circle = length(vec2(.5*aspect, .5))*1.3*to - dc + nv*.2*smoothstep(0., .4, to)*smoothstep(1., .6, to);
+        float ef = smoothstep(0., .08, to), m = smoothstep(-.05, .05, circle)*ef;
+        // their primary + secondary rings; the wide secondary haze kept outside the disc so the dark page stays clean
+        float rf = pow(1. - to, .6)*(pow(clamp(1. - abs(circle*2.), 0., 1.), 10.) + pow(clamp(1. - abs((circle - .06)*1.), 0., 1.), 5.)*.3*(1. - m));
+        o = mix(o, uDark, m); oa = mix(oa, 1., m);   // premultiplied, like the pass output
+        float gl = clamp(rf*1.8*.5*ef, 0., 1.); o = mix(o, vec3(1.), gl); oa = mix(oa, 1., gl);
+        if (uOut >= .999) { o = uDark; oa = 1.; }
+      }
+      gl_FragColor = vec4(o, oa);
     }`));
 };
 // GPU state: position (xyz + glow) and velocity (xyz + scatter) in RGBA32F, ping-ponged with two outputs.
@@ -1254,7 +1286,7 @@ const sstep = (a, b, x) => { const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2
 const simAndDraw = (t, dt) => {
   const f = clamp(dt*60, 0, 2);
   const sc = glyphH, g = glyphH/300;
-  markU = glyphH*markExt/11/(1 + .43*intro.push)*(story.on ? story.z : 1);
+  markU = glyphH*markExt/11/(1 + .43*intro.push)*(story.on ? story.z*story.dolly : 1);
   const cx = (story.on ? story.cx : W/2) + shake.x, cy = (story.on ? story.cy : markCY()) + shake.y*.6;
   // their AUTO_ROTATE: yaw 0.8deg over 12s, roll 0.4deg over 17s (plus our small parallax yaw)
   const yaw = .8*Math.PI/180*Math.sin(t*2*Math.PI/12) + look.yaw + story.yaw, roll = .4*Math.PI/180*Math.sin(t*2*Math.PI/17) - look.yaw;
@@ -1266,7 +1298,7 @@ const simAndDraw = (t, dt) => {
   if (sm.vx*sm.vx+sm.vy*sm.vy > 1e-8) sm.still = 0; else sm.still += dt;
   const lF = sm.still < 3 ? 1 : Math.max(0, 1-(sm.still-3));          // uInteractForce
   const onMark = ptr.in && Math.hypot(ptr.x-cx, ptr.y-cy) < 6.5*markU;  // ray vs sphere r = 6.5u
-  if (pulseBeat(t, dt, onMark || !intro.done)) spawnSpray(t);
+  if (pulseBeat(t, dt, onMark || !intro.done || story.out > 0)) spawnSpray(t);
   if (gpuOK) {
     // their fixed-step loop: one step when the frame is ~1/60s, otherwise accumulate (capped at 1/30s)
     const r = rotOf(yaw, roll);
@@ -1313,7 +1345,7 @@ const simAndDraw = (t, dt) => {
     glowA[k] = gw + (tg-gw)*(tg>gw ? Math.min(1,D*12) : Math.min(1,D*3));
   }}
   }
-  const cv=$('gl'), fxOn = fxOK && (wakeStep(performance.now()/1000) || intro.ring < 1);
+  const cv=$('gl'), fxOn = fxOK && (wakeStep(performance.now()/1000) || intro.ring < 1 || story.ring > 0);
   const P = PCOL[pal];
   // scene: into the offscreen buffer when the wake is alive (so it can be distorted), else straight to screen
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0,0,0,0);
@@ -1325,14 +1357,14 @@ const simAndDraw = (t, dt) => {
     const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
     for (let i = 0; i < TX.length; i++) {
       const o = TX[i], sc = SCR[i], pr = i ? sc.noise : Math.min(intro.title, sc.noise);
-      if (!o.tex || pr <= 0 || sc.tOp <= 0) continue;
+      if (!o.tex || pr <= 0 || sc.tOp*(sc.g ?? 1) <= 0) continue;
       const r = o.box();
       if (r.top + r.height < 0 || r.top > H) continue;
       gl.disable(gl.DEPTH_TEST); gl.useProgram(progT); bindQuad();
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex); gl.uniform1i(gl.getUniformLocation(progT,'tText'), 0);
       u(progT,'uRect', r.left/W*2-1, 1-(r.top+o.h)/H*2, o.w/W*2, o.h/H*2);
       const f = o.title.getBoundingClientRect();
-      u(progT,'uProg',pr); u(progT,'uA',sc.tOp); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
+      u(progT,'uProg',pr); u(progT,'uA',sc.tOp*(sc.g ?? 1)); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
       u(progT,'uView',W,H); u(progT,'uOrigin',r.left,r.top); u(progT,'uSize',o.w,o.h);
       u(progT,'uInk', (n>>16&255)/255, (n>>8&255)/255, (n&255)/255);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
@@ -1347,7 +1379,7 @@ const simAndDraw = (t, dt) => {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simA.p); gl.uniform1i(gl.getUniformLocation(pg,'positionTexture'),0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, simA.v); gl.uniform1i(gl.getUniformLocation(pg,'velocityTexture'),1);
     gl.uniformMatrix3fv(gl.getUniformLocation(pg,'uRot'), false, rotOf(yaw, roll).rot);
-    u(pg,'extrapolateTau',simAcc); u(pg,'uRes',W,H); u(pg,'uC',cx,cy); u(pg,'uDpr',dpr); u(pg,'uF',1400); u(pg,'uSize',(SZ>250 ? 4.1*g : 4.6*g)*(story.on ? Math.sqrt(story.z) : 1)); u(pg,'uU',markU);
+    u(pg,'extrapolateTau',simAcc); u(pg,'uRes',W,H); u(pg,'uC',cx,cy); u(pg,'uDpr',dpr); u(pg,'uF',1400); u(pg,'uSize',(SZ>250 ? 4.1*g : 4.6*g)*(story.on ? Math.sqrt(story.z)*story.dolly : 1)); u(pg,'uU',markU);
     u(pg,'uBurst',burst); u(pg,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(pg,'uTime',t);
     u(pg,'uGlowC',lin(P.glow)); u(pg,'uCgC',lin(P.cg)); u(pg,'uEnergyC',lin(P.energy)); u(pg,'uTintC',lin(P.tint));
     u(pg,'uL',Ln); u(pg,'uHalf',Hn); u(pg,'uRimCool',lin(P.rimCool)); u(pg,'uRimWarm',lin(P.rimWarm)); u(pg,'uSpec',lin(P.spec));
@@ -1356,7 +1388,7 @@ const simAndDraw = (t, dt) => {
     locs.forEach(l=>gl.disableVertexAttribArray(l)); gl.activeTexture(gl.TEXTURE0);
   } else {
   gl.useProgram(progP);
-  u(progP,'uRes',W,H); u(progP,'uC',cx,cy); u(progP,'uDpr',dpr); u(progP,'uF',1400); u(progP,'uSize',7.7*g*(story.on ? Math.sqrt(story.z) : 1)); u(progP,'uU',markU);
+  u(progP,'uRes',W,H); u(progP,'uC',cx,cy); u(progP,'uDpr',dpr); u(progP,'uF',1400); u(progP,'uSize',7.7*g*(story.on ? Math.sqrt(story.z)*story.dolly : 1)); u(progP,'uU',markU);
   u(progP,'uBurst',burst); u(progP,'uCgPulse', holdT > 0 ? 1 : 1+burst*.3); u(progP,'uTime',t);
   u(progP,'uGlowC',lin(P.glow)); u(progP,'uCgC',lin(P.cg)); u(progP,'uEnergyC',lin(P.energy)); u(progP,'uTintC',lin(P.tint));
   u(progP,'uL',Ln); u(progP,'uHalf',Hn); u(progP,'uRimCool',lin(P.rimCool)); u(progP,'uRimWarm',lin(P.rimWarm)); u(progP,'uSpec',lin(P.spec));
@@ -1365,12 +1397,14 @@ const simAndDraw = (t, dt) => {
   locs.forEach(l=>gl.disableVertexAttribArray(l));
   }
   // spray: additive, tested against the mark's depth but not writing it
+  if (story.out < .02) {
   gl.useProgram(progS); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
   u(progS,'uRes',W,H); u(progS,'uC',cx,cy); u(progS,'uDpr',dpr); u(progS,'uF',1400); u(progS,'uU',markU); u(progS,'uTime',t);
-  u(progS,'uSize',9*g*(story.on ? Math.sqrt(story.z) : 1)); u(progS,'uCol',lin(P.sprayCol)); u(progS,'uGlow',lin(P.sprayGlow));
+  u(progS,'uSize',9*g*(story.on ? Math.sqrt(story.z)*story.dolly : 1)); u(progS,'uCol',lin(P.sprayCol)); u(progS,'uGlow',lin(P.sprayGlow));
   locs=[bind(progS,bS[0],'aSpawn',3), bind(progS,bS[1],'aVel',3), bind(progS,bS[2],'aT0',1), bind(progS,bS[3],'aLife',1), bind(progS,bS[4],'aPhase',1)];
   gl.drawArrays(gl.POINTS,0,E);
   locs.forEach(l=>gl.disableVertexAttribArray(l));
+  }
   gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   if (!fxOn) return;
   // composite through their fluid effect (hero settings: dye #352d3d, distortion .2, blend 1.5*.5, intensity 2*.5, CA .04, ASCII .1)
@@ -1382,7 +1416,7 @@ const simAndDraw = (t, dt) => {
   u(progC,'uBgOn', bgOn ? 1 : 0); u(progC,'uBgK', BEND.K); u(progC,'uBgCA', BEND.CA);
   u(progC,'uColor',lin(P.dye)); u(progC,'uResolution',cv.width,cv.height);
   u(progC,'uDistort',.2); u(progC,'uIntensity',1); u(progC,'uBlend',.75); u(progC,'uCA',.04); u(progC,'uAscii',.1);
-  u(progC,'uRingT',intro.ring); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
+  u(progC,'uRingT',intro.ring); u(progC,'uOut',story.ring); u(progC,'uDark',17/255,17/255,17/255); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
 };
 
@@ -1436,20 +1470,55 @@ const ANCH = () => W < 768   // [x, y (fraction of the viewport; -1 = the hero's
   : [[.5,-1,1], [.7,.45,1.05], [.5,.33,1.35], [.3,.5,1.15], [.5,.36,1]];
 const SHAPE_YAW = [0, 0, 0, -75, 0];       // their SHAPE_CONFIGS rotation (deg), so the heart faces the camera
 const SHAPE_BP = [.2, .4, .7, .9];
+// The last 20% of the stage's scroll is their outro: screens fade (1 - p/.8), the camera flies at the mark with
+// their 1.6x overshoot (through the torus hole) while turning to look at it, and from p = .5 their ring closes over
+// the scene into the dark page. At the very end the dark page takes over.
+const what = $('what'), whatP = what.querySelector('.wd'), whatB = what.querySelector('.more');
+whatP.innerHTML = whatP.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+const whatW = [...whatP.querySelectorAll('.w')];
+let whatT0 = -1;
+const stepWhat = now => {   // words light up in order (a 3-word soft front over 2.2s), then the button fades up
+  if (whatT0 < 0) return;
+  const s = (now - whatT0)/1000, n = whatW.length, pos = reduce ? n + 3 : s/2.2*(n + 3);
+  for (let k = 0; k < n; k++) whatW[k].style.opacity = (.28 + .72*clamp((pos - k)/3, 0, 1)).toFixed(3);
+  const b = reduce ? 1 : clamp((s - 2.2)/.5, 0, 1), e = 1 - (1-b)*(1-b);
+  whatB.style.opacity = e; whatB.style.transform = e < 1 ? `translateY(${(1-e)*16}px)` : '';
+};
+const setDark = on => {
+  if (story.dark === on) return;
+  story.dark = on; what.classList.toggle('on', on);
+  if (on) whatT0 = performance.now();
+  else { whatT0 = -1; for (const w of whatW) w.style.opacity = ''; whatB.style.opacity = ''; whatB.style.transform = ''; }
+};
 const storyTick = (now, dt) => {
-  const r = $('home').getBoundingClientRect(), p = clamp(-r.top/Math.max(1, r.height - H), 0, 1), n = SCR.length;
+  const r = $('home').getBoundingClientRect(), i = clamp(-r.top/Math.max(1, r.height - H), 0, 1), n = SCR.length;
   if (!intro.done) return;
-  const h = Math.round(p*(n - 1));
+  const MAIN = .8;
+  story.i += reduce ? i - story.i : (i - story.i)*(1 - Math.pow(.9, dt*60)); if (Math.abs(i - story.i) < 1e-4) story.i = i;
+  const h = Math.round(Math.min(i, MAIN)/MAIN*(n - 1));
   if (h !== scrIdx) goScreen(Math.abs(h - scrIdx) > 1 ? h : scrIdx + Math.sign(h - scrIdx));
-  stepTweens(now/1000); applyScr(now);
+  stepTweens(now/1000);
+  story.out = clamp((story.i - MAIN)/(1 - MAIN), 0, 1);
+  story.ring = clamp((story.out - .5)/.5, 0, 1);
+  const g = 1 - Math.min(1, story.out/.8);
+  for (const s of SCR) s.g = g;
+  for (const s of SCR) { const o = g < 1 ? g.toFixed(3) : ''; if (s.el.style.opacity !== o) s.el.style.opacity = o; }
+  applyScr(now);
+  $('veil').style.opacity = fxOK ? 0 : story.ring;
+  $('glow').style.opacity = story.ring > 0 ? (1 - story.ring).toFixed(3) : '';
+  setDark(i >= .999 && story.i >= .999);
+  stepWhat(now);
   if (reduce) return;
-  story.e += (p - story.e)*(1 - Math.pow(.9, dt*60)); if (Math.abs(p - story.e) < 1e-4) story.e = p;
-  const e = story.e, q = e*(n - 1), i0 = Math.min(n - 2, Math.floor(q)), f = q - i0, sf = f*f*(3 - 2*f), A = ANCH();
+  const e = Math.min(story.i, MAIN)/MAIN, q = e*(n - 1), i0 = Math.min(n - 2, Math.floor(q)), f = q - i0, sf = f*f*(3 - 2*f), A = ANCH();
   const y = k => A[k][1] < 0 ? markCY()/H : A[k][1];
-  story.on = true;
+  story.on = true; story.e = e;
   story.yaw = -e*Math.PI*2 + (SHAPE_YAW[i0] + (SHAPE_YAW[i0+1] - SHAPE_YAW[i0])*f)*Math.PI/180;
   story.cx = W*(A[i0][0] + (A[i0+1][0] - A[i0][0])*sf); story.cy = H*(y(i0) + (y(i0+1) - y(i0))*sf);
   story.z = A[i0][2] + (A[i0+1][2] - A[i0][2])*sf;
+  // outro camera: distance shrinks by out*(1 + .6) (clamped short of the plane), look turns to the mark (smoothstep)
+  const w = story.out, lk = w*w*(3 - 2*w);
+  story.dolly = 1/Math.max(.05, 1 - w*1.6);
+  story.cx += (W/2 - story.cx)*lk; story.cy += (H/2 - story.cy)*lk;
   story.pan = .15*Math.sin(e*Math.PI*2);
   let k = 0; for (let j = SHAPE_BP.length - 1; j >= 0; j--) if (e > SHAPE_BP[j]) { k = j + 1; break; }
   setShape(k);
@@ -1481,7 +1550,7 @@ const loop = now => {
   $('lakeP').setAttribute('opacity', (.07*burst).toFixed(3));
   stepIntro(performance.now()); if (decRun.length) stepDecodes(performance.now());
   storyTick(performance.now(), dt);
-  if (glOK && heroOn) simAndDraw(t, dt);
+  if (glOK && heroOn && !story.dark) simAndDraw(t, dt);
   if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
 };
 addEventListener('resize', ()=>{ W=innerWidth; H=innerHeight; if(glOK){ sizeGL(); } });
