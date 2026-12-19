@@ -270,8 +270,8 @@ body.entered .glitch{animation:gl .9s steps(2,end) both}
 .tag{display:inline-block;padding:4px 10px;border-radius:4px;background:var(--acc);color:var(--accink);margin-bottom:28px}
 .note{font-size:13px;margin-top:28px;color:#8f8f8f}
 .dk{position:relative;z-index:2;background:#111;color:#f2f2f2;padding:76px max(2vw,16px)}
-.dk.gl{background:transparent}
-body.nxon .gl{background:#111!important}   /* the hero window pauses the dark draw */
+.dk.gl,.ft.gl{background:transparent}
+body.nxon .gl:not(.ft){background:#111!important}   /* the hero window pauses the dark draw */
 .dk h2{font-size:96px;line-height:.8;text-wrap:initial}
 .dk h2 em{font-style:italic;text-transform:none}
 .slt>span{display:block}.slt .t1{font-style:italic;text-transform:none}
@@ -1112,7 +1112,7 @@ void main() {
   // Composite: their FluidEffect (distortion, velocity-driven chromatic aberration, dye, ASCII), in linear light.
   progC = tag(prog(VQ, `precision highp float;
     uniform sampler2D tFluid, tScene; uniform vec3 uColor; uniform vec2 uResolution;
-    uniform float uDistort, uIntensity, uBlend, uCA, uAscii, uRingT, uOut, uFill; uniform vec3 uBg, uDark;
+    uniform float uDistort, uIntensity, uBlend, uCA, uAscii, uRingT, uOut, uFill, uDyeK; uniform vec3 uBg, uDark;
     varying vec2 vUv;
     float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
@@ -1163,7 +1163,7 @@ void main() {
         if (bca > .0001 || rca > 0.) { bc.r = bgs(buv + dir*bca + ldir*rca).r; bc.g = bgs(buv + ldir*rca*.25).g; bc.b = bgs(buv - dir*bca - ldir*rca).b; }
         tc = tc + bc*(1. - clamp(tc.a, 0., 1.));
       }
-      vec3 dye = uColor*len;
+      vec3 dye = uColor*len*uDyeK;   // uDyeK (ours) scales only the colour; the warp, RGB split and ASCII keep the full field
       vec4 f = mix(tc, vec4(dye, 1.0), uBlend*.01*min(len, 1.0));
       f.rgb += dye*len*uIntensity*.0001;
       if (uAscii > 0.0 && len > .01) {
@@ -1653,7 +1653,7 @@ const simAndDraw = (t, dt) => {
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bgFB.t); gl.uniform1i(gl.getUniformLocation(progC,'tBg'), 2);
   u(progC,'uBgOn', bgOn ? 1 : 0); u(progC,'uBgK', BEND.K); u(progC,'uBgCA', BEND.CA);
   u(progC,'uColor',lin(P.dye)); u(progC,'uResolution',cv.width,cv.height);
-  u(progC,'uDistort',.2); u(progC,'uIntensity',1); u(progC,'uBlend',.75); u(progC,'uCA',.04); u(progC,'uAscii',.1);
+  u(progC,'uDistort',.2); u(progC,'uIntensity',1); u(progC,'uBlend',.75); u(progC,'uDyeK',1); u(progC,'uCA',.04); u(progC,'uAscii',.1);
   u(progC,'uRingT',intro.ring); u(progC,'uOut',story.ring); u(progC,'uFill',0); u(progC,'uDark',17/255,17/255,17/255); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
 };
@@ -2104,8 +2104,20 @@ const pjInit = () => {
 if (pjGL) { try { pjInit(); } catch (e) { console.warn(e); } }
 const pjOn = () => !!progPJ;
 // the dark pages: cards into the scene buffer, then their fluid effect (main-content settings: dye #9047ff, blend 5,
-// intensity 2, distortion .4, CA .04, ASCII .1) over a #111 fill, only where the dark pages are on screen
-const SMOKE = {violet: '#9047ff', lime: '#9be22e'};
+// intensity 2, distortion .4, CA .04, ASCII .1) over a #111 fill, from #what down to the footer
+// their effect is built with blend and intensity x TINT .5 (Ar.TINT), so the trail stays a low, soft glow
+// DYE (ours) keeps the colour low: their dye is colour x the raw wake (up to ~150 for a fast stroke), which burns a
+// bright palette colour to a flat solid band; the warp, RGB split and ASCII still follow the full wake, as theirs
+const SMOKE = {violet: '#9047ff', lime: '#9be22e', TINT: .5, DYE: .08};
+// the footer while the next-page window is open: the hero owns the canvas then, so paint the footer's slice on top of it
+const ftSmoke = () => {
+  const f = $('ft').getBoundingClientRect(), top = Math.max(0, f.top), bot = Math.min(H, f.bottom, nx.top ?? H);
+  if (bot <= top) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFB.f); gl.viewport(0, 0, $('gl').width, $('gl').height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+  smokePass(top, bot);
+};
 const darkDraw = t => {
   const cv = $('gl'), now = performance.now();
   wakeStep(now/1000);
@@ -2143,9 +2155,12 @@ const darkDraw = t => {
   }
   gl.disableVertexAttribArray(0); gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
-  const top = Math.max(0, $('what').getBoundingClientRect().top), bot = Math.min(H, $('contact').getBoundingClientRect().bottom);
+  smokePass(Math.max(0, $('what').getBoundingClientRect().top), Math.min(H, $('ft').getBoundingClientRect().bottom));
+};
+// the #111 page plus their fluid effect over the scene buffer, in the screen band top..bot (CSS px)
+const smokePass = (top, bot) => {
   if (bot <= top) return;
-  const k = cv.height/H;
+  const cv = $('gl'), k = cv.height/H;
   gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((H - bot)*k), cv.width, Math.round((bot - top)*k));
   gl.useProgram(progC); bindQuad();
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, wakeA.t); gl.uniform1i(gl.getUniformLocation(progC,'tFluid'), 0);
@@ -2153,7 +2168,7 @@ const darkDraw = t => {
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bgFB.t); gl.uniform1i(gl.getUniformLocation(progC,'tBg'), 2);
   u(progC,'uBgOn',0); u(progC,'uBgK',BEND.K); u(progC,'uBgCA',BEND.CA);
   u(progC,'uColor',lin(SMOKE[pal] || SMOKE.violet)); u(progC,'uResolution',cv.width,cv.height);
-  u(progC,'uDistort',.4); u(progC,'uIntensity',2); u(progC,'uBlend',5); u(progC,'uCA',.04); u(progC,'uAscii',.1);
+  u(progC,'uDistort',.4); u(progC,'uIntensity',2*SMOKE.TINT); u(progC,'uBlend',5*SMOKE.TINT); u(progC,'uDyeK',SMOKE.DYE); u(progC,'uCA',.04); u(progC,'uAscii',.1);
   u(progC,'uRingT',1); u(progC,'uOut',0); u(progC,'uFill',1); u(progC,'uDark',17/255,17/255,17/255);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
   gl.disable(gl.SCISSOR_TEST);
@@ -2334,7 +2349,9 @@ addEventListener('touchmove', e => { const y = e.touches[0]?.clientY ?? nx.ty; n
 const nxClip = (y, e) => {
   const a = 1 - y/H + NXS.BLEED, top = H*(1 - (a + (1.05 - a)*e)), f = nxEl.ft.getBoundingClientRect();
   const c = `inset(${Math.max(0, top).toFixed(1)}px 0px 0px 0px)`;
-  $('gl').style.clipPath = $('scene').style.clipPath = c;
+  nx.top = Math.max(0, top); $('scene').style.clipPath = c;
+  // with footer smoke the canvas also keeps the footer's band (40px spare: the solid section above covers it)
+  $('gl').style.clipPath = nxEl.ft.classList.contains('gl') ? `inset(${clamp(Math.min(top, f.top - 40), 0, H).toFixed(1)}px 0px 0px 0px)` : c;
   const l = clamp(f.bottom - top, 0, f.height);
   nxEl.ft.style.clipPath = l > 0 ? `inset(0px 0px ${l.toFixed(1)}px 0px)` : '';
 };
@@ -2406,7 +2423,7 @@ heroIO.observe($('top'));
 const darkSeen = new Set();
 const darkIO = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? darkSeen.add(e.target) : darkSeen.delete(e.target); darkOn = darkSeen.size > 0; glVis(); });
 darkIO.observe($('what')); darkIO.observe($('projects')); darkIO.observe($('awards'));
-for (const el of document.querySelectorAll('.dk')) { darkIO.observe(el); if (awOK) el.classList.add('gl'); }
+for (const el of document.querySelectorAll('.dk, .ft')) { darkIO.observe(el); if (awOK) el.classList.add('gl'); }
 document.addEventListener('visibilitychange', ()=>{ visible=!document.hidden; last=performance.now(); });
 const loop = now => {
   requestAnimationFrame(loop);
@@ -2430,7 +2447,7 @@ const loop = now => {
   storyTick(performance.now(), dt);
   pjStep(performance.now());
   if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
-  else if (glOK && (heroOn || nx.on)) simAndDraw(t, dt);
+  else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke(); }
   nxStep(performance.now(), dt);
   if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
 };
