@@ -158,11 +158,7 @@ body.entered .glitch{animation:gl .9s steps(2,end) both}
 .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(48px,8vw,96px)}
 .pillar{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:12px;align-content:start}
 .pillar .mono{color:var(--acc)}
-.pillar p,.svc p,.lead p,.step p,.note{color:var(--mute)}
-.svc{list-style:none;margin:56px 0 0;padding:0;border-top:1px solid var(--line)}
-.svc li{display:grid;grid-template-columns:5em minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);transition:padding .35s,color .35s}
-.svc li:hover{padding-left:20px;color:var(--acc)}
-.svc .mono{color:var(--mute)}
+.pillar p,.lead p,.step p,.note{color:var(--mute)}
 .lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
 .work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:56px}
 .card{display:grid;gap:14px;text-decoration:none;align-content:start}
@@ -210,8 +206,6 @@ footer a:hover{color:var(--acc)}
   .scr .sp{padding-right:56px}
   .pillars,.work{grid-template-columns:minmax(0,1fr)}
   .card:nth-child(even){margin-top:0}
-  .svc li{grid-template-columns:3em minmax(0,1fr)}
-  .svc p{grid-column:2}
   #loader .row{grid-template-columns:repeat(4,auto)}
   #loader .row .x{display:none}
   #pal{bottom:auto;top:70px}
@@ -290,8 +284,6 @@ const clamp = (v,a,b) => v<a?a:v>b?b:v;
 const root = document.documentElement;
 
 // ---------- lower-section content ----------
-const services = [['Marketing websites','Launch sites and brand homes built to convert and be shared.'],['Brand identity','Logos, type and motion rules that hold together everywhere.'],['Product design','Research, flows and interfaces for apps people enjoy.'],['Web applications','Fast, accessible front ends on Vue, Nuxt or React.'],['E-commerce','Headless storefronts with pages that sell the feeling.'],['Motion and 3D','Scroll stories, WebGL scenes and micro-interactions.'],['Design systems','Tokens, components and docs your team can grow with.']];
-$('svc').innerHTML = services.map((s,i)=>`<li><span class="mono">(${String(i+1).padStart(2,'0')})</span><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('');
 const projects = [['Halcyon','Brand · Website · 2026','rings'],['Northwind Labs','Product · SaaS · 2025','bars'],['Atelier Noor','E-commerce · 2025','waves'],['Pulse Health','Mobile app · 2024','dots']];
 const art = kind => {
   let g = '';
