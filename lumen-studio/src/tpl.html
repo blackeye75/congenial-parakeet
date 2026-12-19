@@ -766,6 +766,8 @@ void main() {
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
       return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + 1.), f.x), f.y); }
     vec4 scn(vec2 uv){ vec4 c = texture2D(tScene, uv); return vec4(pow(c.rgb, vec3(2.2)), c.a); }
+    uniform sampler2D tBg; uniform float uBgOn, uBgK, uBgCA;
+    vec4 bgs(vec2 uv){ vec4 c = texture2D(tBg, clamp(uv, 0., 1.)); return vec4(pow(c.rgb, vec3(2.2)), c.a); }
     float asciiChar(float b, vec2 q){
       float lv = floor(b*6.0);
       if (lv < 1.0) return 0.0;
@@ -803,12 +805,19 @@ void main() {
       float ca = len*uCA*.0008;
       vec4 tc = scn(duv);
       if (ca > .0001 || rca > 0.) { tc.r = scn(duv + dir*ca + ldir*rca).r; tc.g = scn(duv + ldir*rca*.25).g; tc.b = scn(duv - dir*ca - ldir*rca).b; }
+      if (uBgOn > .5) {   // background: uBgK x the displacement, uBgCA x the RGB split
+        vec2 buv = uv - fl.rg*uDistort*uBgK*.001; float bca = ca*uBgCA;
+        vec4 bc = bgs(buv);
+        if (bca > .0001 || rca > 0.) { bc.r = bgs(buv + dir*bca + ldir*rca).r; bc.g = bgs(buv + ldir*rca*.25).g; bc.b = bgs(buv - dir*bca - ldir*rca).b; }
+        tc = tc + bc*(1. - clamp(tc.a, 0., 1.));
+      }
       vec3 dye = uColor*len;
       vec4 f = mix(tc, vec4(dye, 1.0), uBlend*.01*min(len, 1.0));
       f.rgb += dye*len*uIntensity*.0001;
       if (uAscii > 0.0 && len > .01) {
         vec2 px = duv*uResolution, cell = floor(px/8.0), q = fract(px/8.0);
-        vec4 cc = scn((cell + .5)*8.0/uResolution);
+        vec2 cuv = (cell + .5)*8.0/uResolution; vec4 cc = scn(cuv);
+        if (uBgOn > .5) cc += bgs(cuv)*(1. - clamp(cc.a, 0., 1.));
         float ch = asciiChar(dot(cc.rgb, vec3(.299,.587,.114)), q);
         f = mix(f, vec4(mix(f.rgb, vec3(1.0), ch*.3), f.a), clamp(len*uAscii*.04, 0.0, .5));
       }
@@ -897,7 +906,7 @@ const buildParticles = () => {
   for (const [b,a] of [[bPos,pos],[bGlow,glowA],[bScat,scatA],[bSpd,spdA]]) { gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW); }
   paint();
 };
-let dpr=1, sceneFB=null, sceneTex=null, sceneDepth=null, wakeA=null, wakeB=null, wakeW=1, wakeH=1;
+let dpr=1, bgFB=null, sceneFB=null, sceneTex=null, sceneDepth=null, wakeA=null, wakeB=null, wakeW=1, wakeH=1;
 const rt = (w, h, ifmt, type) => { const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,gl.RGBA,type,null);
   for (const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
@@ -908,8 +917,9 @@ const sizeGL = () => {
   const cv=$('gl'); cv.width=W*dpr|0; cv.height=H*dpr|0;
   glyphH = Math.min(H*.36, W*.42);
   if (!fxOK) return;
-  for (const o of [sceneFB, wakeA, wakeB]) if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); }
+  for (const o of [bgFB, sceneFB, wakeA, wakeB]) if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); }
   if (sceneDepth) gl.deleteRenderbuffer(sceneDepth);
+  bgFB = rt(cv.width, cv.height, gl.RGBA8, gl.UNSIGNED_BYTE);   // the night scene, bent harder than the mark and headline
   const sc = rt(cv.width, cv.height, gl.RGBA8, gl.UNSIGNED_BYTE); sceneFB = sc; sceneTex = sc.t;
   sceneDepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, sceneDepth);
   gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, cv.width, cv.height);
@@ -925,6 +935,7 @@ if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false;
 // Same geometry and transforms as the SVG (which stays as the fallback and behind the lower sections).
 // Hills are strips down to the horizon, mirrored at .38 for the lake; stars twinkle like the CSS (4s, .25 at 50%,
 // ease-in-out per half) and fireflies drift like their CSS (alternate, ease-in-out); colours come from the palette vars.
+const BEND = {K:4, CA:3};   // background bends 4x their wake displacement with 3x the RGB split (foreground stays at theirs)
 let bgOn = false, progB, progBP, bBG, bStar, bFly, bgSeg = {}, bgCol = {};
 const hexRGB = h => { h = h.trim().replace('#',''); if (h.length === 3) h = [...h].map(c => c+c).join(''); const n = parseInt(h, 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
 const readBG = () => { const cs = getComputedStyle(root); for (const k of ['sky0','sky1','sky2','lake0','lake1','haze','h1','h2','h3','bg']) bgCol[k] = hexRGB(cs.getPropertyValue('--'+k)); };
@@ -1175,10 +1186,11 @@ const simAndDraw = (t, dt) => {
   const cv=$('gl'), fxOn = fxOK && (wakeStep(performance.now()/1000) || intro.ring < 1);
   const P = PCOL[pal];
   // scene: into the offscreen buffer when the wake is alive (so it can be distorted), else straight to screen
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0,0,0,0);
+  if (bgOn && fxOn) { gl.bindFramebuffer(gl.FRAMEBUFFER, bgFB.f); gl.viewport(0,0,cv.width,cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); drawBG(t); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, fxOn ? sceneFB.f : null); gl.viewport(0,0,cv.width,cv.height);
-  gl.clearColor(0,0,0,0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  if (bgOn) { gl.disable(gl.DEPTH_TEST); drawBG(t); }
+  gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if (bgOn && !fxOn) { gl.disable(gl.DEPTH_TEST); drawBG(t); }
   if (txOn && tTex) {
     const r = hero.getBoundingClientRect();
     if (r.bottom > 0) {
@@ -1233,6 +1245,8 @@ const simAndDraw = (t, dt) => {
   gl.useProgram(progC); bindQuad();
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, wakeA.t); gl.uniform1i(gl.getUniformLocation(progC,'tFluid'), 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sceneTex); gl.uniform1i(gl.getUniformLocation(progC,'tScene'), 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bgFB.t); gl.uniform1i(gl.getUniformLocation(progC,'tBg'), 2);
+  u(progC,'uBgOn', bgOn ? 1 : 0); u(progC,'uBgK', BEND.K); u(progC,'uBgCA', BEND.CA);
   u(progC,'uColor',lin(P.dye)); u(progC,'uResolution',cv.width,cv.height);
   u(progC,'uDistort',.2); u(progC,'uIntensity',1); u(progC,'uBlend',.75); u(progC,'uCA',.04); u(progC,'uAscii',.1);
   u(progC,'uRingT',intro.ring); u(progC,'uBg',[11,10,13].map(c=>(c/255)**2.2));   // loader #0b0a0d through this pass's pow(1/2.2) output
