@@ -184,7 +184,7 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
   #projects:not(.gl) .pj a:hover canvas{filter:brightness(.8)}
 }
 .pfoot{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:72px}
-.pfoot .more{opacity:1;transform:none}
+.pfoot .more{opacity:1;transform:none;align-self:center}
 .pfoot .note{margin:0;color:#8f8f8f}
 @media(max-width:1024px){
   #projects{padding-top:72px;padding-bottom:88px}
@@ -204,7 +204,44 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
   .plist .pj:nth-child(n){grid-column:span 2}
   .ptl{font-size:24px}
 }
-@media(max-width:360px){.pt{font-size:42px}.plist{grid-template-columns:minmax(0,1fr)}.plist .pj:nth-child(n){grid-column:1}}
+/* Awards: their table. Hovering a row dims the others and shows that platform's medallion in a sticky box, which
+   spins and morphs in through a glitch wave (WebGL) */
+#awards{position:relative;z-index:3;background:#111;color:#f2f2f2;padding:40px max(2vw,16px) 120px}
+#awards.gl{background:transparent}
+.awm{position:absolute;inset:0;padding-top:250px;pointer-events:none}
+.awbox{position:sticky;top:calc(50svh - 150px);left:390px;width:180px;height:300px}
+.awtop{margin-bottom:28px;align-items:end}
+.awt{grid-column:1/span 5;font-size:clamp(42px,6.67vw,96px);line-height:.8}
+.awt em{display:inline;font-style:italic;text-transform:none}
+.awx{grid-column:8/span 3;max-width:20rem;margin:0;font-size:12px;line-height:1.15;color:#f2f2f2}
+#awards .awp{grid-column:span 2/-1;justify-self:end;align-self:end;margin:0}
+.awl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.awi{position:relative;padding-top:16px;transition:opacity 1s ease}
+@media(hover:hover){.awl:hover .awi:not(:hover){opacity:.3}}
+.awline{position:absolute;left:0;top:0;width:100%;height:1px;background:#f2f2f2}
+.awh{grid-column:1/span 3;display:flex;gap:8px;align-items:baseline}
+.awh h3{margin:0;font:500 20px/1 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:-.01em}
+.awh small{font-size:12px;color:#f2f2f2}
+.spec{grid-column:8/-1;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.spec li{position:relative;display:flex;justify-content:space-between;align-items:center;padding-bottom:16px}
+.spec li+li::before{content:"";position:absolute;left:0;top:-16px;width:100%;height:1px;background:#f2f2f2}
+.spec h4{margin:0;font:400 24px/.8 "Instrument Serif",Georgia,serif}
+.spec small{font-size:12px}
+#awards .pfoot{margin-top:52px}
+@media(max-width:1024px){
+  #awards{padding-bottom:88px}
+  .awm{display:none}
+  .awtop{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+  #awards .awp{align-self:flex-start}
+  .awt{font-size:60px}
+  .awi{display:flex;flex-direction:column}
+  .awh{padding-top:16px}.awh h3{font-size:16px}
+  .spec{margin-top:32px}.spec h4{font-size:20px}
+  #awards .pfoot{margin-top:40px}
+}
+@media(max-width:640px){.awt{font-size:46px}}
+@media(max-width:360px){.awt{font-size:42px}.pt{font-size:42px}}
+@media(max-width:360px){.plist{grid-template-columns:minmax(0,1fr)}.plist .pj:nth-child(n){grid-column:1}}
 .more:hover{background:var(--acc);color:var(--accink)}
 .scr{position:absolute;inset:0;display:grid;padding:100px max(2vw,16px) clamp(24px,4vw,48px);visibility:hidden;pointer-events:none}
 .scr .tag{justify-self:start;margin-bottom:20px;transform-origin:left center}
@@ -345,6 +382,13 @@ footer a:hover{color:var(--acc)}
   <div class="ptx g12"><p class="mono">Launches across brand, product and commerce, where the feeling came first and the numbers followed</p></div>
   <ul class="plist g12" id="plist"></ul>
   <div class="pfoot"><a class="more" href="#contact">Start a project <span aria-hidden="true">↳</span></a><p class="note mono">Sample projects and artwork</p></div>
+</section>
+
+<section id="awards" aria-labelledby="awT">
+  <div class="awm" aria-hidden="true"><div class="awbox"></div></div>
+  <div class="awtop g12"><h2 class="awt" id="awT">Awards <em>&amp;</em> mentions</h2><p class="awx mono">Juries and peers keep noticing the details. A few of the moments the whole team is proud of</p><span class="tag mono awp" id="awTotal"></span></div>
+  <ul class="awl" id="awl"></ul>
+  <div class="pfoot"><a class="more" href="#about">About the studio <span aria-hidden="true">↳</span></a><p class="note mono">Sample data</p></div>
 </section>
 
 <section class="band" id="about" data-shape="sphere">
@@ -1989,6 +2033,7 @@ const SMOKE = {violet: '#9047ff', lime: '#9be22e'};
 const darkDraw = t => {
   const cv = $('gl'), now = performance.now();
   wakeStep(now/1000);
+  const awTex = awOK ? awRender(now) : null;
   // their scroll velocity (px per frame, threshold 1), eased up by .1 and down by .08 per frame
   const dy = Math.abs(scrollY - pjLastY); pjLastY = scrollY;
   const tv = Math.min(dy, 1); pjVel += (tv - pjVel)*(tv > pjVel ? PJS.ATTACK : PJS.DECAY);
@@ -2010,9 +2055,19 @@ const darkDraw = t => {
     u(progPJ,'uDarken',c.dark); u(progPJ,'uHover',c.hover);
     gl.drawArrays(gl.TRIANGLES, 0, pjN);
   }
+  if (awTex) {   // their display plane: the box x1.4, bobbing .12 units (at their camera, .12/(2 tan25 * 5) of the height)
+    const b = document.querySelector('.awbox').getBoundingClientRect(), bob = Math.sin(now*AWS.BOB)*AWS.BOB_AMP/(2*Math.tan(25*Math.PI/180)*5)*H;
+    const w = b.width*AWS.OVER, h = b.height*AWS.OVER, x = b.left + b.width/2 - w/2, y = b.top + b.height/2 - h/2 - bob;
+    bindQuad(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, awTex);
+    gl.useProgram(aw.progD ??= tag(prog(`attribute vec2 aQuad; varying vec2 vUv; uniform vec4 uR; void main(){ vUv = aQuad*.5 + .5; gl_Position = vec4(uR.xy + (aQuad*.5 + .5)*uR.zw, 0., 1.); }`,
+      `precision highp float; varying vec2 vUv; uniform sampler2D uTex; void main(){ gl_FragColor = texture2D(uTex, vUv); }`)));
+    gl.uniform1i(gl.getUniformLocation(aw.progD, 'uTex'), 0);
+    u(aw.progD, 'uR', x/W*2 - 1, 1 - (y + h)/H*2, w/W*2, h/H*2);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
   gl.disableVertexAttribArray(0); gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
-  const top = Math.max(0, $('what').getBoundingClientRect().top), bot = Math.min(H, $('projects').getBoundingClientRect().bottom);
+  const top = Math.max(0, $('what').getBoundingClientRect().top), bot = Math.min(H, $('awards').getBoundingClientRect().bottom);
   if (bot <= top) return;
   const k = cv.height/H;
   gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((H - bot)*k), cv.width, Math.round((bot - top)*k));
@@ -2028,6 +2083,138 @@ const darkDraw = t => {
   gl.disable(gl.SCISSOR_TEST);
 };
 
+// ---------- awards ----------
+// Fictional platforms (sample data). Each has its own medallion, drawn in code.
+const AW = [
+  {name:'Pixel Circle', items:[['Site of the day', 4], ['Developer award', 3], ['Honourable mention', 5]], art:'laurel'},
+  {name:'Motion Guild', items:[['Best motion', 2], ['Animation of the month', 3]], art:'star'},
+  {name:'Interface Prize', items:[['UI design award', 4], ['Innovation', 1], ['Jury pick', 2]], art:'hex'},
+  {name:'Webcraft Annual', items:[['Shortlist', 3], ['Winner', 1]], art:'rosette'},
+  {name:'Type & Pixel', items:[['Typography pick', 2], ['Feature', 1]], art:'shield'},
+];
+const awSum = a => a.items.reduce((n, x) => n + x[1], 0);
+$('awTotal').textContent = `Total: ${AW.reduce((n, a) => n + awSum(a), 0)}`;
+const awl = $('awl');
+awl.innerHTML = AW.map(a => `<li class="awi g12"><span class="awline" aria-hidden="true"></span>
+  <div class="awh"><h3>${a.name.replace('&', '&amp;')}</h3><small class="mono">[${awSum(a)}]</small></div>
+  <ul class="spec">${a.items.map(([l, v]) => `<li><h4>${l}</h4><small class="mono">${v}x</small></li>`).join('')}</ul></li>`).join('');
+const awArt = (kind) => {
+  const cv = document.createElement('canvas'); cv.width = 360; cv.height = 600;
+  const g = cv.getContext('2d'), cx = 180, cy = 300;
+  const rg = (x, y, r, ...st) => { const q = g.createRadialGradient(x, y, 0, x, y, r); st.forEach((c, i) => q.addColorStop(i/(st.length - 1), c)); return q; };
+  const lg = (x0, y0, x1, y1, ...st) => { const q = g.createLinearGradient(x0, y0, x1, y1); st.forEach((c, i) => q.addColorStop(i/(st.length - 1), c)); return q; };
+  const metal = { laurel:['#ffffff', '#c9ccd8', '#6b6f80', '#2a2c36'], star:['#f3e8ff', '#a66bff', '#5a1fc4', '#1c0640'], hex:['#fff4cf', '#e2b04a', '#8a5a12', '#2e1c04'],
+    rosette:['#e6fffb', '#5fe0cf', '#127a6e', '#032622'], shield:['#f6ffe0', '#b8f03c', '#4f8a0c', '#142603'] }[kind];
+  const fillMetal = () => { g.fillStyle = rg(cx - 50, cy - 70, 230, ...metal); g.fill(); g.lineWidth = 6; g.strokeStyle = metal[1]; g.stroke(); };
+  g.beginPath();
+  if (kind === 'laurel' || kind === 'rosette') {
+    if (kind === 'rosette') { for (const sx of [-1, 1]) { g.save(); g.fillStyle = lg(0, cy, 0, 560, metal[2], metal[3]); g.beginPath(); g.moveTo(cx + sx*20, cy + 60); g.lineTo(cx + sx*90, 560); g.lineTo(cx + sx*55, 530); g.lineTo(cx + sx*30, 575); g.lineTo(cx - sx*10, cy + 60); g.fill(); g.restore(); }
+      g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i/48*Math.PI*2, r = 140 + (i % 2 ? 0 : 12); g.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); } g.closePath(); }
+    else g.arc(cx, cy, 150, 0, Math.PI*2);
+  } else if (kind === 'star') { for (let i = 0; i < 16; i++) { const a = i/16*Math.PI*2 - Math.PI/2, r = i % 2 ? 105 : 160; g.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); } g.closePath(); }
+  else if (kind === 'hex') { for (let i = 0; i < 6; i++) { const a = i/6*Math.PI*2 + Math.PI/6; g.lineTo(cx + Math.cos(a)*165, cy + Math.sin(a)*165); } g.closePath(); }
+  else { g.moveTo(cx - 140, cy - 150); g.lineTo(cx + 140, cy - 150); g.lineTo(cx + 140, cy + 10); g.quadraticCurveTo(cx + 130, cy + 130, cx, cy + 190); g.quadraticCurveTo(cx - 130, cy + 130, cx - 140, cy + 10); g.closePath(); }
+  fillMetal();
+  // inner ring, emblem letter and a soft specular sweep
+  g.beginPath(); g.arc(cx, cy, 92, 0, Math.PI*2); g.lineWidth = 3; g.strokeStyle = '#ffffff66'; g.stroke();
+  if (kind === 'laurel') for (const sx of [-1, 1]) for (let i = 0; i < 7; i++) { const a = Math.PI/2 + sx*(.35 + i*.3); g.save(); g.translate(cx + Math.cos(a)*118, cy + Math.sin(a)*118); g.rotate(a + sx*.9); g.beginPath(); g.ellipse(0, 0, 18, 7, 0, 0, Math.PI*2); g.fillStyle = metal[2]; g.fill(); g.restore(); }
+  g.fillStyle = metal[3]; g.font = '400 150px "Instrument Serif", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText({laurel:'P', star:'M', hex:'I', rosette:'W', shield:'T'}[kind], cx, cy + 10);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = lg(0, 0, 360, 600, '#ffffff00', '#ffffff55', '#ffffff00'); g.fillRect(0, 0, 360, 600);
+  g.globalCompositeOperation = 'source-over';
+  return cv;
+};
+// their morph: each hover target arrives through a wave (1.2s, expoScale(8,2,power1.inOut)) that sweeps up the box
+// in offset chunks with lensing, smear, colour split and a glow; up to 4 waves stack; the medallion also turns to the
+// next full revolution, tilts -11deg, bobs and leans toward the pointer (.36 rad, damping .08)
+const AWS = {MORPH:1.2, TILT:-11, BOB:.001, BOB_AMP:.12, OVER:1.4, MAXW:4, PAR:.36, DAMP:.08, RW:360, RH:600};
+const aw = {base:-1, waves:[], hovered:0, spin:0, spinTw:null, spinTarget:0, px:0, py:0, tx:0, ty:0, tex:[], empty:null, pool:[], pp:[], progE:null, progW:null, last:-1};
+const awEase = p => expoScale(8, 2, p < .5 ? 2*p*p : 1 - 2*(1 - p)*(1 - p));
+const awAdvance = k => {
+  const last = aw.waves.length ? aw.waves[aw.waves.length - 1].k : aw.base;
+  if (k === last) return;
+  if (aw.waves.length >= AWS.MAXW) { aw.base = aw.waves.shift().k; }
+  const now = performance.now()/1000;
+  aw.waves.push({k, t0: now});
+  const T = Math.PI*2; aw.spinTarget = Math.max(aw.spinTarget, Math.ceil((aw.spin + T*.5)/T)*T);
+  aw.spinTw = {from: aw.spin, to: aw.spinTarget, t0: now};
+};
+const awHoverOK = matchMedia('(hover: hover) and (min-width: 1025px)');
+[...awl.children].forEach((li, k) => {
+  li.addEventListener('mouseenter', () => { if (!awHoverOK.matches) return; aw.hovered++; awAdvance(k); });
+  li.addEventListener('mouseleave', () => { if (!awHoverOK.matches) return; aw.hovered = Math.max(0, aw.hovered - 1); if (!aw.hovered) awAdvance(-1); });
+});
+addEventListener('pointermove', e => { aw.ty = (e.clientX/innerWidth*2 - 1)*AWS.PAR; aw.tx = (e.clientY/innerHeight*2 - 1)*AWS.PAR; }, {passive: true});
+const awInit = () => {
+  const up = cv => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    if (cv) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); return t; };
+  aw.tex = AW.map(a => up(awArt(a.art))); aw.empty = up(null);
+  document.fonts.ready.then(() => AW.forEach((a, i) => { gl.deleteTexture(aw.tex[i]); aw.tex[i] = up(awArt(a.art)); }));
+  for (let i = 0; i < AWS.MAXW + 1; i++) aw.pool.push(rt(AWS.RW, AWS.RH, gl.RGBA8, gl.UNSIGNED_BYTE));
+  for (let i = 0; i < 2; i++) aw.pp.push(rt(AWS.RW, AWS.RH, gl.RGBA8, gl.UNSIGNED_BYTE));
+  // the medallion with its turn, tilt and lean, drawn into a box-sized target (rotation in pixels: box aspect .6)
+  aw.progE = tag(prog(`attribute vec2 aQuad; varying vec2 vUv; uniform vec2 uS, uO; uniform float uRot;
+    void main(){ vUv = aQuad*.5 + .5; vec2 p = aQuad*uS; float c = cos(uRot), s = sin(uRot);
+      p = vec2(p.x*c - p.y*s/.6, p.x*s*.6 + p.y*c) + uO; gl_Position = vec4(p, 0., 1.); }`,
+    `precision highp float; varying vec2 vUv; uniform sampler2D uTex; uniform float uShade;
+    void main(){ vec4 c = texture2D(uTex, vUv); gl_FragColor = vec4(c.rgb*uShade, c.a); }`));
+  aw.progW = tag(prog(`attribute vec2 aQuad; varying vec2 vUv; void main(){ vUv = aQuad*.5 + .5; gl_Position = vec4(aQuad, 0., 1.); }`,
+    `precision highp float; varying vec2 vUv; uniform sampler2D uA, uB; uniform float uWave, uTime;
+    vec2 cell(vec2 c){ return vec2(fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453), fract(sin(dot(c, vec2(269.5, 183.3)))*43758.5453)) - .5; }
+    void main(){
+      float d = vUv.y - mix(-.25, 1.25, uWave), band = 1. - smoothstep(0., .3, abs(d)), e2 = band*band, dir = d >= 0. ? 1. : -1.;
+      vec2 n = cell(floor(vUv*22.)/22.);
+      vec2 uv = vUv + vec2(0., dir)*e2*.18 + n*e2*.1 + vec2(sin(vUv.y*25. + uTime*.001)*e2*.035, -dir*band*e2*.35 + cos(vUv.x*18. + uTime*.0007)*e2*.021);
+      vec2 ca = vec2(n.x, dir)*e2*.07;
+      vec4 a = vec4(texture2D(uA, uv + ca).r, texture2D(uA, uv).g, texture2D(uA, uv - ca).b, texture2D(uA, vUv).a);
+      vec4 b = vec4(texture2D(uB, uv + ca).r, texture2D(uB, uv).g, texture2D(uB, uv - ca).b, texture2D(uB, vUv).a);
+      vec4 o = mix(b, a, smoothstep(-.5, .5, d/.3 + n.x*1.1));
+      o.rgb += o.rgb*band*.55;
+      gl_FragColor = o;
+    }`));
+};
+// returns the texture to show this frame, or null when nothing is hovered and no wave is running
+const awRender = now => {
+  const s = now/1000;
+  while (aw.waves.length && s - aw.waves[0].t0 >= AWS.MORPH) aw.base = aw.waves.shift().k;
+  if (aw.base < 0 && !aw.waves.length) return null;
+  if (aw.spinTw) { const p = clamp((s - aw.spinTw.t0)/AWS.MORPH, 0, 1); aw.spin = aw.spinTw.from + (aw.spinTw.to - aw.spinTw.from)*awEase(p); if (p >= 1) aw.spinTw = null; }
+  const dt = aw.last < 0 ? 0 : Math.min(s - aw.last, 1/30); aw.last = s; const k = 1 - Math.pow(1 - AWS.DAMP, dt*60);
+  aw.px += (aw.tx - aw.px)*k; aw.py += (aw.ty - aw.py)*k;
+  gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); bindQuad();
+  const need = [aw.base, ...aw.waves.map(w => w.k)], slot = new Map(); let n = 0;
+  gl.useProgram(aw.progE);
+  const sx = Math.cos(aw.spin + aw.py)*.86, sy = Math.cos(aw.px)*.86;   // the turn and the lean, seen as a coin
+  for (const id of need) {
+    if (slot.has(id)) continue;
+    const r = aw.pool[n++]; slot.set(id, r.t);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, AWS.RW, AWS.RH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (id < 0) continue;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, aw.tex[id]); gl.uniform1i(gl.getUniformLocation(aw.progE, 'uTex'), 0);
+    u(aw.progE, 'uS', sx, sy); u(aw.progE, 'uO', Math.sin(aw.py)*.08, -Math.sin(aw.px)*.08); u(aw.progE, 'uRot', AWS.TILT*Math.PI/180);
+    u(aw.progE, 'uShade', .72 + .28*Math.abs(Math.cos(aw.spin)));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  let a = slot.get(aw.base), q = 0;
+  gl.useProgram(aw.progW);
+  for (const w of aw.waves) {
+    const r = aw.pp[q];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, AWS.RW, AWS.RH); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a); gl.uniform1i(gl.getUniformLocation(aw.progW, 'uA'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, slot.get(w.k)); gl.uniform1i(gl.getUniformLocation(aw.progW, 'uB'), 1);
+    u(aw.progW, 'uWave', awEase(clamp((s - w.t0)/AWS.MORPH, 0, 1))); u(aw.progW, 'uTime', now);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    a = r.t; q = 1 - q;
+  }
+  gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
+  return a;
+};
+let awOK = false;
+if (pjOn()) { try { awInit(); awOK = true; $('awards').classList.add('gl'); } catch (e) { console.warn(e); } }
+
 // ---------- main loop ----------
 let last=performance.now(), t0=last, visible=true, heroOn=true, darkOn=false;
 const glVis = () => { $('gl').style.opacity = heroOn || (darkOn && pjOn() && story.dark) ? 1 : 0; };
@@ -2037,7 +2224,7 @@ const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; glV
 heroIO.observe($('top'));
 const darkSeen = new Set();
 const darkIO = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? darkSeen.add(e.target) : darkSeen.delete(e.target); darkOn = darkSeen.size > 0; glVis(); });
-darkIO.observe($('what')); darkIO.observe($('projects'));
+darkIO.observe($('what')); darkIO.observe($('projects')); darkIO.observe($('awards'));
 document.addEventListener('visibilitychange', ()=>{ visible=!document.hidden; last=performance.now(); });
 const loop = now => {
   requestAnimationFrame(loop);
