@@ -91,10 +91,6 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .hero h1.gltx,.st.gltx{color:transparent}
 /* red palette only: a bigger headline, and a right-hand column (eyebrow, display line with a red/blue glitch, list) */
 :root[data-pal=red] .hero h1{font-size:clamp(52px,min(9vw,13svh),168px)}
-@media(min-width:768px){   /* clears the palette switch under the bigger lines, and pulls the intro line up to make room */
-  :root[data-pal=red] .hero{padding-bottom:96px}
-  :root[data-pal=red] .hero .cap{margin:max(0px,calc(38svh - 140px)) 0 clamp(24px,5svh,64px)}
-}
 .hx{display:none}
 @media(min-width:1024px){
   :root[data-pal=red] .hx{position:absolute;top:max(100px,calc(38svh - 40px));right:max(2vw,16px);display:flex;flex-direction:column;align-items:flex-end;gap:24px;text-align:right;pointer-events:auto}
@@ -280,6 +276,10 @@ nav .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .s4{align-content:end;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(24px,6vw,110px)}
 .s4 .tag{grid-column:1;grid-row:1}.s4 .sp{grid-column:1;grid-row:2;margin:0 0 20px;max-width:30ch}
 .s4 .st{grid-column:2;grid-row:1/4;align-self:end}
+@media(min-width:701px){   /* the palette switch sits bottom-left here: the hero and story screens end above it */
+  .hero,.scr{padding-bottom:max(96px,calc(2vw + 66px))}
+  .hero .cap{margin:max(0px,calc(38svh - 140px)) 0 clamp(24px,5svh,64px)}   /* and the intro line moves up to make room */
+}
 .glitch{animation:none}
 body.entered .glitch{animation:gl .9s steps(2,end) both}
 @keyframes gl{0%{opacity:0;text-shadow:-8px 0 #ff2e7e,8px 0 #2ee6ff;clip-path:inset(30% 0 40% 0)}25%{opacity:1;text-shadow:6px 0 #ff2e7e,-6px 0 #2ee6ff;clip-path:inset(0 0 60% 0)}50%{text-shadow:-3px 0 #ff2e7e,3px 0 #2ee6ff;clip-path:inset(50% 0 0 0)}75%{text-shadow:2px 0 #ff2e7e,-2px 0 #2ee6ff;clip-path:inset(-30% -5%)}100%{text-shadow:none;clip-path:inset(-30% -5%)}}
