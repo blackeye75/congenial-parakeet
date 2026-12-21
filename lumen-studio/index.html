@@ -17,9 +17,9 @@
    TYPE Instrument Serif (uppercase + italic) display, JetBrains Mono captions, Inter body
    LAYOUT hero: mark top centre, caption left, headline across the bottom; phone: same, stacked tighter */
 :root{color-scheme:dark;--line:#ffffff1f;--ink:#f3eefa;--mute:#b6abc4}
-:root[data-pal=violet]{--bg:#120720;--bg2:#1a0b2e;--acc:#b77bff;--accink:#14061f;--sky0:#12061f;--sky1:#2a1048;--sky2:#4a2378;--h1:#2b1446;--h2:#1a0a2c;--h3:#0b0412;--lake0:#3a1c62;--lake1:#0e0618;--haze:#c9a0ff}
-:root[data-pal=red]{--bg:#070203;--bg2:#100506;--acc:#ff3b3b;--accink:#160304;--sky0:#030101;--sky1:#1a0607;--sky2:#330b0d;--h1:#18070a;--h2:#0e0405;--h3:#040102;--lake0:#260a0c;--lake1:#040102;--haze:#ff5a5a;--mute:#b3a4a4;--ink:#f6ecec}
-:root[data-pal=lime]{--bg:#040805;--bg2:#08100a;--acc:#c6ff3d;--accink:#081004;--sky0:#020403;--sky1:#0a1a0e;--sky2:#163018;--h1:#0b170d;--h2:#060e07;--h3:#020402;--lake0:#0d2010;--lake1:#020403;--haze:#c6ff3d;--mute:#a4ad9c;--ink:#eef2e6}
+:root[data-pal=violet]{--bg:#120720;--bg2:#1a0b2e;--acc:#b77bff;--accink:#14061f;--sky0:#12061f;--sky1:#2a1048;--sky2:#4a2378;--h1:#2b1446;--h2:#1a0a2c;--h3:#0b0412;--lake0:#3a1c62;--lake1:#0e0618;--haze:#c9a0ff;--g0:#0c0516;--g1:#4d2c70}
+:root[data-pal=red]{--bg:#070203;--bg2:#100506;--acc:#ff3b3b;--accink:#160304;--sky0:#030101;--sky1:#1a0607;--sky2:#330b0d;--h1:#18070a;--h2:#0e0405;--h3:#040102;--lake0:#260a0c;--lake1:#040102;--haze:#ff5a5a;--g0:#060102;--g1:#521419;--mute:#b3a4a4;--ink:#f6ecec}
+:root[data-pal=lime]{--bg:#040805;--bg2:#08100a;--acc:#c6ff3d;--accink:#081004;--sky0:#020403;--sky1:#0a1a0e;--sky2:#163018;--h1:#0b170d;--h2:#060e07;--h3:#020402;--lake0:#0d2010;--lake1:#020403;--haze:#c6ff3d;--g0:#020402;--g1:#24421a;--mute:#a4ad9c;--ink:#eef2e6}
 *{box-sizing:border-box;min-width:0}
 html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}   /* no scrollbar; scrolling still works */
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -644,12 +644,12 @@ addEventListener('blur', ()=>{ ptr.in=false; });
 // ---------- night scene with depth layers ----------
 // Parallax factor per layer (1 = the mark's depth). The scene turns about the mark with the mouse, so a layer shifts by
 // F*angle*(1 - L): layers behind the mark move against the cursor, layers in front move with it.
-const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2};
+const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2, grass:2.2};
 // The story orbit (their camera turns a full circle around the world): the landscape is a panorama that repeats every
 // BG.PER units, and each layer turns by the camera's heading times (1 - depth ratio): stars at infinity turn fully,
 // the hills a little less, the fireflies (near the camera) least. Tilt moves every layer by the same horizon shift.
-const ORB = {stars:0, far:.08, mid:.16, near:.28, fly:.5};
-const BG = {stars:[], flies:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
+const ORB = {stars:0, far:.08, mid:.16, near:.28, fly:.5, grass:.6};
+const BG = {stars:[], flies:[], grass:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
 {
   const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160, PER=X1-X0, SKY=-480;   // SKY: room for the camera's tilt up
   // seamless ridge: n heights repeat every PER, drawn over two periods so any turn can be shown by wrapping
@@ -661,6 +661,16 @@ const BG = {stars:[], flies:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // sc
   seed=8; let flies='';
   for(let i=0;i<16;i++){const x=+(rnd()*VW).toFixed(0), y=+(hz-260+rnd()*330).toFixed(0), r=+(5+rnd()*5).toFixed(1), d=+(6+rnd()*8).toFixed(1), fx=+(rnd()*80-40).toFixed(0), fy=+(rnd()*60-30).toFixed(0), dl=+(rnd()*8).toFixed(1);
     for(const o of [0,PER]){ BG.flies.push(x+o,y,r,1, d,fx,fy,dl); flies+=`<circle class="fly" cx="${x+o}" cy="${y}" r="${r}" fill="url(#ff)" style="--d:${d}s;--fx:${fx}px;--fy:${fy}px;animation-delay:-${dl}s"/>`; }}
+  // meadow in front of the lake (their grassField): blades rooted under the frame, clumped by a PER-periodic height
+  // wave; per vertex x,y,k(0 root..1 tip),shade + rootX,seed,h; the +PER copy keeps rootX so the wind stays seamless
+  seed=13; let grass='';
+  // ground band under the blades (k=0, h=0: no wind), then a short thick underlayer, then the tall blades
+  BG.grass.push(...[[X0,VH-8],[X1+PER,VH-8],[X0,VH+260],[X1+PER,VH-8],[X1+PER,VH+260],[X0,VH+260]].flatMap(([x,y])=>[x,y,0,.8, 0,0,0,0]));
+  grass+=`M${X0} ${VH-8}H${X1+PER}V${VH+260}H${X0}Z`;
+  for(let i=0;i<1400;i++){ const sh0=i<700, x=X0+rnd()*PER, y=VH-6+rnd()*30, a=x/PER*Math.PI*2, cl=Math.max(0,.6+.4*Math.sin(a*3+1.3)*Math.sin(a*7)),
+      h=sh0 ? 10+rnd()*20 : (24+rnd()*70)*(.35+.65*cl), w=sh0 ? 6+rnd()*7 : 3+rnd()*5, lean=(rnd()-.5)*h*.4, sd=rnd(), sh=+(.6+rnd()*.4).toFixed(2);
+    for(const o of [0,PER]){ BG.grass.push(x+o-w/2,y,0,sh, x,sd,h,0, x+o+w/2,y,0,sh, x,sd,h,0, x+o+lean,y-h,1,sh, x,sd,h,0);
+      grass+=`M${(x+o-w/2).toFixed(1)} ${y.toFixed(1)}L${(x+o+w/2).toFixed(1)} ${y.toFixed(1)}L${(x+o+lean).toFixed(1)} ${(y-h).toFixed(1)}Z`; }}
   BG.ell = [[420,250,460,100],[1240,170,380,80],[880,430,560,90]].flatMap(e=>[e,[e[0]+PER,e[1],e[2],e[3]]]);
   BG.lines = Array.from({length:14}, (_, i) => { const x = VW*.2 + ((i*137)%700), y = hz + 20 + i*22, w = 60 + (i*53)%160; return [x, y, w, .2 - i*.012]; }).flatMap(l=>[l,[l[0]+PER,l[1],l[2],l[3]]]);
   const far=ridge(hz-40,90,26,5), mid=ridge(hz-10,70,40,9), near=ridge(hz+4,40,64,21);
@@ -674,6 +684,7 @@ const BG = {stars:[], flies:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // sc
     <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lake0)"/><stop offset="1" style="stop-color:var(--lake1)"/></linearGradient>
     <radialGradient id="cl"><stop offset="0" style="stop-color:var(--haze)" stop-opacity=".12"/><stop offset="1" style="stop-color:var(--haze)" stop-opacity="0"/></radialGradient>
     <radialGradient id="ff"><stop offset="0" stop-color="#fff3c4"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="0" y1="${VH-90}" x2="0" y2="${VH}"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g0)"/></linearGradient>
     <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bg)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient>
   </defs>
   <g id="world">
@@ -686,7 +697,8 @@ const BG = {stars:[], flies:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // sc
   <g id="Lnear"><path d="${near}" style="fill:var(--h3)"/>${refl(near,'var(--h3)')}</g>
   <g id="Lfly">${flies}</g>
   </g>
-  <rect x="${X0}" y="${VH*.74}" width="${X1-X0}" height="${VH*.26+120}" fill="url(#fade)"/>`;
+  <rect x="${X0}" y="${VH*.74}" width="${X1-X0}" height="${VH*.26+120}" fill="url(#fade)"/>
+  <g id="world2"><g id="Lgrass"><path d="${grass}" fill="url(#gr)"/></g></g>`;   // shortcut: the SVG fallback's grass is still (no wind)
 }
 const layerEls = Object.fromEntries(Object.keys(LAYERS).map(k=>[k, $('L'+k)]));
 const shake = {x:0, y:0};   // pulse tremor, added on top of the parallax camera
@@ -808,7 +820,7 @@ const applyCamToScene = () => {
   // yaw: lateral F*yaw*(1-L); pitch (applied at 10%): vertical; roll = -yaw about the view axis, turning the whole world
   // the orbit: heading turns each layer (wrapped by the panorama period), tilt lifts or drops the horizon for all of it
   const head = camLast ? camLast.head : 0, tiltY = camLast ? camLast.F*(Math.tan(camLast.tilt) - Math.tan(CAM.T0))/s : 0;
-  $('world').setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)}) translate(0 ${tiltY.toFixed(2)})`);
+  for (const id of ['world','world2']) $(id).setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)}) translate(0 ${tiltY.toFixed(2)})`);   // world2: the grass, in front of the bottom fade
   const co = Math.cos(-look.yaw), si = Math.sin(-look.yaw);
   const aff = (z, dx, dy) => { const ex = dx + px*(1 - z), ey = dy + py*(1 - z);   // p' = R(z p + e - P) + P
     return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
@@ -1468,9 +1480,9 @@ if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false;
 // Hills are strips down to the horizon, mirrored at .38 for the lake; stars twinkle like the CSS (4s, .25 at 50%,
 // ease-in-out per half) and fireflies drift like their CSS (alternate, ease-in-out); colours come from the palette vars.
 const BEND = {K:4, CA:3};   // background bends 4x their wake displacement with 3x the RGB split (foreground stays at theirs)
-let bgOn = false, progB, progBP, bBG, bStar, bFly, bgSeg = {}, bgCol = {};
+let bgOn = false, progB, progBP, progGr, bBG, bStar, bFly, bGrass, bgSeg = {}, bgCol = {};
 const hexRGB = h => { h = h.trim().replace('#',''); if (h.length === 3) h = [...h].map(c => c+c).join(''); const n = parseInt(h, 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
-const readBG = () => { const cs = getComputedStyle(root); for (const k of ['sky0','sky1','sky2','lake0','lake1','haze','h1','h2','h3','bg']) bgCol[k] = hexRGB(cs.getPropertyValue('--'+k)); };
+const readBG = () => { const cs = getComputedStyle(root); for (const k of ['sky0','sky1','sky2','lake0','lake1','haze','h1','h2','h3','bg','g0','g1']) bgCol[k] = hexRGB(cs.getPropertyValue('--'+k)); };
 if (glOK && fxOK) { try {
   const V = `attribute vec2 aPos; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; varying vec2 vP;
     void main(){ vP = aPos; vec2 q = uMap.xy + (uM*vec3(aPos, 1.)).xy*uMap.z; gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.); }`;
@@ -1503,6 +1515,17 @@ if (glOK && fxOK) { try {
       else { float k = clamp((u - .25)/.75, 0., 1.); c = mix(vec3(1., .824, .478), vec3(1., .722, .302), k); a = .8*(1. - k); }
       gl_FragColor = vec4(c*a, a);
     }`));
+  // their grass wind: tip x += (sin(t*1.5 + x*.3 + z*.2 + seed*5) + .5*sin(t*.4 + x*.08))*strength, weighted up the blade;
+  // x scaled to our units (a blade ~ 60 of ours to their 1.6), per-blade phase cut so the gust reads as a travelling wave
+  progGr = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT; varying float vK, vS;
+    void main(){
+      float k = aA.z, w = sin(uT*1.5 + aB.x*.008 + aB.y*1.5) + .5*sin(uT*.4 + aB.x*.002), d = w*.22*aB.z*k*k;
+      vec2 p = aA.xy + vec2(d, abs(d)*.3);
+      vec2 q = uMap.xy + (uM*vec3(p, 1.)).xy*uMap.z; vK = k; vS = aA.w;
+      gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.);
+    }`, `precision highp float; uniform vec3 uG0, uG1; varying float vK, vS;
+    void main(){ gl_FragColor = vec4(mix(uG0, uG1, vK)*mix(.5, .95, vK)*(.7 + .3*vS)*1.25, 1.); }`));
+  bGrass = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bGrass); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.grass), gl.STATIC_DRAW);
   const {VW, VH, hz, X0, X1} = BG, v = [];
   const seg = (name, mode, pts) => { bgSeg[name] = [mode, v.length/2, pts.length/2]; v.push(...pts); };
   const rect = (x0, y0, x1, y1) => [x0,y0, x1,y0, x0,y1, x1,y0, x1,y1, x0,y1];
@@ -1549,6 +1572,12 @@ const drawBG = t => {
   M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
   gl.disableVertexAttribArray(la);
   gl.useProgram(progBP); gl.bindBuffer(gl.ARRAY_BUFFER, bFly); pts(BG.m.fly, BG.flies.length/8);
+  gl.useProgram(progGr); gl.bindBuffer(gl.ARRAY_BUFFER, bGrass);
+  const GA = gl.getAttribLocation(progGr,'aA'), GB = gl.getAttribLocation(progGr,'aB');
+  gl.enableVertexAttribArray(GA); gl.vertexAttribPointer(GA, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(GB); gl.vertexAttribPointer(GB, 4, gl.FLOAT, false, 32, 16);
+  gl.uniformMatrix3fv(gl.getUniformLocation(progGr,'uM'), false, m3(BG.m.grass)); u(progGr,'uMap',...map); u(progGr,'uView',W,H); u(progGr,'uT', reduce ? 0 : t);
+  u(progGr,'uG0',...col.g0); u(progGr,'uG1',...col.g1);
+  gl.drawArrays(gl.TRIANGLES, 0, BG.grass.length/8); gl.disableVertexAttribArray(GA); gl.disableVertexAttribArray(GB);
 };
 
 // ---- Headline texture (drawn at the exact DOM glyph positions, then shown through the wake) ----
