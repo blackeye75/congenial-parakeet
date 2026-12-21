@@ -556,7 +556,7 @@ $('f').addEventListener('submit', e=>{
 let W=innerWidth, H=innerHeight;
 const ptr = {x:W/2, y:H*.3, px:W/2, py:H*.3, vx:0, vy:0, in:false, nx:0, ny:0};
 const look = {yaw:0, pitch:0};
-const story = {p:0, e:0, yaw:0, pan:0, cx:0, cy:0, z:1, on:false, i:0, out:0, ring:0, dolly:1, dark:false};   // scroll story camera (orbit yaw, mark anchor/zoom, background pan)        // their mouse rotation of the scene about the mark, smoothed (radians)
+const story = {p:0, e:0, yaw:0, cx:0, cy:0, z:1, on:false, i:0, out:0, ring:0, dolly:1, dark:false};   // scroll story camera (orbit yaw, mark anchor/zoom, background pan)        // their mouse rotation of the scene about the mark, smoothed (radians)
 addEventListener('pointermove', e=>{ ptr.x=e.clientX; ptr.y=e.clientY; ptr.in=true; ptr.nx=e.clientX/W*2-1; ptr.ny=e.clientY/H*2-1; });
 document.addEventListener('pointerleave', ()=>{ ptr.in=false; });
 addEventListener('blur', ()=>{ ptr.in=false; });
@@ -565,35 +565,43 @@ addEventListener('blur', ()=>{ ptr.in=false; });
 // Parallax factor per layer (1 = the mark's depth). The scene turns about the mark with the mouse, so a layer shifts by
 // F*angle*(1 - L): layers behind the mark move against the cursor, layers in front move with it.
 const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2};
+// The story orbit (their camera turns a full circle around the world): the landscape is a panorama that repeats every
+// BG.PER units, and each layer turns by the camera's heading times (1 - depth ratio): stars at infinity turn fully,
+// the hills a little less, the fireflies (near the camera) least. Tilt moves every layer by the same horizon shift.
+const ORB = {stars:0, far:.08, mid:.16, near:.28, fly:.5};
 const BG = {stars:[], flies:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
 {
-  const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160;
-  const ridge = (base, amp, n, s) => { seed=s; let d=`M${X0} ${hz}`; for(let i=0;i<=n;i++){const x=X0+i/n*(X1-X0); const y=base-amp*(.35+.65*rnd())*(0.6+0.4*Math.sin(i*.7)); d+=` L${x.toFixed(0)} ${y.toFixed(0)}`;} return d+` L${X1} ${hz} Z`; };
+  const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160, PER=X1-X0, SKY=-480;   // SKY: room for the camera's tilt up
+  // seamless ridge: n heights repeat every PER, drawn over two periods so any turn can be shown by wrapping
+  const ridge = (base, amp, n, s) => { seed=s; const ys=Array.from({length:n},(_,i)=>base-amp*(.35+.65*rnd())*(0.6+0.4*Math.sin(i/n*Math.PI*2*4)));
+    let d=`M${X0} ${hz}`; for(let i=0;i<=2*n;i++) d+=` L${(X0+i/n*PER).toFixed(0)} ${ys[i%n].toFixed(0)}`; return d+` L${X1+PER} ${hz} Z`; };
   seed=3; let stars='';
-  for(let i=0;i<170;i++){const r=+(rnd()<.08?1.7:.4+rnd()*.9).toFixed(1), x=+(X0+rnd()*(X1-X0)).toFixed(0), y=+(rnd()*hz*.85).toFixed(0), dl=+(rnd()*4).toFixed(2), op=+(.35+rnd()*.6).toFixed(2);
-    BG.stars.push(x,y,r,0, op,dl,0,0); stars+=`<circle class="star" cx="${x}" cy="${y}" r="${r}" fill="#fff6ff" style="animation-delay:${dl}s;opacity:${op}"/>`;}
+  for(let i=0;i<260;i++){const r=+(rnd()<.08?1.7:.4+rnd()*.9).toFixed(1), x=+(X0+rnd()*PER).toFixed(0), y=+(i<170 ? rnd()*hz*.85 : SKY+20+rnd()*(-SKY-20)).toFixed(0), dl=+(rnd()*4).toFixed(2), op=+(.35+rnd()*.6).toFixed(2);
+    for(const o of [0,PER]){ BG.stars.push(x+o,y,r,0, op,dl,0,0); stars+=`<circle class="star" cx="${x+o}" cy="${y}" r="${r}" fill="#fff6ff" style="animation-delay:${dl}s;opacity:${op}"/>`; }}
   seed=8; let flies='';
   for(let i=0;i<16;i++){const x=+(rnd()*VW).toFixed(0), y=+(hz-260+rnd()*330).toFixed(0), r=+(5+rnd()*5).toFixed(1), d=+(6+rnd()*8).toFixed(1), fx=+(rnd()*80-40).toFixed(0), fy=+(rnd()*60-30).toFixed(0), dl=+(rnd()*8).toFixed(1);
-    BG.flies.push(x,y,r,1, d,fx,fy,dl); flies+=`<circle class="fly" cx="${x}" cy="${y}" r="${r}" fill="url(#ff)" style="--d:${d}s;--fx:${fx}px;--fy:${fy}px;animation-delay:-${dl}s"/>`;}
+    for(const o of [0,PER]){ BG.flies.push(x+o,y,r,1, d,fx,fy,dl); flies+=`<circle class="fly" cx="${x+o}" cy="${y}" r="${r}" fill="url(#ff)" style="--d:${d}s;--fx:${fx}px;--fy:${fy}px;animation-delay:-${dl}s"/>`; }}
+  BG.ell = [[420,250,460,100],[1240,170,380,80],[880,430,560,90]].flatMap(e=>[e,[e[0]+PER,e[1],e[2],e[3]]]);
+  BG.lines = Array.from({length:14}, (_, i) => { const x = VW*.2 + ((i*137)%700), y = hz + 20 + i*22, w = 60 + (i*53)%160; return [x, y, w, .2 - i*.012]; }).flatMap(l=>[l,[l[0]+PER,l[1],l[2],l[3]]]);
   const far=ridge(hz-40,90,26,5), mid=ridge(hz-10,70,40,9), near=ridge(hz+4,40,64,21);
-  Object.assign(BG, {VW, VH, hz, X0, X1, far, mid, near});
+  Object.assign(BG, {VW, VH, hz, X0, X1, PER, SKY, far, mid, near});
   const refl = (d,fill) => `<path d="${d}" style="fill:${fill}" transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38"/>`;
   const sc = $('scene');
   sc.setAttribute('viewBox',`0 0 ${VW} ${VH}`); sc.setAttribute('preserveAspectRatio','xMidYMax slice');
   sc.innerHTML = `
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky0)"/><stop offset=".6" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="${hz+2}"><stop offset="0" style="stop-color:var(--sky0)"/><stop offset=".6" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
     <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lake0)"/><stop offset="1" style="stop-color:var(--lake1)"/></linearGradient>
     <radialGradient id="cl"><stop offset="0" style="stop-color:var(--haze)" stop-opacity=".12"/><stop offset="1" style="stop-color:var(--haze)" stop-opacity="0"/></radialGradient>
     <radialGradient id="ff"><stop offset="0" stop-color="#fff3c4"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
     <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bg)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient>
   </defs>
   <g id="world">
-  <rect x="${X0}" y="-120" width="${X1-X0}" height="${hz+122}" fill="url(#sky)"/>
-  <g id="Lstars">${stars}<ellipse cx="420" cy="250" rx="460" ry="100" fill="url(#cl)"/><ellipse cx="1240" cy="170" rx="380" ry="80" fill="url(#cl)"/><ellipse cx="880" cy="430" rx="560" ry="90" fill="url(#cl)"/></g>
+  <rect x="${X0}" y="${SKY}" width="${X1-X0}" height="${hz+2-SKY}" fill="url(#sky)"/>
+  <g id="Lstars">${stars}${BG.ell.map(e=>`<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}" fill="url(#cl)"/>`).join('')}</g>
   <rect x="${X0}" y="${hz}" width="${X1-X0}" height="${VH-hz+120}" fill="url(#lake)"/>
   <g id="Lfar"><path d="${far}" style="fill:var(--h1)"/>${refl(far,'var(--h1)')}</g>
-  <g id="Lmid"><path d="${mid}" style="fill:var(--h2)"/>${refl(mid,'var(--h2)')}${Array.from({length:14},(_,i)=>`<rect x="${(VW*.2+((i*137)%700)).toFixed(0)}" y="${hz+20+i*22}" width="${60+(i*53)%160}" height="1.5" style="fill:var(--haze)" opacity="${(.2-i*.012).toFixed(3)}"/>`).join('')}</g>
+  <g id="Lmid"><path d="${mid}" style="fill:var(--h2)"/>${refl(mid,'var(--h2)')}${BG.lines.map(l=>`<rect x="${l[0].toFixed(0)}" y="${l[1]}" width="${l[2]}" height="1.5" style="fill:var(--haze)" opacity="${l[3].toFixed(3)}"/>`).join('')}</g>
   <rect id="lakeP" x="${X0}" y="${hz}" width="${X1-X0}" height="${VH-hz}" style="fill:var(--haze)" opacity="0"/>
   <g id="Lnear"><path d="${near}" style="fill:var(--h3)"/>${refl(near,'var(--h3)')}</g>
   <g id="Lfly">${flies}</g>
@@ -676,6 +684,7 @@ const decodeStep = (d, p, time) => {
 // the mark's screen anchor, px-per-unit and rotation, which the particle shaders project with exact perspective.
 const CAM = {POS:[5.44,-1.7,35.66], P0:[0,4.5,-7], LOOK:[[0,0,0],[0,5,5],[0,0,0],[0,5,5],[0,0,0]], MOB_LOOK:[0,-5,0],
   YAW:[0,0,0,-75,0], PUSH:12, TAN:Math.tan(25*Math.PI/180)};
+CAM.H0 = Math.atan2(-CAM.POS[0], -CAM.POS[2]); CAM.T0 = Math.asin(-CAM.POS[1]/Math.hypot(...CAM.POS));   // heading and tilt at rest
 let camLast = null;
 const markCY = () => camLast ? camLast.cy : H*.4;
 const camSolve = (t) => {
@@ -704,7 +713,10 @@ const camSolve = (t) => {
   const Tm = Pm.map(row => [0,1,2].map(j => row[0]*M[0][j] + row[1]*M[1][j] + row[2]*M[2][j]));
   const d = P0.map((v, k) => v - E[k]), v0 = V.map(row => row[0]*d[0] + row[1]*d[1] + row[2]*d[2]), d0 = Math.max(.05, -v0[2]);
   const fpx = H/2/CAM.TAN, ox = fpx*v0[0]/d0, oy = -fpx*v0[1]/d0;
-  camLast = {rot:[Tm[0][0],Tm[1][0],Tm[2][0], Tm[0][1],Tm[1][1],Tm[2][1], Tm[0][2],Tm[1][2],Tm[2][2]], right:Tm[0], up:Tm[1].map(v => -v),
+  // the view's heading (unwrapped from the orbit angle) and tilt, for the landscape (their world shares this camera)
+  const hd = Math.atan2(f[0], f[2]), base = th - Math.atan2(px0, pz0), wr = a => a - Math.PI*2*Math.round(a/(Math.PI*2));
+  const head = e > 0 ? base + wr(hd - CAM.H0 - base) : 0, tilt = Math.asin(clamp(f[1], -1, 1));
+  camLast = {head, tilt, rot:[Tm[0][0],Tm[1][0],Tm[2][0], Tm[0][1],Tm[1][1],Tm[2][1], Tm[0][2],Tm[1][2],Tm[2][2]], right:Tm[0], up:Tm[1].map(v => -v),
     U:fpx/d0, F:fpx, ox, oy, cx:W/2 + ox, cy:H/2 + oy, d0, imp:43.5/Math.max(1, Math.hypot(...d)), yaw, roll,
     zoom:Math.hypot(...[0,1,2].map(k => P0[k] - CAM.POS[k]))/Math.max(.05, Math.hypot(...d))};
   return camLast;
@@ -714,14 +726,17 @@ const applyCamToScene = () => {
   // pivot = the mark's centre in viewBox units (xMidYMax slice)
   const px = (W/2 - (W - 1600*s)/2)/s, py = (markCY() - (H - 1000*s))/s, F = 1.1*H;   // focal ~ 50deg fov
   // yaw: lateral F*yaw*(1-L); pitch (applied at 10%): vertical; roll = -yaw about the view axis, turning the whole world
-  $('world').setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)})`);
+  // the orbit: heading turns each layer (wrapped by the panorama period), tilt lifts or drops the horizon for all of it
+  const head = camLast ? camLast.head : 0, tiltY = camLast ? camLast.F*(Math.tan(camLast.tilt) - Math.tan(CAM.T0))/s : 0;
+  $('world').setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)}) translate(0 ${tiltY.toFixed(2)})`);
   const co = Math.cos(-look.yaw), si = Math.sin(-look.yaw);
   const aff = (z, dx, dy) => { const ex = dx + px*(1 - z), ey = dy + py*(1 - z);   // p' = R(z p + e - P) + P
     return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
-  BG.world = aff(1, 0, 0); BG.map = [(W - 1600*s)/2, H - 1000*s, s];
+  BG.world = aff(1, 0, tiltY); BG.map = [(W - 1600*s)/2, H - 1000*s, s];
   for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + (camLast && intro.push > 0 ? 1/camLast.zoom - 1 : 0)*L);
-    const dx = -F*(look.yaw + story.pan)*(1 - L) + shake.x*L, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
-    BG.m[k] = aff(z, dx/s, dy/s);
+    const turn = (camLast ? camLast.F : F)*head*(1 - ORB[k])/s, wrap = ((turn % BG.PER) + BG.PER) % BG.PER - BG.PER;   // in (-PER, 0]
+    const dx = -F*look.yaw*(1 - L) + shake.x*L + wrap*s, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
+    BG.m[k] = aff(z, dx/s, dy/s + tiltY);
     layerEls[k].setAttribute('transform', `translate(${(dx/s).toFixed(2)} ${(dy/s).toFixed(2)})` + (z < 1 ? ` translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${z.toFixed(4)}) translate(${(-px).toFixed(1)} ${(-py).toFixed(1)})` : '')); }
 };
 
@@ -1412,13 +1427,11 @@ if (glOK && fxOK) { try {
   const seg = (name, mode, pts) => { bgSeg[name] = [mode, v.length/2, pts.length/2]; v.push(...pts); };
   const rect = (x0, y0, x1, y1) => [x0,y0, x1,y0, x0,y1, x1,y0, x1,y1, x0,y1];
   const strip = (d, flip) => { const out = []; for (const m of d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)) { const x = +m[1], y = +m[2]; out.push(x, flip ? 2*hz - y : y, x, hz); } return out; };
-  seg('sky', gl.TRIANGLES, rect(X0, -120, X1, hz + 2));
+  seg('sky', gl.TRIANGLES, rect(X0, BG.SKY, X1, hz + 2));
   seg('lake', gl.TRIANGLES, rect(X0, hz, X1, VH + 120));
   seg('lakeP', gl.TRIANGLES, rect(X0, hz, X1, VH));
   seg('fade', gl.TRIANGLES, rect(X0, VH*.74, X1, VH + 120));
-  BG.ell = [[420,250,460,100],[1240,170,380,80],[880,430,560,90]];
   BG.ell.forEach((e, i) => seg('ell'+i, gl.TRIANGLES, rect(e[0]-e[2], e[1]-e[3], e[0]+e[2], e[1]+e[3])));
-  BG.lines = Array.from({length:14}, (_, i) => { const x = VW*.2 + ((i*137)%700), y = hz + 20 + i*22, w = 60 + (i*53)%160; return [x, y, w, .2 - i*.012]; });
   seg('lines', gl.TRIANGLES, BG.lines.flatMap(([x, y, w]) => rect(x, y, x + w, y + 1.5)));
   for (const k of ['far','mid','near']) { seg(k, gl.TRIANGLE_STRIP, strip(BG[k], false)); seg(k+'R', gl.TRIANGLE_STRIP, strip(BG[k], true)); }
   bBG = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
@@ -1976,7 +1989,6 @@ const storyTick = (now, dt) => {
   if (reduce) return;
   const e = Math.min(story.i, MAIN)/MAIN;
   story.e = e;
-  story.pan = .15*Math.sin(e*Math.PI*2);
   let k = 0; for (let j = SHAPE_BP.length - 1; j >= 0; j--) if (e > SHAPE_BP[j]) { k = j + 1; break; }
   setShape(k);
 };
