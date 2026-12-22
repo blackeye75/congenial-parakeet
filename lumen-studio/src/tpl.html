@@ -564,14 +564,15 @@ addEventListener('blur', ()=>{ ptr.in=false; });
 // ---------- night scene with depth layers ----------
 // Parallax factor per layer (1 = the mark's depth). The scene turns about the mark with the mouse, so a layer shifts by
 // F*angle*(1 - L): layers behind the mark move against the cursor, layers in front move with it.
-const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, castle:1.55, tree:1.55, fly:1.2, grass:2.2};
+const LAYERS = {stars:.25, moon:.25, far:.7, mid:1, near:1.55, castle:1.55, tree:1.55, duck:1.6, fly:1.2, grass:2.2};
 // The story orbit (their camera turns a full circle around the world): the landscape is a panorama that repeats every
 // BG.PER units, and each layer turns by the camera's heading times (1 - depth ratio): stars at infinity turn fully,
 // the hills a little less, the fireflies (near the camera) least. Tilt moves every layer by the same horizon shift.
-const ORB = {stars:0, far:.08, mid:.16, near:.28, castle:.04, tree:.33, fly:.5, grass:.6};
+const ORB = {stars:0, moon:0, far:.08, mid:.16, near:.28, castle:.04, tree:.33, duck:.3, fly:.5, grass:.6};
 // landmarks stand at one heading: x = place in frame (-1..1) when the camera faces head. The castle is centred right at
 // story progress .75 and still out of frame at .5, where the headline is. The tree enters left at .75 and ends right at 1.
-const LAND = {castle:{head:4.538, headMob:4.911, x:.5, xMob:.1}, tree:{head:Math.PI*2, headMob:Math.PI*2, x:.72, xMob:.62}}, GROUND_TILT = .12;   // the meadow keeps in frame: their terrain rises around the camera
+const LAND = {castle:{head:4.538, headMob:4.911, x:.5, xWide:.08, xMob:.1}, tree:{head:Math.PI*2, headMob:Math.PI*2, x:.72, xMob:.62},
+  moon:{head:4.538, headMob:4.911, x:.68, xWide:-.06, xMob:.78}, duck:{head:0, headMob:0, x:.4, xMob:.5, near:true}}, GROUND_TILT = .12;   // xWide: windows wider than 1.85:1 are too shallow to fit them under the headline, so they stand beside it   // the meadow keeps in frame: their terrain rises around the camera
 const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
 {
   const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160, PER=X1-X0, SKY=-480;   // SKY: room for the camera's tilt up
@@ -634,6 +635,12 @@ const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,
   let crown=['','']; for(let l=0;l<560*8;l+=8){ const [x,y,r,ph]=BG.tree.slice(l,l+4), a=ph*6.28, c=Math.cos(a)*r, s=Math.sin(a)*r;
     crown[l/8%2]+=`M${(x-c).toFixed(1)} ${(y-s).toFixed(1)}L${(x+s*.45).toFixed(1)} ${(y-c*.45).toFixed(1)}L${(x+c).toFixed(1)} ${(y+s).toFixed(1)}L${(x-s*.45).toFixed(1)} ${(y+c*.45).toFixed(1)}Z`; }
   const tree = `<path d="${BG.limbs.map(q=>'M'+q.map((n,j)=>n.toFixed(1)+(j%2?'L':' ')).join('').slice(0,-1)+'Z').join('')}" style="fill:var(--h3)"/><path d="${crown[0]}" style="fill:color-mix(in srgb,var(--g1),var(--haze) 25%)"/><path d="${crown[1]}" style="fill:color-mix(in srgb,var(--g1),var(--haze) 60%)"/>`;
+  // the moon (over the castle's shore, like theirs) and a duck on the lake (our own drawing), around x=0
+  BG.moon = [0,318,46];
+  const arc=(cx,cy,rx,ry,a0,a1,n=10,r=0)=>Array.from({length:n+1},(_,i)=>{ const a=a0+(a1-a0)*i/n, x=rx*Math.cos(a), y=ry*Math.sin(a), c=Math.cos(r), s=Math.sin(r); return [cx+x*c-y*s, cy+x*s+y*c]; }).flat();
+  BG.duck = {body:[arc(0,-7,27,13,0,Math.PI*2,20), [-30,-20, -14,-15, -20,-4], arc(16,-22,7,16,0,Math.PI*2,14,.18), arc(20,-36,10,9.5,0,Math.PI*2,16)], wing:[arc(-5,-10,15,7.5,0,Math.PI*2,14,-.12)], beak:[[28,-39, 40,-34, 28,-31]], eye:[arc(23,-38,1.7,1.7,0,Math.PI*2,8)]};
+  BG.duckAt = W => W < 700 ? [hz+34,.62] : [hz+92,1];
+  const duckS = ['body','wing','beak','eye'].map((k,i)=>`<path d="${BG.duck[k].map(q=>'M'+q.map((n,j)=>n.toFixed(1)+(j%2?'L':' ')).join('').slice(0,-1)+'Z').join('')}" style="fill:${['color-mix(in srgb,var(--h1),var(--haze) 42%)','color-mix(in srgb,var(--h1),var(--haze) 22%)','#ffb45e','#0b0510'][i]}"/>`).join('');
   BG.ell = [[420,250,460,100],[1240,170,380,80],[880,430,560,90]].flatMap(e=>[e,[e[0]+PER,e[1],e[2],e[3]]]);
   BG.lines = Array.from({length:14}, (_, i) => { const x = VW*.2 + ((i*137)%700), y = hz + 20 + i*22, w = 60 + (i*53)%160; return [x, y, w, .2 - i*.012]; }).flatMap(l=>[l,[l[0]+PER,l[1],l[2],l[3]]]);
   const far=ridge(hz-40,90,26,5), mid=ridge(hz-10,70,40,9), near=ridge(hz+4,40,64,21);
@@ -653,6 +660,7 @@ const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,
   <g id="world">
   <rect x="${X0}" y="${SKY}" width="${X1-X0}" height="${hz+2-SKY}" fill="url(#sky)"/>
   <g id="Lstars">${stars}${BG.ell.map(e=>`<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}" fill="url(#cl)"/>`).join('')}</g>
+  <g id="Lmoon"><circle cx="0" cy="${BG.moon[1]}" r="200" fill="url(#cl)"/><circle cx="0" cy="${BG.moon[1]}" r="${BG.moon[2]}" style="fill:color-mix(in srgb,var(--haze),#fff 45%)"/></g>
   <rect x="${X0}" y="${hz}" width="${X1-X0}" height="${VH-hz+120}" fill="url(#lake)"/>
   <g id="Lfar"><path d="${far}" style="fill:var(--h1)"/>${refl(far,'var(--h1)')}</g>
   <g id="Lmid"><path d="${mid}" style="fill:var(--h2)"/>${refl(mid,'var(--h2)')}${BG.lines.map(l=>`<rect x="${l[0].toFixed(0)}" y="${l[1]}" width="${l[2]}" height="1.5" style="fill:var(--haze)" opacity="${l[3].toFixed(3)}"/>`).join('')}</g>
@@ -660,6 +668,7 @@ const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,
   <g id="Lnear"><path d="${near}" style="fill:var(--h3)"/>${refl(near,'var(--h3)')}</g>
   <g id="Lcastle"><g transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38">${castle}</g>${castle}</g>
   <g id="Ltree"><ellipse cx="${BG.halo[0]}" cy="${BG.halo[1]}" rx="${BG.halo[2]}" ry="${BG.halo[3]}" fill="url(#cl)"/><g transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38">${tree}</g>${tree}</g>
+  <g id="Lduck"><g id="duckP">${duckS}</g></g>
   <g id="Lfly">${flies}</g>
   </g>
   <rect x="${X0}" y="${VH*.74}" width="${X1-X0}" height="${VH*.26+120}" fill="url(#fade)"/>
@@ -787,13 +796,14 @@ const applyCamToScene = () => {
   const head = camLast ? camLast.head : 0, tiltY = camLast ? camLast.F*(Math.tan(camLast.tilt) - Math.tan(CAM.T0))/s : 0;
   const groundY = tiltY*GROUND_TILT + (W < 700 ? 62 : 0);   // phones: a lower meadow, clear of the small text
   for (const [id, ty] of [['world',tiltY],['world2',groundY]]) $(id).setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)}) translate(0 ${ty.toFixed(2)})`);   // world2: the grass, in front of the bottom fade
+  { const [y, z] = BG.duckAt(W); $('duckP').setAttribute('transform', `translate(0 ${y}) scale(${z})`); }
   const co = Math.cos(-look.yaw), si = Math.sin(-look.yaw);
   const aff = (z, dx, dy) => { const ex = dx + px*(1 - z), ey = dy + py*(1 - z);   // p' = R(z p + e - P) + P
     return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
   BG.world = aff(1, 0, tiltY); BG.map = [(W - 1600*s)/2, H - 1000*s, s]; BG.still = aff(1, 0, 0); BG.turn = (camLast ? camLast.F : F)*head/s;
   for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + (camLast && intro.push > 0 ? 1/camLast.zoom - 1 : 0)*L);
-    const turn = (camLast ? camLast.F : F)*head*(1 - ORB[k])/s, lm = LAND[k], wrap = lm   // one place on the near shore, not repeated with the panorama
-      ? turn - BG.turn/(head || 1)*(W <= 1024 ? lm.headMob : lm.head)*(1 - ORB[k]) + 800 + (W > H ? lm.x : lm.xMob)*W/2/s - (head ? 0 : 1e4)
+    const lm = LAND[k], turn = (camLast ? camLast.F : F)*(lm && lm.near && head > Math.PI ? head - Math.PI*2 : head)*(1 - ORB[k])/s, wrap = lm   // one place, not repeated with the panorama; wide screens see more of it, so it sweeps faster there
+      ? (turn - BG.turn/(head || 1)*(W <= 1024 ? lm.headMob : lm.head)*(1 - ORB[k]))*Math.max(1, W/H/1.6) + 800 + (W > H*1.85 && lm.xWide || (W > H ? lm.x : lm.xMob))*W/2/s - (head || lm.near ? 0 : 1e4)
       : ((turn % BG.PER) + BG.PER) % BG.PER - BG.PER;   // in (-PER, 0]
     const dx = -F*look.yaw*(1 - L) + shake.x*L + wrap*s, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
     BG.m[k] = aff(z, dx/s, dy/s + (k === 'grass' ? groundY : tiltY));
@@ -1433,7 +1443,8 @@ const sizeGL = () => {
   if (sceneDepth) gl.deleteRenderbuffer(sceneDepth);
   bgFB = rt(cv.width, cv.height, gl.RGBA8, gl.UNSIGNED_BYTE);   // the night scene, bent harder than the mark and headline
   if (bgMS) { gl.deleteRenderbuffer(bgMS.r); gl.deleteFramebuffer(bgMS.f); }   // 4x multisampled, resolved into bgFB: thin blades and roofs stay smooth
-  bgMS = {r:gl.createRenderbuffer(), f:gl.createFramebuffer()}; gl.bindRenderbuffer(gl.RENDERBUFFER, bgMS.r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.RGBA8, cv.width, cv.height);
+  // dense screens need fewer samples
+  bgMS = {r:gl.createRenderbuffer(), f:gl.createFramebuffer()}; gl.bindRenderbuffer(gl.RENDERBUFFER, bgMS.r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, dpr > 1.5 ? 2 : 4, gl.RGBA8, cv.width, cv.height);
   gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, bgMS.r);
   const sc = rt(cv.width, cv.height, gl.RGBA8, gl.UNSIGNED_BYTE); sceneFB = sc; sceneTex = sc.t;
   sceneDepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, sceneDepth);
@@ -1451,7 +1462,7 @@ if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false;
 // Hills are strips down to the horizon, mirrored at .38 for the lake; stars twinkle like the CSS (4s, .25 at 50%,
 // ease-in-out per half) and fireflies drift like their CSS (alternate, ease-in-out); colours come from the palette vars.
 const BEND = {K:4, CA:3};   // background bends 4x their wake displacement with 3x the RGB split (foreground stays at theirs)
-let bgOn = false, progB, progBP, progGr, progLf, progTr, bBG, bStar, bFly, bGrass, bLeaf, bTree, bgSeg = {}, bgCol = {};
+let bgOn = false, progB, progBP, progGr, progLf, progTr, progSk, progWt, bBG, bStar, bFly, bGrass, bLeaf, bTree, noiseTx, cloudTx, bgSeg = {}, bgCol = {};
 const hexRGB = h => { h = h.trim().replace('#',''); if (h.length === 3) h = [...h].map(c => c+c).join(''); const n = parseInt(h, 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
 const readBG = () => { const cs = getComputedStyle(root); for (const k of ['sky0','sky1','sky2','lake0','lake1','haze','h1','h2','h3','bg','g0','g1']) bgCol[k] = hexRGB(cs.getPropertyValue('--'+k)); };
 if (glOK && fxOK) { try {
@@ -1497,6 +1508,52 @@ if (glOK && fxOK) { try {
     }`, `precision highp float; uniform vec3 uG0, uG1, uFl; varying float vK, vS, vF;
     void main(){ if (vF > .5) { gl_FragColor = vec4(vF > 1.5 ? vec3(1., .886, .627)*.8 : mix(uG1, uFl, .3 + .45*vS), 1.); return; }
       gl_FragColor = vec4(mix(uG0, uG1, vK)*mix(.5, .95, vK)*(.7 + .3*vS)*1.25, 1.); }`));
+  // their sky at night: soft clouds drifting over the stars (value noise, periodic over the panorama) and a glowing moon
+  // both noises are baked once, like their cloud map: R8 textures that repeat
+  const NOISE = `uniform sampler2D uNz; float vn(vec2 p){ vec2 i = floor(p), f = fract(p); return texture2D(uNz, (i + f*f*(3. - 2.*f) + .5)/64.).r; }`;
+  const bake = (w, h, fn) => { const d = new Uint8Array(w*h); for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++) d[k++] = fn(x, y)*255; const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, d); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return tx; };
+  const lat = Float32Array.from({length:4096}, Math.random), sm = f => f*f*(3 - 2*f);
+  const vnJ = (x, y, px, py, o) => { const i = Math.floor(x), j = Math.floor(y), f = sm(x - i), g = sm(y - j), L = (a, b) => lat[((a%px) + (b%py)*64 + o) & 4095];
+    return (L(i,j)*(1-f) + L(i+1,j)*f)*(1-g) + (L(i,j+1)*(1-f) + L(i+1,j+1)*f)*g; };
+  noiseTx = bake(64, 64, (x, y) => lat[x + y*64]);
+  cloudTx = bake(512, 256, (x, y) => { let u = x/512, v = y/256, n = 0; const w = (a, b, o) => vnJ(((a%1)+1)%1*6, ((b%1)+1)%1*5, 6, 5, o) - .5;   // warped, so the lattice does not show
+    const du = w(u, v, 91)*.22, dv = w(u, v, 1733)*.3; u += du + w(u*3, v*3, 377)*.05; v += dv + w(u*3, v*3, 2901)*.07;
+    for (const [m, a] of [[1,.5],[2,.27],[4,.15],[8,.08]]) n += a*vnJ((((u + m*.137)%1)+1)%1*5*m, (((v + m*.291)%1)+1)%1*6*m, 5*m, 6*m, m*577); return n; });
+  progSk = tag(prog(V, `precision highp float; uniform vec3 uFl, uMoon; uniform vec2 uYR; uniform float uT, uPer, uKind; uniform sampler2D uCl; varying vec2 vP;
+    #define SP(x, y, r) smoothstep(r, r*.35, length(q - vec2(x, y)))
+    void main(){
+      if (uKind > .5) { vec2 d = (vP - uMoon.xy)/uMoon.z; float r = length(d), disc = smoothstep(1.02, .98, r);
+        float sea = 0., halo = .34*exp(-max(r - 1., 0.)*1.15)*smoothstep(4.4, 2., r);
+        vec2 q = d + .05*vec2(sin(d.y*9.), sin(d.x*8. + 1.));
+        sea += SP(-.32,-.3,.36) + SP(.12,-.42,.26) + SP(.3,-.02,.3) + SP(-.42,.2,.24) + .7*SP(.05,.45,.2) + .6*SP(.55,.4,.14);
+        vec3 m = mix(uFl, vec3(1.), .5)*(1. - .2*min(sea, 1.))*(1. - .22*smoothstep(-.2, 1.1, dot(d, vec2(.55, .6))));
+        gl_FragColor = vec4(mix(uFl*halo, m, disc), max(halo*.6, disc)); return; }
+      float n = texture2D(uCl, vec2((vP.x - uT*9.)/uPer, vP.y/760.)).r;
+      float hy = (uYR.y - vP.y)/(uYR.y - uYR.x), a = smoothstep(.46, .78, n)*smoothstep(.04, .34, hy)*smoothstep(1., .75, hy)*.13;
+      gl_FragColor = vec4(uFl*a*(.55 + .6*n), a*.55);
+    }`));
+  // their water: the scene above the shore mirrored in the lake, bent by two crossing wave fields that shrink toward the
+  // horizon, with lit crests, the moon's glitter path, and a ring spreading from under the mark on every pulse
+  progWt = tag(prog(V, `precision highp float; uniform mat3 uM; uniform vec3 uMap, uL0, uL1, uFl; uniform vec2 uView, uMark; uniform float uHz, uT, uTurn, uMoonX; uniform vec4 uAge; uniform sampler2D uTex; varying vec2 vP; ${NOISE}
+    float ring(float d, float p){ if (p <= 0. || p >= 1.) return 0.; float e = 1. - pow(1. - p, 3.), w = .05*(1. - .5*e), f = 1. - smoothstep(.1, .8, p);
+      return (smoothstep(e - w, e, d)*(1. - smoothstep(e, e + w, d)) + .15*pow(1. - smoothstep(e, e + .3, d), 3.))*f*f*smoothstep(0., .03, p); }
+    void main(){
+      float v = max(vP.y - uHz, 0.), s = 60./(v + 26.), near = min(1., v/26.);
+      vec2 w = vec2((vP.x - 800.)*.03*s - uTurn*.004, 40.*s);
+      float a = vn(w + vec2(uT*.22, uT*.5)), b = vn(w*vec2(1.9, 1.7) + vec2(-uT*.3, uT*.36) + 31.);
+      float rg = 0.; vec2 c = vec2(vP.x - uMark.x, (v - uMark.y)/.24)/680.; float d = length(c);
+      rg = min(ring(d, uAge.x) + ring(d, uAge.y) + ring(d, uAge.z), .6);
+      vec2 m = vec2(vP.x + (a + b - 1.)*(5. + v*.11)*near + rg*14., 2.*uHz - vP.y + (b - a)*(5. + v*.09)*near);
+      vec2 q = uMap.xy + (uM*vec3(m.x, min(m.y, uHz - 1.), 1.)).xy*uMap.z;
+      vec3 refl = texture2D(uTex, clamp(vec2(q.x/uView.x, 1. - q.y/uView.y), .001, .999)).rgb;
+      vec3 col = mix(mix(uL0, uL1, clamp(v/480., 0., 1.)), refl, mix(.62, .4, smoothstep(0., 340., v)));
+      float cr = smoothstep(.58, .82, .5*(a + b)); col += uFl*cr*cr*.2*near;
+      float gl = exp(-pow((vP.x - uMoonX)/(26. + v*.42), 2.))*smoothstep(.52, .78, vn(w*vec2(2.6, 2.2) + vec2(uT*.2, uT*.9)));
+      col += mix(uFl, vec3(1.), .4)*gl*.5 + uFl*rg*.42;
+      gl_FragColor = vec4(col, 1.);
+    }`));
   // their leaves: a slow wind drift, a spiral, a bob and a slow fall, tumbling as they turn; the field wraps around the
   // camera so some are always in view. Nearer ones are bigger, softer and turn less with the orbit.
   progLf = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT, uDpr, uTurn; uniform vec3 uBox; varying float vR, vL, vN, vPx;
@@ -1518,20 +1575,19 @@ if (glOK && fxOK) { try {
     }`));
   // their tree: the canopy sways more with height and flutters; each leaf is a small lamp breathing on its own clock, a few
   // much hotter (hash^3). Fallen ones ease into a steady fall, drift with the wind, rest for a while and fade out.
-  progTr = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT, uDpr, uHz, uFlip; varying float vR, vH, vHue, vA, vPx;
+  progTr = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT, uDpr, uHz; varying float vR, vH, vHue, vA, vPx;
     void main(){
       float ph = aA.w*6.2831853, up = (uHz - aA.y)/330.; vec2 p = aA.xy; vA = 1.; vR = ph + .25*sin(uT*3. + ph*3.);
       p.x += (sin(uT*.6 + up*2.)*5. + sin(uT*1.5 + ph)*1.6)*up; p.y += cos(uT*1.1 + ph)*1.2*up;
       if (aB.y > 0.) { float cy = aB.y*1.8, c = mod(uT*aB.z + aA.w*cy*7., cy), d = min(c, aB.y), f = d/aB.y;
         p.y += aB.y*mix(f*f, f, smoothstep(0., .5, f)); p.x += f*46.*(1. + .5*sin(d*.03 + ph*2.)) + sin(d*.045 + ph)*(3. + 13.*f);
         vR = ph + d*.07; vA = smoothstep(0., .08, f)*(1. - smoothstep(.7, 1., (c - d)/(cy - aB.y))); }
-      if (uFlip > .5) p.y = 2.*uHz - p.y;
       vec2 q = uMap.xy + (uM*vec3(p, 1.)).xy*uMap.z; vH = aA.w; vHue = aB.x; vPx = aA.z*uMap.z*uDpr; gl_PointSize = 2.*vPx + 2.;
       gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.);
-    }`, `precision highp float; uniform vec3 uG1, uFl; uniform float uT, uOp; varying float vR, vH, vHue, vA, vPx;
+    }`, `precision highp float; uniform vec3 uG1, uFl; uniform float uT; varying float vR, vH, vHue, vA, vPx;
     void main(){
       vec2 p = gl_PointCoord*2. - 1.; float c = cos(vR), s = sin(vR); p = mat2(c, s, -s, c)*p;
-      float a = smoothstep(1.2/vPx, -1.2/vPx, abs(p.x) - .52*(1. - p.y*p.y))*step(abs(p.y), 1.)*vA*uOp;
+      float a = smoothstep(1.2/vPx, -1.2/vPx, abs(p.x) - .52*(1. - p.y*p.y))*step(abs(p.y), 1.)*vA;
       float breath = .75 + .25*sin(uT*(.5 + vH*1.2) + vH*37.), hot = vH*vH*vH*breath;
       vec3 col = mix(uG1*1.1, uFl, .12 + .4*vHue)*(.75 + .25*breath) + uFl*hot*.45;
       gl_FragColor = vec4(col*a, a*(1. - .35*hot));
@@ -1542,17 +1598,16 @@ if (glOK && fxOK) { try {
   const {VW, VH, hz, X0, X1} = BG, v = [];
   const seg = (name, mode, pts) => { bgSeg[name] = [mode, v.length/2, pts.length/2]; v.push(...pts); };
   const rect = (x0, y0, x1, y1) => [x0,y0, x1,y0, x0,y1, x1,y0, x1,y1, x0,y1];
-  const strip = (d, flip) => { const out = []; for (const m of d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)) { const x = +m[1], y = +m[2]; out.push(x, flip ? 2*hz - y : y, x, hz); } return out; };
+  const strip = d => { const out = []; for (const m of d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)) { const x = +m[1], y = +m[2]; out.push(x, y, x, hz + 14); } return out; };
   seg('sky', gl.TRIANGLES, rect(X0, BG.SKY, X1, hz + 2));
   seg('lake', gl.TRIANGLES, rect(X0, hz, X1, VH + 120));
-  seg('lakeP', gl.TRIANGLES, rect(X0, hz, X1, VH));
   seg('fade', gl.TRIANGLES, rect(X0, VH*.74, X1, VH + 120));
-  BG.ell.forEach((e, i) => seg('ell'+i, gl.TRIANGLES, rect(e[0]-e[2], e[1]-e[3], e[0]+e[2], e[1]+e[3])));
-  seg('lines', gl.TRIANGLES, BG.lines.flatMap(([x, y, w]) => rect(x, y, x + w, y + 1.5)));
-  for (const k of ['far','mid','near']) { seg(k, gl.TRIANGLE_STRIP, strip(BG[k], false)); seg(k+'R', gl.TRIANGLE_STRIP, strip(BG[k], true)); }
+  seg('clouds', gl.TRIANGLES, rect(X0, BG.SKY, X1 + BG.PER, hz));
+  seg('moon', gl.TRIANGLES, rect(-210, BG.moon[1] - 210, 210, BG.moon[1] + 210));
+  for (const k of ['far','mid','near']) seg(k, gl.TRIANGLE_STRIP, strip(BG[k]));
   seg('halo', gl.TRIANGLES, rect(BG.halo[0]-BG.halo[2], BG.halo[1]-BG.halo[3], BG.halo[0]+BG.halo[2], BG.halo[1]+BG.halo[3]));
-  const polys = {tree:BG.limbs}; for (const k in BG.castle) polys['castle_'+k] = BG.castle[k];
-  for (const k in polys) for (const flip of [false, true]) seg(k+(flip ? 'R' : ''), gl.TRIANGLES, polys[k].flatMap(q => { const out = [], P = j => [q[2*j], flip ? 2*hz - q[2*j+1] : q[2*j+1]];
+  const polys = {tree:BG.limbs}; for (const k in BG.castle) polys['castle_'+k] = BG.castle[k]; for (const k in BG.duck) polys['duck_'+k] = BG.duck[k];
+  for (const k in polys) seg(k, gl.TRIANGLES, polys[k].flatMap(q => { const out = [], P = j => [q[2*j], q[2*j+1]];
     for (let j = 1; j < q.length/2 - 1; j++) out.push(...P(0), ...P(j), ...P(j+1)); return out; }));
   bBG = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
   bStar = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bStar); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.stars), gl.STATIC_DRAW);
@@ -1560,6 +1615,14 @@ if (glOK && fxOK) { try {
   readBG(); bgOn = true;
 } catch(e) { bgOn = false; console.warn(e); } }
 const m3 = a => [a[0], a[1], 0, a[2], a[3], 0, a[4], a[5], 1];
+const mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v)*k);
+const resolveBG = (y0 = 0, y1 = 1) => { const c = $('gl'), a = Math.floor(clamp(y0, 0, 1)*c.height), b = Math.ceil(clamp(y1, 0, 1)*c.height); if (b <= a) return; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgMS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, bgFB.f);
+  gl.blitFramebuffer(0,a,c.width,b, 0,a,c.width,b, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); };
+const waves = [-9, -9, -9];   // start times of the pulse rings on the water
+// the duck paddles a small figure of eight, turning at the ends, and bobs and rocks as theirs does; f = -1: its reflection
+const duckM = (t, f) => { const [y, z] = BG.duckAt(W), a = t*.15, r = Math.sin(t*.28)*.07, side = Math.tanh(Math.cos(a)*5), sx = z*(Math.abs(side) < .25 ? .25*(side < 0 ? -1 : 1) : side);
+  const c = Math.cos(r), s = Math.sin(r), m = BG.m.duck, L = [sx*c, z*s*f, -sx*s, z*c*f, 55*Math.sin(a)*z, y + (14*Math.sin(a)*Math.cos(a) + Math.sin(t*.9)*1.6)*z];
+  return [m[0]*L[0]+m[2]*L[1], m[1]*L[0]+m[3]*L[1], m[0]*L[2]+m[2]*L[3], m[1]*L[2]+m[3]*L[3], m[0]*L[4]+m[2]*L[5]+m[4], m[1]*L[4]+m[3]*L[5]+m[5]]; };
 const drawBG = t => {
   const map = BG.map, col = bgCol;
   gl.useProgram(progB); gl.bindBuffer(gl.ARRAY_BUFFER, bBG);
@@ -1578,26 +1641,32 @@ const drawBG = t => {
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(A); gl.disableVertexAttribArray(B); };
   gl.disableVertexAttribArray(la); stars();
   gl.useProgram(progB); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-  M(BG.m.stars); u(progB,'uKind',2); u(progB,'uC0',...col.haze); u(progB,'uOp',1);
-  BG.ell.forEach((e, i) => { u(progB,'uEll',...e); const [md, f, n] = bgSeg['ell'+i]; gl.drawArrays(md, f, n); });
-  M(BG.world); grad('lake', col.lake0, col.lake1, col.lake1, 1, hz, VH + 120, 1, 1);
-  M(BG.m.far); flat('far', col.h1, 1); flat('farR', col.h1, .38);
-  M(BG.m.mid); flat('mid', col.h2, 1); flat('midR', col.h2, .38);
-  u(progB,'uKind',0); u(progB,'uC0',...col.haze); BG.lines.forEach((l, i) => { u(progB,'uOp',l[3]); gl.drawArrays(gl.TRIANGLES, bgSeg.lines[1] + i*6, 6); });
-  M(BG.world); if (burst > .001) flat('lakeP', col.haze, .07*burst);
-  M(BG.m.near); flat('near', col.h3, 1); flat('nearR', col.h3, .38);
-  M(BG.m.castle); for (const [f, o] of [['R', .38], ['', 1]]) { flat('castle_back'+f, col.h2, o); flat('castle_rim'+f, col.haze, .28*o); flat('castle_front'+f, col.h3, o); flat('castle_win'+f, [1, .824, .478], o); }
-  M(BG.m.tree); u(progB,'uKind',2); u(progB,'uC0',...col.haze); u(progB,'uOp',2.6); u(progB,'uEll',...BG.halo); gl.drawArrays(gl.TRIANGLES, bgSeg.halo[1], 6);
-  flat('treeR', col.h3, .38); flat('tree', col.h3, 1);
-  M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
+  const use = (p, m) => { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); const l = gl.getAttribLocation(p,'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    gl.uniformMatrix3fv(gl.getUniformLocation(p,'uM'), false, m3(m)); u(p,'uMap',...map); u(p,'uView',W,H); };
+  const tex = (p, n, unit, tx) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(gl.getUniformLocation(p,n), unit); gl.activeTexture(gl.TEXTURE0); };
+  const quad = name => gl.drawArrays(gl.TRIANGLES, bgSeg[name][1], 6), wt = reduce ? 0 : t;
+  use(progSk, BG.m.moon); tex(progSk,'uCl',1,cloudTx); u(progSk,'uKind',1); u(progSk,'uFl',...col.haze); u(progSk,'uMoon',...BG.moon); quad('moon');
+  gl.uniformMatrix3fv(gl.getUniformLocation(progSk,'uM'), false, m3(BG.m.stars)); u(progSk,'uKind',0); u(progSk,'uT',wt); u(progSk,'uPer',BG.PER); u(progSk,'uYR',BG.SKY,hz); quad('clouds');
+  use(progB, BG.m.far); flat('far', col.h1, 1);
+  M(BG.m.mid); flat('mid', col.h2, 1);
+  M(BG.m.near); flat('near', col.h3, 1);
+  M(BG.m.castle); flat('castle_back', col.h2, 1); flat('castle_rim', col.haze, .28); flat('castle_front', col.h3, 1); flat('castle_win', [1, .824, .478], 1);
+  M(BG.m.tree); u(progB,'uKind',2); u(progB,'uC0',...col.haze); u(progB,'uOp',2.6); u(progB,'uEll',...BG.halo); quad('halo'); flat('tree', col.h3, 1);
   gl.disableVertexAttribArray(la);
   gl.useProgram(progTr); gl.bindBuffer(gl.ARRAY_BUFFER, bTree);
   const TA = gl.getAttribLocation(progTr,'aA'), TB = gl.getAttribLocation(progTr,'aB');
   gl.enableVertexAttribArray(TA); gl.vertexAttribPointer(TA, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(TB); gl.vertexAttribPointer(TB, 4, gl.FLOAT, false, 32, 16);
-  gl.uniformMatrix3fv(gl.getUniformLocation(progTr,'uM'), false, m3(BG.m.tree)); u(progTr,'uMap',...map); u(progTr,'uView',W,H); u(progTr,'uT', reduce ? 0 : t); u(progTr,'uDpr',dpr);
-  u(progTr,'uHz',hz); u(progTr,'uG1',...col.g1); u(progTr,'uFl',...col.haze);
-  for (const [fl, o] of [[1, .13], [0, 1]]) { u(progTr,'uFlip',fl); u(progTr,'uOp',o); gl.drawArrays(gl.POINTS, 0, BG.tree.length/8); }
+  gl.uniformMatrix3fv(gl.getUniformLocation(progTr,'uM'), false, m3(BG.m.tree)); u(progTr,'uMap',...map); u(progTr,'uView',W,H); u(progTr,'uT',wt); u(progTr,'uDpr',dpr);
+  u(progTr,'uHz',hz); u(progTr,'uG1',...col.g1); u(progTr,'uFl',...col.haze); gl.drawArrays(gl.POINTS, 0, BG.tree.length/8);
   gl.disableVertexAttribArray(TA); gl.disableVertexAttribArray(TB);
+  const wl = 1 - (map[1] + (BG.world[5] + BG.world[3]*hz)*map[2])/H;   // waterline, as a fraction from the bottom
+  if (wl > 0) resolveBG(wl - .05, wl*2 + .1);   // what stands above the shore so far is what the lake mirrors
+  use(progWt, BG.world); tex(progWt,'uTex',0,bgFB.t); tex(progWt,'uNz',1,noiseTx);
+  u(progWt,'uHz',hz); u(progWt,'uT',wt); u(progWt,'uTurn',BG.turn); u(progWt,'uMoonX',BG.m.moon[4]); u(progWt,'uL0',...col.lake0); u(progWt,'uL1',...col.lake1); u(progWt,'uFl',...col.haze);
+  u(progWt,'uMark',((camLast ? camLast.cx : W/2) - map[0])/map[2], 90); u(progWt,'uAge',...waves.map(w => (t - w)/1.6), 0); quad('lake');
+  use(progB, BG.m.duck); for (const [f, o] of [[-1, .2], [1, 1]]) { M(duckM(wt, f)); flat('duck_body', mixc(col.h1, col.haze, .42), o); flat('duck_wing', mixc(col.h1, col.haze, .22), o); flat('duck_beak', [1, .706, .369], o); flat('duck_eye', [.04, .02, .06], o); }
+  M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
+  gl.disableVertexAttribArray(la);
   gl.useProgram(progBP); gl.bindBuffer(gl.ARRAY_BUFFER, bFly); pts(BG.m.fly, BG.flies.length/8);
   gl.useProgram(progGr); gl.bindBuffer(gl.ARRAY_BUFFER, bGrass);
   const GA = gl.getAttribLocation(progGr,'aA'), GB = gl.getAttribLocation(progGr,'aB');
@@ -1677,7 +1746,7 @@ const pulseBeat = (t, dt, interacting) => {
   const ph = (t*PULSE.SPEED) % 1, win = ph > .8 && ph < .9;
   const fire = win && !prevWin && holdT <= 0; prevWin = win;
   if (holdT > 0) burst = 0; else burst *= Math.pow(PULSE.DECAY, dt);
-  if (fire) burst = 1;
+  if (fire) { burst = 1; waves.shift(); waves.push(t); boom(); }
   return fire;
 };
 let E=0, eNext=0, eT0, eLife, eSpawn, eVelA, ePhase, bS=[];
@@ -1785,11 +1854,10 @@ const simAndDraw = (t, dt) => {
   const P = PCOL[pal];
   // scene: into the offscreen buffer when the wake is alive (so it can be distorted), else straight to screen
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0,0,0,0);
-  if (bgOn && fxOn) { gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.viewport(0,0,cv.width,cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); drawBG(t);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgMS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, bgFB.f); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
+  if (bgOn) { gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.viewport(0,0,cv.width,cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); drawBG(t); resolveBG(); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, fxOn ? sceneFB.f : null); gl.viewport(0,0,cv.width,cv.height);
   gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  if (bgOn && !fxOn) { gl.disable(gl.DEPTH_TEST); drawBG(t); }
+  if (bgOn && !fxOn) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgFB.f); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
   if (txOn) {
     const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
     for (let i = 0; i < TX.length; i++) {
@@ -1970,6 +2038,24 @@ const dial = (f0 = 1900) => {
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.6, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + .08);
 };
+// their boom on each pulse and whoosh on transitions, generated: a falling sine thump; a swept band of noise
+const sndOn = () => ac && $('snd').getAttribute('aria-pressed') === 'true';
+const boom = () => { if (!sndOn() || !heroOn) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(36, t + .5);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.8, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(g); g.connect(master); o.start(t); o.stop(t + 1); };
+const whoosh = () => { if (!sndOn()) return;
+  const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(); f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(220, t); f.frequency.exponentialRampToValueAtTime(1900, t + .7); f.frequency.exponentialRampToValueAtTime(300, t + 1.6);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.7, t + .6); g.gain.exponentialRampToValueAtTime(.0001, t + 1.7); n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 1.8); };
+let nBuf = null; const noiseBuf = () => { if (!nBuf) { nBuf = ac.createBuffer(1, ac.sampleRate*3, ac.sampleRate); const d = nBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; } return nBuf; };
+// their water: a low wash with a trickle over it, louder while the cursor stirs the scene; only while the lake is in view
+let wash = null;
+const waterStart = () => { const n = ac.createBufferSource(); n.buffer = noiseBuf(); n.loop = true; const g = ac.createGain(); g.gain.value = 0; g.connect(master);
+  for (const [type, f, q, v] of [['lowpass',620,.5,.5], ['bandpass',1500,6,.35], ['bandpass',3500,5,.12]]) { const b = ac.createBiquadFilter(), k = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+    b.type = type; b.frequency.value = f; b.Q.value = q; k.gain.value = v; l.frequency.value = .11 + f/9000; lg.gain.value = v*.6; l.connect(lg); lg.connect(k.gain); l.start(); n.connect(b); b.connect(k); k.connect(g); }
+  n.start(); wash = {g, e:0, x:0, y:0}; };
+const waterStep = dt => { if (!wash) return; const v = Math.hypot(ptr.x - wash.x, ptr.y - wash.y)/Math.max(dt, .001)/2500; wash.x = ptr.x; wash.y = ptr.y;
+  wash.e += (Math.min(1, v) - wash.e)*Math.min(1, dt*(v > wash.e ? 6 : 1.2)); wash.g.gain.setTargetAtTime(heroOn ? .28 + .7*wash.e : 0, ac.currentTime, .15); };
 const mobW = matchMedia('(max-width: 1024px)');
 let wMob = null, wLi = [], wG = {}, wAct = -1, wPre = 0;
 const wBuild = () => {   // desktop: the 12 services once; <=1024px: three copies so the drum can wrap
@@ -2120,7 +2206,7 @@ const storyTick = (now, dt) => {
   outroSnap(i, now);
   stepTweens(now/1000);
   story.out = clamp((story.i - MAIN)/(1 - MAIN), 0, 1);
-  story.ring = clamp((story.out - .5)/.5, 0, 1);
+  const ring0 = story.ring; story.ring = clamp((story.out - .5)/.5, 0, 1); if (!ring0 !== !story.ring) whoosh();   // into or out of the next scene
   const g = 1 - Math.min(1, story.out/.8);
   for (const s of SCR) s.g = g;
   for (const s of SCR) { const o = g < 1 ? g.toFixed(3) : ''; if (s.el.style.opacity !== o) s.el.style.opacity = o; }
@@ -2648,7 +2734,7 @@ const loop = now => {
   ssStep(performance.now(), dt);
   stepIntro(performance.now()); if (decRun.length) stepDecodes(performance.now());
   storyTick(performance.now(), dt);
-  pjStep(performance.now());
+  pjStep(performance.now()); waterStep(dt);
   if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
   else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke(); }
   nxStep(performance.now(), dt);
@@ -2683,7 +2769,7 @@ const startSound=()=>{
     [110,164.81,220,246.94].forEach((f,i)=>{const o=ac.createOscillator(); o.type=i%2?'triangle':'sine'; o.frequency.value=f; o.detune.value=(i-1.5)*6;
       const g=ac.createGain(); g.gain.value=.18; const l=ac.createOscillator(); l.frequency.value=.05+i*.03; const lg=ac.createGain(); lg.gain.value=.12; l.connect(lg); lg.connect(g.gain);
       o.connect(g); g.connect(lp); o.start(); l.start();});
-    setSound(true);
+    waterStart(); setSound(true);
   }catch(e){ ac=null; }
 };
 $('snd').addEventListener('click',()=>{ if(!ac){ startSound(); return; } setSound($('snd').getAttribute('aria-pressed')!=='true'); });
@@ -2696,7 +2782,7 @@ const enter=withSound=>{
     heroDec = decodeBuild(document.querySelector('.hero .cap')); decodeStep(heroDec, 0, 0);
     for (const el of introUI) el.style.opacity = 0;
     $('loader').style.transition = 'opacity .3s, visibility .3s';
-    textOn(); Object.assign(intro, {start:performance.now(), ring:0, push:1, title:0, ui:0, done:false});
+    textOn(); setTimeout(whoosh, 300); Object.assign(intro, {start:performance.now(), ring:0, push:1, title:0, ui:0, done:false});
     setTimeout(()=>$('loader').remove(), 400);
     return;
   }
