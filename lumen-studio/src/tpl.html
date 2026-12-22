@@ -564,13 +564,14 @@ addEventListener('blur', ()=>{ ptr.in=false; });
 // ---------- night scene with depth layers ----------
 // Parallax factor per layer (1 = the mark's depth). The scene turns about the mark with the mouse, so a layer shifts by
 // F*angle*(1 - L): layers behind the mark move against the cursor, layers in front move with it.
-const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, castle:1.55, fly:1.2, grass:2.2};
+const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, castle:1.55, tree:1.55, fly:1.2, grass:2.2};
 // The story orbit (their camera turns a full circle around the world): the landscape is a panorama that repeats every
 // BG.PER units, and each layer turns by the camera's heading times (1 - depth ratio): stars at infinity turn fully,
 // the hills a little less, the fireflies (near the camera) least. Tilt moves every layer by the same horizon shift.
-const ORB = {stars:0, far:.08, mid:.16, near:.28, castle:.04, fly:.5, grass:.6};
-// their building stands at one heading: centred right of frame at story progress .75, still out of frame on the screen before, where the headline is
-const CASTLE = {head:4.538, headMob:4.911, x:.5, xMob:.1}, GROUND_TILT = .12;   // the meadow keeps in frame: their terrain rises around the camera
+const ORB = {stars:0, far:.08, mid:.16, near:.28, castle:.04, tree:.33, fly:.5, grass:.6};
+// landmarks stand at one heading: x = place in frame (-1..1) when the camera faces head. The castle is centred right at
+// story progress .75 and still out of frame at .5, where the headline is. The tree enters left at .75 and ends right at 1.
+const LAND = {castle:{head:4.538, headMob:4.911, x:.5, xMob:.1}, tree:{head:Math.PI*2, headMob:Math.PI*2, x:.72, xMob:.62}}, GROUND_TILT = .12;   // the meadow keeps in frame: their terrain rises around the camera
 const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
 {
   const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160, PER=X1-X0, SKY=-480;   // SKY: room for the camera's tilt up
@@ -619,6 +620,20 @@ const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,
   BG.castle = Object.fromEntries(Object.entries(C).map(([k,v])=>[k, v.map(q=>q.map((n,j)=>j%2 ? hz-n : n))]));
   const polyD = l => BG.castle[l].map(q=>'M'+q.map((n,j)=>+n.toFixed(1)+(j%2?'L':' ')).join('').slice(0,-1)+'Z').join('');
   const castle = `<path d="${polyD('back')}" style="fill:var(--h2)"/><path d="${polyD('rim')}" style="fill:var(--haze)" opacity=".28"/><path d="${polyD('front')}" style="fill:var(--h3)"/><path d="${polyD('win')}" fill="#ffd27a"/>`;
+  // the glowing tree (our own; theirs is a generated oak with lamp-like leaves): tapered limbs, leaves anchored on the
+  // outer twigs, and some that drop, drift, rest on the ground and fade. x,y,radius,phase + hue, fall height, speed, rest
+  seed=57; const limbs=[[-150,0, 150,0, 95,12, 20,18, -70,14]], tips=[]; BG.tree=[];
+  const limb=(x,y,a,len,w,d)=>{ const n=3; let px=x, py=y, pw=w;
+    for(let i=1;i<=n;i++){ a+=(rnd()-.5)*.28; const qx=px+Math.sin(a)*len/n, qy=py+Math.cos(a)*len/n, qw=w*(1-.42*i/n), c=Math.cos(a)/2, s=Math.sin(a)/2;
+      limbs.push([px-c*pw,py+s*pw, px+c*pw,py-s*pw, qx+c*qw,qy-s*qw, qx-c*qw,qy+s*qw]); px=qx; py=qy; pw=qw; if(d>1) tips.push([px,py]); }
+    if(d<4) for(let k=0,m=d?3:5;k<m;k++) limb(px,py, a*.7+((k+.5)/m-.5)*(d?1.5:2.3)+(rnd()-.5)*.25, len*(d?.68:.62)*(.85+rnd()*.3), pw*(d?.62:.5), d+1); };
+  limb(0,6,.04,112,25,0);
+  for(let i=0;i<620;i++){ const q=tips[Math.floor(rnd()*tips.length)], fall=i>=560, x=q[0]+(rnd()-.5)*26, y=q[1]+(rnd()-.5)*22;
+    BG.tree.push(x,hz-y,3.6+rnd()*3.4,rnd(), rnd(), fall ? y-4 : 0, 16+rnd()*16, 0); }
+  BG.limbs = limbs.map(q=>q.map((n,j)=>j%2 ? hz-n : n)); BG.halo = [6,hz-205,300,250];
+  let crown=['','']; for(let l=0;l<560*8;l+=8){ const [x,y,r,ph]=BG.tree.slice(l,l+4), a=ph*6.28, c=Math.cos(a)*r, s=Math.sin(a)*r;
+    crown[l/8%2]+=`M${(x-c).toFixed(1)} ${(y-s).toFixed(1)}L${(x+s*.45).toFixed(1)} ${(y-c*.45).toFixed(1)}L${(x+c).toFixed(1)} ${(y+s).toFixed(1)}L${(x-s*.45).toFixed(1)} ${(y+c*.45).toFixed(1)}Z`; }
+  const tree = `<path d="${BG.limbs.map(q=>'M'+q.map((n,j)=>n.toFixed(1)+(j%2?'L':' ')).join('').slice(0,-1)+'Z').join('')}" style="fill:var(--h3)"/><path d="${crown[0]}" style="fill:color-mix(in srgb,var(--g1),var(--haze) 25%)"/><path d="${crown[1]}" style="fill:color-mix(in srgb,var(--g1),var(--haze) 60%)"/>`;
   BG.ell = [[420,250,460,100],[1240,170,380,80],[880,430,560,90]].flatMap(e=>[e,[e[0]+PER,e[1],e[2],e[3]]]);
   BG.lines = Array.from({length:14}, (_, i) => { const x = VW*.2 + ((i*137)%700), y = hz + 20 + i*22, w = 60 + (i*53)%160; return [x, y, w, .2 - i*.012]; }).flatMap(l=>[l,[l[0]+PER,l[1],l[2],l[3]]]);
   const far=ridge(hz-40,90,26,5), mid=ridge(hz-10,70,40,9), near=ridge(hz+4,40,64,21);
@@ -644,6 +659,7 @@ const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,
   <rect id="lakeP" x="${X0}" y="${hz}" width="${X1-X0}" height="${VH-hz}" style="fill:var(--haze)" opacity="0"/>
   <g id="Lnear"><path d="${near}" style="fill:var(--h3)"/>${refl(near,'var(--h3)')}</g>
   <g id="Lcastle"><g transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38">${castle}</g>${castle}</g>
+  <g id="Ltree"><ellipse cx="${BG.halo[0]}" cy="${BG.halo[1]}" rx="${BG.halo[2]}" ry="${BG.halo[3]}" fill="url(#cl)"/><g transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38">${tree}</g>${tree}</g>
   <g id="Lfly">${flies}</g>
   </g>
   <rect x="${X0}" y="${VH*.74}" width="${X1-X0}" height="${VH*.26+120}" fill="url(#fade)"/>
@@ -776,8 +792,8 @@ const applyCamToScene = () => {
     return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
   BG.world = aff(1, 0, tiltY); BG.map = [(W - 1600*s)/2, H - 1000*s, s]; BG.still = aff(1, 0, 0); BG.turn = (camLast ? camLast.F : F)*head/s;
   for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + (camLast && intro.push > 0 ? 1/camLast.zoom - 1 : 0)*L);
-    const turn = (camLast ? camLast.F : F)*head*(1 - ORB[k])/s, wrap = k === 'castle'   // a landmark: one place on the near shore, not repeated with the panorama
-      ? turn - BG.turn/(head || 1)*(W <= 1024 ? CASTLE.headMob : CASTLE.head)*(1 - ORB[k]) + 800 + (W > H ? CASTLE.x : CASTLE.xMob)*W/2/s - (head ? 0 : 1e4)
+    const turn = (camLast ? camLast.F : F)*head*(1 - ORB[k])/s, lm = LAND[k], wrap = lm   // one place on the near shore, not repeated with the panorama
+      ? turn - BG.turn/(head || 1)*(W <= 1024 ? lm.headMob : lm.head)*(1 - ORB[k]) + 800 + (W > H ? lm.x : lm.xMob)*W/2/s - (head ? 0 : 1e4)
       : ((turn % BG.PER) + BG.PER) % BG.PER - BG.PER;   // in (-PER, 0]
     const dx = -F*look.yaw*(1 - L) + shake.x*L + wrap*s, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
     BG.m[k] = aff(z, dx/s, dy/s + (k === 'grass' ? groundY : tiltY));
@@ -1435,7 +1451,7 @@ if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false;
 // Hills are strips down to the horizon, mirrored at .38 for the lake; stars twinkle like the CSS (4s, .25 at 50%,
 // ease-in-out per half) and fireflies drift like their CSS (alternate, ease-in-out); colours come from the palette vars.
 const BEND = {K:4, CA:3};   // background bends 4x their wake displacement with 3x the RGB split (foreground stays at theirs)
-let bgOn = false, progB, progBP, progGr, progLf, bBG, bStar, bFly, bGrass, bLeaf, bgSeg = {}, bgCol = {};
+let bgOn = false, progB, progBP, progGr, progLf, progTr, bBG, bStar, bFly, bGrass, bLeaf, bTree, bgSeg = {}, bgCol = {};
 const hexRGB = h => { h = h.trim().replace('#',''); if (h.length === 3) h = [...h].map(c => c+c).join(''); const n = parseInt(h, 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
 const readBG = () => { const cs = getComputedStyle(root); for (const k of ['sky0','sky1','sky2','lake0','lake1','haze','h1','h2','h3','bg','g0','g1']) bgCol[k] = hexRGB(cs.getPropertyValue('--'+k)); };
 if (glOK && fxOK) { try {
@@ -1500,6 +1516,27 @@ if (glOK && fxOK) { try {
       vec3 col = mix(uG1*1.15, mix(uG1, uFl, .4), vL)*(1. - .3*smoothstep(.07, .0, abs(p.x)));
       gl_FragColor = vec4(col*a, a);
     }`));
+  // their tree: the canopy sways more with height and flutters; each leaf is a small lamp breathing on its own clock, a few
+  // much hotter (hash^3). Fallen ones ease into a steady fall, drift with the wind, rest for a while and fade out.
+  progTr = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT, uDpr, uHz, uFlip; varying float vR, vH, vHue, vA, vPx;
+    void main(){
+      float ph = aA.w*6.2831853, up = (uHz - aA.y)/330.; vec2 p = aA.xy; vA = 1.; vR = ph + .25*sin(uT*3. + ph*3.);
+      p.x += (sin(uT*.6 + up*2.)*5. + sin(uT*1.5 + ph)*1.6)*up; p.y += cos(uT*1.1 + ph)*1.2*up;
+      if (aB.y > 0.) { float cy = aB.y*1.8, c = mod(uT*aB.z + aA.w*cy*7., cy), d = min(c, aB.y), f = d/aB.y;
+        p.y += aB.y*mix(f*f, f, smoothstep(0., .5, f)); p.x += f*46.*(1. + .5*sin(d*.03 + ph*2.)) + sin(d*.045 + ph)*(3. + 13.*f);
+        vR = ph + d*.07; vA = smoothstep(0., .08, f)*(1. - smoothstep(.7, 1., (c - d)/(cy - aB.y))); }
+      if (uFlip > .5) p.y = 2.*uHz - p.y;
+      vec2 q = uMap.xy + (uM*vec3(p, 1.)).xy*uMap.z; vH = aA.w; vHue = aB.x; vPx = aA.z*uMap.z*uDpr; gl_PointSize = 2.*vPx + 2.;
+      gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.);
+    }`, `precision highp float; uniform vec3 uG1, uFl; uniform float uT, uOp; varying float vR, vH, vHue, vA, vPx;
+    void main(){
+      vec2 p = gl_PointCoord*2. - 1.; float c = cos(vR), s = sin(vR); p = mat2(c, s, -s, c)*p;
+      float a = smoothstep(1.2/vPx, -1.2/vPx, abs(p.x) - .52*(1. - p.y*p.y))*step(abs(p.y), 1.)*vA*uOp;
+      float breath = .75 + .25*sin(uT*(.5 + vH*1.2) + vH*37.), hot = vH*vH*vH*breath;
+      vec3 col = mix(uG1*1.1, uFl, .12 + .4*vHue)*(.75 + .25*breath) + uFl*hot*.45;
+      gl_FragColor = vec4(col*a, a*(1. - .35*hot));
+    }`));
+  bTree = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bTree); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.tree), gl.STATIC_DRAW);
   bLeaf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bLeaf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.leaves), gl.STATIC_DRAW);
   bGrass = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bGrass); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.grass), gl.STATIC_DRAW);
   const {VW, VH, hz, X0, X1} = BG, v = [];
@@ -1513,7 +1550,9 @@ if (glOK && fxOK) { try {
   BG.ell.forEach((e, i) => seg('ell'+i, gl.TRIANGLES, rect(e[0]-e[2], e[1]-e[3], e[0]+e[2], e[1]+e[3])));
   seg('lines', gl.TRIANGLES, BG.lines.flatMap(([x, y, w]) => rect(x, y, x + w, y + 1.5)));
   for (const k of ['far','mid','near']) { seg(k, gl.TRIANGLE_STRIP, strip(BG[k], false)); seg(k+'R', gl.TRIANGLE_STRIP, strip(BG[k], true)); }
-  for (const k in BG.castle) for (const flip of [false, true]) seg('castle_'+k+(flip ? 'R' : ''), gl.TRIANGLES, BG.castle[k].flatMap(q => { const out = [], P = j => [q[2*j], flip ? 2*hz - q[2*j+1] : q[2*j+1]];
+  seg('halo', gl.TRIANGLES, rect(BG.halo[0]-BG.halo[2], BG.halo[1]-BG.halo[3], BG.halo[0]+BG.halo[2], BG.halo[1]+BG.halo[3]));
+  const polys = {tree:BG.limbs}; for (const k in BG.castle) polys['castle_'+k] = BG.castle[k];
+  for (const k in polys) for (const flip of [false, true]) seg(k+(flip ? 'R' : ''), gl.TRIANGLES, polys[k].flatMap(q => { const out = [], P = j => [q[2*j], flip ? 2*hz - q[2*j+1] : q[2*j+1]];
     for (let j = 1; j < q.length/2 - 1; j++) out.push(...P(0), ...P(j), ...P(j+1)); return out; }));
   bBG = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
   bStar = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bStar); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.stars), gl.STATIC_DRAW);
@@ -1548,8 +1587,17 @@ const drawBG = t => {
   M(BG.world); if (burst > .001) flat('lakeP', col.haze, .07*burst);
   M(BG.m.near); flat('near', col.h3, 1); flat('nearR', col.h3, .38);
   M(BG.m.castle); for (const [f, o] of [['R', .38], ['', 1]]) { flat('castle_back'+f, col.h2, o); flat('castle_rim'+f, col.haze, .28*o); flat('castle_front'+f, col.h3, o); flat('castle_win'+f, [1, .824, .478], o); }
+  M(BG.m.tree); u(progB,'uKind',2); u(progB,'uC0',...col.haze); u(progB,'uOp',2.6); u(progB,'uEll',...BG.halo); gl.drawArrays(gl.TRIANGLES, bgSeg.halo[1], 6);
+  flat('treeR', col.h3, .38); flat('tree', col.h3, 1);
   M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
   gl.disableVertexAttribArray(la);
+  gl.useProgram(progTr); gl.bindBuffer(gl.ARRAY_BUFFER, bTree);
+  const TA = gl.getAttribLocation(progTr,'aA'), TB = gl.getAttribLocation(progTr,'aB');
+  gl.enableVertexAttribArray(TA); gl.vertexAttribPointer(TA, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(TB); gl.vertexAttribPointer(TB, 4, gl.FLOAT, false, 32, 16);
+  gl.uniformMatrix3fv(gl.getUniformLocation(progTr,'uM'), false, m3(BG.m.tree)); u(progTr,'uMap',...map); u(progTr,'uView',W,H); u(progTr,'uT', reduce ? 0 : t); u(progTr,'uDpr',dpr);
+  u(progTr,'uHz',hz); u(progTr,'uG1',...col.g1); u(progTr,'uFl',...col.haze);
+  for (const [fl, o] of [[1, .13], [0, 1]]) { u(progTr,'uFlip',fl); u(progTr,'uOp',o); gl.drawArrays(gl.POINTS, 0, BG.tree.length/8); }
+  gl.disableVertexAttribArray(TA); gl.disableVertexAttribArray(TB);
   gl.useProgram(progBP); gl.bindBuffer(gl.ARRAY_BUFFER, bFly); pts(BG.m.fly, BG.flies.length/8);
   gl.useProgram(progGr); gl.bindBuffer(gl.ARRAY_BUFFER, bGrass);
   const GA = gl.getAttribLocation(progGr,'aA'), GB = gl.getAttribLocation(progGr,'aB');
