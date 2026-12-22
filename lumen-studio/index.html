@@ -644,12 +644,14 @@ addEventListener('blur', ()=>{ ptr.in=false; });
 // ---------- night scene with depth layers ----------
 // Parallax factor per layer (1 = the mark's depth). The scene turns about the mark with the mouse, so a layer shifts by
 // F*angle*(1 - L): layers behind the mark move against the cursor, layers in front move with it.
-const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, fly:1.2, grass:2.2};
+const LAYERS = {stars:.25, far:.7, mid:1, near:1.55, castle:1.55, fly:1.2, grass:2.2};
 // The story orbit (their camera turns a full circle around the world): the landscape is a panorama that repeats every
 // BG.PER units, and each layer turns by the camera's heading times (1 - depth ratio): stars at infinity turn fully,
 // the hills a little less, the fireflies (near the camera) least. Tilt moves every layer by the same horizon shift.
-const ORB = {stars:0, far:.08, mid:.16, near:.28, fly:.5, grass:.6};
-const BG = {stars:[], flies:[], grass:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
+const ORB = {stars:0, far:.08, mid:.16, near:.28, castle:.04, fly:.5, grass:.6};
+// their building stands at one heading: centred right of frame at story progress .75, still out of frame on the screen before, where the headline is
+const CASTLE = {head:4.538, headMob:4.911, x:.5, xMob:.1}, GROUND_TILT = .12;   // the meadow keeps in frame: their terrain rises around the camera
+const BG = {stars:[], flies:[], grass:[], leaves:[], turn:0, m:{}, world:[1,0,0,1,0,0], map:[0,0,1]};   // scene geometry + per-layer affines (viewBox units) for WebGL
 {
   const VW=1600, VH=1000, hz=640, X0=-160, X1=VW+160, PER=X1-X0, SKY=-480;   // SKY: room for the camera's tilt up
   // seamless ridge: n heights repeat every PER, drawn over two periods so any turn can be shown by wrapping
@@ -671,6 +673,32 @@ const BG = {stars:[], flies:[], grass:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]
       h=sh0 ? 16+rnd()*32 : (40+rnd()*115)*(.4+.6*cl), w=sh0 ? 6+rnd()*7 : 3+rnd()*5, lean=(rnd()-.5)*h*.4, sd=rnd(), sh=+(.6+rnd()*.4).toFixed(2);
     for(const o of [0,PER]){ BG.grass.push(x+o-w/2,y,0,sh, x,sd,h,0, x+o+w/2,y,0,sh, x,sd,h,0, x+o+lean,y-h,1,sh, x,sd,h,0);
       grass+=`M${(x+o-w/2).toFixed(1)} ${y.toFixed(1)}L${(x+o+w/2).toFixed(1)} ${y.toFixed(1)}L${(x+o+lean).toFixed(1)} ${(y-h).toFixed(1)}Z`; }}
+  // flowers among the grass (their second billboard set, ~1 per 12 tufts): a stem with a head riding its tip, so both
+  // take the same wind; aB.w: 0 blade, 1 petal, 2 heart
+  seed=29; let petals='', hearts='';
+  for(let i=0;i<84;i++){ const x=X0+rnd()*PER, y=VH+rnd()*20, h=38+rnd()*72, sd=rnd(), sh=+(.3+rnd()*.7).toFixed(2), r=4.5+rnd()*4, a0=rnd()*6.28, tx=(rnd()-.5)*h*.25, bell=rnd()<.35;
+    for(const o of [0,PER]){ const X=x+o, Y=y-h, tri=(f,...q)=>{ for(let j=0;j<6;j+=2) BG.grass.push(X+tx+q[j],Y+q[j+1],1,sh, x,sd,h,f);
+        const d='M'+[0,2,4].map(j=>`${(X+tx+q[j]).toFixed(1)} ${(Y+q[j+1]).toFixed(1)}`).join('L')+'Z'; if(f>1) hearts+=d; else petals+=d; };
+      BG.grass.push(X-1.6,y,0,sh, x,sd,h,0, X+1.6,y,0,sh, x,sd,h,0, X+tx,Y,1,sh, x,sd,h,0); grass+=`M${(X-1.6).toFixed(1)} ${y.toFixed(1)}h3.2L${(X+tx).toFixed(1)} ${Y.toFixed(1)}Z`;
+      if (bell) for (const k of [-1,0,1]) tri(1, -r*.7,-r*.5, r*.7,-r*.5, k*r*.75,-r*1.9), k || tri(1, -r*.7,-r*.5, r*.7,-r*.5, 0,r*.5);
+      else { const oval=(f,cx,cy,rx,ry,a)=>{ const c=Math.cos(a), s=Math.sin(a), P=j=>{ const u=j*Math.PI/4, ex=rx*Math.cos(u), ey=ry*Math.sin(u); return [cx+c*ex-s*ey, cy+s*ex+c*ey]; }; for(let j=1;j<7;j++) tri(f, ...P(0), ...P(j), ...P(j+1)); };
+        for(let k=0;k<5;k++){ const a=a0+k*1.2566; oval(1, Math.cos(a)*r*.78, Math.sin(a)*r*.78, r*.62, r*.4, a); } oval(2, 0,0, r*.3,r*.3, 0); } } }
+  // floating leaves: x,y,radius,phase + speed x, fall, nearness
+  seed=41; for(let i=0;i<110;i++){ const n=rnd(); BG.leaves.push(X0+rnd()*PER, rnd()*VH, 4+n*n*11, rnd(), .3+rnd()*.7, .1+rnd()*.4, n, 0); }
+  const leafD = (x,y,r,a) => `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${a})"><path d="M0 ${-r}Q${r*.8} 0 0 ${r}Q${-r*.8} 0 0 ${-r}Z" style="fill:var(--g1)"/></g>`;
+  for(let i=0;i<20;i++){ const l=i*8, q=BG.leaves; for(const o of [0,PER]) flies+=`<g class="fly" style="--d:${8+i%7}s;--fx:${20+i%5*9}px;--fy:${30+i%4*12}px;animation-delay:-${i%9}s">${leafD(q[l]+o,q[l+1]*.9,q[l+2],i*47%360)}</g>`; }
+  // the castle (our own drawing; theirs is a building on the shore): convex polygons around x=0, y up from the waterline
+  const box=(x0,y0,x1,y1)=>[x0,y0, x1,y0, x1,y1, x0,y1], C={back:[], front:[], rim:[], win:[]};
+  const wall=(l,x0,y0,x1,y1,m)=>{ C[l].push(box(x0,y0,x1,y1)); const n=Math.round((x1-x0)/m/2), w=(x1-x0)/(2*n-1); for(let i=0;i<n;i++) C[l].push(box(x0+2*i*w,y1-1,x0+(2*i+1)*w,y1+8)); };
+  const tower=(l,x,w,y0,y1,roof)=>{ C[l].push(box(x-w/2,y0,x+w/2,y1), box(x-w/2-3,y1-7,x+w/2+3,y1), [x-w/2-6,y1, x+w/2+6,y1, x,y1+roof]); C.rim.push(box(x-w/2,y0+4,x-w/2+2,y1-7), [x-w/2-6,y1, x-w/2-2,y1, x,y1+roof]); };
+  const win=(x,y,w=5,h=11)=>C.win.push([x-w/2,y, x+w/2,y, x+w/2,y+h, x,y+h+w*.7, x-w/2,y+h]);
+  wall('back',-64,30,66,142,7); tower('back',8,46,60,206,84); tower('back',-74,30,40,172,58); tower('back',84,28,40,156,54); C.back.push(box(7,288,9,312), [9,312, 9,300, 30,304]);
+  C.front.push([-250,0, 250,0, 196,16, 96,32, -70,36, -176,20]); wall('front',-150,14,150,78,7); tower('front',-150,42,8,116,56); tower('front',150,38,8,104,50); wall('front',-42,24,-16,100,5); wall('front',16,24,42,100,5); wall('front',-20,60,20,86,5);
+  for (const [x,y] of [[8,176],[-3,132],[19,132],[8,100],[-74,142],[-74,112],[84,128],[-44,112],[46,112],[-150,86],[-150,54],[150,76],[-29,72],[29,72],[-96,44],[92,44]]) win(x,y);
+  win(0,34,16,14);
+  BG.castle = Object.fromEntries(Object.entries(C).map(([k,v])=>[k, v.map(q=>q.map((n,j)=>j%2 ? hz-n : n))]));
+  const polyD = l => BG.castle[l].map(q=>'M'+q.map((n,j)=>+n.toFixed(1)+(j%2?'L':' ')).join('').slice(0,-1)+'Z').join('');
+  const castle = `<path d="${polyD('back')}" style="fill:var(--h2)"/><path d="${polyD('rim')}" style="fill:var(--haze)" opacity=".28"/><path d="${polyD('front')}" style="fill:var(--h3)"/><path d="${polyD('win')}" fill="#ffd27a"/>`;
   BG.ell = [[420,250,460,100],[1240,170,380,80],[880,430,560,90]].flatMap(e=>[e,[e[0]+PER,e[1],e[2],e[3]]]);
   BG.lines = Array.from({length:14}, (_, i) => { const x = VW*.2 + ((i*137)%700), y = hz + 20 + i*22, w = 60 + (i*53)%160; return [x, y, w, .2 - i*.012]; }).flatMap(l=>[l,[l[0]+PER,l[1],l[2],l[3]]]);
   const far=ridge(hz-40,90,26,5), mid=ridge(hz-10,70,40,9), near=ridge(hz+4,40,64,21);
@@ -695,10 +723,11 @@ const BG = {stars:[], flies:[], grass:[], m:{}, world:[1,0,0,1,0,0], map:[0,0,1]
   <g id="Lmid"><path d="${mid}" style="fill:var(--h2)"/>${refl(mid,'var(--h2)')}${BG.lines.map(l=>`<rect x="${l[0].toFixed(0)}" y="${l[1]}" width="${l[2]}" height="1.5" style="fill:var(--haze)" opacity="${l[3].toFixed(3)}"/>`).join('')}</g>
   <rect id="lakeP" x="${X0}" y="${hz}" width="${X1-X0}" height="${VH-hz}" style="fill:var(--haze)" opacity="0"/>
   <g id="Lnear"><path d="${near}" style="fill:var(--h3)"/>${refl(near,'var(--h3)')}</g>
+  <g id="Lcastle"><g transform="translate(0 ${2*hz}) scale(1 -1)" opacity=".38">${castle}</g>${castle}</g>
   <g id="Lfly">${flies}</g>
   </g>
   <rect x="${X0}" y="${VH*.74}" width="${X1-X0}" height="${VH*.26+120}" fill="url(#fade)"/>
-  <g id="world2"><g id="Lgrass"><path d="${grass}" fill="url(#gr)"/></g></g>`;   // shortcut: the SVG fallback's grass is still (no wind)
+  <g id="world2"><g id="Lgrass"><path d="${grass}" fill="url(#gr)"/><path d="${petals}" style="fill:color-mix(in srgb,var(--g1),var(--haze) 55%)"/><path d="${hearts}" fill="#ffe2a0"/></g></g>`;   // shortcut: the SVG fallback's grass is still (no wind)
 }
 const layerEls = Object.fromEntries(Object.keys(LAYERS).map(k=>[k, $('L'+k)]));
 const shake = {x:0, y:0};   // pulse tremor, added on top of the parallax camera
@@ -820,15 +849,18 @@ const applyCamToScene = () => {
   // yaw: lateral F*yaw*(1-L); pitch (applied at 10%): vertical; roll = -yaw about the view axis, turning the whole world
   // the orbit: heading turns each layer (wrapped by the panorama period), tilt lifts or drops the horizon for all of it
   const head = camLast ? camLast.head : 0, tiltY = camLast ? camLast.F*(Math.tan(camLast.tilt) - Math.tan(CAM.T0))/s : 0;
-  for (const id of ['world','world2']) $(id).setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)}) translate(0 ${tiltY.toFixed(2)})`);   // world2: the grass, in front of the bottom fade
+  const groundY = tiltY*GROUND_TILT + (W < 700 ? 62 : 0);   // phones: a lower meadow, clear of the small text
+  for (const [id, ty] of [['world',tiltY],['world2',groundY]]) $(id).setAttribute('transform', `rotate(${(-look.yaw*180/Math.PI).toFixed(4)} ${px.toFixed(1)} ${py.toFixed(1)}) translate(0 ${ty.toFixed(2)})`);   // world2: the grass, in front of the bottom fade
   const co = Math.cos(-look.yaw), si = Math.sin(-look.yaw);
   const aff = (z, dx, dy) => { const ex = dx + px*(1 - z), ey = dy + py*(1 - z);   // p' = R(z p + e - P) + P
     return [co*z, si*z, -si*z, co*z, co*(ex - px) - si*(ey - py) + px, si*(ex - px) + co*(ey - py) + py]; };
-  BG.world = aff(1, 0, tiltY); BG.map = [(W - 1600*s)/2, H - 1000*s, s];
+  BG.world = aff(1, 0, tiltY); BG.map = [(W - 1600*s)/2, H - 1000*s, s]; BG.still = aff(1, 0, 0); BG.turn = (camLast ? camLast.F : F)*head/s;
   for (const k in LAYERS) { const L = LAYERS[k], z = 1/(1 + (camLast && intro.push > 0 ? 1/camLast.zoom - 1 : 0)*L);
-    const turn = (camLast ? camLast.F : F)*head*(1 - ORB[k])/s, wrap = ((turn % BG.PER) + BG.PER) % BG.PER - BG.PER;   // in (-PER, 0]
+    const turn = (camLast ? camLast.F : F)*head*(1 - ORB[k])/s, wrap = k === 'castle'   // a landmark: one place on the near shore, not repeated with the panorama
+      ? turn - BG.turn/(head || 1)*(W <= 1024 ? CASTLE.headMob : CASTLE.head)*(1 - ORB[k]) + 800 + (W > H ? CASTLE.x : CASTLE.xMob)*W/2/s - (head ? 0 : 1e4)
+      : ((turn % BG.PER) + BG.PER) % BG.PER - BG.PER;   // in (-PER, 0]
     const dx = -F*look.yaw*(1 - L) + shake.x*L + wrap*s, dy = -F*look.pitch*.1*(1 - L) + shake.y*L;
-    BG.m[k] = aff(z, dx/s, dy/s + tiltY);
+    BG.m[k] = aff(z, dx/s, dy/s + (k === 'grass' ? groundY : tiltY));
     layerEls[k].setAttribute('transform', `translate(${(dx/s).toFixed(2)} ${(dy/s).toFixed(2)})` + (z < 1 ? ` translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${z.toFixed(4)}) translate(${(-px).toFixed(1)} ${(-py).toFixed(1)})` : '')); }
 };
 
@@ -1450,7 +1482,7 @@ const buildParticles = () => {
   for (const [b,a] of [[bPos,pos],[bGlow,glowA],[bScat,scatA],[bSpd,spdA]]) { gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW); }
   paint();
 };
-let dpr=1, bgFB=null, sceneFB=null, sceneTex=null, sceneDepth=null, wakeA=null, wakeB=null, wakeW=1, wakeH=1;
+let dpr=1, bgFB=null, bgMS=null, sceneFB=null, sceneTex=null, sceneDepth=null, wakeA=null, wakeB=null, wakeW=1, wakeH=1;
 const rt = (w, h, ifmt, type) => { const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,gl.RGBA,type,null);
   for (const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
@@ -1464,6 +1496,9 @@ const sizeGL = () => {
   for (const o of [bgFB, sceneFB, wakeA, wakeB]) if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); }
   if (sceneDepth) gl.deleteRenderbuffer(sceneDepth);
   bgFB = rt(cv.width, cv.height, gl.RGBA8, gl.UNSIGNED_BYTE);   // the night scene, bent harder than the mark and headline
+  if (bgMS) { gl.deleteRenderbuffer(bgMS.r); gl.deleteFramebuffer(bgMS.f); }   // 4x multisampled, resolved into bgFB: thin blades and roofs stay smooth
+  bgMS = {r:gl.createRenderbuffer(), f:gl.createFramebuffer()}; gl.bindRenderbuffer(gl.RENDERBUFFER, bgMS.r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.RGBA8, cv.width, cv.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, bgMS.r);
   const sc = rt(cv.width, cv.height, gl.RGBA8, gl.UNSIGNED_BYTE); sceneFB = sc; sceneTex = sc.t;
   sceneDepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, sceneDepth);
   gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, cv.width, cv.height);
@@ -1480,7 +1515,7 @@ if (glOK) { try { initGL(); sizeGL(); buildParticles(); } catch(e) { glOK=false;
 // Hills are strips down to the horizon, mirrored at .38 for the lake; stars twinkle like the CSS (4s, .25 at 50%,
 // ease-in-out per half) and fireflies drift like their CSS (alternate, ease-in-out); colours come from the palette vars.
 const BEND = {K:4, CA:3};   // background bends 4x their wake displacement with 3x the RGB split (foreground stays at theirs)
-let bgOn = false, progB, progBP, progGr, bBG, bStar, bFly, bGrass, bgSeg = {}, bgCol = {};
+let bgOn = false, progB, progBP, progGr, progLf, bBG, bStar, bFly, bGrass, bLeaf, bgSeg = {}, bgCol = {};
 const hexRGB = h => { h = h.trim().replace('#',''); if (h.length === 3) h = [...h].map(c => c+c).join(''); const n = parseInt(h, 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; };
 const readBG = () => { const cs = getComputedStyle(root); for (const k of ['sky0','sky1','sky2','lake0','lake1','haze','h1','h2','h3','bg','g0','g1']) bgCol[k] = hexRGB(cs.getPropertyValue('--'+k)); };
 if (glOK && fxOK) { try {
@@ -1517,14 +1552,35 @@ if (glOK && fxOK) { try {
     }`));
   // their grass wind: tip x += (sin(t*1.5 + x*.3 + z*.2 + seed*5) + .5*sin(t*.4 + x*.08))*strength, weighted up the blade;
   // x scaled to our units (a blade ~ 60 of ours to their 1.6), per-blade phase cut so the gust reads as a travelling wave
-  progGr = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT; varying float vK, vS;
+  progGr = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT; varying float vK, vS, vF;
     void main(){
-      float k = aA.z, w = sin(uT*1.5 + aB.x*.008 + aB.y*1.5) + .5*sin(uT*.4 + aB.x*.002), d = w*.22*aB.z*k*k;
+      vF = aB.w; float k = aA.z, w = sin(uT*1.5 + aB.x*.008 + aB.y*1.5) + .5*sin(uT*.4 + aB.x*.002), d = w*.22*aB.z*k*k;
       vec2 p = aA.xy + vec2(d, abs(d)*.3);
       vec2 q = uMap.xy + (uM*vec3(p, 1.)).xy*uMap.z; vK = k; vS = aA.w;
       gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.);
-    }`, `precision highp float; uniform vec3 uG0, uG1; varying float vK, vS;
-    void main(){ gl_FragColor = vec4(mix(uG0, uG1, vK)*mix(.5, .95, vK)*(.7 + .3*vS)*1.25, 1.); }`));
+    }`, `precision highp float; uniform vec3 uG0, uG1, uFl; varying float vK, vS, vF;
+    void main(){ if (vF > .5) { gl_FragColor = vec4(vF > 1.5 ? vec3(1., .886, .627)*.8 : mix(uG1, uFl, .3 + .45*vS), 1.); return; }
+      gl_FragColor = vec4(mix(uG0, uG1, vK)*mix(.5, .95, vK)*(.7 + .3*vS)*1.25, 1.); }`));
+  // their leaves: a slow wind drift, a spiral, a bob and a slow fall, tumbling as they turn; the field wraps around the
+  // camera so some are always in view. Nearer ones are bigger, softer and turn less with the orbit.
+  progLf = tag(prog(`attribute vec4 aA, aB; uniform mat3 uM; uniform vec3 uMap; uniform vec2 uView; uniform float uT, uDpr, uTurn; uniform vec3 uBox; varying float vR, vL, vN, vPx;
+    void main(){
+      float ph = aA.w*6.2831853, n = aB.z, S = 7. + 9.*n;
+      float x = aA.x + sin(uT*.2 + ph)*aB.x*5.6*S + sin(uT*(.4 + aB.x*.3) + ph)*3.*S + uTurn*(.85 - .5*n);
+      float y = aA.y + sin(uT*.3 + ph)*2.*S + uT*(6. + 34.*aB.y)*(.5 + n);
+      vec2 p = vec2(uBox.x + mod(x - uBox.x, uBox.y), mod(y, uBox.z + 80.) - 40.);
+      vec2 q = uMap.xy + (uM*vec3(p, 1.)).xy*uMap.z;
+      vR = uT*(.5 + aB.x*.9) + ph; vL = aA.w; vN = n; vPx = aA.z*uMap.z*uDpr; gl_PointSize = 2.*vPx + 2.;
+      gl_Position = vec4(q.x/uView.x*2. - 1., 1. - q.y/uView.y*2., 0., 1.);
+    }`, `precision highp float; uniform vec3 uG1, uFl; varying float vR, vL, vN, vPx;
+    void main(){
+      vec2 p = gl_PointCoord*2. - 1.; float c = cos(vR), s = sin(vR); p = mat2(c, s, -s, c)*p;
+      float w = .46*(1. - p.y*p.y)*(1. + .3*p.y)*(.35 + .65*abs(cos(vR*.7))), e = 1.5/vPx + .16*vN*vN;   // blade width: pointed ends, tumbling
+      float a = smoothstep(e, -e, abs(p.x) - w)*step(abs(p.y), 1.)*mix(.9, .6, vN*vN);
+      vec3 col = mix(uG1*1.15, mix(uG1, uFl, .4), vL)*(1. - .3*smoothstep(.07, .0, abs(p.x)));
+      gl_FragColor = vec4(col*a, a);
+    }`));
+  bLeaf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bLeaf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.leaves), gl.STATIC_DRAW);
   bGrass = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bGrass); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.grass), gl.STATIC_DRAW);
   const {VW, VH, hz, X0, X1} = BG, v = [];
   const seg = (name, mode, pts) => { bgSeg[name] = [mode, v.length/2, pts.length/2]; v.push(...pts); };
@@ -1537,6 +1593,8 @@ if (glOK && fxOK) { try {
   BG.ell.forEach((e, i) => seg('ell'+i, gl.TRIANGLES, rect(e[0]-e[2], e[1]-e[3], e[0]+e[2], e[1]+e[3])));
   seg('lines', gl.TRIANGLES, BG.lines.flatMap(([x, y, w]) => rect(x, y, x + w, y + 1.5)));
   for (const k of ['far','mid','near']) { seg(k, gl.TRIANGLE_STRIP, strip(BG[k], false)); seg(k+'R', gl.TRIANGLE_STRIP, strip(BG[k], true)); }
+  for (const k in BG.castle) for (const flip of [false, true]) seg('castle_'+k+(flip ? 'R' : ''), gl.TRIANGLES, BG.castle[k].flatMap(q => { const out = [], P = j => [q[2*j], flip ? 2*hz - q[2*j+1] : q[2*j+1]];
+    for (let j = 1; j < q.length/2 - 1; j++) out.push(...P(0), ...P(j), ...P(j+1)); return out; }));
   bBG = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bBG); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
   bStar = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bStar); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.stars), gl.STATIC_DRAW);
   bFly = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bFly); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BG.flies), gl.STATIC_DRAW);
@@ -1569,6 +1627,7 @@ const drawBG = t => {
   u(progB,'uKind',0); u(progB,'uC0',...col.haze); BG.lines.forEach((l, i) => { u(progB,'uOp',l[3]); gl.drawArrays(gl.TRIANGLES, bgSeg.lines[1] + i*6, 6); });
   M(BG.world); if (burst > .001) flat('lakeP', col.haze, .07*burst);
   M(BG.m.near); flat('near', col.h3, 1); flat('nearR', col.h3, .38);
+  M(BG.m.castle); for (const [f, o] of [['R', .38], ['', 1]]) { flat('castle_back'+f, col.h2, o); flat('castle_rim'+f, col.haze, .28*o); flat('castle_front'+f, col.h3, o); flat('castle_win'+f, [1, .824, .478], o); }
   M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
   gl.disableVertexAttribArray(la);
   gl.useProgram(progBP); gl.bindBuffer(gl.ARRAY_BUFFER, bFly); pts(BG.m.fly, BG.flies.length/8);
@@ -1576,8 +1635,14 @@ const drawBG = t => {
   const GA = gl.getAttribLocation(progGr,'aA'), GB = gl.getAttribLocation(progGr,'aB');
   gl.enableVertexAttribArray(GA); gl.vertexAttribPointer(GA, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(GB); gl.vertexAttribPointer(GB, 4, gl.FLOAT, false, 32, 16);
   gl.uniformMatrix3fv(gl.getUniformLocation(progGr,'uM'), false, m3(BG.m.grass)); u(progGr,'uMap',...map); u(progGr,'uView',W,H); u(progGr,'uT', reduce ? 0 : t);
-  u(progGr,'uG0',...col.g0); u(progGr,'uG1',...col.g1);
+  u(progGr,'uG0',...col.g0); u(progGr,'uG1',...col.g1); u(progGr,'uFl',...col.haze);
   gl.drawArrays(gl.TRIANGLES, 0, BG.grass.length/8); gl.disableVertexAttribArray(GA); gl.disableVertexAttribArray(GB);
+  gl.useProgram(progLf); gl.bindBuffer(gl.ARRAY_BUFFER, bLeaf);
+  const LA = gl.getAttribLocation(progLf,'aA'), LB = gl.getAttribLocation(progLf,'aB');
+  gl.enableVertexAttribArray(LA); gl.vertexAttribPointer(LA, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(LB); gl.vertexAttribPointer(LB, 4, gl.FLOAT, false, 32, 16);
+  gl.uniformMatrix3fv(gl.getUniformLocation(progLf,'uM'), false, m3(BG.still)); u(progLf,'uMap',...map); u(progLf,'uView',W,H); u(progLf,'uT', reduce ? 0 : t); u(progLf,'uDpr',dpr);
+  u(progLf,'uTurn',BG.turn % (BG.PER*20)); u(progLf,'uBox',BG.X0,BG.PER,VH); u(progLf,'uG1',...col.g1); u(progLf,'uFl',...col.haze);
+  gl.drawArrays(gl.POINTS, 0, BG.leaves.length/8); gl.disableVertexAttribArray(LA); gl.disableVertexAttribArray(LB);
 };
 
 // ---- Headline texture (drawn at the exact DOM glyph positions, then shown through the wake) ----
@@ -1752,7 +1817,8 @@ const simAndDraw = (t, dt) => {
   const P = PCOL[pal];
   // scene: into the offscreen buffer when the wake is alive (so it can be distorted), else straight to screen
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0,0,0,0);
-  if (bgOn && fxOn) { gl.bindFramebuffer(gl.FRAMEBUFFER, bgFB.f); gl.viewport(0,0,cv.width,cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); drawBG(t); }
+  if (bgOn && fxOn) { gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.viewport(0,0,cv.width,cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); drawBG(t);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgMS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, bgFB.f); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, fxOn ? sceneFB.f : null); gl.viewport(0,0,cv.width,cv.height);
   gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if (bgOn && !fxOn) { gl.disable(gl.DEPTH_TEST); drawBG(t); }
