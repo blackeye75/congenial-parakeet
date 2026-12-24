@@ -430,6 +430,34 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
 @media(max-width:460px){.ftl .ftx{display:block}.ftr>.ftx{display:none}.ftd{grid-template-columns:1fr;margin-top:0}}
 @media(min-width:461px){.ftl .ftx{display:none}}
 @media(max-width:360px){.ftt{font-size:42px}}
+/* the work ring: the canvas comes up over the page, its captions sit on the mirror floor */
+body.wr #gl{z-index:10}
+nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+#work{position:fixed;inset:0;z-index:11;touch-action:none;user-select:none;-webkit-user-select:none;color:#f2f2f2;opacity:0;transition:opacity .35s}
+.wrin #work{opacity:1;transition:opacity .5s .45s}
+#work>*{position:absolute;left:0;right:0}
+.wrc{top:67.5%;padding:0 16px;text-align:center;pointer-events:none}
+.wrc h2{font-size:clamp(34px,5.4svh,64px)}
+.wrc p{margin-top:12px;color:#b9b3c2}
+#work:has(.wrcats:not([hidden])) .wrc{opacity:0}
+.wrc{transition:opacity .2s}
+.wrb{bottom:80px;width:max-content;margin:auto;display:flex;gap:12px}
+#work .more .ico{border:0;border-radius:0;width:16px;height:16px}
+#work .more{opacity:1;transform:none;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.wrcats{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:16px;border-radius:24px;border:1px solid #ffffff24;background:#0a080ef2}
+.wrcats[hidden]{display:none}
+.wrcats button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #ffffff2e;background:none;color:inherit;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.wrcats button:hover{border-color:var(--acc)}
+.wrcats button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.wrcats small{opacity:.65;font-size:12px}
+.wrk{bottom:24px;width:max-content;margin:auto;display:flex;align-items:center;gap:20px;height:40px}
+.wrt{position:relative;display:block;height:40px}
+.wrticks{display:flex;align-items:center;height:100%}
+.wrticks i{width:20px;height:18px;display:grid;place-items:center}
+.wrticks i::before{content:"";width:1px;height:18px;background:#ffffff66;transition:width .2s}
+.wrticks i.on::before{box-sizing:border-box;width:13px;border:1.5px solid #fff;border-radius:4px;background:none}
+.wrt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wrt:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:4px;border-radius:8px}
 #orb{position:fixed;right:max(2vw,16px);bottom:max(2vw,16px);z-index:21;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--acc) 40%,#fff) 30%,var(--acc) 62%,color-mix(in srgb,var(--acc) 40%,#000) 100%);box-shadow:0 0 30px color-mix(in srgb,var(--acc) 55%,transparent)}
 
 @media(max-width:860px){nav ul{display:none}nav{grid-template-columns:1fr auto}}
@@ -470,7 +498,7 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
 
 <nav aria-label="Main">
   <a class="logo" href="#top">lum<span>en</span></a>
-  <ul><li><a href="#about">About</a></li><li><a href="#projects">Work</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#contact">Contact</a></li></ul>
   <div class="right">
     <button class="ico" id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M17 8a5 5 0 0 1 0 8"/></svg></button>
     <a class="talk" href="#contact">Let’s talk <span aria-hidden="true">↳</span></a>
@@ -515,7 +543,7 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
   <h2 class="pt g12" id="pjT" aria-label="Recent work we love"><span class="p1" aria-hidden="true">Recent</span><em class="p2" aria-hidden="true">work we</em><span class="p3" aria-hidden="true"><span class="aw"><i><svg viewBox="0 0 64 24" aria-hidden="true"><path d="M0 12h60M50 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></i><i><svg viewBox="0 0 64 24" aria-hidden="true"><path d="M0 12h60M50 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></i></span></span><span class="p4" aria-hidden="true">love</span></h2>
   <div class="ptx g12"><p class="mono">Launches across brand, product and commerce, where the feeling came first and the numbers followed</p></div>
   <ul class="plist g12" id="plist"></ul>
-  <div class="pfoot"><a class="more" href="#contact">Start a project <span aria-hidden="true">↳</span></a><p class="note mono">Sample projects and artwork</p></div>
+  <div class="pfoot"><a class="more" href="#work">View all projects <span aria-hidden="true">↳</span></a><p class="note mono">Sample projects and artwork</p></div>
 </section>
 
 <section id="awards" aria-labelledby="awT">
@@ -526,6 +554,16 @@ form{display:flex;flex-direction:column;gap:24px;padding:0 0 40px}
 </section>
 
 <!--SECTIONS-->
+
+<section id="work" aria-label="All projects" hidden>
+  <div class="wrc"><h2 id="wrName"></h2><p class="mono" id="wrMeta"></p></div>
+  <div class="wrb wrui">
+    <div class="wrcats" id="wrCats" role="group" aria-label="Filter projects" hidden></div>
+    <button class="more" id="wrFb" type="button" aria-expanded="false" aria-controls="wrCats"><span id="wrFl">Filter</span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
+    <button class="more" id="wrX" type="button">Close <span aria-hidden="true">↵</span></button>
+  </div>
+  <div class="wrk mono wrui"><span id="wrNow">01</span><label class="wrt"><span class="wrticks" id="wrTicks" aria-hidden="true"></span><input type="range" id="wrRange" min="1" max="8" value="1" aria-label="Project"></label><span id="wrAll">08</span></div>
+</section>
 
 <a id="orb" href="#contact" aria-label="Start a project"></a>
 <div id="pal" role="group" aria-label="Palette"><button type="button" data-p="violet" aria-pressed="true"><i style="background:#b77bff"></i>Violet</button><button type="button" data-p="lime" aria-pressed="false"><i style="background:#c6ff3d"></i>Lime</button><button type="button" data-p="red" aria-pressed="false"><i style="background:#ff3b3b"></i>Red</button></div>
@@ -2055,7 +2093,7 @@ const waterStart = () => { const n = ac.createBufferSource(); n.buffer = noiseBu
     b.type = type; b.frequency.value = f; b.Q.value = q; k.gain.value = v; l.frequency.value = .11 + f/9000; lg.gain.value = v*.6; l.connect(lg); lg.connect(k.gain); l.start(); n.connect(b); b.connect(k); k.connect(g); }
   n.start(); wash = {g, e:0, x:0, y:0}; };
 const waterStep = dt => { if (!wash) return; const v = Math.hypot(ptr.x - wash.x, ptr.y - wash.y)/Math.max(dt, .001)/2500; wash.x = ptr.x; wash.y = ptr.y;
-  wash.e += (Math.min(1, v) - wash.e)*Math.min(1, dt*(v > wash.e ? 6 : 1.2)); wash.g.gain.setTargetAtTime(heroOn ? .28 + .7*wash.e : 0, ac.currentTime, .15); };
+  wash.e += (Math.min(1, v) - wash.e)*Math.min(1, dt*(v > wash.e ? 6 : 1.2)); wash.g.gain.setTargetAtTime(heroOn && !wr.on ? .28 + .7*wash.e : 0, ac.currentTime, .15); };
 const mobW = matchMedia('(max-width: 1024px)');
 let wMob = null, wLi = [], wG = {}, wAct = -1, wPre = 0;
 const wBuild = () => {   // desktop: the 12 services once; <=1024px: three copies so the drum can wrap
@@ -2289,7 +2327,7 @@ const pjArt = (cv, kind, k) => {
   g.putImageData(im, 0, 0);
 };
 const plist = $('plist');
-plist.innerHTML = PJ.map((p, i) => `<li class="pj"><a href="#contact" aria-label="${p.name}, ${p.type}">
+plist.innerHTML = PJ.map((p, i) => `<li class="pj"><a href="#work" data-i="${i}" aria-label="${p.name}, ${p.type}">
   <div class="pa ${pjSize(i)}"><canvas width="640" height="${pjSize(i) ? 720 : 800}" aria-hidden="true"></canvas>
     <div class="po mono" aria-hidden="true">
       <div class="r"><span>Case</span><span><b>/${String(i + 1).padStart(2, '0')}</b></span></div>
@@ -2702,9 +2740,180 @@ $('ftCopy').addEventListener('click', async () => {
   clearTimeout(ftCopyT); ftCopyT = setTimeout(() => { $('ftMail').classList.remove('copied'); $('ftSt').textContent = ''; }, 1200);
 });
 
+// ---------- work ring (their projects page) ----------
+// Every project as a glass slab on a slowly turning ring over a lit rail and a mirror floor. Sizes and motion are theirs:
+// 48 slots (32 on phones), slabs .81 x 1.08 x .055, drift .24 slots a second, lerp .08, .18s of momentum on release.
+// The projects repeat round the ring by index, so a filtered list has no seam. The camera is read off a recording of it.
+const WR = {W:.81, H:1.08, GAP:.92, THICK:.055, LAY:5, CY:.55, D:3.5, TILT:.204, F:1/Math.tan(Math.PI/8), FLOOR:-.605,
+  DRIFT:.24, LAG:2.4, WHEEL:.0035, DRAG:1.15, MOM:.18, TIME:.95, CLICK:6, HOLD:5, GLOW:{violet:'#7d3cf5', lime:'#8fd622', red:'#f0282e'}};
+const wrOK = pjOn() && !reduce, wrEl = $('work');
+const wr = {on:false, p:0, dir:0, pos:0, tgt:0, front:-1, list:PJ.map((_, i) => i), cat:null, drag:null, hov:null, tap:null, lit:new Map(), glitch:0, hold:0, from:null, gl:null, mx:-1, my:-1};
+const mod = (a, n) => ((a % n) + n) % n, wrN = () => W <= 768 ? 32 : 48, wrR = () => WR.GAP/(2*Math.sin(Math.PI/wrN()));
+const wrSheet = i => {   // the data sheet shown on a slab, same rows as the cards
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), p = PJ[i]; cv.width = 640; cv.height = 800; g.textBaseline = 'top';
+  let y = 56; const row = (k, vs) => { g.font = '500 32px "JetBrains Mono", monospace'; g.textAlign = 'left'; g.fillStyle = '#ffffff99'; g.fillText(k, 48, y);
+    g.textAlign = 'right'; g.fillStyle = '#fff'; for (const v of vs) { g.fillText(v, 592, y); y += 46; } y += 26; };
+  row('CASE', ['/' + String(i + 1).padStart(2, '0')]); row('LAUNCHED', [p.date]); row('TYPE', [p.type.toUpperCase()]); row('SCOPE', p.scope.map(s => s.toUpperCase())); row('STACK', p.stack.map(s => s.toUpperCase()));
+  return cv;
+};
+const wrInit = () => {
+  const VS = `uniform float uF, uAsp, uCY, uD, uR, uTilt;
+    vec4 proj(vec3 p){ vec3 r = p - vec3(0., uCY, uR + uD); float s = sin(uTilt), c = cos(uTilt); float w = -s*r.y - c*r.z; return vec4(r.x*uF/uAsp, (c*r.y - s*r.z)*uF, 0., w); }`;
+  const G = wr.gl = {quad:gl.createBuffer(), lay:gl.createBuffer(), smp:gl.createSampler(), sheet:[], shot:gl.createTexture()};
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0,1,0,0,1,1,1]), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.lay); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Array.from({length:WR.LAY}, (_, i) => WR.LAY - 1 - i)), gl.STATIC_DRAW);   // back to front
+  gl.samplerParameteri(G.smp, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.samplerParameteri(G.smp, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.samplerParameteri(G.smp, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(G.smp, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  PJC.forEach((c, i) => { gl.bindTexture(gl.TEXTURE_2D, c.tex); gl.generateMipmap(gl.TEXTURE_2D);
+    const o = {tex:gl.createTexture(), cv:wrSheet(i)}; gl.bindTexture(gl.TEXTURE_2D, o.tex); pjUpload(o); gl.generateMipmap(gl.TEXTURE_2D); G.sheet.push(o.tex); });
+  gl.bindTexture(gl.TEXTURE_2D, G.shot); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  G.slab = tag(prog(`attribute vec2 aQuad; attribute float aL; ${VS} uniform vec2 uSz; uniform float uAng, uThick, uLay, uMir, uFloor, uPx; varying vec2 vQ; varying float vL, vA;
+    void main(){ vQ = (aQuad - .5)*(uSz + .24); vL = aL; float z = uR - aL/(uLay - 1.)*uThick, y = uMir > .5 ? 2.*uFloor - vQ.y : vQ.y, s = sin(uAng), c = cos(uAng);
+      gl_Position = proj(vec3(vQ.x*c + z*s, y, z*c - vQ.x*s)); vA = gl_Position.w*2./(uF*uPx); }`, `precision highp float; varying vec2 vQ; varying float vL, vA;
+    uniform sampler2D uTex, uSheet; uniform vec2 uSz; uniform vec3 uGlow; uniform float uEdge, uAct, uHov, uMir, uTime, uGl, uImgAsp;
+    float box(vec2 p, vec2 hs, float r){ vec2 q = abs(p) - hs + r; return min(max(q.x, q.y), 0.) + length(max(q, 0.)) - r; }
+    vec2 cell(vec2 c){ return vec2(fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453), fract(sin(dot(c, vec2(269.5, 183.3)))*43758.5453)) - .5; }
+    vec2 cover(vec2 uv){ float b = uSz.x/uSz.y; if (uImgAsp > b) uv.x = (uv.x - .5)*b/uImgAsp + .5; else uv.y = (uv.y - .5)*uImgAsp/b + .5; return uv; }
+    void main(){
+      float d = box(vQ, uSz*.5, .07), aa = vA*.8, m = 1. - smoothstep(-aa, aa, d), fade = 1. - smoothstep(.5, .97, uEdge);
+      float refl = uMir > .5 ? .13*pow(smoothstep(.5, -.54, vQ.y), 2.) : 1.;
+      vec3 glow = uGlow*(.75 + .25*smoothstep(-.54, .54, vQ.y));
+      if (vL > .5) { gl_FragColor = vec4(glow*.8*fade, 1.)*m; return; }   // solid: only its edge shows past the face
+      vec2 uv = vQ/uSz + .5; float s = max(smoothstep(.15, .6, uEdge), uGl), s2 = s*s, still = (1. - uHov)*(1. - uAct);
+      float rib = fract(uv.x*22.) - .5; vec2 n = cell(floor(uv*14.) + floor(uTime*2.)*step(.01, uGl));
+      vec2 q = uv + vec2(rib*.016*still, 0.) + n*s2*.18 + vec2(0., s2*.22*(uv.y - .5)*step(0., n.x)) + sin(uv.yx*18. + uTime*2.)*s2*.015;
+      vec2 ca = vec2(n.x, .3)*s2*.12;
+      vec3 col = vec3(texture2D(uTex, cover(q + ca)).r, texture2D(uTex, cover(q)).g, texture2D(uTex, cover(q - ca)).b);
+      col *= mix(.72, 1.08, max(uAct, uHov)); col *= 1. - .3*smoothstep(.25, .5, abs(rib))*still; col += .07*smoothstep(.12, 0., abs(rib + .2))*still;
+      vec2 g = floor(uv*vec2(28., 35.)); float on = step(cell(g).x + .5, uHov*1.05)*step(.002, uHov);
+      vec4 sh = texture2D(uSheet, uv); col = mix(col, col*.16 + uGlow*.05, on); col = mix(col, sh.rgb/max(sh.a, .01), sh.a*on);
+      float band = on*smoothstep(.16, 0., uHov*1.05 - cell(g).x - .5)*step(uHov, .98); col += uGlow*band*.7;
+      col += glow*exp(min(d, 0.)/.045)*(.75 + .75*uAct);
+      float out_ = (1. - m)*exp(-max(d, 0.)/.026)*(.22 + .3*uAct);
+      gl_FragColor = (vec4(col, 1.)*m + vec4(glow, 0.)*out_)*fade*refl;
+      gl_FragColor.a = m*(uMir > .5 ? refl*fade : 1.);   // slabs stay solid as they darken, so the ones behind do not show
+    }`));
+  G.floor = tag(prog(`attribute vec2 aQuad; ${VS} uniform float uY; varying vec2 vP; void main(){ vP = (aQuad - .5)*uR*vec2(4., 3.); vP.y = min(vP.y, uR + uD*.86); gl_Position = proj(vec3(vP.x, uY, vP.y)); }`,
+    `precision highp float; varying vec2 vP; uniform float uR, uTime, uUp; uniform vec3 uGlow;
+    void main(){ float r = length(vP), a = atan(vP.x, vP.y);
+      if (uUp > .5) { float k = .14, da = (fract(a/k + .5) - .5)*k*r; gl_FragColor = vec4(uGlow*exp(-da*da/.0005)*smoothstep(uR*.2, uR*.5, r)*smoothstep(uR*1.2, uR*.7, r)*smoothstep(.36, .2, abs(a))*.42, 0.); return; }
+      float st = .35 + .65*pow(max(cos(a), 0.), 1.5), dc = r - uR, w = uR*.11, l = uR*.006;
+      gl_FragColor = vec4(uGlow*(exp(-dc*dc/(l*l))*.55 + exp(-dc*dc/(w*w))*.2)*st*(1. + .12*sin(uTime*1.38)), 0.); }`));
+  // their page change: the new page arrives in blocks, split into colours while each one settles
+  G.swap = tag(prog(`attribute vec2 aQuad; varying vec2 vUv; void main(){ vUv = aQuad*.5 + .5; gl_Position = vec4(aQuad, 0., 1.); }`, `precision highp float; varying vec2 vUv; uniform sampler2D uTex; uniform float uP; uniform vec2 uCells;
+    float h(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453); }
+    void main(){ vec2 c = floor(vUv*uCells); float n = h(c), t = uP*1.25 - (.6*n + .4*abs(vUv.x - .5)*2.); if (t <= 0.) discard;
+      float k = 1. - smoothstep(0., .25, t); vec2 o = vec2(h(c + 7.) - .5, h(c + 3.) - .5)*k*.12, s = vec2(.02*k, 0.);
+      gl_FragColor = vec4(texture2D(uTex, vUv + o + s).r, texture2D(uTex, vUv + o).g, texture2D(uTex, vUv + o - s).b, 1.); }`));
+};
+// the slab under a screen point: the ray, turned into each slot's own frame
+const wrHit = (x, y) => {
+  const R = wrR(), st = Math.PI*2/wrN(), a = (x/W*2 - 1)*W/H/WR.F, b = (1 - y/H*2)/WR.F, s = Math.sin(WR.TILT), c = Math.cos(WR.TILT), rd = [a, b*c - s, -b*s - c], oz = R + WR.D;
+  let best = null, bt = 1e9;
+  for (const j of wrSlots()) { const an = (j - wr.pos)*st, S = Math.sin(an), C = Math.cos(an), dz = rd[0]*S + rd[2]*C, tt = (R - oz*C)/dz; if (!(tt > 0) || tt >= bt || dz >= 0) continue;
+    const lx = rd[0]*tt*C - (oz + rd[2]*tt)*S, ly = WR.CY + rd[1]*tt; if (Math.abs(lx) < WR.W/2 && Math.abs(ly) < WR.H/2) { best = j; bt = tt; } }
+  return best;
+};
+const wrSlots = () => { const st = Math.PI*2/wrN(), k = (Math.acos(wrR()/(wrR() + WR.D)))/st + .5, o = []; for (let j = Math.ceil(wr.pos - k); j <= wr.pos + k; j++) o.push(j); return o.sort((a, b) => Math.abs(b - wr.pos) - Math.abs(a - wr.pos)); };
+const wrRing = t => {
+  const G = wr.gl, cv = $('gl'), R = wrR(), st = Math.PI*2/wrN(), glow = hexRGB(WR.GLOW[pal]), n = wr.list.length;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFB.f); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const cam = p => { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    u(p,'uF',WR.F); u(p,'uAsp',W/H); u(p,'uCY',WR.CY); u(p,'uD',WR.D); u(p,'uR',R); u(p,'uTilt',WR.TILT); u(p,'uGlow',...glow); u(p,'uTime',t); };
+  const slabs = mir => { cam(G.slab); const l = gl.getAttribLocation(G.slab, 'aL'); gl.bindBuffer(gl.ARRAY_BUFFER, G.lay); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 0, mir ? (WR.LAY - 1)*4 : 0); gl.vertexAttribDivisor(l, 1);   // the mirror needs only the faces
+    u(G.slab,'uSz',WR.W,WR.H); u(G.slab,'uPx',cv.height); u(G.slab,'uThick',WR.THICK); u(G.slab,'uLay',WR.LAY); u(G.slab,'uMir',mir); u(G.slab,'uFloor',WR.FLOOR); u(G.slab,'uGl',wr.glitch);
+    gl.uniform1i(gl.getUniformLocation(G.slab,'uTex'), 0); gl.uniform1i(gl.getUniformLocation(G.slab,'uSheet'), 1); gl.bindSampler(0, G.smp); gl.bindSampler(1, G.smp);
+    for (const j of wrSlots()) { const an = (j - wr.pos)*st, i = wr.list[mod(j, n)], x = R*Math.sin(an), z = R + WR.D - R*Math.cos(an), c = PJC[i].cv;
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.sheet[i]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, PJC[i].tex);
+      u(G.slab,'uAng',an); u(G.slab,'uEdge',1 - (-x*Math.sin(an) + z*Math.cos(an))/Math.hypot(x, z)); u(G.slab,'uAct',clamp(1.15 - Math.abs(j - wr.pos)*1.3, 0, 1)); u(G.slab,'uHov',wr.lit.get(j) || 0); u(G.slab,'uImgAsp',c.width/c.height);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mir ? 1 : WR.LAY); }
+    gl.vertexAttribDivisor(l, 0); gl.disableVertexAttribArray(l); gl.bindSampler(0, null); gl.bindSampler(1, null); };
+  slabs(1);
+  cam(G.floor); for (const up of [1, 0]) { u(G.floor,'uUp',up); u(G.floor,'uY',up ? WR.CY + .5 : WR.FLOOR); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  slabs(0);
+  gl.disableVertexAttribArray(0); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
+  smokePass(0, H);
+};
+const wrStep = (now, t, dt, page) => {   // page: draws what the ring covers, needed only while it opens or closes
+  wr.p = clamp(wr.p + wr.dir*dt/WR.TIME, 0, 1); if (wr.p <= 0) { wr.on = false; document.body.classList.remove('wr'); wrEl.hidden = true; glVis(); page(); return; }
+  wr.glitch = Math.max(0, wr.glitch - dt/.6);
+  const busy = Math.abs(wr.tgt - wr.pos) > .12, still = !wr.drag && !busy && wr.dir > 0;
+  wr.hov = still && wr.mx >= 0 ? wrHit(wr.mx, wr.my) : null;
+  if (wr.drag || busy) { if (wr.tap !== null && Math.abs(wr.tap - wr.tgt) > .5) wr.tap = null; }
+  const shown = wr.hov ?? wr.tap; wr.hold -= dt; if (!wr.drag && shown === null && wr.hold <= 0) wr.tgt += WR.DRIFT*dt;   // it rests a while on a chosen project
+  if (shown !== null && !wr.lit.has(shown)) { wr.lit.set(shown, 0); dial(1300); }
+  for (const [j, v] of wr.lit) { const w = clamp(v + (j === shown ? dt/.55 : -dt/.3), 0, 1); w > 0 || j === shown ? wr.lit.set(j, w) : wr.lit.delete(j); }
+  wr.pos += (wr.tgt - wr.pos)*(1 - Math.exp(-.08*60*dt));
+  wrEl.style.cursor = wr.drag ? 'grabbing' : wr.hov !== null ? 'pointer' : 'grab';
+  const f = Math.round(wr.pos); if (f !== wr.front) { if (wr.front !== -1 && busy) dial(); wr.front = f; wrCaption(!busy); }
+  wakeStep(now/1000); wrRing(t);
+  if (wr.p < 1) { const cv = $('gl'), G = wr.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.shot); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, cv.width, cv.height, 0);
+    page(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(G.swap); bindQuad(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.shot); gl.uniform1i(gl.getUniformLocation(G.swap,'uTex'), 0); u(G.swap,'uP',wr.p); u(G.swap,'uCells',Math.round(W/64),Math.round(H/64));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); }
+};
+const wrCaption = decode => {
+  const n = wr.list.length, k = mod(wr.front, n), p = PJ[wr.list[k]], r = $('wrRange');
+  for (const [id, s] of [['wrName', p.name], ['wrMeta', [p.type, ...p.scope].join(' / ')]]) { const el = $(id), i = decRun.findIndex(d => d.el === el); if (i >= 0) decRun.splice(i, 1); el.textContent = s; if (decode) decStart(el); }
+  $('wrNow').textContent = String(k + 1).padStart(2, '0'); $('wrAll').textContent = String(n).padStart(2, '0');
+  r.max = n; r.value = k + 1; r.setAttribute('aria-valuetext', `${p.name}, ${p.type}, ${k + 1} of ${n}`);
+  const tk = $('wrTicks'); if (tk.children.length !== n) tk.innerHTML = '<i></i>'.repeat(n); [...tk.children].forEach((e, i) => e.classList.toggle('on', i === k));
+};
+const wrGo = k => { const n = wr.list.length; wr.hold = WR.HOLD; wr.tgt = wr.front + mod(k - wr.front + Math.floor(n/2), n) - Math.floor(n/2); };   // the shorter way round
+const wrFilter = c => {
+  wr.cat = c; const cur = wr.list[mod(wr.front, wr.list.length)]; wr.list = PJ.map((_, i) => i).filter(i => !c || PJ[i].scope.includes(c));
+  wr.pos = Math.max(0, wr.list.indexOf(cur)); wr.tgt = Math.round(wr.pos); wr.front = wr.tgt; wr.lit.clear(); wr.tap = null; wr.glitch = 1; wrCaption(true); dial(1300);
+  for (const b of $('wrCats').children) b.setAttribute('aria-pressed', String((b.dataset.c || null) === c)); $('wrFl').textContent = c || 'Filter';
+};
+const wrMenu = open => { $('wrCats').hidden = !open; $('wrFb').setAttribute('aria-expanded', String(open)); };
+const wrRest = () => [...document.body.children].filter(e => !e.matches('nav, #gl, #work, #orb, #pal, script, style, #loader'));
+const wrOpen = (i, from) => {
+  if (wr.on && wr.dir > 0) { if (i != null) wrGo(Math.max(0, wr.list.indexOf(i))); return; }
+  try { wr.gl || wrInit(); } catch (e) { console.warn(e); wr.gl = null; $('projects').scrollIntoView(); return; }
+  if (!wr.on) { if (wr.cat) wrFilter(null); wr.tgt = i ?? 0; wr.pos = wr.tgt - 5; wr.front = -1; wr.tap = null; wr.lit.clear(); wr.p = .001; }
+  wr.on = true; wr.dir = 1; wr.hold = i == null ? 0 : WR.HOLD; wr.from = from || null; wr.glitch = 1; wrEl.hidden = false; document.body.classList.add('wr', 'locked', 'wrin'); for (const e of wrRest()) e.inert = true;
+  if (location.hash !== '#work') try { history.pushState({wr:1}, '', '#work'); } catch {}
+  document.querySelector('nav a[href="#work"]').setAttribute('aria-current', 'page'); glVis(); whoosh(); $('wrRange').focus({preventScroll:true});
+};
+const wrClose = back => {
+  if (!wr.on || wr.dir < 0) return; wr.dir = -1; wr.drag = null; wrMenu(false); document.body.classList.remove('locked', 'wrin'); for (const e of wrRest()) e.inert = false;
+  document.querySelector('nav a[href="#work"]').removeAttribute('aria-current'); whoosh(); SS.last = performance.now();
+  if (back) { try { history.state?.wr ? history.back() : history.replaceState(null, '', location.pathname + location.search); } catch {} wr.from?.focus({preventScroll:true}); }
+};
+if (!wrOK) for (const a of document.querySelectorAll('a[href="#work"]')) a.setAttribute('href', '#projects');   // no ring: the section's own list
+else {
+  $('wrCats').innerHTML = [null, ...new Set(PJ.flatMap(p => p.scope))].map(c => [c, PJ.filter(p => !c || p.scope.includes(c)).length]).filter(([, k]) => k > 1)
+    .map(([c, k]) => `<button type="button" data-c="${c || ''}" aria-pressed="${!c}">${c || 'All'} <small>${k}</small></button>`).join('');
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a) return;
+    if (a.getAttribute('href') === '#work') { e.preventDefault(); e.stopImmediatePropagation(); wrOpen(a.dataset.i ? +a.dataset.i : null, a); } else wrClose(false); }, true);
+  addEventListener('popstate', () => location.hash === '#work' ? wrOpen(null) : wrClose(false));
+  $('wrX').addEventListener('click', () => wrClose(true));
+  $('wrFb').addEventListener('click', () => wrMenu($('wrCats').hidden));
+  $('wrCats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { wrFilter(b.dataset.c || null); wrMenu(false); $('wrFb').focus(); } });
+  $('wrRange').addEventListener('input', e => wrGo(e.target.value - 1));
+  addEventListener('keydown', e => { if (!wr.on || wr.dir < 0) return;
+    if (e.key === 'Escape') { if ($('wrCats').hidden) wrClose(true); else { wrMenu(false); $('wrFb').focus(); } return; }
+    const d = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key]; if (d && !e.target.closest('#wrCats')) { e.preventDefault(); wr.tgt = Math.round(wr.tgt) + d; wr.hold = WR.HOLD; } });
+  const nudge = d => { wr.tgt = clamp(wr.tgt + d, wr.pos - WR.LAG, wr.pos + WR.LAG); }, slotPx = () => WR.GAP*WR.F*H/2/WR.D;
+  wrEl.addEventListener('wheel', e => { e.preventDefault(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; nudge(d*(e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1)*WR.WHEEL); }, {passive:false});
+  wrEl.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.wrui')) return; if (!$('wrCats').hidden) wrMenu(false);
+    wr.drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY, x:e.clientX, t:performance.now(), v:0}; wrEl.setPointerCapture(e.pointerId); });
+  wrEl.addEventListener('pointermove', e => { const over = e.target.closest('.wrui'); wr.mx = e.pointerType === 'mouse' && !over ? e.clientX : -1; wr.my = e.clientY;
+    const g = wr.drag; if (!g || g.id !== e.pointerId) return; const now = performance.now(), dx = e.clientX - g.x, dt = Math.max((now - g.t)/1000, .004);
+    g.v += (dx/dt - g.v)*.4; g.x = e.clientX; g.t = now; nudge(-dx/slotPx()*WR.DRAG); });
+  wrEl.addEventListener('pointerleave', () => { wr.mx = -1; });
+  const up = e => { const g = wr.drag; if (!g || g.id !== e.pointerId) return; wr.drag = null; if (e.type === 'pointercancel') return;
+    if (Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < WR.CLICK) { const j = wrHit(e.clientX, e.clientY); if (j === null) return; wr.tgt = j; wr.hold = WR.HOLD; if (e.pointerType !== 'mouse') wr.tap = wr.tap === j ? null : j; return; }
+    if (performance.now() - g.t < 80) nudge(-g.v*WR.MOM/slotPx()*WR.DRAG); };
+  wrEl.addEventListener('pointerup', up); wrEl.addEventListener('pointercancel', up);
+  if (location.hash === '#work') { const w = setInterval(() => { if (!document.body.classList.contains('locked')) { clearInterval(w); wrOpen(null); } }, 200); }   // a shared link opens it after the intro
+}
+
 // ---------- main loop ----------
 let last=performance.now(), t0=last, visible=true, heroOn=true, darkOn=false;
-const glVis = () => { $('gl').style.opacity = heroOn || nx.on || (darkOn && pjOn() && story.dark) ? 1 : 0; };
+const glVis = () => { $('gl').style.opacity = wr.on || heroOn || nx.on || (darkOn && pjOn() && story.dark) ? 1 : 0; };
 let svgT = 0;
 const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; glVis();
   clearTimeout(svgT); if (!heroOn || !bgOn) $('scene').style.visibility = ''; else svgT = setTimeout(()=>{ if (heroOn) $('scene').style.visibility = 'hidden'; }, 450); }, {threshold:.15});
@@ -2735,8 +2944,11 @@ const loop = now => {
   stepIntro(performance.now()); if (decRun.length) stepDecodes(performance.now());
   storyTick(performance.now(), dt);
   pjStep(performance.now()); waterStep(dt);
-  if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
-  else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke(); }
+  const page = () => {
+    if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
+    else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke(); }
+  };
+  wr.on ? wrStep(performance.now(), t, dt, page) : page();
   nxStep(performance.now(), dt);
   if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
 };
