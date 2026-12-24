@@ -307,6 +307,8 @@ body.nxon .gl:not(.ft){background:#111!important}   /* the hero window pauses th
 .apc{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:96px 0 20px;width:48.5rem;flex-shrink:1}
 .apc .slt .t2 [data-sl]{margin-left:110px;transform:translateX(-110px)}
 .apc .slt .t3{margin-left:55px;transform:translateX(-55px)}
+@media(min-width:1024px){.apc .slt{font-size:min(96px,5.2vw);white-space:nowrap}}
+.apc .slt .t1{margin-bottom:.1em}
 .apmark{position:absolute;right:0;bottom:20px;width:64px;height:64px;color:var(--acc)}
 .apa{position:relative;overflow:hidden;flex-shrink:0;width:37.5rem;height:100svh;--ps:80px}
 .apa canvas{position:absolute;left:0;right:0;top:calc(var(--ps)*-1);width:100%;height:calc(100% + var(--ps)*2);object-fit:cover;will-change:transform}
@@ -502,6 +504,100 @@ nav,nav ul{transition:transform .5s cubic-bezier(.16,1,.3,1)}
   #pal{bottom:auto;top:70px}
 }
 @media(max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* about: a scroller over the canvas. Five screens in a 3D room, a dark ring, a zoom through a zero, then the studio */
+body.ab #gl{z-index:10}
+#about{position:fixed;inset:0;z-index:11;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;color:#f2f2f2;outline:0;opacity:0;transition:opacity .35s}
+#about::-webkit-scrollbar{display:none}
+.abin #about{opacity:1;transition-delay:.25s}
+.ctin #about,.wrin #about{opacity:0;pointer-events:none;transition-delay:0s}
+#abS{height:760svh}
+.abp,.aby{position:sticky;top:0;height:100svh;overflow:clip}
+.a1,.a5{align-content:end}
+.a2{justify-items:center;align-content:space-between;text-align:center}
+.a2 .sp{max-width:30ch}
+.a3{align-content:center}
+.a4{align-content:center;justify-content:end}
+.a4>div{width:min(38rem,46vw)}
+.a5{grid-template-columns:minmax(0,1fr) auto;column-gap:40px}
+.a5 .tag,.a5 .st{grid-column:1}.a5 .sp{grid-column:2;grid-row:2;align-self:end;margin:0 96px 0 0}
+#abY{height:480svh}
+#abC{position:absolute;inset:0;opacity:0;background:linear-gradient(115deg,#111,color-mix(in srgb,var(--acc) 55%,#111) 60%,#111)}
+.abgl #abC{display:none}
+.abw{position:absolute;inset:0;padding:112px max(2vw,16px) 0;align-content:start}
+.abh{grid-column:1/span 5;font-size:clamp(56px,6.7vw,104px);line-height:.86}
+.abh span{display:block;position:relative;padding-left:1.1em}.abh i{position:absolute;left:0;font-style:normal;font-size:.75em;line-height:1.1}
+.abwr{grid-column:7/-1;display:flex;flex-direction:column;gap:24px}
+.abl{font:400 clamp(24px,2.3vw,36px)/1.08 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;text-wrap:pretty}
+.abwr .dtx{max-width:30rem}
+.abf{width:100%;height:auto;max-height:calc(100svh - 430px);aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin-top:8px}
+.abn{position:absolute;left:max(2vw,16px);bottom:calc(var(--yb) + var(--yh) + 14px);color:#b9b3c2}
+#abZ{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.abq{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;visibility:hidden}
+.abq p{max-width:21em;font:400 clamp(30px,3.4vw,52px)/1.06 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+.abq .tag{transform:scale(.8);opacity:0;transition:.5s}
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.wm>span{display:inline-block;transform:translateY(115%);transition:transform .9s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--l)*.09s)}
+.abq.on{visibility:visible}.abq.on .tag{transform:none;opacity:1}.abq.on .wm>span{transform:none}
+.abt{padding-top:112px;padding-bottom:120px}
+.abtt{position:relative;max-width:46rem}
+.abtt .tag{position:absolute;left:0;top:.5rem;margin:0}
+.abi{font-size:clamp(30px,3.4vw,52px)!important;line-height:1!important;text-transform:none;text-indent:14.3rem;text-wrap:pretty!important}
+.abi i{font-style:normal;font-size:.8em;margin-right:.35em}
+.abcs{margin-top:100px;align-items:end}
+.abcs article{display:flex;flex-direction:column;grid-column:4/span 3;opacity:0}
+.abcs article+article{grid-column:8/span 3}
+.abcs .mono{color:#b9b3c2}
+.abcs h3{margin:10px 0 16px;font-size:44px;line-height:.9;text-transform:none}
+.abcs .dtx{margin-bottom:20px}
+.abcs canvas{width:100%;aspect-ratio:9/13;object-fit:cover;border-radius:20px}
+.abbig{margin:104px 0 0 calc(25% + 4px);max-width:27rem}
+.abbig span{opacity:.2;transition:opacity .25s}.abbig .on{opacity:1}
+.abk{height:320svh}
+.abks{position:sticky;top:0;height:100svh;display:grid;place-items:center;align-content:center;overflow:clip}
+.abkk{position:relative;aspect-ratio:16/9;width:min(78%,142svh)}
+.abkk canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;will-change:transform}
+.abks .note{position:absolute;right:max(108px,calc(2vw + 84px));bottom:28px;margin:0}
+.abz{display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;padding-top:140px;padding-bottom:0}
+.abz .tag{margin:0}.abz h2{font-size:clamp(56px,9vw,150px);line-height:.84}
+.abz .more{opacity:1;transform:none;align-self:center}
+.abnx{align-self:stretch;display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin:112px 0 0;padding:28px 0 max(112px,calc(2vw + 84px));border-top:1px solid #f2f2f2;text-decoration:none;transition:color .3s}
+.abnx b{font:400 clamp(56px,9vw,150px)/.84 "Instrument Serif",Georgia,serif;text-transform:uppercase;letter-spacing:-.01em}
+.abnx:hover{color:var(--acc)}
+.abdk nav::before{content:"";position:absolute;z-index:-1;inset:0 0 -24px;background:linear-gradient(#111d,#1110);pointer-events:none}
+#about.still{background:#111}#about.abgl.still{background:none}   /* reduced motion or no WebGL: the same page, laid out flat */
+.still #abY,.still .abk{background:#111}
+.still #abS,.still #abY,.still .abk{height:auto}
+.still .abp,.still .aby,.still .abks{position:relative;height:auto}
+.still .scr{position:relative;visibility:visible;min-height:100svh;box-sizing:border-box}
+.still .abw,.still .abq{position:relative;min-height:100svh;box-sizing:border-box}
+.still .abf{max-height:none}.still #abZ,.still .abn{display:none}
+.still #abC{inset:auto 0 0;height:100svh;opacity:1;display:block}
+.still .abcs article,.still .abbig span{opacity:1}
+.still .abks{min-height:0;padding:60px 0}.still .abkk canvas:nth-child(n+2){display:none}
+@media(max-width:1024px){
+  .a4>div{width:min(38rem,70vw)}
+  .abw,.abcs{grid-template-columns:repeat(12,minmax(0,1fr));display:grid}
+  .abwr{grid-column:6/-1}
+  .abcs{column-gap:20px}.abcs .dtx{min-height:5.6em}
+  .rule h3{grid-column:1/-1}.rule p{grid-column:1/-1;max-width:34rem}
+  .abi{text-indent:0}.abtt .tag{position:static;margin-bottom:20px}
+  .abcs article{grid-column:1/span 6}.abcs article+article{grid-column:7/-1}.abbig{margin-left:0;margin-top:72px}.abcs{margin-top:64px}
+}
+@media(max-width:700px){
+  #abS{height:660svh}
+  .a1,.a2,.a3,.a4,.a5{align-content:end;justify-items:start;justify-content:stretch;grid-template-columns:minmax(0,1fr);text-align:left}
+  .abdk #pal{display:none}
+  .a2{align-content:start;padding-top:136px}.a2 .st{font-size:min(9vw,60px);white-space:nowrap}
+  .a4>div{width:auto}
+  .a5 .sp{grid-column:1;grid-row:auto;margin:20px 0 0}
+  .abw{padding-top:124px;row-gap:20px}.abh,.abwr{grid-column:1/-1}.abwr{gap:16px}
+  .abf{max-height:calc(100svh - 660px)}
+  .abt{padding-top:80px;padding-bottom:72px}
+  .abkk{width:88%}.abk{height:260svh}
+  .abz{padding-top:96px}.abnx{margin-top:72px;align-items:flex-start;flex-direction:column}
+}
+@media(max-width:460px){.abcs{row-gap:52px}.abcs article,.abcs article+article{grid-column:1/-1}}
+@media(max-height:640px){.abf{display:none}}
 @media(prefers-reduced-motion:reduce){.hxt{animation:none}html{scroll-behavior:auto}.star,.fly,body.entered .glitch{animation:none}*{transition:none!important}}
 </style>
 </head>
@@ -580,24 +676,6 @@ nav,nav ul{transition:transform .5s cubic-bezier(.16,1,.3,1)}
   <div class="pfoot"><a class="more" href="#about">About the studio <span aria-hidden="true">↳</span></a><p class="note mono">Sample data</p></div>
 </section>
 
-<section class="dk apr" id="about" aria-labelledby="abT">
-  <div class="apc">
-    <h2 class="slt" id="abT" aria-label="We design the feeling first, then the pixels"><span class="t1" aria-hidden="true">We design</span><span class="t2" aria-hidden="true"><i>↪</i><span data-sl>the feeling</span></span><span class="t3" data-sl aria-hidden="true">first, then the pixels</span></h2>
-    <p class="dtx sub">A small studio of designers and developers. The people you meet on day one are the people who ship your launch.</p>
-    <svg class="apmark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M32 6v52M6 32h52M13.6 13.6l36.8 36.8M50.4 13.6L13.6 50.4"/><circle cx="32" cy="32" r="9" fill="currentColor" stroke="none"/></svg>
-  </div>
-  <div class="apa" aria-hidden="true"><canvas id="abArt" width="600" height="1000"></canvas></div>
-</section>
-
-<section class="dk" id="principles" aria-labelledby="prT">
-  <h2 id="prT">What we <em>hold to</em></h2>
-  <div class="rules" style="margin-top:52px">
-    <div class="rule"><i></i><div class="g12"><small>[01] Craft</small><h3>One room</h3><p>Strategy, design and code sit together, so the idea survives all the way to production.</p></div></div>
-    <div class="rule"><i></i><div class="g12"><small>[02] Motion</small><h3>Alive</h3><p>Animation explains, guides and rewards. It is part of the interface, never decoration.</p></div></div>
-    <div class="rule"><i></i><div class="g12"><small>[03] Design</small><h3>On purpose</h3><p>Every colour, curve and pixel has a job. If it has none, it goes.</p></div></div>
-  </div>
-</section>
-
 <section class="dk" id="process" aria-labelledby="psT">
   <h2 id="psT"><em>How</em> it runs</h2>
   <div class="steps" id="steps"></div>
@@ -649,6 +727,62 @@ nav,nav ul{transition:transform .5s cubic-bezier(.16,1,.3,1)}
     <button class="more" id="wrX" type="button">Close <span aria-hidden="true">↵</span></button>
   </div>
   <div class="wrk mono wrui"><span id="wrNow">01</span><label class="wrt"><span class="wrticks" id="wrTicks" aria-hidden="true"></span><input type="range" id="wrRange" min="1" max="8" value="1" aria-label="Project"></label><span id="wrAll">08</span></div>
+</section>
+
+<section id="about" aria-label="About Lumen" tabindex="-1" hidden>
+<div id="abS"><div class="abp">
+<section class="scr a1"><h2 class="st"><span class="l">Light is</span><span class="l">a material</span><span class="l">↳ we build</span><em>with it</em></h2><p class="sp mono">Lumen is a small independent studio for websites and digital products</p></section>
+<section class="scr a2"><h2 class="st"><span class="l">A small studio making</span><span class="l">websites and products</span><span class="l">↳ with a pulse</span></h2><p class="sp mono">For teams who would rather be remembered than merely found</p></section>
+<section class="scr a3" aria-label="The spark"><span class="tag mono">The spark</span><h2 class="st"><span class="l">People forget</span><span class="l">what they read</span><span class="l">↳ but never</span><em>how it felt</em></h2><p class="sp mono">So we start with the feeling you want to leave behind, and let it choose the type, the colour and the pace</p></section>
+<section class="scr a4" aria-label="First move"><div><span class="tag mono">First move</span><h2 class="st"><span class="l">Questions</span><span class="l">before</span><em>colours</em></h2><p class="sp mono">What is it for, who is it for, and what should change once it is live? The answers shape everything we draw</p></div></section>
+<section class="scr a5" aria-label="The team"><span class="tag mono">The team</span><h2 class="st"><span class="l">One table.</span><span class="l">↳ No hand-offs</span></h2><p class="sp mono">Design and code sit side by side here, so you always talk to the people doing the work</p></section>
+</div></div>
+
+<div id="abY"><div class="aby"><i id="abC" aria-hidden="true"></i>
+  <div class="g12 abw" id="abW">
+    <h2 class="abh">Why<span><i aria-hidden="true">↪</i>lumen</span></h2>
+    <div class="abwr"><p class="abl">A lumen measures the light that reaches you, not the power that went in. It is a good way to judge a website too.</p><p class="dtx">Nobody sees the meetings, the tools or the hours. They see one screen, on one phone, for a few seconds. So that is where we put the work, and that is what we measure ourselves by.</p><canvas class="abf" id="abP0" width="960" height="540" aria-hidden="true"></canvas></div>
+  </div>
+  <p class="mono abn" id="abN">Now booking</p>
+  <svg id="abZ" role="img" aria-label="2027"><path id="abZd" fill="#111" fill-rule="evenodd" d="M-9999-9999H9999V9999H-9999ZM79.5 39.5V60.5A22.5 32 0 0 0 124.5 60.5V39.5A22.5 32 0 0 0 79.5 39.5Z"/><g id="abZg" fill="none" stroke="#f2f2f2" stroke-width="15"><path d="M8 33C8 16 17 7.5 30 7.5S52 16 52 30C52 44 43 53 31 64L9.5 84.5V92.5H54"/><path d="M79.5 39.5V60.5A22.5 32 0 0 0 124.5 60.5V39.5A22.5 32 0 0 0 79.5 39.5Z"/><path d="M152 33C152 16 161 7.5 174 7.5S196 16 196 30C196 44 187 53 175 64L153.5 84.5V92.5H198"/><path d="M219 7.5H262L238 100"/></g></svg>
+  <div class="abq" id="abQ"><span class="tag mono">Our promise</span><p id="abQt">If it does not make someone feel something, it is not finished yet. So we keep going until it does</p></div>
+</div></div>
+
+<section class="dk abt" aria-labelledby="abTt">
+  <div class="abtt"><span class="tag mono">The studio</span><h2 class="abi" id="abTt"><i aria-hidden="true">↪</i>Two crafts, one table, and nobody passing notes between them</h2></div>
+  <div class="g12 abcs" id="abCs">
+    <article><p class="mono">[ feeling → form ]</p><h3>Design</h3><p class="dtx">Finds the one idea worth keeping, then gives it a shape: type, colour, layout and the way it moves.</p><canvas id="abP1" width="540" height="780" aria-hidden="true"></canvas></article>
+    <article><p class="mono">[ form → code ]</p><h3>Engineering</h3><p class="dtx">Builds what was drawn, not something close to it. Fast, accessible and easy to look after once it is live.</p><canvas id="abP2" width="540" height="780" aria-hidden="true"></canvas></article>
+  </div>
+  <p class="abl abbig" id="abB">The people you meet on day one are the people who ship your launch. No account layer and no relay race, just a direct line to whoever is doing the work.</p>
+</section>
+<div class="abk" id="abK" aria-hidden="true"><div class="abks"><div class="abkk"><canvas width="960" height="540"></canvas><canvas width="960" height="540"></canvas><canvas width="960" height="540"></canvas><canvas width="960" height="540"></canvas><canvas width="960" height="540"></canvas></div><p class="note mono">Sample artwork</p></div></div>
+
+<section class="dk apr" id="approach" aria-labelledby="abT">
+  <div class="apc">
+    <h2 class="slt" id="abT" aria-label="We design the feeling first, then the pixels"><span class="t1" aria-hidden="true">We design</span><span class="t2" aria-hidden="true"><i>↪</i><span data-sl>the feeling</span></span><span class="t3" data-sl aria-hidden="true">first, then the pixels</span></h2>
+    <p class="dtx sub">A small studio of designers and developers. The people you meet on day one are the people who ship your launch.</p>
+    <svg class="apmark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M32 6v52M6 32h52M13.6 13.6l36.8 36.8M50.4 13.6L13.6 50.4"/><circle cx="32" cy="32" r="9" fill="currentColor" stroke="none"/></svg>
+  </div>
+  <div class="apa" aria-hidden="true"><canvas id="abArt" width="600" height="1000"></canvas></div>
+</section>
+
+<section class="dk" id="principles" aria-labelledby="prT">
+  <h2 id="prT">What we <em>hold to</em></h2>
+  <div class="rules" style="margin-top:52px">
+    <div class="rule"><i></i><div class="g12"><small>[01] Craft</small><h3>One room</h3><p>Strategy, design and code sit together, so the idea survives all the way to production.</p></div></div>
+    <div class="rule"><i></i><div class="g12"><small>[02] Motion</small><h3>Alive</h3><p>Animation explains, guides and rewards. It is part of the interface, never decoration.</p></div></div>
+    <div class="rule"><i></i><div class="g12"><small>[03] Design</small><h3>On purpose</h3><p>Every colour, curve and pixel has a job. If it has none, it goes.</p></div></div>
+  </div>
+</section>
+
+<section class="dk abz" aria-labelledby="abZt">
+  <span class="tag mono">Next step</span>
+  <h2 id="abZt">Bring us <em>the feeling</em></h2>
+  <p class="dtx">A launch, a product or a half-formed hunch. We will help you give it a shape.</p>
+  <a class="more" href="#contact">Start a project <span aria-hidden="true">↳</span></a>
+  <a class="abnx" href="#work"><span class="mono">Next page</span><b>Work <span aria-hidden="true">↳</span></b></a>
+</section>
 </section>
 
 <section id="contact" aria-labelledby="ctT" hidden>
@@ -969,6 +1103,7 @@ const applyCamToScene = () => {
 // Everything below is ported from the reference's own shaders and constants (decoded from its bundle).
 // Their scene is linear colour, no tone mapping, sRGB output; we do the same per fragment.
 const h1 = $('h1'), hero = $('top');
+for (const t of document.querySelectorAll('.st')) t.setAttribute('aria-label', [...t.children].map(e => e.textContent.replace('↳ ', '')).join(' '));
 for (const node of [...h1.children, ...document.querySelectorAll('.st > *')]) {
   const txt = node.textContent; node.textContent=''; node.setAttribute('aria-hidden','true');
   for (const c of txt) { const s=document.createElement('span'); s.className='ch'; s.textContent=c; node.appendChild(s); }
@@ -998,7 +1133,7 @@ let markExt=1, N=0, home, pos, vel, glowA, scatA, spdA, colArr, bPos, bGlow, bSc
 const sh = (type, src) => { const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
 const prog = (vs, fs) => { const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.bindAttribLocation(p,0,'aQuad'); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); return p; };
 const U = {};   // uniform setter: u(prog, name, ...values)
-const u = (p, n, ...v) => { const l = (U[n+p.__id] ??= gl.getUniformLocation(p,n)); if (Array.isArray(v[0])) v = v[0];
+const u = (p, n, ...v) => { const l = (U[n+'.'+p.__id] ??= gl.getUniformLocation(p,n)); if (Array.isArray(v[0])) v = v[0];
   [, gl.uniform1f, gl.uniform2f, gl.uniform3f, gl.uniform4f][v.length].call(gl, l, ...v); };
 let pid = 0; const tag = p => (p.__id = ++pid, p);
 const bindQuad = () => { gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0); };
@@ -1841,9 +1976,8 @@ const drawBG = t => {
 let txOn = false;
 // one texture per title: the hero headline (drawn over the hero's rect) and each story title (its own rect, padded
 // so the ripple can lift glyphs past their box)
-const TX = [{title:h1, box:()=>hero.getBoundingClientRect()},
-  ...[...document.querySelectorAll('.st')].map(t => ({title:t, box:()=>{ const r = t.getBoundingClientRect(), q = r.height*.25;
-    return {left:r.left-q, top:r.top-q, width:r.width+2*q, height:r.height+2*q}; }}))];
+const txBox = t => ({title:t, box:()=>{ const r = t.getBoundingClientRect(), q = r.height*.25; return {left:r.left-q, top:r.top-q, width:r.width+2*q, height:r.height+2*q}; }});
+const TX = [{title:h1, box:()=>hero.getBoundingClientRect()}, ...[...document.querySelectorAll('#stage .st')].map(txBox)];
 const drawText = o => {
   if (!fxOK || !glOK) return;
   const r = o.box(), d = dpr;
@@ -1861,6 +1995,21 @@ const drawText = o => {
   o.tex ??= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o.tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   for (const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+};
+const drawTitle = (o, sc, pr, t) => {   // a title's texture through its noise reveal, into the bound buffer
+  if (!o.tex || pr <= 0 || sc.tOp*(sc.g ?? 1) <= 0) return;
+  const r = o.box(); if (r.top + r.height < 0 || r.top > H) return;
+  const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(progT); bindQuad();
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex); gl.uniform1i(gl.getUniformLocation(progT,'tText'), 0);
+  u(progT,'uRect', r.left/W*2-1, 1-(r.top+o.h)/H*2, o.w/W*2, o.h/H*2);
+  const f = o.title.getBoundingClientRect();
+  u(progT,'uProg',pr); u(progT,'uA',sc.tOp*(sc.g ?? 1)); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
+  u(progT,'uView',W,H); u(progT,'uOrigin',r.left,r.top); u(progT,'uSize',o.w,o.h);
+  u(progT,'uInk', (n>>16&255)/255, (n>>8&255)/255, (n&255)/255);
+  u(progT,'uSplit', pal === 'red' ? 1 : 0); u(progT,'uRed', 1, .17, .23); u(progT,'uBlue', .18, .45, 1);
+  if (pal === 'red') u(progT,'uGlowC', 1, .3, .35); else u(progT,'uGlowC', .7, .4, 1);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
 };
 const textOn = () => { if (!fxOK || !glOK) return; for (const o of TX) { drawText(o); o.title.classList.add('gltx'); } txOn = true; };
 addEventListener('resize', () => { if (txOn) requestAnimationFrame(() => TX.forEach(drawText)); });
@@ -2014,23 +2163,7 @@ const simAndDraw = (t, dt) => {
   gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if (bgOn && !fxOn) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgFB.f); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
   if (txOn) {
-    const ink = getComputedStyle(root).getPropertyValue('--ink').trim(), n = parseInt(ink.slice(1),16);
-    for (let i = 0; i < TX.length; i++) {
-      const o = TX[i], sc = SCR[i], pr = i ? sc.noise : Math.min(intro.title, sc.noise);
-      if (!o.tex || pr <= 0 || sc.tOp*(sc.g ?? 1) <= 0) continue;
-      const r = o.box();
-      if (r.top + r.height < 0 || r.top > H) continue;
-      gl.disable(gl.DEPTH_TEST); gl.useProgram(progT); bindQuad();
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex); gl.uniform1i(gl.getUniformLocation(progT,'tText'), 0);
-      u(progT,'uRect', r.left/W*2-1, 1-(r.top+o.h)/H*2, o.w/W*2, o.h/H*2);
-      const f = o.title.getBoundingClientRect();
-      u(progT,'uProg',pr); u(progT,'uA',sc.tOp*(sc.g ?? 1)); u(progT,'uTime',t); u(progT,'uFrame',f.left,f.top,f.width,f.height);
-      u(progT,'uView',W,H); u(progT,'uOrigin',r.left,r.top); u(progT,'uSize',o.w,o.h);
-      u(progT,'uInk', (n>>16&255)/255, (n>>8&255)/255, (n&255)/255);
-      u(progT,'uSplit', pal === 'red' ? 1 : 0); u(progT,'uRed', 1, .17, .23); u(progT,'uBlue', .18, .45, 1);
-      if (pal === 'red') u(progT,'uGlowC', 1, .3, .35); else u(progT,'uGlowC', .7, .4, 1);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
-    }
+    TX.forEach((o, i) => drawTitle(o, SCR[i], i ? SCR[i].noise : Math.min(intro.title, SCR[i].noise), t));
   }
   gl.enable(gl.DEPTH_TEST);
   const bind=(p,buf,name,size,data)=>{const l=gl.getAttribLocation(p,name); gl.bindBuffer(gl.ARRAY_BUFFER,buf); if(data) gl.bufferSubData(gl.ARRAY_BUFFER,0,data); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0); return l;};
@@ -2134,9 +2267,10 @@ const ssStep = (now, dt) => {
 // slides away; the new one slides in from (120, 80)px, its title noise-reveals (.5, expoScale(10,2)), its paragraph
 // decodes (.25, from 30%) and its tag pops from .8 (.5, power2.out). The smoothed scroll drives an orbit: the mark turns
 // a full circle, changes shape at their breakpoints (.2 .4 .7 .9) and moves to each screen's anchor.
-const SCR = [hero, ...document.querySelectorAll('.scr')].map((el, i) => ({el, title: i ? el.querySelector('.st') : h1,
+const mkScr = (el, i) => ({el, title: i ? el.querySelector('.st') : h1,
   para: el.querySelector(i ? '.sp' : '.cap'), pillEl: i ? el.querySelector('.tag') : null,
-  noise: +!i, decode: +!i, pill: +!i, pillS: +!i, tOp: 1, op: 1, sx: 0, sy: 0, dLast: i ? -1 : 1, dec: null}));
+  noise: +!i, decode: +!i, pill: +!i, pillS: +!i, tOp: 1, op: 1, sx: 0, sy: 0, dLast: i ? -1 : 1, dec: null});
+const SCR = [hero, ...document.querySelectorAll('#stage .scr')].map(mkScr);
 let scrIdx = 0;
 const TW = [];
 const tween = (o, k, to, dur, ease, delay = 0) => TW.push({o, k, to, dur, ease, t0: performance.now()/1000 + delay, from: null});
@@ -2144,10 +2278,10 @@ const stepTweens = now => { for (let i = TW.length - 1; i >= 0; i--) { const w =
   if (q < 0) continue; w.from ??= w.o[w.k]; const p = Math.min(1, q); w.o[w.k] = w.from + (w.to - w.from)*w.ease(p); if (p >= 1) TW.splice(i, 1); } };
 const killTw = o => { for (let i = TW.length - 1; i >= 0; i--) if (TW[i].o === o) TW.splice(i, 1); };
 const E_SIN = p => Math.sin(p*Math.PI/2), E_P2 = p => 1 - (1-p)*(1-p), E_LIN = p => p, E_EXPO = p => expoScale(10, 2, p);
-const goScreen = (e, T = reduce ? 0 : 2.5) => {   // their TRANSITION_DURATION 2.5 scales the screen timeline
-  const i = scrIdx, dir = e > i ? 1 : -1, a = SCR[i], b = SCR[e];
-  scrIdx = e; if (e === 0) hxDecode();
-  for (const s of SCR) if (s !== a && s !== b) { killTw(s); Object.assign(s, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:0, sy:0}); }
+const goScreen = e => { const i = scrIdx; scrIdx = e; if (e === 0) hxDecode(); swapScr(SCR, i, e); };
+const swapScr = (L, i, e, T = reduce ? 0 : 2.5) => {   // their TRANSITION_DURATION 2.5 scales the screen timeline
+  const dir = e > i ? 1 : -1, a = L[i], b = L[e];
+  for (const s of L) if (s !== a && s !== b) { killTw(s); Object.assign(s, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:0, sy:0}); }
   killTw(a);
   for (const k of ['noise', 'tOp', 'sx', 'sy']) tween(a, k, k === 'sx' ? -dir*120 : k === 'sy' ? -dir*80 : 0, T*.4, E_SIN);
   tween(a, 'op', 0, T*.15, E_SIN); tween(a, 'pill', 0, T*.15, E_SIN);
@@ -2156,18 +2290,18 @@ const goScreen = (e, T = reduce ? 0 : 2.5) => {   // their TRANSITION_DURATION 2
   tween(b, 'noise', 1, T*.5, E_EXPO, d); tween(b, 'sx', 0, T*.5, E_P2, d); tween(b, 'sy', 0, T*.5, E_P2, d);
   tween(b, 'decode', 1, T*.25, E_LIN, dp); tween(b, 'pill', 1, T*.5, E_P2, dt); tween(b, 'pillS', 1, T*.5, E_P2, dt);
 };
-const applyScr = now => {
-  for (let i = 0; i < SCR.length; i++) {
-    const s = SCR[i], on = i === scrIdx, st = s.el.style;
+const applyScr = (now, L = SCR, idx = scrIdx) => {
+  for (let i = 0; i < L.length; i++) {
+    const s = L[i], home = L === SCR, on = i === idx, st = s.el.style;
     const tr = s.sx || s.sy ? `translate(${s.sx.toFixed(1)}px,${s.sy.toFixed(1)}px)` : '';
     if (st.transform !== tr) st.transform = tr;
-    if (i) { const v = s.noise > 0 || (s.decode > 0 && s.op > 0) || s.pill > 0 ? 'visible' : 'hidden'; if (st.visibility !== v) st.visibility = v; st.pointerEvents = on ? 'auto' : ''; }
+    if (i || !home) { const v = s.noise > 0 || (s.decode > 0 && s.op > 0) || s.pill > 0 ? 'visible' : 'hidden'; if (st.visibility !== v) st.visibility = v; st.pointerEvents = on ? 'auto' : ''; }
     else st.pointerEvents = on ? '' : 'none';
     if (s.pillEl) { s.pillEl.style.opacity = s.pill; s.pillEl.style.transform = s.pillS < 1 ? `scale(${(.8 + .2*s.pillS).toFixed(3)})` : ''; }
     if (!txOn) s.title.style.opacity = s.noise*s.tOp;
     s.para.style.opacity = s.op;
     // the red hero's column: only while the hero itself shows (its title or line is in), fading with it and, at first, with the nav
-    if (!i && hxEl) hxEl.style.opacity = s.noise > 0 || s.decode > 0 ? s.op*(intro.start >= 0 ? intro.ui : 1) : 0;
+    if (!i && home && hxEl) hxEl.style.opacity = s.noise > 0 || s.decode > 0 ? s.op*(intro.start >= 0 ? intro.ui : 1) : 0;
     if (s.decode !== s.dLast || (s.decode > 0 && s.decode < 1)) {
       s.dLast = s.decode;
       if (s.decode >= 1) { if (s.dec) { s.para.textContent = s.dec.text; s.dec = null; } }
@@ -2603,7 +2737,7 @@ const darkDraw = t => {
   smokePass(Math.max(0, $('what').getBoundingClientRect().top), Math.min(H, $('ft').getBoundingClientRect().bottom));
 };
 // the #111 page plus their fluid effect over the scene buffer, in the screen band top..bot (CSS px)
-const smokePass = (top, bot) => {
+const smokePass = (top, bot, out = 0) => {
   if (bot <= top) return;
   const cv = $('gl'), k = cv.height/H;
   gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((H - bot)*k), cv.width, Math.round((bot - top)*k));
@@ -2614,7 +2748,7 @@ const smokePass = (top, bot) => {
   u(progC,'uBgOn',0); u(progC,'uBgK',BEND.K); u(progC,'uBgCA',BEND.CA);
   u(progC,'uColor',lin(SMOKE[pal] || SMOKE.violet)); u(progC,'uResolution',cv.width,cv.height);
   u(progC,'uDistort',.4); u(progC,'uIntensity',2*SMOKE.TINT); u(progC,'uBlend',5*SMOKE.TINT); u(progC,'uDyeK',SMOKE.DYE); u(progC,'uCA',.04); u(progC,'uAscii',.1);
-  u(progC,'uRingT',1); u(progC,'uOut',0); u(progC,'uFill',1); u(progC,'uDark',17/255,17/255,17/255);
+  u(progC,'uRingT',1); u(progC,'uOut',out); u(progC,'uFill',1); u(progC,'uDark',17/255,17/255,17/255);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.activeTexture(gl.TEXTURE0);
   gl.disable(gl.SCISSOR_TEST);
 };
@@ -3056,11 +3190,13 @@ const ctInit = () => {
     for (const k of [-1, 1]) { part([.016, .026, .33], .008, 1, [k*.325, .262, .02], -.08); part([.034, .015, .35], .012, 1, [k*.365, .575, -.01], -.09);
       part([.02, .3, .024], .009, 1, [k*.36, .29, .3], -.12, -k*.05); part([.02, .3, .024], .009, 1, [k*.36, .275, -.3], .2, -k*.05); part([.013, .3, .02], .006, 1, [k*.28, .62, -.345], -.3); } };
   chair(-.8, 2.05, .62); chair(.66, 2.1, -.66);
-  const tube = (pts, m = 0, n = 9) => { let last = null; pts.forEach((p, i) => { const d = nrm(add((pts[i + 1] || p).slice(0, 3), (pts[i - 1] || p).slice(0, 3), -1)), a = nrm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), b = cross(d, a);
-    const ring = Array.from({length:n + 1}, (_, k) => { const q = k/n*6.2832, v = add(a.map(c => c*Math.cos(q)), b, Math.sin(q)); return [add(p.slice(0, 3), v, p[3]*(1 + .1*Math.sin(q*3 + i))), v]; });
+  const tube = (pts, m = 0, n = 9, wob = .1) => { let last = null; pts.forEach((p, i) => { const d = nrm(add((pts[i + 1] || p).slice(0, 3), (pts[i - 1] || p).slice(0, 3), -1)), a = nrm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), b = cross(d, a);
+    const ring = Array.from({length:n + 1}, (_, k) => { const q = k/n*6.2832, v = add(a.map(c => c*Math.cos(q)), b, Math.sin(q)); return [add(p.slice(0, 3), v, p[3]*(1 + wob*Math.sin(q*3 + i))), v]; });
     if (last) for (let k = 0; k < n; k++) quad(last[k], last[k + 1], ring[k], ring[k + 1], m); last = ring; }); };
+  const nCh = solid.length/7;
   tube([[0,-.05,0,.36],[0,.18,0,.25],[-.02,1,0,.21],[.04,1.75,0,.2],[.2,2.25,-.02,.17],[.42,2.9,0,.14],[.7,3.8,0,.1]], 0, 12);
   for (const l of [[[.28,2.42,0,.11],[.8,2.56,.12,.075],[1.6,2.62,.25,.05],[2.5,2.95,.2,.02]], [[.02,1.72,0,.13],[-.45,2.2,.3,.085],[-1.1,2.6,.5,.055],[-2.2,2.9,.5,.02]], [[.08,1.95,0,.1],[.5,2.1,.35,.055],[1.05,2.2,.6,.008]], [[.1,2.1,0,.1],[-.35,2.9,-.2,.07],[-.9,3.8,-.2,.03]], [[1.5,2.62,.24,.04],[1.9,2.85,.35,.02],[2.2,2.8,.5,.01]]]) tube(l);
+  const nTr = solid.length/7 - nCh;
   // boulders: wide, uneven and faceted, so every face has its own normal
   const f = (a, b, c) => { const n = nrm(cross(add(b, a, -1), add(c, a, -1))); for (const p of [a, b, c]) put(p, n, 3); };
   for (const [x, z, w, h] of [[-13,-19,3.2,2.2],[-8.6,-17,2.1,1.25],[-5.4,-15,1.9,1.75],[-3.4,-16,1.2,.8],[2.7,-15,1.3,.95],[5.2,-15.5,1.6,1.5],[6.9,-14.5,1.7,1.1],[11.5,-17,2.8,2],[16,-18,3,1.7]]) {
@@ -3076,15 +3212,16 @@ const ctInit = () => {
   for (const [x, y, z, r] of clumps) { const tone = rr(-.12, .22) + (z < -.2 ? .22 : 0) - (x < -1.2 && y > 2.4 ? .16 : 0);
     for (let k = 0, m = Math.round(r*82); k < m; k++) { let p = add([x, y, z], nrm([rr(-1, 1), rr(-1, 1), rr(-1, 1)]), r*rr(0, .6)), d = nrm([rr(-1, 1), rr(-.75, .3), rr(-.6, 1)]); const up = nrm([rr(-.4, .4), 1, rr(-.2, .9)]), hue = clamp(tone + [.02, .22, .3, .5, .55, .72, .8, .92][R()*8|0], 0, 1), st = r*rr(.08, .12);
       for (let i = 0; i < CT.LEAVES; i++) { const side = nrm(cross(d, up)), e = i%2 ? 1 : -1, dir = nrm(add(add(d, side, e*rr(.7, 1.3)), up, rr(-.35, .25))); one(p, dir, nrm(cross(dir, add(up, side, rr(-.5, .5)))), rr(.06, .1)*(1 - i/CT.LEAVES*.35), clamp(hue + rr(-.08, .08), 0, 1)); p = add(p, d, st); d = nrm(add(d, [0, -1, 0], .1)); } } }
-  const nLeaf = leaf.length/12, flat = () => { const a = rr(0, 6.28); return [[Math.cos(a), rr(-.1, .3), Math.sin(a)], [-Math.sin(a), rr(-.3, .3), Math.cos(a)]]; };
+  const nLeaf = leaf.length/12; for (let i = nLeaf - 1; i > 0; i--) { const j = R()*(i + 1)|0; for (let k = 0; k < 12; k++) [leaf[i*12 + k], leaf[j*12 + k]] = [leaf[j*12 + k], leaf[i*12 + k]]; }   // any part of them, from the first on, is an even thinning
+  const flat = () => { const a = rr(0, 6.28); return [[Math.cos(a), rr(-.1, .3), Math.sin(a)], [-Math.sin(a), rr(-.3, .3), Math.cos(a)]]; };
   for (let i = 0; i < 190; i++) { const [d, q] = flat(), a = rr(0, 6.28), l = 2.6*Math.sqrt(R()); one([Math.cos(a)*l*1.1 + .5, rr(.05, .13), 2.1 + Math.sin(a)*l*.75], d, q, rr(.035, .06), R()); }
   const nRest = leaf.length/12 - nLeaf; for (let i = 0; i < 34; i++) { const [d, q] = flat(); one([rr(-3, 2.2), rr(2, 3.2), rr(-.5, 3.4)], d, q, rr(.035, .06), R()); }
   const nFall = leaf.length/12 - nLeaf - nRest, blade = []; for (let i = 0; i < CT.BLADES; i++) { const d = 2.9*Math.pow(9, R()); blade.push(rr(-.72, .72)*d, CT.EYE[2] - d, rr(.07, .16)*(1 + d*.02), rr(0, 6.28), R()); }
   const fly = Array.from({length:16}, () => [rr(-2.6, 2.6), rr(.5, 1.9), rr(-3, 3), R()]).flat();
   const NOISE = `float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
     float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }`;
-  const CAM = `uniform vec3 uEye; uniform vec2 uRot; uniform vec4 uPr; uniform float uT;
-    vec4 cam(vec3 p){ p -= uEye; float s = sin(uRot.x), c = cos(uRot.x); p = vec3(c*p.x + s*p.z, p.y, c*p.z - s*p.x); s = sin(uRot.y); c = cos(uRot.y); p = vec3(p.x, c*p.y - s*p.z, s*p.y + c*p.z);
+  const CAM = `uniform vec3 uEye; uniform vec2 uRot; uniform vec4 uPr, uPut; uniform float uT;   // uPut: where the thing stands and its scale
+    vec4 cam(vec3 p){ p = p*uPut.w + uPut.xyz - uEye; float s = sin(uRot.x), c = cos(uRot.x); p = vec3(c*p.x + s*p.z, p.y, c*p.z - s*p.x); s = sin(uRot.y); c = cos(uRot.y); p = vec3(p.x, c*p.y - s*p.z, s*p.y + c*p.z);
       float w = -p.z; return vec4(p.x*uPr.x + uPr.z*w, p.y*uPr.y + uPr.w*w, 1.0036*w - .8014, w); }`;   // near .4, far 220
   // light: a soft cone from above the tree, broken up by leaf shadow; dark patches under the chairs
   const LIT = `const vec3 L = vec3(-.236, .85, .472); uniform vec3 uHaze;
@@ -3094,8 +3231,8 @@ const ctInit = () => {
     vec3 fog(vec3 c, float w){ return mix(c, uHaze, 1. - exp(-max(w - 7., 0.)*.034 - max(w - 24., 0.)*.09)); }`;
   const G = {buf:[], vao:{}}, vb = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
   const vao = (p, sets) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); for (const [b, stride, div, off, ...at] of sets) { gl.bindBuffer(gl.ARRAY_BUFFER, b); let o = off; for (const [n, k] of at) { const l = gl.getAttribLocation(p, n); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, stride*4, o*4); gl.vertexAttribDivisor(l, div); } o += k; } } gl.bindVertexArray(null); return v; };
-  G.sky = tag(prog(`attribute vec2 aQuad; varying vec2 vP; void main(){ vP = aQuad; gl_Position = vec4(aQuad, 0., 1.); }`, `precision highp float; varying vec2 vP; uniform vec4 uPr; uniform vec3 uSky, uHaze, uGlow;
-    void main(){ vec2 r = (vP - uPr.zw)/uPr.xy; vec3 c = mix(uHaze, uSky, smoothstep(0., .34, r.y)); c += uGlow*.3*exp(-dot(r - vec2(-.02, .16), r - vec2(-.02, .16))*14.); gl_FragColor = vec4(c, 1.); }`));
+  G.sky = tag(prog(`attribute vec2 aQuad; varying vec2 vP; void main(){ vP = aQuad; gl_Position = vec4(aQuad, 0., 1.); }`, `precision highp float; varying vec2 vP; uniform vec4 uPr; uniform vec2 uRot; uniform vec3 uSky, uHaze, uGlow;
+    void main(){ vec2 r = (vP - uPr.zw)/uPr.xy + vec2(tan(uRot.x), -tan(uRot.y)); vec3 c = mix(uHaze, uSky, smoothstep(0., .34, r.y)); c += uGlow*.3*exp(-dot(r - vec2(-.02, .16), r - vec2(-.02, .16))*14.); gl_FragColor = vec4(c, 1.); }`));
   G.solid = tag(prog(`attribute vec3 aP, aN; attribute float aM; ${CAM} varying vec3 vP, vN; varying float vM, vW; void main(){ vP = aP; vN = aN; vM = aM; gl_Position = cam(aP); vW = gl_Position.w; }`, `precision highp float; varying vec3 vP, vN; varying float vM, vW; ${NOISE} ${LIT}
     uniform vec3 uBark, uWood, uCush, uRock, uGrd;
     void main(){ vec3 n = normalize(vN), b = vM < .5 ? uBark : vM < 1.5 ? uWood : vM < 2.5 ? uCush : vM < 3.5 ? uRock : uGrd; vec2 q = vP.xz - vP.y*L.xz/L.y;
@@ -3124,40 +3261,54 @@ const ctInit = () => {
     `precision highp float; varying float vA; uniform vec3 uFly; void main(){ float r = length(gl_PointCoord*2. - 1.); gl_FragColor = vec4(uFly*(exp(-r*r*16.) + .16*max(1. - r, 0.))*vA, 0.); }`));
   const bl = vb(leaf), q8 = vb([0,0, .2,-1, .2,1, .5,-1, .5,1, .8,-1, .8,1, 1,0]), q5 = vb([0,-1, 0,1, .55,-1, .55,1, 1,0]);
   const lv = off => vao(G.leaf, [[q8, 2, 0, 0, ['aQ', 2]], [bl, 12, 1, off*12, ['aO', 3], ['aD', 3], ['aS', 3], ['aK', 3]]]);
-  G.vao = {solid:vao(G.solid, [[vb(solid), 7, 0, 0, ['aP', 3], ['aN', 3], ['aM', 1]]]), leaf:lv(0), rest:lv(nLeaf), fall:lv(nLeaf + nRest), blade:vao(G.blade, [[q5, 2, 0, 0, ['aQ', 2]], [vb(blade), 5, 1, 0, ['aB', 2], ['aK', 3]]]), fly:vao(G.fly, [[vb(fly), 4, 0, 0, ['aF', 4]]])};
-  G.n = {solid:solid.length/7, leaf:nLeaf, rest:nRest, fall:nFall, fly:fly.length/4}; ct.gl = G;
+  const bs = vb(solid);
+  G.vao = {solid:vao(G.solid, [[bs, 7, 0, 0, ['aP', 3], ['aN', 3], ['aM', 1]]]), leaf:lv(0), rest:lv(nLeaf), fall:lv(nLeaf + nRest), blade:vao(G.blade, [[q5, 2, 0, 0, ['aQ', 2]], [vb(blade), 5, 1, 0, ['aB', 2], ['aK', 3]]]), fly:vao(G.fly, [[vb(fly), 4, 0, 0, ['aF', 4]]])};
+  G.n = {solid:solid.length/7, leaf:nLeaf, rest:nRest, fall:nFall, fly:fly.length/4};
+  G.kit = {R, rr, add, nrm, cross, rot, solid, quad, box, tube, vb, vao, q8, bs, bl, nCh, nTr, CAM, NOISE}; solid.length = 0; ct.gl = G;   // the room on About is built with the same tools
 };
 const ctEase = p => p < .5 ? 4*p*p*p : 1 - Math.pow(2 - 2*p, 3)/2;
+const msDepth = () => { const G = ct.gl, cv = $('gl');   // the antialiased buffer gets a depth buffer for the 3D views
+  if (bgMS && G.ms !== bgMS) { if (G.z) gl.deleteRenderbuffer(G.z); G.z = gl.createRenderbuffer(); G.ms = bgMS; gl.bindRenderbuffer(gl.RENDERBUFFER, G.z); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, dpr > 1.5 ? 2 : 4, gl.DEPTH_COMPONENT24, cv.width, cv.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, G.z); } };
+const ctWorld = (use, c, lod = 1) => {   // sky, tree, chairs and field; use(program) sets the camera
+  const G = ct.gl;
+  use(G.sky); u(G.sky,'uSky',hexRGB(c.sky)); u(G.sky,'uGlow',hexRGB(c.leaf[3])); bindQuad(); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  use(G.solid); for (const [n, v] of [['uBark', c.bark], ['uWood', c.wood], ['uCush', c.cushion], ['uRock', c.rock], ['uGrd', c.ground]]) u(G.solid,n,hexRGB(v));
+  gl.bindVertexArray(G.vao.solid); gl.drawArrays(gl.TRIANGLES, 0, G.n.solid);
+  use(G.leaf); const tones = a => a.forEach((h, i) => u(G.leaf,'uC' + i,hexRGB(h))); u(G.leaf,'uFall',0); tones(c.leaf);
+  gl.bindVertexArray(G.vao.leaf); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, G.n.leaf*lod|0); tones(c.petal);
+  gl.bindVertexArray(G.vao.rest); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, G.n.rest); u(G.leaf,'uFall',1); gl.bindVertexArray(G.vao.fall); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, G.n.fall);
+  use(G.blade); u(G.blade,'uBl',hexRGB(c.blade)); u(G.blade,'uGrd',hexRGB(c.ground)); gl.bindVertexArray(G.vao.blade); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 5, CT.BLADES*lod|0);
+  use(G.fly); u(G.fly,'uFly',hexRGB(c.fly)); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(G.vao.fly); gl.drawArrays(gl.POINTS, 0, G.n.fly); gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.bindVertexArray(null);
+};
 const ctDraw = t => {
   const G = ct.gl, cv = $('gl'), k = cv.height/H, wide = W > 1024, c = CT.COL[pal], p = ctEase(clamp(ct.t/CT.TIME, 0, 1));
   const wx = wide ? W - $('ctP').offsetWidth*p : W, wy = wide ? H : clamp(H - (H - $('ctP').getBoundingClientRect().top)*p, 0, H);   // what the panel leaves open
   const winH = wide ? H : H - (H - $('ctW').offsetHeight)*p, f = CT.F*Math.min(winH, wx/CT.ASP);
-  if (bgMS && G.ms !== bgMS) { if (G.z) gl.deleteRenderbuffer(G.z); G.z = gl.createRenderbuffer(); G.ms = bgMS; gl.bindRenderbuffer(gl.RENDERBUFFER, G.z); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, dpr > 1.5 ? 2 : 4, gl.DEPTH_COMPONENT24, cv.width, cv.height);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, G.z); }
+  msDepth();
   gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS ? bgMS.f : null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(true);
   gl.clearColor(17/255, 17/255, 17/255, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.clearColor(0, 0, 0, 0);
   if (wy > 0) {
     gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((H - wy)*k), Math.ceil(wx*k), Math.ceil(wy*k));
-    const use = q => { gl.useProgram(q); u(q,'uEye',CT.EYE[0] - look.yaw*9,CT.EYE[1] + look.pitch*3,CT.EYE[2]); u(q,'uRot',look.yaw*.4,look.pitch*.4); u(q,'uPr',2*f/W,2*f/H,2*(wx*.525)/W - 1,1 - 2*(winH*CT.HORIZON)/H); u(q,'uT',t); u(q,'uHaze',hexRGB(c.haze)); };
-    use(G.sky); u(G.sky,'uSky',hexRGB(c.sky)); u(G.sky,'uGlow',hexRGB(c.leaf[3])); bindQuad(); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-    use(G.solid); for (const [n, v] of [['uBark', c.bark], ['uWood', c.wood], ['uCush', c.cushion], ['uRock', c.rock], ['uGrd', c.ground]]) u(G.solid,n,hexRGB(v));
-    gl.bindVertexArray(G.vao.solid); gl.drawArrays(gl.TRIANGLES, 0, G.n.solid);
-    use(G.leaf); const tones = a => a.forEach((h, i) => u(G.leaf,'uC' + i,hexRGB(h))); u(G.leaf,'uFall',0); tones(c.leaf);
-    gl.bindVertexArray(G.vao.leaf); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, G.n.leaf); tones(c.petal);
-    gl.bindVertexArray(G.vao.rest); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, G.n.rest); u(G.leaf,'uFall',1); gl.bindVertexArray(G.vao.fall); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, G.n.fall);
-    use(G.blade); u(G.blade,'uBl',hexRGB(c.blade)); u(G.blade,'uGrd',hexRGB(c.ground)); gl.bindVertexArray(G.vao.blade); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 5, CT.BLADES);
-    use(G.fly); u(G.fly,'uFly',hexRGB(c.fly)); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(G.vao.fly); gl.drawArrays(gl.POINTS, 0, G.n.fly); gl.depthMask(true); gl.disable(gl.BLEND);
+    const use = q => { gl.useProgram(q); u(q,'uEye',CT.EYE[0] - look.yaw*9,CT.EYE[1] + look.pitch*3,CT.EYE[2]); u(q,'uRot',look.yaw*.4,look.pitch*.4); u(q,'uPut',0,0,0,1); u(q,'uPr',2*f/W,2*f/H,2*(wx*.525)/W - 1,1 - 2*(winH*CT.HORIZON)/H); u(q,'uT',t); u(q,'uHaze',hexRGB(c.haze)); };
+    ctWorld(use, c);
     gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST);
   }
   if (!bgMS) return;   // no effect buffers (reduced motion): the picture went straight to the canvas
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgMS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneFB.f); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); smokePass(0, H);
 };
+// smooth wheel scrolling inside a view: o.tgt is where the wheel sent it, o.top where it is
+const boxStep = (el, o, dt) => { if (Math.abs(el.scrollTop - o.set) > 1.5) o.top = o.tgt = o.set = el.scrollTop;   // moved by keys or a jump
+  if (o.top === o.tgt) return; o.top += (o.tgt - o.top)*(1 - Math.exp(-.08*60*dt)); if (Math.abs(o.tgt - o.top) < .5) o.top = o.tgt; el.scrollTop = o.top; o.set = el.scrollTop; };
+const boxWheel = (el, o) => el.addEventListener('wheel', e => { if (e.ctrlKey) return; e.stopPropagation(); if (e.target.matches('textarea') && e.target.scrollHeight > e.target.clientHeight) return;
+  e.preventDefault(); o.last = performance.now(); o.tgt = clamp(o.tgt + wheelPx(e), 0, el.scrollHeight - el.clientHeight); }, {passive:false});
 const ctEnd = () => { ct.on = false; ctEl.hidden = true; document.body.classList.remove('ct'); glVis(); };
 const ctStep = (now, t, dt, under) => {   // under: the page or the ring, drawn only while the scene breaks in or out over it
   ct.t = clamp(ct.t + ct.dir*dt, 0, CT.TIME); if (ct.t <= 0) { ctEnd(); under(); return; }
-  if (SS.on && ct.top !== ct.tgt) { ct.top += (ct.tgt - ct.top)*(1 - Math.exp(-.08*60*dt)); if (Math.abs(ct.tgt - ct.top) < .5) ct.top = ct.tgt; ctEl.scrollTop = ct.top; ct.set = ctEl.scrollTop; }
+  if (SS.on) boxStep(ctEl, ct, dt);
   const p = ctEase(ct.t/CT.TIME), pn = $('ctP'); pn.style.clipPath = p >= 1 ? '' : W > 1024 ? `inset(0 0 0 ${(1 - p)*100}%)` : `inset(${Math.max(0, H - pn.getBoundingClientRect().top)*(1 - p)}px 0 0 0)`;
   if (!ct.gl) { under(); return; }
   if (wr.on && wr.dir < 0 && ct.t >= CT.SWAP) wrEnd();
@@ -3181,23 +3332,233 @@ const ctClose = back => {
 };
 $('ctX').addEventListener('click', () => ctClose(true));
 addEventListener('keydown', e => { if (e.key === 'Escape' && ct.on && ct.dir > 0) ctClose(true); });
-if (SS.on) ctEl.addEventListener('wheel', e => { if (e.ctrlKey) return; e.stopPropagation(); if (e.target.matches('textarea') && e.target.scrollHeight > e.target.clientHeight) return;
-  e.preventDefault(); ct.tgt = clamp(ct.tgt + wheelPx(e), 0, ctEl.scrollHeight - ctEl.clientHeight); }, {passive:false});
+if (SS.on) boxWheel(ctEl, ct);
 let ctLast = 0;
 ctEl.addEventListener('scroll', () => { const y = ctEl.scrollTop, d = y - ctLast; if (Math.abs(y - ct.set) > 1.5) ct.top = ct.tgt = ct.set = y;   // moved by keys, touch or focus
   if (Math.abs(d) > 3 || y < 40) { document.body.classList.toggle('ctdn', d > 0 && y > 40); ctLast = y; } document.body.classList.toggle('ctsc', y > 40); if (reduce && ct.gl && ct.on) ctDraw(1.5); }, {passive:true});
 
+// ---------- about view (their about page) ----------
+// A walk through a dark room in five screens, then their ring, a zoom through a zero into a curtain, and the studio.
+// The room is built here in metres and uses the contact scene as the view from its window. Camera stops: eye, look at.
+const AB = {TIME:.95, MAIN:.8, F:1.05, ASP:.8, OUT:[20.2, 0, -11], WIN:[16, 23.6, .7, 3.4, -6], EYE:[[-6.4,1.35,5.9],[-2.1,1.95,6.3],[3.4,1.6,5.4],[13.2,1.6,5.2],[18.4,1.6,4.3],[20,2.05,-3.9]],
+  LOOK:[[-1.1,1.25,-.6],[-1.3,1.15,0],[7.6,1.7,-5],[15,1.75,-5],[19.2,1.75,-6],[21,1.9,-11]], NARROW:[[-1.2,.7,.4],[-1.3,1.5,.4],[8.4,1.1,-5],[14.3,.7,-4],[20.6,.9,-6],[21,1.9,-11]],
+  STACK:[[-5.5,-2.5,3],[3.5,2,-2],[-2.5,-1,2.5],[4,2.5,-1],[-1,0,0]], ARTS:['waves','orb','bars','grid','blobs'],   // resting turn, x%, y% (theirs)
+  COL:{   // bark, wood, seat, stone, floor, wall, ceiling, metal, pale, screen, lamp, small lamp
+    violet:{mat:['#3d2a52','#a8677a','#6a5f86','#948aa6','#4a3176','#4c3383','#2c1d50','#b8936a','#a9a0bd','#5a48b0','#ffe9f0','#ffc9b0'], lamp:'#ff9ec6', win:'#8f63d8', fog:'#1a1030', leaf:['#b78cff','#8f5cf0','#6d3fd0','#4d2a9c','#2f1a66']},
+    lime:{mat:['#2c3a1c','#94764a','#5d6c4c','#8d9880','#33501f','#355823','#1d3212','#b5a060','#a3ae96','#5f9a30','#fdffe6','#f2ffb0'], lamp:'#e6f58a', win:'#7fae48', fog:'#0f1a0a', leaf:['#c8f070','#98cf3c','#6ea424','#4a7618','#2a470e']},
+    red:{mat:['#43201f','#a56650','#7c5a58','#a08886','#642428','#6c272c','#3c1417','#bb8a60','#b39c99','#a83438','#fff0e6','#ffc4a0'], lamp:'#ffa088', win:'#c4484a', fog:'#200b0d', leaf:['#ff8f7c','#ee4f48','#c02c30','#861a20','#4c0e12']}}};
+const abEl = $('about'), ab = {on:false, p:0, dir:0, gl:null, from:null, top:0, tgt:0, set:0, last:0, scr:0, i:0, ring:0, cur:0, flat:reduce || !fxOK || !glOK, m:{}};
+const AS = [...abEl.querySelectorAll('.scr')].map((el, i) => Object.assign(mkScr(el, i + 1))), AT = AS.map(s => txBox(s.title));
+const abInit = () => {
+  const {R, rr, add, nrm, cross, rot, solid, quad, box, tube, vb, vao, q8, bs, bl, nCh, nTr, CAM, NOISE} = ct.gl.kit;
+  const at = (pos, ry = 0, rx = 0, s = [1, 1, 1]) => (p, n) => { p = rot(rot(p.map((v, i) => n ? v/s[i] : v*s[i]), 0, rx), 1, ry); return n ? nrm(p) : add(p, pos); };
+  const part = (h, r, m, pos, ry, rx) => box(h, r, m, at(pos, ry, rx));
+  const slab = (a, b, m) => { for (let ax = 0; ax < 3; ax++) for (const sg of [0, 1]) { const i = (ax + 1)%3, j = (ax + 2)%3, n = [0, 0, 0]; n[ax] = sg ? 1 : -1; const P = (u, v) => { const p = [0, 0, 0]; p[ax] = (sg ? b : a)[ax]; p[i] = (u ? b : a)[i]; p[j] = (v ? b : a)[j]; return [p, n]; }; quad(P(0, 0), P(1, 0), P(0, 1), P(1, 1), m); } };
+  const lathe = (pr, m, xf, n = 24) => { for (let i = 0; i < pr.length - 1; i++) { const nn = k => { const a = pr[Math.max(0, k - 1)], b = pr[Math.min(pr.length - 1, k + 1)]; return nrm([b[1] - a[1], a[0] - b[0], 0]); };
+    const P = (k, j) => { const q = j/n*6.2832, [r, y] = pr[k], w = nn(k); return [xf([r*Math.cos(q), y, r*Math.sin(q)]), xf([w[0]*Math.cos(q), w[1], w[0]*Math.sin(q)], 1)]; };
+    for (let j = 0; j < n; j++) quad(P(i, j), P(i, j + 1), P(i + 1, j), P(i + 1, j + 1), m); } };
+  const ball = (r, m, xf) => lathe(Array.from({length:15}, (_, i) => [r*Math.sin(i/14*3.1416), -r*Math.cos(i/14*3.1416)]), m, xf);
+  const sector = (ri, ro, d, a0, a1, m, xf, n = 28) => { const E = (r, k, z) => { const a = a0 + (a1 - a0)*k/n; return [r*Math.cos(a), r*Math.sin(a), z]; }, T = (p, w) => [xf(p), xf(w, 1)];   // a slice of a flat ring
+    for (let k = 0; k < n; k++) { const mid = [0, 1].map(i => E(1, k + i, 0));
+      for (const z of [-d, d]) quad(...[[ri, k], [ro, k], [ri, k + 1], [ro, k + 1]].map(([r, q]) => T(E(r, q, z), [0, 0, z/d])), m);
+      for (const [r, g] of [[ri, -1], [ro, 1]]) quad(...[[0, -d], [1, -d], [0, d], [1, d]].map(([i, z]) => T(E(r, k + i, z), mid[i].map(v => v*g))), m); }
+    if (a1 - a0 < 6.2) for (const k of [0, n]) { const c = E(1, k, 0), w = [k ? -c[1] : c[1], k ? c[0] : -c[0], 0]; quad(...[[ri, -d], [ro, -d], [ri, d], [ro, d]].map(([r, z]) => T(E(r, k, z), w)), m); } };
+  // shell: floor, ceiling, walls with a window cut out, and a ribbed wall behind the sofa
+  const [w0, w1, wb, wt, wz] = AB.WIN, X0 = -9, X1 = 27, Z1 = 10, Y1 = 4.7;
+  slab([X0, -.2, wz], [X1, 0, Z1], 4); slab([X0, Y1, wz], [X1, Y1 + .2, Z1], 6); slab([X0 - .2, 0, wz], [X0, Y1, Z1], 5); slab([X1, 0, wz], [X1 + .2, Y1, Z1], 5); slab([X0, 0, Z1], [X1, Y1, Z1 + .2], 5);
+  for (const [a, b, c, d] of [[X0, w0, 0, Y1], [w1, X1, 0, Y1], [w0, w1, 0, wb], [w0, w1, wt, Y1]]) slab([a, c, wz - .4], [b, d, wz], 5);
+  for (const [a, b, c, d] of [[w0 - .1, w0, wb - .1, wt + .1], [w1, w1 + .1, wb - .1, wt + .1], [w0, w1, wb - .1, wb], [w0, w1, wt, wt + .1]]) slab([a, c, wz - .4], [b, d, wz + .12], 6);
+  for (let x = 3.6; x < 9.9; x += .42) part([.17, 1.55, .035], .03, 5, [x, 2.2, wz + .03]);
+  slab([w0 - .5, 0, wz], [w1 + .5, .34, wz + .85], 6); slab([X0, 0, wz], [w0 - .6, .12, wz + .05], 6);
+  // the table, set for work
+  part([2.75, .05, .66], .03, 1, [-1.4, .74, .4]); for (const x of [-3.3, .5]) part([.09, .35, .46], .03, 1, [x, .35, .4]);
+  const dine = (x, z, yaw) => { const xf = at([x, 0, z], yaw), n = 14, P = (k, y, r, g) => { const a = -2.05 + 4.1*k/n, h = y ? .47 + .4*Math.pow(Math.cos(a*.62), .7) : .42; return [xf([Math.sin(a)*r, h, -Math.cos(a)*r]), xf(g ? [Math.sin(a)*g, 0, -Math.cos(a)*g] : [0, 1, 0], 1)]; };
+    for (let k = 0; k < n; k++) { for (const [r, g] of [[.285, 1], [.25, -1]]) quad(P(k, 0, r, g), P(k + 1, 0, r, g), P(k, 1, r, g), P(k + 1, 1, r, g), 2); quad(P(k, 1, .25), P(k + 1, 1, .25), P(k, 1, .285), P(k + 1, 1, .285), 2); }
+    lathe([[0, .4], [.24, .4], [.262, .43], [.25, .475], [0, .49]], 2, xf); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tube([xf([i*.15, .42, j*.15]).concat(.017), xf([i*.21, 0, j*.21]).concat(.011)], 0, 7, 0); };
+  dine(-2.7, 1.5, 3.05); dine(-1.05, 1.55, 3.3); dine(.6, 1.45, 3); dine(-2.1, -.68, .12); dine(-.1, -.72, -.15); dine(-4.7, .5, 1.5);
+  for (const [x, z, y] of [[-2.65, .75, 3.1], [-.55, .1, .3]]) { part([.17, .008, .115], .006, 7, [x, .8, z], y); const c = Math.cos(y), q = Math.sin(y); part([.17, .11, .005], .004, 7, [x - q*.15, .905, z - c*.15], y, -.28); part([.155, .095, .002], .001, 9, [x - q*.143, .906, z - c*.143], y, -.28); }
+  lathe([[0, .79], [.055, .79], [.085, .87], [.075, .97], [.03, 1.05], [.032, 1.12], [.045, 1.13]], 8, at([.35, 0, .55])); for (let i = 0; i < 7; i++) { const a = i*.9, l = .1 + .05*(i%3); tube([[.35, 1.1, .55, .004], [.35 + Math.cos(a)*l*.5, 1.28, .55 + Math.sin(a)*l*.5, .004], [.35 + Math.cos(a)*l*1.6, 1.42 + .06*(i%3), .55 + Math.sin(a)*l*1.6, .003]], 0, 5, 0); }
+  lathe([[0, .795], [.07, .795], [.17, .86], [.165, .865], [.06, .81], [0, .81]], 8, at([.95, 0, .35])); for (const [x, y, z, r] of [[-1.55, .86, .35, .07], [-1.42, .855, .42, .065], [-1.49, .965, .385, .062]]) ball(r, 8, at([x, y, z]));
+  const pend = [[-3.3, 1.72, .2], [-2.35, 1.95, .6], [-1.3, 1.62, .25], [-.3, 1.9, .55], [.6, 1.76, .3]];   // pendant lamps over it
+  pend.forEach(([x, y, z], i) => { slab([x - .004, y, z - .004], [x + .004, Y1, z + .004], 7); if (i%2) { lathe([[.02, .2], [.05, .19], [.15, 0], [.14, 0], [.04, .17]], 7, at([x, y, z])); ball(.05, 11, at([x, y + .03, z])); } else { ball(.1, 11, at([x, y, z], 0, 0, [1, .8, 1])); lathe([[0, .13], [.035, .13], [.05, .06], [.09, .05]], 7, at([x, y, z])); } });
+  // sculptures on the wall side: an arch, a ball and our mark
+  const arch = at([1.35, 0, -4.1], .25); sector(.38, .72, .24, 0, 3.1416, 3, (p, n) => arch(n ? p : add(p, [0, .35, 0]), n)); for (const k of [-1, 1]) box([.17, .18, .24], .01, 3, (p, n) => arch(n ? p : add(p, [k*.55, .18, 0]), n));
+  ball(.5, 3, at([2.35, .5, -3.6]));
+  const mk = at([3.25, 0, -3.9], -.15); box([.1, .56, .14], .02, 8, (p, n) => mk(n ? p : add(p, [.24, .56, 0]), n)); sector(.13, .33, .14, 1.5708, 4.7124, 8, (p, n) => mk(n ? p : add(p, [-.02, .79, 0]), n)); for (const y of [.56, 1.02]) box([.1, .1, .14], .01, 8, (p, n) => mk(n ? p : add(p, [.07, y, 0]), n));
+  // the sofa, with one long seat
+  for (let i = 0; i < 5; i++) { const x = 4.55 + i*1.02, l = i === 4 ? 1.5 : .95; part([.5, .07, l/2 + .06], .03, 0, [x, .09, -5.2 + l/2]); for (let j = 0; j < (i === 4 ? 4 : 2); j++) part([.495, .13, .235], .11, 2, [x, .28, -4.96 + j*.42 + .12]); for (const y of [.5, .74]) part([.495, .13, .16], .11, 2, [x, y, -5.18 - (y - .5)*.2]); }
+  lathe([[0, .03], [.16, .03], [.16, 0]], 7, at([10, 0, -4.4])); tube([[10, .02, -4.4, .013], [10, 1.72, -4.4, .013]], 7, 8, 0); tube([[10, 1.7, -4.4, .011], [9.8, 1.7, -4.3, .011]], 7, 8, 0); ball(.13, 10, at([9.74, 1.64, -4.27]));
+  lathe([[.34, 0], [.34, Y1]], 5, at([11.1, 0, -5.4]), 32); ball(.27, 10, at([12.15, 1.45, -5.2], 0, 0, [1, .82, 1])); tube([[12.15, 1.6, -5.2, .012], [12.15, 1.95, -5.3, .012], [12.15, 2, -5.95, .012]], 7, 8, 0);
+  const easy = (x, z, yaw, k = 1) => { const xf = at([x, 0, z], yaw, 0, [k, k, k]), r = .17, pts = Array.from({length:19}, (_, i) => { const a = 3.1416*i/18; return [Math.cos(a)*.42, .56 + .1*Math.sin(a), .1 - Math.sin(a)*.42]; });   // a fat round back on a round seat
+    tube([[.42, .1, .44, r*.9], [.42, .4, .44, r], [.42, .54, .34, r], ...pts.map(p => [...p, r]), [-.42, .54, .34, r], [-.42, .4, .44, r], [-.42, .1, .44, r*.9]].map(p => [...xf(p.slice(0, 3)), p[3]*k]), 2, 14, 0); box([.33, .11, .36], .09, 2, (p, n) => xf(n ? p : add(p, [0, .36, .12]), n)); };
+  easy(13.1, -3.5, -.55); easy(23.9, -3.4, -1.2);
+  // planter for the tree, the pedestal, the boulder
+  lathe([[0, .3], [.8, .3], [.86, .34], [.92, .3], [.98, 0]], 8, at([11.5, 0, -.7]), 36); part([.13, .62, .13], .02, 8, [12.75, .62, -5.1]); part([.18, .17, .18], .02, 8, [12.75, 1.4, -5.1]);
+  { const nz = (x, y, z) => .13*Math.sin(x*1.9 + y*1.1 + z*.7 + 2) + .05*Math.sin(y*2.6 - z*2.2 + x*3.1) + .02*Math.sin(x*6.3 + z*5.1 + y*4), P = (i, j) => { const a = i/22*3.1416, b = j/40*6.2832, v = [Math.sin(a)*Math.cos(b), -Math.cos(a), Math.sin(a)*Math.sin(b)], k = 1 + nz(...v), p = [v[0]*1.85*k + v[1]*.5, v[1]*1.02*k*(1 - .16*v[0]), v[2]*1.1*k]; return [p[0], Math.max(p[1], -.93), p[2]]; };
+    for (let i = 0; i < 22; i++) for (let j = 0; j < 40; j++) { const q = (a, b) => { const p = P(a, b), n = nrm(cross(add(P(a, b + .5), P(a, b - .5), -1), add(P(Math.min(a + .5, 22), b), P(Math.max(a - .5, 0), b), -1))); return [add(p, [15.1, .93, -3.7]), n.map(v => -v)]; }; quad(q(i, j), q(i, j + 1), q(i + 1, j), q(i + 1, j + 1), 3); } }
+  // the low table by the window, with a small tree in a ring
+  const lt = at([21.7, 0, -.7], .15, 0, [1.25, 1, .68]); lathe([[0, .38], [.96, .38], [1, .41], [.97, .45], [0, .45]], 8, lt, 48); lathe([[.3, 0], [.22, .2], [.34, .38]], 8, lt, 32); sector(.075, .165, .06, 0, 6.2832, 8, at([21.52, .6, -.8], .4)); tube([[21.52, .74, -.8, .016], [21.56, .86, -.81, .013], [21.5, .98, -.8, .008]], 0, 6, 0);
+  // leaves of the small tree, as sprays out of a ball
+  const leaf = []; for (let i = 0; i < 1900; i++) { const d = nrm([rr(-1, 1), rr(-.55, 1), rr(-1, 1)]), r = Math.cbrt(R())*.27, dd = nrm(add(d, [rr(-1.4, 1.4), rr(-1.4, .6), rr(-1.4, 1.4)])), s = [rr(-1, 1), 1, rr(-1, 1)]; leaf.push(21.52 + d[0]*r*1.25, 1.05 + d[1]*r*.8 + .05*Math.sin(d[0]*9), -.8 + d[2]*r, ...dd, ...nrm(cross(dd, s)), rr(.03, .05), clamp(.45 - d[1]*.4 + rr(-.2, .2), 0, 1), R()); }
+  const fly = Array.from({length:26}, () => [rr(-5, 24), rr(.5, 3), rr(-4, 3), R()]).flat(), LP = [[9.74,1.64,-4.27,1.15],[12.15,1.45,-5,1.3],...pend.filter((_, i) => i !== 1 && i !== 3).map(([x, y, z]) => [x, y - .1, z, .3]),[19.8,2.2,-5.4,.95]];
+  const halo = [...LP.slice(0, 2).map(l => [...l.slice(0, 3), 1.5]), ...pend.map(([x, y, z]) => [x, y, z, .5])].flat();
+  const A = {vs:solid.length/7, lp:LP, nl:leaf.length/12, nh:halo.length/4};
+  A.room = tag(prog(`attribute vec3 aP, aN; attribute float aM; ${CAM} uniform vec3 uM[12]; varying vec3 vP, vN, vC; varying float vM, vW; void main(){ vP = aP*uPut.w + uPut.xyz; vN = aN; vM = aM; vC = uM[int(aM + .5)]; gl_Position = cam(aP); vW = gl_Position.w; }`, `precision highp float; varying vec3 vP, vN, vC; varying float vM, vW; ${NOISE}
+    uniform vec4 uL[6], uS[14]; uniform vec3 uLamp, uWin, uFog;
+    void main(){ vec3 n = normalize(vN), c = vC; if (vM > 9.5) { gl_FragColor = vec4(c, 1.); return; }
+      if (vM > .5 && vM < 1.5) c *= .72 + .5*ns(vec2(vP.x*1.6 + ns(vP.xz*2.), vP.z*26. + ns(vP.xz*3.)*4.));
+      else if (vM > 2.5 && vM < 3.5) { float g = ns(vP.xy*2.7 + vP.z)*.5 + ns(vP.zy*6. + vP.x)*.3 + ns(vP.xz*17.)*.2; n = normalize(n + (vec3(g, ns(vP.yz*9.), ns(vP.xy*11.)) - .5)*.55); c *= .62 + .7*g; }
+      else if (vM > 3.5 && vM < 4.5) { float s = 0.; for (int i = 0; i < 14; i++) s = max(s, uS[i].z > 0. ? smoothstep(1.35, .35, length((vP.xz - uS[i].xy)/uS[i].zw)) : 0.); c *= (.92 + .12*ns(vP.xz*1.3))*(1. - .55*s); }
+      else if (vM > 1.5 && vM < 2.5) c *= .94 + .12*ns(vP.xy*70. + vP.z*60.);
+      vec3 l = vec3(.2 + .1*n.y + .05*n.z);
+      for (int i = 0; i < 6; i++) { vec3 d = uL[i].xyz - vP; float q = dot(d, d), k = uL[i].w*(.22 + .78*max(dot(n, d/sqrt(q)), 0.))/(.35 + q*.42); l += (i == 5 ? uWin*max(d.y*.0 + smoothstep(-6.2, -4.6, vP.z), 0.) : uLamp)*k*1.7; }
+      if (vM > 4.5 && vM < 5.5) l *= mix(.6, 1., smoothstep(0., 1.5, vP.y))*mix(1., .72, smoothstep(2.6, 4.7, vP.y));
+      gl_FragColor = vec4(mix(c*l, uFog, 1. - exp(-max(vW - 5., 0.)*.035)), 1.); }`));
+  A.halo = tag(prog(`attribute vec4 aF; ${CAM} void main(){ gl_Position = cam(aF.xyz); gl_Position.z -= .012*gl_Position.w; gl_PointSize = min(uPr.y*aF.w*uT/gl_Position.w, 1000.); }`, `precision highp float; uniform vec3 uLamp; void main(){ float r = length(gl_PointCoord*2. - 1.); gl_FragColor = vec4(uLamp*(.5*exp(-r*r*7.) + .1*max(1. - r, 0.))*smoothstep(1., .8, r), 0.); }`));
+  A.fold = tag(prog(`attribute vec2 aQuad; void main(){ gl_Position = vec4(aQuad, 0., 1.); }`, `precision highp float; uniform vec4 uBox; uniform float uT, uZ, uA; uniform vec3 uC0, uC1, uC2, uC3; ${NOISE}
+    float lob(vec2 p){ return p.y - .34 - .2*sin(p.x*2.6 + uT*.13) - .13*sin(p.x*5.3 - uT*.09 + 1.7); }
+    void main(){ vec2 q = (gl_FragCoord.xy - uBox.xy)/uBox.zw - .5; float asp = uBox.z/uBox.w; q = q/uZ + .5; float n = floor(9.*asp + .5), x = q.x*n, f = fract(x), b = f - .5;
+      vec2 p = vec2((floor(x) + .5 - b*1.7)/n, q.y + .05*sin(floor(x)*1.9));   // each fold bends what is behind it
+      float d = lob(p), e = lob(p*vec2(.8, 1.15) + vec2(.45, .16));
+      vec3 c = mix(uC1, uC0, smoothstep(-.25, .42, d)); c = mix(c, uC2, smoothstep(.2, -.12, e)*.8); c = mix(c, uC3, exp(-e*e*90.)*.5*smoothstep(0., .9, p.x));
+      c *= .7 + .42*smoothstep(0., .55, f)*smoothstep(1.02, .7, f); c += (h2(gl_FragCoord.xy) - .5)*.012; gl_FragColor = vec4(mix(vec3(17./255.), c, uA), 1.); }`));
+  const sv = [['aP', 3], ['aN', 3], ['aM', 1]], lv = [['aO', 3], ['aD', 3], ['aS', 3], ['aK', 3]], Q = [q8, 2, 0, 0, ['aQ', 2]];
+  A.vr = vao(A.room, [[vb(solid), 7, 0, 0, ...sv]]); A.vt = vao(A.room, [[bs, 7, 0, nCh*7, ...sv]]); A.nt = nTr; solid.length = 0;
+  A.vl = vao(ct.gl.leaf, [Q, [vb(leaf), 12, 1, 0, ...lv]]); A.vf = vao(ct.gl.fly, [[vb(fly), 4, 0, 0, ['aF', 4]]]); A.nf = fly.length/4; A.vh = vao(A.halo, [[vb(halo), 4, 0, 0, ['aF', 4]]]);
+  A.sh = [[-1.4,.4,2.9,.9],[1.35,-4.1,.9,.45],[2.35,-3.6,.6,.55],[3.25,-3.9,.45,.3],[6.6,-4.8,2.8,.75],[13.1,-3.4,.75,.75],[11.5,-.7,1.2,1.15],[15.1,-3.7,2.1,1.3],[21.7,-.7,1.15,.65],[23.9,-3.4,.75,.75],[12.75,-5.1,.3,.3],[10,-4.4,.25,.25],[-2.7,1.6,.4,.4],[.6,1.6,.4,.4]].flat();
+  ab.gl = A;
+};
+// the walk: a smooth curve through the stops; k 0..4 on the screens, 4..5 out of the window
+const abCam = k => { const nar = clamp((1.25 - W/H)/.5, 0, 1), i = Math.min(4, Math.floor(k)), f = k - i, g = (L, j) => L[clamp(j, 0, 5)], cr = L => [0, 1, 2].map(c => { const [a, b, d, e] = [-1, 0, 1, 2].map(j => g(L, i + j)[c]); return .5*(2*b + (d - a)*f + (2*a - 5*b + 4*d - e)*f*f + (3*b - a - 3*d + e)*f*f*f); });
+  const e = cr(AB.EYE), l0 = cr(AB.LOOK), l1 = cr(AB.NARROW), d = l0.map((v, c) => v + (l1[c] - v)*nar - e[c]); return {e, yaw:Math.atan2(d[0], -d[2]) + look.yaw*1.6, pit:-Math.atan2(d[1], Math.hypot(d[0], d[2])) + look.pitch*1.2}; };
+const abRoom = (k, t) => {   // into the bound buffer
+  const A = ab.gl, G = ct.gl, cv = $('gl'), c = CT.COL[pal], m = AB.COL[pal], C = abCam(k), f = AB.F*Math.min(H, W/AB.ASP), px = 2*f/W, py = 2*f/H, r = cv.height/H;
+  const use = (o = [0, 0, 0], z = [0, 0, 0, 1], fog = c.haze) => q => { gl.useProgram(q); u(q,'uEye',C.e[0] - o[0],C.e[1] - o[1],C.e[2] - o[2]); u(q,'uRot',C.yaw,C.pit); u(q,'uPr',px,py,0,0); u(q,'uPut',...z); u(q,'uT',t); u(q,'uHaze',hexRGB(fog)); };
+  const see = p => { let [x, y, z] = p.map((v, i) => v - C.e[i]), s = Math.sin(C.yaw), q = Math.cos(C.yaw); [x, z] = [q*x + s*z, q*z - s*x]; s = Math.sin(C.pit); q = Math.cos(C.pit); [y, z] = [q*y - s*z, s*y + q*z]; return [x*px, y*py, -z]; };
+  gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.clearColor(17/255, 17/255, 17/255, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.clearColor(0, 0, 0, 0);
+  const [w0, w1, wb, wt, wz] = AB.WIN, cs = [[w0, wb], [w1, wb], [w0, wt], [w1, wt]].map(([x, y]) => see([x, y, wz])), near = cs.some(p => p[2] < .4), ax = near ? [-1, 1] : [Math.min, Math.max].map(g => clamp(g(...cs.map(p => p[0]/p[2])), -1, 1));
+  if (cs.some(p => p[2] > .4) && ax[1] > ax[0]) {   // the view, only as wide as the window
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor((ax[0] + 1)/2*cv.width), 0, Math.ceil((ax[1] - ax[0])/2*cv.width) + 1, cv.height); ctWorld(use(AB.OUT), c, clamp(8/Math.hypot(AB.OUT[0] - C.e[0], AB.OUT[2] - C.e[2]), .25, .8)); gl.disable(gl.SCISSOR_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); }
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  const tree = [11.5, .28, -.7, .72], room = use(); room(A.room);
+  const arr = (n, k, a) => gl[`uniform${k}fv`](gl.getUniformLocation(A.room, n), new Float32Array(a)); arr('uM', 3, m.mat.flatMap(hexRGB)); arr('uL', 4, A.lp.flat()); arr('uS', 4, A.sh); u(A.room,'uLamp',hexRGB(m.lamp)); u(A.room,'uWin',hexRGB(m.win)); u(A.room,'uFog',hexRGB(m.fog));
+  gl.bindVertexArray(A.vr); gl.drawArrays(gl.TRIANGLES, 0, A.vs);
+  const sees = (p, rad) => { const [x, , w] = see(p); return w > -rad && Math.abs(x) < Math.max(w, .1) + rad*px*1.4; };
+  const leaves = (z, v, n) => { use([0, 0, 0], z, m.fog)(G.leaf); u(G.leaf,'uFall',0); m.leaf.forEach((h, i) => u(G.leaf,'uC' + i,hexRGB(h))); gl.bindVertexArray(v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, n); };
+  if (sees([11.5, 2.5, -.7], 3.2)) { u(A.room,'uPut',...tree); gl.bindVertexArray(A.vt); gl.drawArrays(gl.TRIANGLES, 0, A.nt); leaves(tree, G.vao.leaf, G.n.leaf*clamp(5/Math.hypot(11.5 - C.e[0], C.e[2] + .7), .25, .75)|0); }
+  if (sees([21.5, 1, -.8], .5)) leaves([0, 0, 0, 1], A.vl, A.nl);
+  gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  room(A.halo); u(A.halo,'uT',cv.height/2); u(A.halo,'uLamp',hexRGB(m.lamp)); gl.bindVertexArray(A.vh); gl.drawArrays(gl.POINTS, 0, A.nh);
+  room(G.fly); u(G.fly,'uFly',hexRGB(c.fly)); gl.bindVertexArray(A.vf); gl.drawArrays(gl.POINTS, 0, A.nf);
+  gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST);
+};
+const abDraw = t => {
+  const cv = $('gl'), main = Math.min(ab.i, AB.MAIN)/AB.MAIN*4, out = clamp((ab.i - AB.MAIN)/(1 - AB.MAIN), 0, 1);
+  if (ab.flat) { if (ab.top > ab.m.sEnd + H) return; msDepth(); gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS ? bgMS.f : null); gl.viewport(0, 0, cv.width, cv.height); abRoom(Math.round(clamp(ab.top/ab.m.scr, 0, 4)), t);
+    if (bgMS) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgMS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); } return; }
+  if (ab.ring < 1) { msDepth(); gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS.f); gl.viewport(0, 0, cv.width, cv.height); abRoom(main + out*out*(3 - 2*out), t);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgMS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneFB.f); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFB.f); gl.viewport(0, 0, cv.width, cv.height);
+  if (ab.ring >= 1) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); const k = cv.height/H, y = ab.m.y + ab.m.yh - H - ab.top;   // the curtain rides with its panel
+    if (ab.cur > 0 && y > -H) { const P = ab.gl.fold, L = AB.COL[pal].leaf, yy = Math.min(0, y), b = Math.round(-yy*k); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.max(0, b), cv.width, cv.height);
+      gl.useProgram(P); bindQuad(); u(P,'uBox',0,b,cv.width,cv.height); u(P,'uT',t); u(P,'uZ',ab.cz); u(P,'uA',ab.cur); [AB.COL[pal].fog, L[4], L[2], L[0]].forEach((h, i) => u(P,'uC' + i,hexRGB(h))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.disable(gl.SCISSOR_TEST); } }
+  else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); AT.forEach((o, i) => drawTitle(o, AS[i], AS[i].noise, t)); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT); smokePass(0, H, ab.ring < 1 ? ab.ring : 0);
+};
+const abWords = (el, wrap) => { el.innerHTML = el.textContent.split(' ').map(w => wrap(w)).join(' '); return [...el.children]; };
+const abQw = abWords($('abQt'), w => `<span class="wm"><span>${w}</span></span>`), abBw = abWords($('abB'), w => `<span>${w}</span>`);
+const abCards = [...abEl.querySelectorAll('.abkk canvas')], abArts = [...$('abCs').children];
+const abPic = (cv, kind) => {   // our own drawings, in the palette
+  const g = cv.getContext('2d'), w = cv.width, h = cv.height, c = AB.COL[pal], L = c.leaf, lg = (x0, y0, x1, y1, ...s) => { const q = g.createLinearGradient(x0, y0, x1, y1); s.forEach((v, i) => q.addColorStop(i/(s.length - 1), v)); return q; };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = lg(0, 0, w*.4, h, c.fog, L[4]); g.fillRect(0, 0, w, h);
+  if (kind === 0) {   // one lamp, a cone of light and what it falls on
+    const x = w*.5, y = h*.2; g.fillStyle = lg(0, y, 0, h*.95, c.lamp + 'cc', c.lamp + '18'); g.beginPath(); g.moveTo(x - 34, y); g.lineTo(x + 34, y); g.lineTo(x + w*.34, h*.84); g.lineTo(x - w*.34, h*.84); g.fill();
+    g.fillStyle = c.lamp + '66'; g.beginPath(); g.ellipse(x, h*.84, w*.34, h*.075, 0, 0, 7); g.fill(); g.strokeStyle = '#000a'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y - 40); g.stroke();
+    g.fillStyle = '#0b0a10'; g.beginPath(); g.moveTo(x - 16, y - 44); g.lineTo(x + 16, y - 44); g.lineTo(x + 58, y + 6); g.lineTo(x - 58, y + 6); g.fill(); g.fillStyle = c.mat[10]; g.beginPath(); g.ellipse(x, y + 6, 44, 9, 0, 0, 7); g.fill();
+    for (const [dx, r] of [[-120, 62], [8, 92], [136, 44]]) { const q = g.createRadialGradient(x + dx - r*.2, h*.84 - r*1.55, r*.1, x + dx, h*.84 - r, r*1.05); q.addColorStop(0, '#fff'); q.addColorStop(.35, L[0]); q.addColorStop(1, L[4]); g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + dx, h*.845, r*1.1, r*.2, 0, 0, 7); g.fill(); g.fillStyle = q; g.beginPath(); g.arc(x + dx, h*.84 - r, r, 0, 7); g.fill(); }
+  } else if (kind === 1) {   // a letter being drawn: outline, guides and handles
+    g.strokeStyle = '#ffffff24'; g.lineWidth = 1.5; for (const y of [.2, .34, .7, .82]) { g.beginPath(); g.moveTo(0, h*y); g.lineTo(w, h*y); g.stroke(); } for (const x of [.22, .78]) { g.beginPath(); g.moveTo(w*x, 0); g.lineTo(w*x, h); g.stroke(); }
+    g.font = `italic ${h*.78|0}px "Instrument Serif", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = lg(0, h*.3, w, h*.8, L[0], L[2]); g.fillText('a', w*.49, h*.7); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeText('a', w*.49, h*.7);
+    for (const [x, y, dx, dy] of [[.3, .52, 0, .13], [.47, .36, .15, 0], [.74, .66, .08, -.06]]) { g.strokeStyle = g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w*(x - dx), h*(y - dy)); g.lineTo(w*(x + dx), h*(y + dy)); g.stroke(); g.fillRect(w*x - 6, h*y - 6, 12, 12); for (const k of [-1, 1]) { g.beginPath(); g.arc(w*(x + dx*k), h*(y + dy*k), 6, 0, 7); g.fill(); } }
+  } else {   // the same letter, as lines of code
+    g.save(); g.font = `italic ${h*.78|0}px "Instrument Serif", Georgia, serif`; g.textAlign = 'center'; const m = document.createElement('canvas'); m.width = w; m.height = h; const q = m.getContext('2d', {willReadFrequently:true}); q.font = g.font; q.textAlign = 'center'; q.fillText('a', w*.49, h*.7); const d = q.getImageData(0, 0, w, h).data; let s = 7;
+    for (let y = 30; y < h - 20; y += 20) for (let x = 24; x < w - 24;) { s = s*16807%2147483647; const n = 14 + s%54, inl = d[((y + 5)*w + Math.min(w - 1, x + (n >> 1)))*4 + 3] > 90; g.globalAlpha = inl ? 1 : .13; g.fillStyle = inl ? (s%5 ? L[s%2] : '#fff') : '#fff'; const l = Math.min(n, w - 24 - x); g.beginPath(); g.roundRect(x, y, l, 9, 4.5); g.fill(); x += n + 9; }
+    g.restore();
+  }
+};
+const abArtDraw = () => { [0, 1, 2].forEach(i => abPic($('abP' + i), i)); if (!ab.art) { abCards.forEach((c, i) => pjArt(c, AB.ARTS[i], 20 + i)); ab.art = true; } };
+const abMeasure = () => {
+  const m = ab.m, s = $('abS'), y = $('abY'); m.sEnd = s.offsetHeight - H; m.scr = Math.max(1, s.offsetHeight/5); m.y = y.offsetTop; m.yh = y.offsetHeight; m.yb = W > 700 ? Math.max(96, W*.02 + 66) : 36; m.s0 = Math.min(H*.17, W*.27)/100; m.pad = Math.max(W*.02, 16); abEl.style.setProperty('--yb', m.yb + 'px'); abEl.style.setProperty('--yh', m.s0*100 + 'px');
+  let l = -1, last = null; for (const e of abQw) { if (e.offsetTop !== last) { l++; last = e.offsetTop; } e.style.setProperty('--l', l); }
+  if (txOn && !ab.flat) requestAnimationFrame(() => { if (ab.on) for (const o of AT) { drawText(o); o.title.classList.add('gltx'); } });
+};
+const abTick = now => {   // everything the scroll position decides
+  const y = ab.top, m = ab.m, out = clamp((y/m.sEnd - AB.MAIN)/(1 - AB.MAIN), 0, 1), r0 = ab.ring; ab.i = clamp(y/m.sEnd, 0, 1); ab.ring = clamp((out - .5)/.5, 0, 1); if (!r0 !== !ab.ring) whoosh();
+  const h = Math.round(Math.min(ab.i, AB.MAIN)/AB.MAIN*4); if (h !== ab.scr) { const i = ab.scr; ab.scr += Math.sign(h - i); if (Math.abs(h - i) > 1) ab.scr = h; swapScr(AS, i, ab.scr); }
+  const g = 1 - Math.min(1, out/.6); for (const s of AS) { s.g = g; const o = g < 1 ? g.toFixed(3) : ''; if (s.el.style.opacity !== o) s.el.style.opacity = o; } applyScr(now, AS, ab.scr);
+  if (SS.on && ab.tgt === ab.top && now - ab.last > WHEEL.IDLE + 120 && y < m.sEnd - 1) { const M = AB.MAIN*m.sEnd; ab.tgt = Math.round(y <= M + H*.3 ? Math.min(M, ab.scr/4*M) : m.sEnd); if (Math.abs(ab.tgt - y) < 2) ab.tgt = ab.top; }   // stopped between screens: go to the nearest
+  // the zero: from the corner of the page to all of it, on an even zoom
+  const D = m.yh - H, yp = clamp((y - m.y)/D, 0, 1), q = clamp((yp - .12)/.42, 0, 1), s0 = m.s0, s1 = Math.max(W/30, H/21)*1.06, s = s0*Math.pow(s1/s0, q), a = PW1(clamp(q*1.7, 0, 1)), x0 = m.pad + 101.5*s0, y0 = H - m.yb - 50*s0;
+  $('abW').style.transform = `translate3d(0,${(-Math.max(0, yp - .04)*D).toFixed(1)}px,0)`; $('abN').style.opacity = clamp(1 - q*9, 0, 1); ab.cur = clamp((q - .42)/.2, 0, 1); ab.cz = 1.3 - .3*clamp((yp - .3)/.4, 0, 1);
+  const tr = `translate(${(x0 + (W/2 - x0)*a).toFixed(2)} ${(y0 + (H/2 - y0)*a).toFixed(2)}) scale(${s.toFixed(4)}) translate(-102 -50)`; $('abZg').setAttribute('transform', tr); $('abZd').setAttribute('transform', tr); $('abZd').style.visibility = ab.cur > 0 ? 'visible' : 'hidden'; $('abZ').style.visibility = q >= 1 || y < m.y - H ? 'hidden' : '';
+  $('abQ').classList.toggle('on', yp > (abQ0 ? .56 : .6)); abQ0 = yp > .56 && $('abQ').classList.contains('on');
+  // the two crafts slide in from the sides, the long line lights up word by word, the pictures land on a pile
+  let r = $('abCs').getBoundingClientRect(); abArts.forEach((e, i) => { const b = W <= 460 ? e.getBoundingClientRect() : r, k = PW1(clamp((H*.92 - b.top)/(H*.45), 0, 1)); e.style.opacity = k; e.style.transform = k < 1 && W > 460 ? `translateX(${((i ? 1 : -1)*(1 - k)*10).toFixed(2)}%)` : ''; });
+  r = $('abB').getBoundingClientRect(); const lit = clamp((H*.86 - r.top)/(H*.42 + r.height), 0, 1)*abBw.length; abBw.forEach((e, i) => e.classList.toggle('on', i < lit));
+  r = $('abK').getBoundingClientRect(); const kp = clamp((H*.5 - r.top)/(r.height - H*.78), 0, 1)*4.38; abCards.forEach((e, i) => { const k = clamp(kp - i*.72, 0, 1), [ro, x, yy] = AB.STACK[i]; e.style.transform = `translate3d(${(x*k).toFixed(2)}%,${((1 - k)*H*1.05 + yy*k*e.offsetHeight/100).toFixed(1)}px,0) rotate(${(ro - Math.sign(ro)*11*(1 - k)).toFixed(2)}deg) scale(${(1.05 - .05*k).toFixed(3)})`; e.style.visibility = k > 0 ? 'visible' : 'hidden'; });
+};
+let abQ0 = false;
+const abEnd = () => { ab.on = false; abEl.hidden = true; document.body.classList.remove('ab'); glVis(); };
+const abRun = (now, t, dt, under) => {
+  if (!ct.on && !wr.on) ab.p = clamp(ab.p + ab.dir*dt/AB.TIME, 0, 1);   // waits as it is while another view opens or closes over it
+  if (ab.p <= 0) { abEnd(); under(); return; }
+  if (SS.on) boxStep(abEl, ab, dt); ab.flat || abTick(now);
+  if (!ab.gl) { under(); return; }
+  if (!ab.flat) wakeStep(now/1000); abDraw(t); if (ab.p < 1) glSwap(ab.p, under);
+};
+const abRest = () => [...document.body.children].filter(e => !e.matches('nav, #gl, #about, #contact, #work, #orb, #pal, script, style, #loader'));
+const abOpen = from => {
+  if (ab.on && ab.dir > 0) return;
+  if (glOK && gl.createVertexArray && !ab.gl) try { ct.gl || ctInit(); abInit(); } catch (e) { console.warn(e); ab.gl = null; ab.flat = true; gl.bindVertexArray(null); }
+  if (!ab.gl) ab.flat = true;
+  const fresh = !ab.on; if (fresh) { ab.p = ct.on || wr.on || reduce ? 1 : .001; if (from) ab.top = 0; }
+  ab.on = true; ab.dir = 1; ab.from = from || null; abEl.hidden = false; abEl.inert = false; abEl.classList.toggle('still', ab.flat); abEl.classList.toggle('abgl', !!ab.gl); if (ab.flat) $('abQ').classList.add('on'); abArtDraw(); abMeasure(); abEl.scrollTop = ab.tgt = ab.set = ab.top; void abEl.offsetWidth;
+  document.body.classList.add('ab', 'locked', 'abin'); for (const e of abRest()) e.inert = true;
+  if (location.hash !== '#about') try { history.pushState({ab:1}, '', '#about'); } catch {}
+  if (fresh && !ab.flat) { ab.i = clamp(ab.top/ab.m.sEnd, 0, 1); ab.scr = Math.round(Math.min(ab.i, AB.MAIN)/AB.MAIN*4); for (const s of AS) { killTw(s); Object.assign(s, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:0, sy:0}); } swapScr(AS, (ab.scr + 1)%5, ab.scr); }
+  document.querySelector('nav a[href="#about"]').setAttribute('aria-current', 'page'); glVis(); whoosh(); abEl.focus({preventScroll:true}); if (reduce && ab.gl) abDraw(1.5);
+};
+const abClose = back => {
+  if (!ab.on || ab.dir < 0) return; ab.dir = -1; document.body.classList.remove('locked', 'abin', 'ctdn', 'abdk'); for (const e of abRest()) e.inert = false;
+  document.querySelector('nav a[href="#about"]').removeAttribute('aria-current'); whoosh(); SS.last = performance.now(); if (reduce) { abEnd(); if (glOK) simAndDraw(1.5, 1/60); }
+  if (back) { try { history.state?.ab ? history.back() : history.replaceState(null, '', location.pathname + location.search); } catch {} ab.from?.focus({preventScroll:true}); }
+};
+addEventListener('keydown', e => { if (e.key === 'Escape' && ab.on && ab.dir > 0) abClose(true); });
+if (SS.on) boxWheel(abEl, ab);
+if (SS.on) abEl.addEventListener('keydown', e => {   // same smooth scroll as the wheel; in the room an arrow moves one screen, a smaller step would only settle back
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.closest('button'))) return;
+  const pg = H*.9, ar = ab.tgt < ab.m.sEnd - 1 ? pg : 80, max = abEl.scrollHeight - abEl.clientHeight;
+  const d = {ArrowDown:ar, ArrowUp:-ar, PageDown:pg, PageUp:-pg, ' ':e.shiftKey ? -pg : pg, Home:-max, End:max}[e.key]; if (!d) return;
+  e.preventDefault(); ab.last = performance.now(); ab.tgt = clamp(ab.tgt + d, 0, max);
+});
+let abLast = 0;
+abEl.addEventListener('scroll', () => { const y = abEl.scrollTop, d = y - abLast; if (!SS.on || Math.abs(y - ab.set) > 1.5) { ab.top = ab.tgt = ab.set = y; ab.last = performance.now(); } if (!ab.on || ab.dir < 0) return;
+  if (Math.abs(d) > 3) { document.body.classList.toggle('ctdn', d > 0 && y > ab.m.sEnd - H*.1); abLast = y; } document.body.classList.toggle('abdk', y > ab.m.y + ab.m.yh - H*.2); if (reduce && ab.gl) abDraw(1.5); }, {passive:true});
+addEventListener('resize', () => { if (ab.on) { abMeasure(); if (reduce && ab.gl) abDraw(1.5); } });
+
 // one place decides which view a link or the address opens
-const viewOf = (h, i, from) => {
-  if (h === '#contact') { if (wrOK) wrClose(false); ctOpen(from); } else if (h === '#work' && wrOK) { ctClose(false); wrOpen(i, from); } else { if (wrOK) wrClose(false); ctClose(false); } };
+const isView = h => h === '#contact' || h === '#about' || (h === '#work' && wrOK);
+const viewOf = (h, i, from) => {   // the ones being left close first, so the one that opens has the last word on focus and scrolling
+  if (h !== '#work' && wrOK) wrClose(false); if (h !== '#contact') ctClose(false); if (h !== '#about') abClose(false);
+  if (h === '#contact') ctOpen(from); else if (h === '#about') abOpen(from); else if (h === '#work' && wrOK) wrOpen(i, from); };
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; const h = a.getAttribute('href');
-  if (h === '#contact' || (h === '#work' && wrOK)) { e.preventDefault(); e.stopImmediatePropagation(); } viewOf(h, a.dataset.i ? +a.dataset.i : null, a); }, true);
+  if (isView(h)) { e.preventDefault(); e.stopImmediatePropagation(); } viewOf(h, a.dataset.i ? +a.dataset.i : null, a); }, true);
 addEventListener('popstate', () => viewOf(location.hash, null));
-if (location.hash === '#contact' || (location.hash === '#work' && wrOK)) { const w = setInterval(() => { if (!document.body.classList.contains('locked')) { clearInterval(w); viewOf(location.hash, null); } }, 200); }   // a shared link opens it after the intro
+if (isView(location.hash)) { const w = setInterval(() => { if (!document.body.classList.contains('locked')) { clearInterval(w); viewOf(location.hash, null); } }, 200); }   // a shared link opens it after the intro
 
 // ---------- main loop ----------
 let last=performance.now(), t0=last, visible=true, heroOn=true, darkOn=false;
-const glVis = () => { $('gl').style.opacity = wr.on || (ct.on && ct.gl) || heroOn || nx.on || (darkOn && pjOn() && story.dark) ? 1 : 0; };
+const glVis = () => { $('gl').style.opacity = wr.on || (ct.on && ct.gl) || (ab.on && ab.gl) || heroOn || nx.on || (darkOn && pjOn() && story.dark) ? 1 : 0; };
 let svgT = 0;
 const heroIO = new IntersectionObserver(es=>{ heroOn = es[0].isIntersecting; glVis();
   clearTimeout(svgT); if (!heroOn || !bgOn) $('scene').style.visibility = ''; else svgT = setTimeout(()=>{ if (heroOn) $('scene').style.visibility = 'hidden'; }, 450); }, {threshold:.15});
@@ -3232,7 +3593,9 @@ const loop = now => {
     if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
     else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke(); }
   };
-  const under = () => wr.on ? wrStep(performance.now(), t, dt, page) : page();
+  if (ab.on && ab.dir < 0 && ((ct.on && ct.dir > 0 && ct.t >= CT.SWAP) || (wr.on && wr.dir > 0 && wr.p >= 1))) abEnd();   // fully covered by the view that replaced it
+  const below = () => ab.on ? abRun(performance.now(), t, dt, page) : page();
+  const under = () => wr.on ? wrStep(performance.now(), t, dt, below) : below();
   ct.on ? ctStep(performance.now(), t, dt, under) : under();
   nxStep(performance.now(), dt);
   if (intro.start >= 0 && $('loader')) { $('loader').style.background = 'transparent'; $('loader').classList.add('out'); }
@@ -3252,7 +3615,7 @@ $('pal').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!
   if (txOn) requestAnimationFrame(() => TX.forEach(drawText));
   hxDecode();
   try{ localStorage.setItem('lumen-pal',pal); }catch(_){}
-  if(glOK){ paint(); if(bgOn) readBG(); if(reduce) ct.on ? ctDraw(1.5) : simAndDraw(1.5,1/60); } });
+  if(glOK){ paint(); if(bgOn) readBG(); if(reduce) ct.on ? ctDraw(1.5) : ab.on && ab.gl ? abDraw(1.5) : simAndDraw(1.5,1/60); } if (ab.on) { abArtDraw(); abMeasure(); } });
 try{ const p=localStorage.getItem('lumen-pal'); if(p&&PCOL[p]) $('pal').querySelector(`[data-p="${p}"]`).click(); }catch(_){}
 
 // ---------- sound: soft generated pad ----------
