@@ -427,7 +427,7 @@ form{display:flex;flex-direction:column}
 body.wr #gl{z-index:10}
 nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 #work{position:fixed;inset:0;z-index:11;touch-action:none;user-select:none;-webkit-user-select:none;color:#f2f2f2;opacity:0;transition:opacity .35s}
-.wrin #work{opacity:1;transition:opacity .5s .45s}
+.wrin #work{opacity:1;transition:opacity .5s 1.1s}
 #work>*{position:absolute;left:0;right:0}
 .wrc{top:67.5%;padding:0 16px;text-align:center;pointer-events:none}
 .wrc h2{font-size:clamp(34px,5.4svh,64px)}
@@ -508,7 +508,8 @@ nav,nav ul{transition:transform .5s cubic-bezier(.16,1,.3,1)}
 body.ab #gl{z-index:10}
 #about{position:fixed;inset:0;z-index:11;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;color:#f2f2f2;outline:0;opacity:0;transition:opacity .35s}
 #about::-webkit-scrollbar{display:none}
-.abin #about{opacity:1;transition-delay:.25s}
+.abin #about{opacity:1;transition-delay:1.1s}
+.abin #about.still{transition-delay:0s}   /* no wave to wait for */
 .ctin #about,.wrin #about{opacity:0;pointer-events:none;transition-delay:0s}
 #abS{height:760svh}
 .abp,.aby{position:sticky;top:0;height:100svh;overflow:clip}
@@ -1825,23 +1826,24 @@ if (glOK && fxOK) { try {
       gl_FragColor = vec4(uFl*a*(.55 + .6*n), a*.55);
     }`));
   // their water: the scene above the shore mirrored in the lake, bent by two crossing wave fields that shrink toward the
-  // horizon, with lit crests, the moon's glitter path, and a ring spreading from under the mark on every pulse
-  progWt = tag(prog(V, `precision highp float; uniform mat3 uM; uniform vec3 uMap, uL0, uL1, uFl; uniform vec2 uView, uMark; uniform float uHz, uT, uTurn, uMoonX; uniform vec4 uAge; uniform sampler2D uTex; varying vec2 vP; ${NOISE}
-    float ring(float d, float p){ if (p <= 0. || p >= 1.) return 0.; float e = 1. - pow(1. - p, 3.), w = .05*(1. - .5*e), f = 1. - smoothstep(.1, .8, p);
-      return (smoothstep(e - w, e, d)*(1. - smoothstep(e, e + w, d)) + .15*pow(1. - smoothstep(e, e + .3, d), 3.))*f*f*smoothstep(0., .03, p); }
+  // horizon, with lit crests, the moon's glitter path, and on every pulse a disc of light
+  // spreading over the water in true perspective, from under the mark in the middle of the lake (theirs: 1.2s, 1.4x the distance)
+  progWt = tag(prog(V, `precision highp float; uniform mat3 uM; uniform vec3 uMap, uL0, uL1, uFl; uniform vec2 uView, uMark; uniform float uHz, uT, uTurn, uMoonX, uFoc; uniform vec4 uAge; uniform sampler2D uTex; varying vec2 vP; ${NOISE}
+    float ring(float d, float w, float p){ if (p <= 0. || p >= 1.) return 0.; float e = 1. - pow(1. - p, 3.), f = 1. - smoothstep(.1, .7, p);
+      return (.4*smoothstep(e - w, e, d)*(1. - smoothstep(e, e + w, d)) + .15*pow(1. - smoothstep(e, e + .008 + w, d), 3.))*f*f*smoothstep(0., .03, p); }
     void main(){
       float v = max(vP.y - uHz, 0.), s = 60./(v + 26.), near = min(1., v/26.);
       vec2 w = vec2((vP.x - 800.)*.03*s - uTurn*.004, 40.*s);
       float a = vn(w + vec2(uT*.22, uT*.5)), b = vn(w*vec2(1.9, 1.7) + vec2(-uT*.3, uT*.36) + 31.);
-      float rg = 0.; vec2 c = vec2(vP.x - uMark.x, (v - uMark.y)/.24)/680.; float d = length(c);
-      rg = min(ring(d, uAge.x) + ring(d, uAge.y) + ring(d, uAge.z), .6);
-      vec2 m = vec2(vP.x + (a + b - 1.)*(5. + v*.11)*near + rg*14., 2.*uHz - vP.y + (b - a)*(5. + v*.09)*near);
+      float dz = uMark.y/max(v, 1.), d = length(vec2((vP.x - uMark.x)/uFoc*dz, dz - 1.))/1.4 + (a + b - 1.)*.008, rw = .0012 + dz/max(v, 1.);   // dz: distance over that of the middle
+      float rg = min(ring(d, rw, uAge.x) + ring(d, rw, uAge.y) + ring(d, rw, uAge.z), .6);
+      vec2 m = vec2(vP.x + (a + b - 1.)*(5. + v*.11)*near, 2.*uHz - vP.y + (b - a)*(5. + v*.09)*near);
       vec2 q = uMap.xy + (uM*vec3(m.x, min(m.y, uHz - 1.), 1.)).xy*uMap.z;
       vec3 refl = texture2D(uTex, clamp(vec2(q.x/uView.x, 1. - q.y/uView.y), .001, .999)).rgb;
       vec3 col = mix(mix(uL0, uL1, clamp(v/480., 0., 1.)), refl, mix(.62, .4, smoothstep(0., 340., v)));
       float cr = smoothstep(.58, .82, .5*(a + b)); col += uFl*cr*cr*.2*near;
       float gl = exp(-pow((vP.x - uMoonX)/(26. + v*.42), 2.))*smoothstep(.52, .78, vn(w*vec2(2.6, 2.2) + vec2(uT*.2, uT*.9)));
-      col += mix(uFl, vec3(1.), .4)*gl*.5 + uFl*rg*.42;
+      col += mix(uFl, vec3(1.), .4)*gl*.5 + uFl*rg;
       gl_FragColor = vec4(col, 1.);
     }`));
   // their leaves: a slow wind drift, a spiral, a bob and a slow fall, tumbling as they turn; the field wraps around the
@@ -1953,7 +1955,7 @@ const drawBG = t => {
   if (wl > 0) resolveBG(wl - .05, wl*2 + .1);   // what stands above the shore so far is what the lake mirrors
   use(progWt, BG.world); tex(progWt,'uTex',0,bgFB.t); tex(progWt,'uNz',1,noiseTx);
   u(progWt,'uHz',hz); u(progWt,'uT',wt); u(progWt,'uTurn',BG.turn); u(progWt,'uMoonX',BG.m.moon[4]); u(progWt,'uL0',...col.lake0); u(progWt,'uL1',...col.lake1); u(progWt,'uFl',...col.haze);
-  u(progWt,'uMark',((camLast ? camLast.cx : W/2) - map[0])/map[2], 90); u(progWt,'uAge',...waves.map(w => (t - w)/1.6), 0); quad('lake');
+  u(progWt,'uMark',((camLast ? camLast.cx : W/2) - map[0])/map[2], .43*H*wl/map[2]); u(progWt,'uFoc',(camLast ? camLast.F : 1.07*H)/map[2]); u(progWt,'uAge',...waves.map(w => (t - w)/1.2), 0); quad('lake');
   use(progB, BG.m.duck); for (const [f, o] of [[-1, .2], [1, 1]]) { M(duckM(wt, f)); flat('duck_body', mixc(col.h1, col.haze, .42), o); flat('duck_wing', mixc(col.h1, col.haze, .22), o); flat('duck_beak', [1, .706, .369], o); flat('duck_eye', [.04, .02, .06], o); }
   M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
   gl.disableVertexAttribArray(la);
@@ -2516,14 +2518,14 @@ const storyTick = (now, dt) => {
 // Sample projects (ours) with procedural cover art drawn once into canvases. With WebGL the canvases become textures
 // on their card shader; without it they show as they are.
 const PJ = [
-  {name:'Halcyon', date:'14.02.2026', type:'Website', scope:['Brand','UI/UX','WebGL'], stack:['Nuxt','GSAP','Three.js'], art:'orb'},
-  {name:'Northwind Labs', date:'02.11.2025', type:'SaaS', scope:['Product','UI/UX','Frontend'], stack:['React','D3','Node'], art:'grid'},
-  {name:'Atelier Noor', date:'21.09.2025', type:'E-commerce', scope:['Brand','Frontend','Shop'], stack:['Shopify','Vue','GSAP'], art:'type'},
-  {name:'Pulse Health', date:'08.06.2025', type:'Mobile app', scope:['Product','iOS','Android'], stack:['Swift','Kotlin','Figma'], art:'device'},
-  {name:'Orbit Coffee', date:'30.03.2025', type:'Brand site', scope:['Identity','Website','Motion'], stack:['Astro','GSAP','Lottie'], art:'rings'},
-  {name:'Kite Mobility', date:'17.01.2025', type:'Web app', scope:['UX','Frontend','Maps'], stack:['Svelte','Mapbox','Go'], art:'waves'},
-  {name:'Vela Studio', date:'05.10.2024', type:'Portfolio', scope:['Motion','WebGL'], stack:['Three.js','GLSL'], art:'blobs'},
-  {name:'Fern & Field', date:'12.07.2024', type:'E-commerce', scope:['Brand','Shop','Content'], stack:['Next','Sanity','Stripe'], art:'bars'},
+  {name:'Halcyon', date:'14.02.2026', type:'Website', scope:['Brand','UI/UX','WebGL'], stack:['Nuxt','GSAP','Three.js'], art:'orb', tint:'#ff8a5c'},
+  {name:'Northwind Labs', date:'02.11.2025', type:'SaaS', scope:['Product','UI/UX','Frontend'], stack:['React','D3','Node'], art:'grid', tint:'#ff5ca8'},
+  {name:'Atelier Noor', date:'21.09.2025', type:'E-commerce', scope:['Brand','Frontend','Shop'], stack:['Shopify','Vue','GSAP'], art:'type', tint:'#e0764f'},
+  {name:'Pulse Health', date:'08.06.2025', type:'Mobile app', scope:['Product','iOS','Android'], stack:['Swift','Kotlin','Figma'], art:'device', tint:'#ff8a6b'},
+  {name:'Orbit Coffee', date:'30.03.2025', type:'Brand site', scope:['Identity','Website','Motion'], stack:['Astro','GSAP','Lottie'], art:'rings', tint:'#ff9a3c'},
+  {name:'Kite Mobility', date:'17.01.2025', type:'Web app', scope:['UX','Frontend','Maps'], stack:['Svelte','Mapbox','Go'], art:'waves', tint:'#2fd6b4'},
+  {name:'Vela Studio', date:'05.10.2024', type:'Portfolio', scope:['Motion','WebGL'], stack:['Three.js','GLSL'], art:'blobs', tint:'#c06bff'},
+  {name:'Fern & Field', date:'12.07.2024', type:'E-commerce', scope:['Brand','Shop','Content'], stack:['Next','Sanity','Stripe'], art:'bars', tint:'#8cc25e'},
 ];
 const pjSize = i => [2, 4, 7].includes(i % 8 + 1) ? 'sm' : '';   // their pattern: items 2, 4 and 7 of every 8 are shorter
 const pjArt = (cv, kind, k) => {
@@ -2992,38 +2994,56 @@ $('ftCopy').addEventListener('click', async () => {
   clearTimeout(ftCopyT); ftCopyT = setTimeout(() => { $('ftMail').classList.remove('copied'); $('ftSt').textContent = ''; }, 1200);
 });
 
-// their page change: the new page arrives in blocks, split into colours while each one settles. under() draws what it covers
+// their page change: a wave grows from the middle and leaves the new page behind it, while a grid of 20 squares to the
+// screen height nudges both pages and splits their colours. top is on the canvas already; under() draws what it covers.
+// back: the same wave the other way round, closing on the old page (their way out of the projects ring)
 let swp = null;
-const glSwap = (p, under) => {
+const glSwap = (p, under, back) => {
   const cv = $('gl');
-  if (!swp) { swp = {tex:gl.createTexture(), pr:tag(prog(`attribute vec2 aQuad; varying vec2 vUv; void main(){ vUv = aQuad*.5 + .5; gl_Position = vec4(aQuad, 0., 1.); }`, `precision highp float; varying vec2 vUv; uniform sampler2D uTex; uniform float uP; uniform vec2 uCells;
-    float h(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453); }
-    void main(){ vec2 c = floor(vUv*uCells); float n = h(c), t = uP*1.25 - (.6*n + .4*abs(vUv.x - .5)*2.); if (t <= 0.) discard;
-      float k = 1. - smoothstep(0., .25, t); vec2 o = vec2(h(c + 7.) - .5, h(c + 3.) - .5)*k*.12, s = vec2(.02*k, 0.);
-      gl_FragColor = vec4(texture2D(uTex, vUv + o + s).r, texture2D(uTex, vUv + o).g, texture2D(uTex, vUv + o - s).b, 1.); }`))};
-    gl.bindTexture(gl.TEXTURE_2D, swp.tex); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); }
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, swp.tex); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, cv.width, cv.height, 0);
-  under(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-  gl.useProgram(swp.pr); bindQuad(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, swp.tex); gl.uniform1i(gl.getUniformLocation(swp.pr,'uTex'), 0); u(swp.pr,'uP',p); u(swp.pr,'uCells',Math.round(W/64),Math.round(H/64));
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
+  if (!swp) { swp = {tex:[0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t; }),
+    pr:tag(prog(`attribute vec2 aQuad; varying vec2 vUv; void main(){ vUv = aQuad*.5 + .5; gl_Position = vec4(aQuad, 0., 1.); }`, `precision highp float; varying vec2 vUv; uniform sampler2D uA, uB; uniform float uP, uAsp;
+    vec2 cell(vec2 c){ return vec2(fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453), fract(sin(dot(c, vec2(269.5, 183.3)))*43758.5453)) - .5; }
+    void main(){
+      vec2 as = vec2(uAsp, 1.), c = (vUv - .5)*as; float r = length(c), env = sin(3.14159*uP), d = r - uP*length(as*.5)*1.1, band = exp(-d*d*10.);
+      vec2 n = cell(floor(vUv*as*20.)/20.), dir = c/(r + 1e-4);
+      vec2 uv = clamp(vUv + n*.15*env*(.35 + band) + dir*band*env*.12*sin(d*12.), 0., 1.), ca = n*env*.05 + dir*band*env*.05, uR = clamp(uv + ca, 0., 1.), uB_ = clamp(uv - ca, 0., 1.);
+      float k = smoothstep(.05, -.05, d + (n.x + n.y)*.15*env); vec4 a = texture2D(uA, uv), b = texture2D(uB, uv);
+      vec4 col = mix(vec4(texture2D(uA, uR).r, a.g, texture2D(uA, uB_).b, a.a), vec4(texture2D(uB, uR).r, b.g, texture2D(uB, uB_).b, b.a), k);
+      gl_FragColor = vec4(col.rgb*(1. + band*env*.8), col.a); }`))}; }
+  const grab = i => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, swp.tex[i]); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, cv.width, cv.height, 0); };
+  grab(0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); under(); grab(1);
+  gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(swp.pr); bindQuad();
+  [['uA', back ? 0 : 1], ['uB', back ? 1 : 0]].forEach(([n, i], k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, swp.tex[i]); gl.uniform1i(gl.getUniformLocation(swp.pr,n), k); }); gl.activeTexture(gl.TEXTURE0);
+  u(swp.pr,'uP',back ? 1 - p : p); u(swp.pr,'uAsp',W/H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0);
 };
+// o.p toward 1 or 0 over their 2s; turned round midway it starts again from where it is. o.to = null: a fresh start
+const swapStep = (o, to, dt) => { if (o.to !== to) { o.to = to; o.p0 = o.p; o.k = 0; } o.k = Math.min(1, o.k + dt/2); o.p = o.k < 1 ? o.p0 + (to - o.p0)*awEase(o.k) : to; };
 
 // ---------- work ring (their projects page) ----------
 // Every project as a glass slab on a slowly turning ring over a lit rail and a mirror floor. Sizes and motion are theirs:
 // 48 slots (32 on phones), slabs .81 x 1.08 x .055, drift .24 slots a second, lerp .08, .18s of momentum on release.
 // The projects repeat round the ring by index, so a filtered list has no seam. The camera is read off a recording of it.
 const WR = {W:.81, H:1.08, GAP:.92, THICK:.055, LAY:5, CY:.55, D:3.5, TILT:.204, F:1/Math.tan(Math.PI/8), FLOOR:-.605,
-  DRIFT:.24, LAG:2.4, WHEEL:.0035, DRAG:1.15, MOM:.18, TIME:.95, CLICK:6, HOLD:5, GLOW:{violet:'#7d3cf5', lime:'#8fd622', red:'#f0282e'}};
+  DRIFT:.24, LAG:2.4, WHEEL:.0035, DRAG:1.15, MOM:.18, CLICK:6, HOLD:5, GLOW:{violet:'#7d3cf5', lime:'#8fd622', red:'#f0282e'}};
 const wrOK = pjOn() && !reduce, wrEl = $('work');
 const wr = {on:false, p:0, dir:0, pos:0, tgt:0, front:-1, list:PJ.map((_, i) => i), cat:null, drag:null, hov:null, tap:null, lit:new Map(), glitch:0, hold:0, from:null, gl:null, mx:-1, my:-1};
 const mod = (a, n) => ((a % n) + n) % n, wrN = () => W <= 768 ? 32 : 48, wrR = () => WR.GAP/(2*Math.sin(Math.PI/wrN()));
-const wrSheet = i => {   // the data sheet shown on a slab, same rows as the cards
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'), p = PJ[i]; cv.width = 640; cv.height = 800; g.textBaseline = 'top';
-  let y = 56; const row = (k, vs) => { g.font = '500 32px "JetBrains Mono", monospace'; g.textAlign = 'left'; g.fillStyle = '#ffffff99'; g.fillText(k, 48, y);
-    g.textAlign = 'right'; g.fillStyle = '#fff'; for (const v of vs) { g.fillText(v, 592, y); y += 46; } y += 26; };
+const wrSheet = i => {   // the data sheet shown on a slab, same rows as the cards; it decodes in with the hover, each string a line of its own
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), p = PJ[i], runs = []; cv.width = 640; cv.height = 800;
+  let y = 56; const row = (k, vs) => { runs.push([k, 48, y, '#ffffffb0']); for (const v of vs) { runs.push([v, 592, y, '#fff']); y += 46; } y += 26; };
   row('CASE', ['/' + String(i + 1).padStart(2, '0')]); row('LAUNCHED', [p.date]); row('TYPE', [p.type.toUpperCase()]); row('SCOPE', p.scope.map(s => s.toUpperCase())); row('STACK', p.stack.map(s => s.toUpperCase()));
-  return cv;
+  return {cv, g, runs, tex:gl.createTexture(), h:-1};
+};
+const wrInk = (o, h, now) => {   // the sheet at hover h, their glyph decode
+  const g = o.g, slot = Math.floor(now*DEC.fps) % 256, acc = getComputedStyle(root).getPropertyValue('--acc'); let n = 0; o.h = h;
+  g.clearRect(0, 0, 640, 800); g.textBaseline = 'top'; g.font = '500 32px "JetBrains Mono", monospace'; g.shadowColor = '#000c'; g.shadowBlur = 14;
+  const cw = g.measureText('0').width;
+  for (const [t, x, y, c] of o.runs) { const x0 = x > 320 ? x - t.length*cw : x, sp = t.length + DEC.wave;
+    for (let i = 0; i < t.length; i++, n++) { const cp = h < 1 ? (h*sp - i)/DEC.wave : 9; if (cp <= 0 || t[i] === ' ') continue;
+      const r = Math.sin(n*12.9898 + slot*78.233)*43758.5453, ch = cp < DEC.scrambleEnd ? DEC.set[Math.floor((r - Math.floor(r))*DEC.set.length)] : t[i], k = clamp((cp - DEC.accentEnd)/DEC.fade, 0, 1);
+      if (k < 1) { g.fillStyle = acc; g.fillText(ch, x0 + i*cw, y); } if (k > 0) { g.globalAlpha = k; g.fillStyle = c; g.fillText(ch, x0 + i*cw, y); g.globalAlpha = 1; } } }
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, o.tex); pjUpload(o); gl.generateMipmap(gl.TEXTURE_2D);
 };
 const wrInit = () => {
   const VS = `uniform float uF, uAsp, uCY, uD, uR, uTilt;
@@ -3034,7 +3054,7 @@ const wrInit = () => {
   gl.samplerParameteri(G.smp, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.samplerParameteri(G.smp, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.samplerParameteri(G.smp, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(G.smp, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   PJC.forEach((c, i) => { gl.bindTexture(gl.TEXTURE_2D, c.tex); gl.generateMipmap(gl.TEXTURE_2D);
-    const o = {tex:gl.createTexture(), cv:wrSheet(i)}; gl.bindTexture(gl.TEXTURE_2D, o.tex); pjUpload(o); gl.generateMipmap(gl.TEXTURE_2D); G.sheet.push(o.tex); });
+    G.sheet.push(wrSheet(i)); });
   G.slab = tag(prog(`attribute vec2 aQuad; attribute float aL; ${VS} uniform vec2 uSz; uniform float uAng, uThick, uLay, uMir, uFloor, uPx; varying vec2 vQ; varying float vL, vA;
     void main(){ vQ = (aQuad - .5)*(uSz + .24); vL = aL; float z = uR - aL/(uLay - 1.)*uThick, y = uMir > .5 ? 2.*uFloor - vQ.y : vQ.y, s = sin(uAng), c = cos(uAng);
       gl_Position = proj(vec3(vQ.x*c + z*s, y, z*c - vQ.x*s)); vA = gl_Position.w*2./(uF*uPx); }`, `precision highp float; varying vec2 vQ; varying float vL, vA;
@@ -3051,11 +3071,12 @@ const wrInit = () => {
       float rib = fract(uv.x*22.) - .5; vec2 n = cell(floor(uv*14.) + floor(uTime*2.)*step(.01, uGl));
       vec2 q = uv + vec2(rib*.016*still, 0.) + n*s2*.18 + vec2(0., s2*.22*(uv.y - .5)*step(0., n.x)) + sin(uv.yx*18. + uTime*2.)*s2*.015;
       vec2 ca = vec2(n.x, .3)*s2*.12;
+      // their hover: one ripple ring from the middle of the picture out, splitting and lighting it as it passes; the ribs melt away
+      vec2 rc = uv - .5; float rr = length(rc)*1.4142, rd = rr - uHov*1.4, rb = exp(-rd*rd*10.)*sin(uHov*3.14159)*(1. - smoothstep(.65, .95, rr)); vec2 rv = rc/(rr + 1e-4)*rb;
+      q += rv*.12*sin(rd*12.); ca += rv*.05;
       vec3 col = vec3(texture2D(uTex, cover(q + ca)).r, texture2D(uTex, cover(q)).g, texture2D(uTex, cover(q - ca)).b);
-      col *= mix(.72, 1.08, max(uAct, uHov)); col *= 1. - .3*smoothstep(.25, .5, abs(rib))*still; col += .07*smoothstep(.12, 0., abs(rib + .2))*still;
-      vec2 g = floor(uv*vec2(28., 35.)); float on = step(cell(g).x + .5, uHov*1.05)*step(.002, uHov);
-      vec4 sh = texture2D(uSheet, uv); col = mix(col, col*.16 + uGlow*.05, on); col = mix(col, sh.rgb/max(sh.a, .01), sh.a*on);
-      float band = on*smoothstep(.16, 0., uHov*1.05 - cell(g).x - .5)*step(uHov, .98); col += uGlow*band*.7;
+      col *= mix(.72, 1.08, uAct)*(1. - .4*uHov); col *= 1. - .3*smoothstep(.25, .5, abs(rib))*still; col += .07*smoothstep(.12, 0., abs(rib + .2))*still;
+      col += col*rb*1.2; vec4 sh = texture2D(uSheet, uv)*step(.001, uHov); col = col*(1. - sh.a) + sh.rgb;
       col += glow*exp(min(d, 0.)/.045)*(.75 + .75*uAct);
       float out_ = (1. - m)*exp(-max(d, 0.)/.026)*(.22 + .3*uAct);
       gl_FragColor = (vec4(col, 1.)*m + vec4(glow, 0.)*out_)*fade*refl;
@@ -3078,7 +3099,7 @@ const wrHit = (x, y) => {
 };
 const wrSlots = () => { const st = Math.PI*2/wrN(), k = (Math.acos(wrR()/(wrR() + WR.D)))/st + .5, o = []; for (let j = Math.ceil(wr.pos - k); j <= wr.pos + k; j++) o.push(j); return o.sort((a, b) => Math.abs(b - wr.pos) - Math.abs(a - wr.pos)); };
 const wrRing = t => {
-  const G = wr.gl, cv = $('gl'), R = wrR(), st = Math.PI*2/wrN(), glow = hexRGB(WR.GLOW[pal]), n = wr.list.length;
+  const G = wr.gl, cv = $('gl'), R = wrR(), st = Math.PI*2/wrN(), glow = wr.glow, n = wr.list.length;
   gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFB.f); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0);
   gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const cam = p => { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -3086,9 +3107,10 @@ const wrRing = t => {
   const slabs = mir => { cam(G.slab); const l = gl.getAttribLocation(G.slab, 'aL'); gl.bindBuffer(gl.ARRAY_BUFFER, G.lay); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 0, mir ? (WR.LAY - 1)*4 : 0); gl.vertexAttribDivisor(l, 1);   // the mirror needs only the faces
     u(G.slab,'uSz',WR.W,WR.H); u(G.slab,'uPx',cv.height); u(G.slab,'uThick',WR.THICK); u(G.slab,'uLay',WR.LAY); u(G.slab,'uMir',mir); u(G.slab,'uFloor',WR.FLOOR); u(G.slab,'uGl',wr.glitch);
     gl.uniform1i(gl.getUniformLocation(G.slab,'uTex'), 0); gl.uniform1i(gl.getUniformLocation(G.slab,'uSheet'), 1); gl.bindSampler(0, G.smp); gl.bindSampler(1, G.smp);
-    for (const j of wrSlots()) { const an = (j - wr.pos)*st, i = wr.list[mod(j, n)], x = R*Math.sin(an), z = R + WR.D - R*Math.cos(an), c = PJC[i].cv;
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.sheet[i]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, PJC[i].tex);
-      u(G.slab,'uAng',an); u(G.slab,'uEdge',1 - (-x*Math.sin(an) + z*Math.cos(an))/Math.hypot(x, z)); u(G.slab,'uAct',clamp(1.15 - Math.abs(j - wr.pos)*1.3, 0, 1)); u(G.slab,'uHov',wr.lit.get(j) || 0); u(G.slab,'uImgAsp',c.width/c.height);
+    for (const j of wrSlots()) { const an = (j - wr.pos)*st, i = wr.list[mod(j, n)], x = R*Math.sin(an), z = R + WR.D - R*Math.cos(an), c = PJC[i].cv, hv = wr.lit.get(j) || 0;
+      if (!mir && hv && (hv < 1 || G.sheet[i].h !== 1)) wrInk(G.sheet[i], hv, t);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.sheet[i].tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, PJC[i].tex);
+      u(G.slab,'uAng',an); u(G.slab,'uEdge',1 - (-x*Math.sin(an) + z*Math.cos(an))/Math.hypot(x, z)); u(G.slab,'uAct',clamp(1.15 - Math.abs(j - wr.pos)*1.3, 0, 1)); u(G.slab,'uHov',hv); u(G.slab,'uImgAsp',c.width/c.height);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mir ? 1 : WR.LAY); }
     gl.vertexAttribDivisor(l, 0); gl.disableVertexAttribArray(l); gl.bindSampler(0, null); gl.bindSampler(1, null); };
   slabs(1);
@@ -3099,14 +3121,18 @@ const wrRing = t => {
 };
 const wrEnd = () => { wr.on = false; wr.p = 0; document.body.classList.remove('wr'); wrEl.hidden = true; glVis(); };
 const wrStep = (now, t, dt, page) => {   // page: draws what the ring covers, needed only while it opens or closes
-  wr.p = clamp(wr.p + (ct.on ? 0 : wr.dir*dt/WR.TIME), 0, 1); if (wr.p <= 0) { wrEnd(); page(); return; }   // under the contact scene it waits
+  if (!ct.on) swapStep(wr, wr.dir > 0 ? 1 : 0, dt); if (wr.p <= 0) { wrEnd(); page(); return; }   // under the contact scene it waits
   wr.glitch = Math.max(0, wr.glitch - dt/.6);
   const busy = Math.abs(wr.tgt - wr.pos) > .12, still = !wr.drag && !busy && wr.dir > 0;
   wr.hov = still && wr.mx >= 0 ? wrHit(wr.mx, wr.my) : null;
   if (wr.drag || busy) { if (wr.tap !== null && Math.abs(wr.tap - wr.tgt) > .5) wr.tap = null; }
   const shown = wr.hov ?? wr.tap; wr.hold -= dt; if (!wr.drag && shown === null && wr.hold <= 0) wr.tgt += WR.DRIFT*dt;   // it rests a while on a chosen project
   if (shown !== null && !wr.lit.has(shown)) { wr.lit.set(shown, 0); dial(1300); }
-  for (const [j, v] of wr.lit) { const w = clamp(v + (j === shown ? dt/.55 : -dt/.3), 0, 1); w > 0 || j === shown ? wr.lit.set(j, w) : wr.lit.delete(j); }
+  for (const [j, v] of wr.lit) { const w = clamp(v + (j === shown ? dt/.9 : -dt/(shown === null ? .6 : .3)), 0, 1); w > 0 || j === shown ? wr.lit.set(j, w) : wr.lit.delete(j); }
+  // the ring's light takes the colour of the project under the pointer, at its own brightness (theirs: .35s in, .5s back)
+  const lum = c => c[0]*.2126 + c[1]*.7152 + c[2]*.0722, base = hexRGB(WR.GLOW[pal]), hc = shown === null ? null : hexRGB(PJ[wr.list[mod(shown, wr.list.length)]].tint), key = hc ? shown : pal;
+  if (wr.gkey !== key) { wr.gkey = key; wr.g0 = wr.glow || base; wr.gk = 0; } wr.gk = Math.min(1, wr.gk + dt/(hc ? .35 : .5));
+  wr.glow = mixc(wr.g0, hc ? hc.map(v => v*lum(base)/lum(hc)) : base, Math.sin(wr.gk*Math.PI/2));
   wr.pos += (wr.tgt - wr.pos)*(1 - Math.exp(-.08*60*dt));
   wrEl.style.cursor = wr.drag ? 'grabbing' : wr.hov !== null ? 'pointer' : 'grab';
   const f = Math.round(wr.pos); if (f !== wr.front) { if (wr.front !== -1 && busy) dial(); wr.front = f; wrCaption(!busy); }
@@ -3130,8 +3156,8 @@ const wrRest = () => [...document.body.children].filter(e => !e.matches('nav, #g
 const wrOpen = (i, from) => {
   if (wr.on && wr.dir > 0) { if (i != null) wrGo(Math.max(0, wr.list.indexOf(i))); return; }
   try { wr.gl || wrInit(); } catch (e) { console.warn(e); wr.gl = null; $('projects').scrollIntoView(); return; }
-  if (!wr.on) { if (wr.cat) wrFilter(null); wr.tgt = i ?? 0; wr.pos = wr.tgt - 5; wr.front = -1; wr.tap = null; wr.lit.clear(); wr.p = ct.on ? 1 : .001; }
-  wr.on = true; wr.dir = 1; wr.hold = i == null ? 0 : WR.HOLD; wr.from = from || null; wr.glitch = 1; wrEl.hidden = false; document.body.classList.add('wr', 'locked', 'wrin'); for (const e of wrRest()) e.inert = true;
+  if (!wr.on) { if (wr.cat) wrFilter(null); wr.tgt = i ?? 0; wr.pos = wr.tgt - 5; wr.front = -1; wr.tap = null; wr.lit.clear(); wr.p = ct.on ? 1 : .001; wr.to = null; }
+  wr.on = true; wr.dir = 1; wr.hold = i == null ? 0 : WR.HOLD; wr.from = from || null; wrEl.hidden = false; document.body.classList.add('wr', 'locked', 'wrin'); for (const e of wrRest()) e.inert = true;
   if (location.hash !== '#work') try { history.pushState({wr:1}, '', '#work'); } catch {}
   document.querySelector('nav a[href="#work"]').setAttribute('aria-current', 'page'); glVis(); whoosh(); $('wrRange').focus({preventScroll:true});
 };
@@ -3169,11 +3195,11 @@ else {
 // A lit tree with two empty chairs under it, and the form in a panel that closes over the scene from the right:
 // 1.5s, power2.inOut, 44.5rem wide, stacked under 1024px (theirs). The tree, chairs and field are built here in metres;
 // the camera is read off a recording of it: eye 1.25 up, 7.25 back, 1.585 window heights of focal length.
-const CT = {TIME:1.5, SWAP:.95, F:1.585, ASP:.8, EYE:[0, 1.25, 7.25], HORIZON:.47, LEAVES:10, BLADES:15000, COL:{
+const CT = {TIME:1.5, F:1.585, ASP:.8, EYE:[0, 1.25, 7.25], HORIZON:.47, LEAVES:10, BLADES:15000, COL:{
   violet:{leaf:['#f8f2ff','#f3b6ff','#b07cff','#7c48f2','#4a2ab0'], petal:['#cfe0ff','#8fa8ff','#6d7be6','#5a58c8','#40389a'], sky:'#1d0f33', haze:'#4a2a68', ground:'#321650', blade:'#5a2b8c', rock:'#120a20', cushion:'#a45cff', wood:'#a04468', bark:'#2b163e', fly:'#ffe3a0'},
   lime:{leaf:['#fcffe2','#e8ff8e','#b2ea3c','#72b41e','#38680f'], petal:['#f4ffd0','#d6f59a','#a6d65c','#7cab3a','#4e7420'], sky:'#0d1a08', haze:'#2f4a1c', ground:'#17300e', blade:'#356418', rock:'#081006', cushion:'#a4d62e', wood:'#8a6a34', bark:'#1c2a10', fly:'#fff6b0'},
   red:{leaf:['#fff3ee','#ffb6a4','#ff6355','#dc2c2e','#861419'], petal:['#ffd9cf','#ff9d8c','#e8625a','#b83a3a','#7c1f24'], sky:'#200a0c', haze:'#5a2024', ground:'#3a1014', blade:'#7a1e24', rock:'#140607', cushion:'#ff4a44', wood:'#8a4634', bark:'#30100f', fly:'#ffd9a0'}}};
-const ctEl = $('contact'), ct = {on:false, t:0, dir:0, gl:null, from:null, top:0, tgt:0, set:0};
+const ctEl = $('contact'), ct = {on:false, t:0, p:0, dir:0, gl:null, from:null, top:0, tgt:0, set:0};
 const ctInit = () => {
   let s = 91; const R = () => (s = s*16807 % 2147483647)/2147483647, rr = (a, b) => a + (b - a)*R();
   const add = (a, b, k = 1) => a.map((v, i) => v + b[i]*k), nrm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x/l); }, cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
@@ -3307,19 +3333,20 @@ const boxWheel = (el, o) => el.addEventListener('wheel', e => { if (e.ctrlKey) r
   e.preventDefault(); o.last = performance.now(); o.tgt = clamp(o.tgt + wheelPx(e), 0, el.scrollHeight - el.clientHeight); }, {passive:false});
 const ctEnd = () => { ct.on = false; ctEl.hidden = true; document.body.classList.remove('ct'); glVis(); };
 const ctStep = (now, t, dt, under) => {   // under: the page or the ring, drawn only while the scene breaks in or out over it
-  ct.t = clamp(ct.t + ct.dir*dt, 0, CT.TIME); if (ct.t <= 0) { ctEnd(); under(); return; }
+  ct.t = clamp(ct.t + ct.dir*dt, 0, CT.TIME); swapStep(ct, ct.dir > 0 ? 1 : 0, dt); if (ct.p <= 0 || (!ct.gl && ct.t <= 0)) { ctEnd(); under(); return; }
   if (SS.on) boxStep(ctEl, ct, dt);
   const p = ctEase(ct.t/CT.TIME), pn = $('ctP'); pn.style.clipPath = p >= 1 ? '' : W > 1024 ? `inset(0 0 0 ${(1 - p)*100}%)` : `inset(${Math.max(0, H - pn.getBoundingClientRect().top)*(1 - p)}px 0 0 0)`;
   if (!ct.gl) { under(); return; }
-  if (wr.on && wr.dir < 0 && ct.t >= CT.SWAP) wrEnd();
-  wakeStep(now/1000); ctDraw(t); if (ct.t < CT.SWAP) glSwap(ct.t/CT.SWAP, under);
+  pn.style.opacity = clamp((ct.p - .85)/.15, 0, 1);   // the words wait for the wave to pass
+  if (wr.on && wr.dir < 0 && ct.p >= 1) wrEnd();
+  wakeStep(now/1000); ctDraw(t); if (ct.p < 1) glSwap(ct.p, under, ct.back);
 };
 const ctRest = () => [...document.body.children].filter(e => !e.matches('nav, #gl, #contact, #pal, script, style, #loader'));
 const ctNav = on => { const a = document.querySelector('nav a[href="#contact"]'); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); };
 const ctOpen = from => {
   if (ct.on && ct.dir > 0) return;
   if (glOK && gl.createVertexArray && !ct.gl) try { ctInit(); } catch (e) { console.warn(e); ct.gl = null; gl.bindVertexArray(null); }
-  if (!ct.on) { ct.t = .001; ct.top = ct.tgt = ct.set = 0; }
+  if (!ct.on) { ct.t = ct.p = .001; ct.to = null; ct.back = wr.on; ct.top = ct.tgt = ct.set = 0; }
   ct.on = true; ct.dir = 1; ct.from = from || null; ctEl.hidden = false; ctEl.scrollTop = ct.top; $('ctP').style.clipPath = ct.t < .01 && !reduce ? 'inset(0 0 0 100%)' : ''; void ctEl.offsetWidth;   // laid out first, so the title rises
   document.body.classList.add('ct', 'locked', 'ctin'); document.body.classList.toggle('ctgl', !!ct.gl); for (const e of ctRest()) e.inert = true;
   if (location.hash !== '#contact') try { history.pushState({ct:1}, '', '#contact'); } catch {}
@@ -3340,7 +3367,7 @@ ctEl.addEventListener('scroll', () => { const y = ctEl.scrollTop, d = y - ctLast
 // ---------- about view (their about page) ----------
 // A walk through a dark room in five screens, then their ring, a zoom through a zero into a curtain, and the studio.
 // The room is built here in metres and uses the contact scene as the view from its window. Camera stops: eye, look at.
-const AB = {TIME:.95, MAIN:.8, F:1.05, ASP:.8, OUT:[20.2, 0, -11], WIN:[16, 23.6, .7, 3.4, -6], EYE:[[-6.4,1.35,5.9],[-2.1,1.95,6.3],[3.4,1.6,5.4],[13.2,1.6,5.2],[18.4,1.6,4.3],[20,2.05,-3.9]],
+const AB = {MAIN:.8, F:1.05, ASP:.8, OUT:[20.2, 0, -11], WIN:[16, 23.6, .7, 3.4, -6], EYE:[[-6.4,1.35,5.9],[-2.1,1.95,6.3],[3.4,1.6,5.4],[13.2,1.6,5.2],[18.4,1.6,4.3],[20,2.05,-3.9]],
   LOOK:[[-1.1,1.25,-.6],[-1.3,1.15,0],[7.6,1.7,-5],[15,1.75,-5],[19.2,1.75,-6],[21,1.9,-11]], NARROW:[[-1.2,.7,.4],[-1.3,1.5,.4],[8.4,1.1,-5],[14.3,.7,-4],[20.6,.9,-6],[21,1.9,-11]],
   STACK:[[-5.5,-2.5,3],[3.5,2,-2],[-2.5,-1,2.5],[4,2.5,-1],[-1,0,0]], ARTS:['waves','orb','bars','grid','blobs'],   // resting turn, x%, y% (theirs)
   COL:{   // bark, wood, seat, stone, floor, wall, ceiling, metal, pale, screen, lamp, small lamp
@@ -3510,7 +3537,7 @@ const abTick = now => {   // everything the scroll position decides
 let abQ0 = false;
 const abEnd = () => { ab.on = false; abEl.hidden = true; document.body.classList.remove('ab'); glVis(); };
 const abRun = (now, t, dt, under) => {
-  if (!ct.on && !wr.on) ab.p = clamp(ab.p + ab.dir*dt/AB.TIME, 0, 1);   // waits as it is while another view opens or closes over it
+  if (!ct.on && !wr.on) swapStep(ab, ab.dir > 0 ? 1 : 0, dt);   // waits as it is while another view opens or closes over it
   if (ab.p <= 0) { abEnd(); under(); return; }
   if (SS.on) boxStep(abEl, ab, dt); ab.flat || abTick(now);
   if (!ab.gl) { under(); return; }
@@ -3521,7 +3548,7 @@ const abOpen = from => {
   if (ab.on && ab.dir > 0) return;
   if (glOK && gl.createVertexArray && !ab.gl) try { ct.gl || ctInit(); abInit(); } catch (e) { console.warn(e); ab.gl = null; ab.flat = true; gl.bindVertexArray(null); }
   if (!ab.gl) ab.flat = true;
-  const fresh = !ab.on; if (fresh) { ab.p = ct.on || wr.on || reduce ? 1 : .001; if (from) ab.top = 0; }
+  const fresh = !ab.on; if (fresh) { ab.p = ct.on || wr.on || reduce ? 1 : .001; ab.to = null; if (from) ab.top = 0; }
   ab.on = true; ab.dir = 1; ab.from = from || null; abEl.hidden = false; abEl.inert = false; abEl.classList.toggle('still', ab.flat); abEl.classList.toggle('abgl', !!ab.gl); if (ab.flat) $('abQ').classList.add('on'); abArtDraw(); abMeasure(); abEl.scrollTop = ab.tgt = ab.set = ab.top; void abEl.offsetWidth;
   document.body.classList.add('ab', 'locked', 'abin'); for (const e of abRest()) e.inert = true;
   if (location.hash !== '#about') try { history.pushState({ab:1}, '', '#about'); } catch {}
@@ -3593,7 +3620,7 @@ const loop = now => {
     if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
     else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke(); }
   };
-  if (ab.on && ab.dir < 0 && ((ct.on && ct.dir > 0 && ct.t >= CT.SWAP) || (wr.on && wr.dir > 0 && wr.p >= 1))) abEnd();   // fully covered by the view that replaced it
+  if (ab.on && ab.dir < 0 && ((ct.on && ct.dir > 0 && ct.p >= 1) || (wr.on && wr.dir > 0 && wr.p >= 1))) abEnd();   // fully covered by the view that replaced it
   const below = () => ab.on ? abRun(performance.now(), t, dt, page) : page();
   const under = () => wr.on ? wrStep(performance.now(), t, dt, below) : below();
   ct.on ? ctStep(performance.now(), t, dt, under) : under();
