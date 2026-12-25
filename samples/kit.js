@@ -1,0 +1,38 @@
+// Small helpers shared by the sample sites: maths, colour, WebGL2 set-up and a frame loop. No library.
+const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a)*t, mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+const smooth = (a, b, v) => { const t = clamp((v - a)/(b - a)); return t*t*(3 - 2*t); };
+const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k*dt));   // the same easing at any frame rate
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// how far the page has moved through a tall section with a sticky child: 0 when it sticks, 1 when it lets go
+const through = el => { const r = el.getBoundingClientRect(); return clamp(-r.top/Math.max(1, r.height - innerHeight)); };
+const vsub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v*b[i], 0);
+const norm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v/l); }, cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+// view-projection matrix (column major). shift moves the picture on screen, in half-screens
+const camera = (eye, look, fov, asp, near, far, shift = [0, 0], up = [0, 1, 0]) => {
+  const z = norm(vsub(eye, look)), x = norm(cross(up, z)), y = cross(z, x), f = 1/Math.tan(fov/2), a = (far + near)/(near - far), b = 2*far*near/(near - far);
+  const V = [[...x, -dot(x, eye)], [...y, -dot(y, eye)], [...z, -dot(z, eye)]], row = [V[0].map((v, i) => v*f/asp - shift[0]*V[2][i]), V[1].map((v, i) => v*f - shift[1]*V[2][i]), V[2].map((v, i) => v*a + (i === 3 ? b : 0)), V[2].map(v => -v)];
+  return new Float32Array([0, 1, 2, 3].flatMap(c => row.map(r => r[c])));
+};
+const project = (m, p) => { const q = [0, 1, 2, 3].map(i => m[i]*p[0] + m[4 + i]*p[1] + m[8 + i]*p[2] + m[12 + i]); return [(q[0]/q[3] + 1)/2*innerWidth, (1 - q[1]/q[3])/2*innerHeight, q[3]]; };
+const glStart = (cv, opt = {}) => {
+  const gl = cv.getContext('webgl2', {antialias:true, alpha:false, ...opt}); if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = (vs, fs) => { const p = gl.createProgram(), loc = {}; gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const at = n => loc[n] ??= gl.getUniformLocation(p, n);
+    return {p, use:o => { gl.useProgram(p); for (const n in o) { const v = o[n]; if (v.length === 16) gl.uniformMatrix4fv(at(n), false, v); else if (v.length) gl[`uniform${v.length}f`](at(n), ...v); else gl.uniform1f(at(n), v); } }, int:(n, v) => gl.uniform1i(at(n), v)}; };
+  // vertex array from [program, name, size, data, divisor]
+  const vao = (q, list, index) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); const bufs = list.map(([n, size, data, div = 0, use = gl.STATIC_DRAW]) => { const b = gl.createBuffer(), l = gl.getAttribLocation(q.p, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, use); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(l, div); } return b; });
+    if (index) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW); } gl.bindVertexArray(null); return {v, bufs}; };
+  const size = (max = 2) => { const d = Math.min(devicePixelRatio || 1, max), w = Math.round(innerWidth*d), h = Math.round(innerHeight*d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); return d; };
+  const none = gl.createVertexArray(), quad = () => { gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  return {gl, prog, vao, size, quad, none};
+};
+const QUAD = 'out vec2 v; void main(){ v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(v*2. - 1., 0., 1.); }';   // one triangle over the whole screen, v = 0..1
+const NOISE = 'float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); } float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + 1.), f.x), f.y); }';
+// calls draw(seconds, dt) every frame; with reduced motion only when something changed (scroll, size, or poke())
+let poke = () => {};
+const loop = draw => { let last = performance.now(), queued = false;
+  if (still) { poke = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(4, 1); }); } }; for (const e of ['scroll', 'resize', 'pointermove', 'click', 'input']) addEventListener(e, poke, {passive:true}); poke(); return; }
+  const f = now => { requestAnimationFrame(f); if (document.hidden) { last = now; return; } const dt = Math.min(.05, (now - last)/1000); last = now; draw(now/1000, dt); }; requestAnimationFrame(f); };

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halden mountain hut</title>
+<meta name="claude:search" content="Sample website for a mountain hut called Halden. Scrolling lifts a flat contour map into a 3D paper-cut valley and walks the route from morning to a starry night. Drag the height profile to jump, then choose a night and beds. Layered risograph colours, stretchy type.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="hut.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#top">halden</a></b><a href="#hut">The hut</a><a href="#eat">Supper</a><a href="#book">Beds</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="walk"><div id="view">
+  <div id="title"><h1 id="top">halden</h1><p>A hut at 2,640 metres. There’s no road, so the way up is the first half of your stay.</p></div>
+  <div id="stops"></div><div id="pins"></div>
+  <div id="prof" role="slider" tabindex="0" aria-label="Where you are on the walk" aria-valuemin="0" aria-valuemax="100"><svg preserveAspectRatio="none" viewBox="0 0 1000 76" aria-hidden="true"><path id="pf" fill="currentColor" opacity=".18"/><path id="pd" fill="currentColor"/></svg><div class="now"><output id="clock"></output><output id="alt"></output></div></div>
+</div></section>
+
+<section class="band night" id="hut">
+  <div class="two"><h2>Twenty-four beds and one long table</h2><p>Halden is timber on a stone base, heated by one stove. Boots come off at the door. Everyone eats together at seven, and the lights go out at ten because the batteries do.</p></div>
+  <svg id="sect" viewBox="0 0 1200 430" role="img" aria-label="A cut through the hut: bunks under the roof, the long table and stove below, boots by the door."></svg>
+  <div class="facts" id="facts"></div>
+</section>
+
+<section class="band coral" id="eat">
+  <h2>Supper is whatever came up the hill</h2>
+  <div class="menu"><div><h3>Soup first</h3><p>Barley and smoked cheese, or squash when the garden down in the valley allows it.</p></div><div><h3>Then the big pan</h3><p>Potatoes, onions, mushrooms and an egg on top. Say so if you don’t eat eggs.</p></div><div><h3>Then plum cake</h3><p>One tin, cut into as many pieces as there are people. Small nights are lucky.</p></div></div>
+</section>
+
+<section class="band paper" id="book">
+  <h2>Choose your night</h2>
+  <div id="nights"></div>
+  <div class="book"><div class="step"><button id="less" aria-label="One bed fewer">−</button><output id="beds" aria-live="polite">2 beds</output><button id="more" aria-label="One bed more">+</button></div><button class="btn" id="hold">Hold these beds</button><p id="note" aria-live="polite"></p></div>
+</section>
+</main>
+<footer class="band night" style="padding-bottom:24px">
+  <div class="two"><p>Open all year, and in winter you come up on skis. Bring a sheet sleeping bag, warm socks and cash.</p><p>hut@halden.example<br>555 0126, evenings only, when the mast is dry</p></div>
+  <p class="word" aria-hidden="true">halden</p>
+  <small>Concept site. The hut, the mountain and the prices are made up for this sample. <a href="hut-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small>
+</footer>
+<script src="kit.js"></script>
+<script>
+{
+// ---- the mountain: one height function used for the mesh, the route, the camera and the numbers on the page
+const fr = v => v - Math.floor(v), hs = (x, y) => { const s = Math.sin(x*127.1 + y*311.7)*43758.5453; return fr(s); };
+const ns = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a*a*(3 - 2*a), v = b*b*(3 - 2*b); return lerp(lerp(hs(i, j), hs(i + 1, j), u), lerp(hs(i, j + 1), hs(i + 1, j + 1), u), v); };
+const mid = z => 1.15*Math.sin(z*.42 + .4) + .45*Math.sin(z*1.05 + 1), HUT = [mid(-5) + 1.15, 0, -5];
+const raw = (x, z) => { const d = Math.abs(x - mid(z)), floor = lerp(.05, 1.75, smooth(9, -5.5, z)) + .06*(9 - z)/14, side = smooth(.15, 3.8, d); let r = 0, a = .5, f = .55; for (let i = 0; i < 4; i++) { r += a*(1 - Math.abs(2*ns(x*f + 31, z*f + 7) - 1)); a *= .42; f *= 2.05; }
+  const peak = 2.1*Math.exp(-((x - 1.4)**2/3.2 + (z + 9)**2/3)) + 1.2*Math.exp(-((x + 3.4)**2/2 + (z + 3)**2/5)); return floor + side*(1.05 + 1.75*r) + peak*(.75 + .5*r) + .10*(r - .4)*(1 - side); };
+HUT[1] = raw(HUT[0], HUT[2]); const height = (x, z) => { const d = Math.hypot(x - HUT[0], z - HUT[2]), k = smooth(.75, .28, d); return k ? lerp(raw(x, z), HUT[1], k) : raw(x, z); };
+const ROUTE = Array.from({length:401}, (_, i) => { const t = i/400, z = lerp(8.6, HUT[2] + .18, t), sw = smooth(.55, .72, t)*smooth(1, .93, t), x = lerp(mid(z) + .16*Math.sin(z*2.6), mid(z) + .62 + .42*Math.sin(t*75), sw), e = smooth(.93, 1, t); const X = lerp(x, HUT[0] - .1, e); return [X, height(X, z), z]; });
+const metres = h => 1300 + (h - ROUTE[0][1])*(1340/(HUT[1] - ROUTE[0][1])), at = t => { const x = clamp(t)*400, i = Math.min(399, x|0); return mix(ROUTE[i], ROUTE[i + 1], x - i); };
+const avg = (t, w) => { let a = [0, 0, 0]; for (let i = -6; i <= 6; i++) a = a.map((v, k) => v + at(t + i/6*w)[k]/13); return a; };
+
+// ---- words
+const STOPS = [['Leave the car','Last tap, last signal, last chance to repack. The path starts behind the timber pile.'], ['Over the bridge','It’s two planks and a cable. One at a time, and don’t bounce it for photos.'], ['Out of the trees','The pines stop all at once and you can see the whole head of the valley. Lunch is here.'], ['The zigzags','Twenty-two corners. Everyone counts, nobody agrees.'], ['There it is','The stove’s been on since three. Boots off, tea first, questions later.'], ['Stay outside a minute','No road means no streetlights. Lie on the terrace and watch the sky turn.']];
+const AT = [.2, .33, .46, .58, .73, .88];   // where on the scroll each stop begins
+$('#stops').innerHTML = STOPS.map(([h, p]) => `<article class="stop"><h2>${h}</h2><p>${p}</p></article>`).join('');
+const PINS = [['Car park', 0, 1], ['Bridge', .24], ['Last trees', .47, 1], ['Halden hut', 1]].map(([n, t, l]) => ({n, p:at(t), l}));
+$('#pins').innerHTML = PINS.map(p => `<div class="pin${p.l ? ' l' : ''}"><span>${p.n}<br>${(Math.round(metres(p.p[1])/10)*10).toLocaleString('en')} m</span></div>`).join('');
+$('#facts').innerHTML = [['2,640','metres up'], ['1,340','metres of climb'], ['5½','hours on foot'], ['0','roads']].map(([n, t]) => `<p><b>${n}</b>${t}</p>`).join('');
+const lo = Math.min(...ROUTE.map(p => p[1])), hi = HUT[1], prof = n => 'M0 76' + ROUTE.slice(0, n + 1).map((p, i) => `L${i*2.5} ${(70 - (p[1] - lo)/(hi - lo)*64).toFixed(1)}`).join('') + `L${n*2.5} 76Z`; $('#pf').setAttribute('d', prof(400));
+
+// ---- cut through the hut, drawn flat
+{ const bed = (x, y, c) => `<path d="M${x} ${y}h120v14h-120z" fill="#ffb48f"/><path d="M${x + 4} ${y - 18}h26v18h-26z" fill="#fff6ea"/><path d="M${x + 30} ${y - 14}q44 -12 86 0v14h-86z" fill="${c}"/>`, man = (x, c) => `<circle cx="${x}" cy="268" r="13" fill="#ffd9c2"/><path d="M${x - 20} 330v-28q0 -20 20 -20t20 20v28z" fill="${c}"/>`;
+$('#sect').innerHTML = `<path d="M0 400q180 -26 330 -8t560 0 310 -12v50H0z" fill="#33206b"/><path d="M190 190L600 12l410 178-16 26L600 46 206 216z" fill="#ff6a4d"/><path d="M230 206L600 46l370 160v184H230z" fill="#ffd9c2"/><path d="M230 206L600 46l370 160z" fill="#8a3f98"/><path d="M230 200h740v12H230z" fill="#1c1147"/><path d="M230 212h740v178H230z" fill="#ffc68a"/><path d="M842 46h34v96M842 46h34v96l-34 -15z" fill="#5b2a86"/>
+${bed(330, 186, '#5b2a86')}${bed(470, 186, '#ff6a4d')}${bed(610, 186, '#cfe9ff')}${bed(750, 186, '#ff6a4d')}${bed(470, 134, '#cfe9ff')}${bed(610, 134, '#5b2a86')}
+${[430, 486, 542, 598, 654, 710].map((x, i) => man(x, ['#5b2a86','#ff6a4d','#1c1147','#cfe9ff','#8a3f98','#ff6a4d'][i])).join('')}<path d="M392 322h360v12H392z" fill="#1c1147"/><path d="M410 334h10v56h-10zM724 334h10v56h-10z" fill="#1c1147"/>${[430, 500, 560, 640, 700].map(x => `<path d="M${x - 13} 312h26l-6 10h-14z" fill="#fff6ea"/>`).join('')}
+<path d="M826 290h66v100h-66z" fill="#1c1147"/><path d="M838 318h42v40h-42z" fill="#ff6a4d"/><path d="M859 322q15 16 7 32h-15q-7 -14 8 -32z" fill="#ffe08a"/><path d="M850 212h18v78h-18z" fill="#1c1147"/><path d="M252 262h72v128h-72z" fill="#5b2a86"/><circle cx="312" cy="330" r="4" fill="#ffd9c2"/>${[338, 362].map(x => `<path d="M${x} 366h10v14h12v10h-22z" fill="#1c1147"/>`).join('')}
+<path d="M560 212v24" stroke="#1c1147" stroke-width="3"/><path d="M540 236h40l8 14h-56z" fill="#fff6ea"/><path d="M906 240h42v54h-42z" fill="#1c1147"/><path d="M912 246h30v42h-30z" fill="#cfe9ff"/>`; }
+
+// ---- beds: the next fourteen nights, with a made-up number free
+let night = 2, beds = 2; const FREE = [0, 3, 9, 14, 2, 0, 6, 12, 18, 20, 7, 1, 0, 11], days = FREE.map((f, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return {d, f}; });
+const drawBeds = () => { $('#nights').innerHTML = days.map(({d, f}, i) => `<button data-i="${i}" id="night${i}" aria-pressed="${i === night}"${f ? '' : ' disabled'}><small>${d.toLocaleDateString('en', {weekday:'short'})}</small><b>${d.getDate()}</b><small>${f ? f + '<i style="font-style:normal"> free</i>' : 'Full'}</small></button>`).join(''); const {d, f} = days[night]; beds = Math.min(beds, f); $('#beds').textContent = beds + (beds > 1 ? ' beds' : ' bed'); $('#less').disabled = beds < 2; $('#more').disabled = beds >= f; $('#note').textContent = `${d.toLocaleDateString('en', {weekday:'long', day:'numeric', month:'long'})}, €${beds*68} with supper and breakfast.`; }; drawBeds();
+$('#nights').onclick = e => { const b = e.target.closest('button'); if (b) { night = +b.dataset.i; drawBeds(); $('#night' + night).focus(); } }; $('#less').onclick = () => { beds--; drawBeds(); }; $('#more').onclick = () => { beds++; drawBeds(); };
+$('#hold').onclick = () => { $('#note').textContent = `On the real site, ${beds > 1 ? 'these ' + beds + ' beds' : 'this bed'} would now be held. This is a sample, so nothing was booked.`; };
+
+// ---- progress, shared by picture and page
+const walk = $('#walk'), view = $('#view'), A0 = .19, A1 = .74, step = p => clamp((p - A0)/(A1 - A0));
+const go = t => scrollTo({top:walk.offsetTop + lerp(A0, A1, clamp(t))*(walk.offsetHeight - innerHeight), behavior:'instant'}), pr = $('#prof'); let slide = false;
+const px = e => { const r = pr.getBoundingClientRect(); go((e.clientX - r.left)/r.width); }; pr.onpointerdown = e => { slide = true; pr.setPointerCapture(e.pointerId); px(e); }; pr.onpointermove = e => slide && px(e); pr.onpointerup = pr.onpointercancel = () => slide = false;
+pr.onkeydown = e => { const k = {ArrowRight:.05, ArrowLeft:-.05}[e.key]; if (k) { e.preventDefault(); go(step(through(walk)) + k); } };
+// colours for each hour: sky top, sky bottom, land from low to high, contour line
+const HOURS = [[0, '#ffe9d6','#ffd9c2','#ffc3a6','#ffd7bd','#ffeadb','#fffaf3','#ff6a4d'], [.34, '#bfe6ff','#e8f6ff','#1f9d86','#7fd0a8','#f3f0dc','#ffffff','#0d5b63'], [.56, '#ffd38a','#ffeec2','#c2543a','#f08a4b','#ffc27a','#fff3dc','#7a2440'], [.74, '#7b2f8f','#ff7a5c','#2a1259','#5b2a86','#c8407c','#ffb48f','#1c0d45'], [.9, '#0b0730','#2c1c74','#0d0836','#1d1259','#3a2788','#8f7fe0','#6d5bd0'], [1.01, '#060422','#1d1259','#0b0730','#181050','#33237c','#7f70d6','#5c4cc0']].map(([t, ...c]) => [t, c.map(rgb)]);
+const hour = p => { let i = HOURS.findIndex(h => h[0] > p) - 1; if (i < 0) i = 0; const a = HOURS[i], b = HOURS[i + 1], k = smooth(a[0], b[0], p); return a[1].map((c, j) => mix(c, b[1][j], k)); };
+let shown = -2, wide = 0;
+const page = p => { const s = step(p), i = AT.findLastIndex(a => p >= a), dark = p > .665; if (i !== shown) { shown = i; $$('.stop').forEach((e, j) => e.classList.toggle('on', j === i)); }
+  walk.classList.toggle('dark', dark); const past = walk.getBoundingClientRect().bottom < 60; $('nav').classList.toggle('dark', dark); $('nav').classList.toggle('away', past);
+  const T = $('#title'), k = smooth(.12, .02, p); T.style.opacity = k; T.style.visibility = k ? '' : 'hidden'; $('h1').style.fontStretch = lerp(50, 150, k) + '%';   // the name narrows as the view tips over
+  const n = Math.round(s*400), mins = p < A0 ? 550 : p <= A1 ? 550 + s*590 : lerp(1140, 1435, (p - A1)/(1 - A1)); $('#pd').setAttribute('d', prof(n)); $('#clock').textContent = `${mins/60|0}:${String(Math.floor(mins/5)*5%60).padStart(2, '0')}`; const m = (Math.round(metres(ROUTE[n][1])/10)*10).toLocaleString('en') + ' m'; $('#alt').textContent = m; pr.setAttribute('aria-valuenow', Math.round(s*100)); pr.setAttribute('aria-valuetext', $('#clock').textContent + ', ' + m); };
+
+// ---- picture
+const G = glStart($('#gl'));
+if (!G) { document.body.classList.add('nogl'); $('#pins').remove(); loop(() => page(through(walk))); }
+else {
+const {gl} = G;
+const sky = G.prog(QUAD, `in vec2 v; out vec4 o; uniform vec3 uA, uB; uniform vec2 uSun, uRes; uniform float uS; uniform vec3 uSunC; ${NOISE}
+void main(){ float b = v.y*7. + .25*sin(v.x*5. + v.y*3.); vec3 c = mix(uB, uA, (floor(b) + smoothstep(.96, 1., fract(b)))/7.); float d = length((v - uSun)*uRes/uRes.y); c = mix(c, uSunC, uS*.35*step(d, .2)); c = mix(c, uSunC, uS*step(d, .12)); o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.05, 1.); }`);
+const land = G.prog(`in vec4 p; in vec3 n; uniform mat4 uM; uniform float uLift; out vec3 vN, vW; out float vH; void main(){ vW = vec3(p.x, p.y*uLift, p.z); vH = p.w; vN = n; gl_Position = uM*vec4(vW, 1.); }`,
+`in vec3 vN, vW; in float vH; out vec4 o; uniform vec3 uC0, uC1, uC2, uC3, uLine, uFog, uEye, uSunD, uHut; uniform float uMap, uFar, uGlow; ${NOISE}
+vec3 ramp(float t){ return t < .33 ? mix(uC0, uC1, t/.33) : t < .66 ? mix(uC1, uC2, (t - .33)/.33) : mix(uC2, uC3, min(1., (t - .66)/.34)); }
+void main(){ float s = vH*7., w = max(fwidth(s), .0001), f = fract(s), b = floor(s), far = distance(uEye, vW), wob = .03*noise(vW.xz*9.);
+  vec3 c = ramp(clamp((b + .5)/7./3.7, 0., 1.)); float lit = dot(normalize(vN), uSunD) + wob; c *= mix(1., mix(.80, 1., smoothstep(-.02, .04, lit - .28)), 1. - uMap*.6);   // two flat tones, like two inks
+  c *= 1. - (.2 - .08*uMap)*smoothstep(.62, 1., f)*(1. - smoothstep(.5, 1.5, w));   // each sheet of paper shades the one below
+  float ln = 1. - smoothstep(.8, 1.6, min(f, 1. - f)/w), fine = 1. - smoothstep(.4, 1.1, abs(fract(s*4. - .5) - .5)/(w*4.)); float th = 1. - smoothstep(.12, .5, w); c = mix(c, uLine, max(ln*th, fine*.38*uMap*th));
+  c += vec3(1., .5, .14)*uGlow*.5*exp(-dot(vW - uHut, vW - uHut)*3.);
+  float fog = (1. - uMap)*smoothstep(uFar*.3, uFar, far); c = mix(c, uFog, floor(fog*6. + noise(gl_FragCoord.xy*.7)*.6)/6.); o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.05, 1.); }`);
+const dots = G.prog(`in vec3 q; in float t; uniform mat4 uM; uniform float uLift, uPx, uNow, uD; out float vA; void main(){ gl_Position = uM*vec4(q.x, (q.y + .02)*uLift, q.z, 1.); gl_Position.z -= .004*gl_Position.w; vA = step(t, uNow); gl_PointSize = clamp(uPx/gl_Position.w, 2.6*uD, 17.*uD)*(vA > .5 ? 1. : .75); }`, `in float vA; out vec4 o; uniform vec3 uCol, uOff; void main(){ if (length(gl_PointCoord - .5) > .5) discard; o = vec4(vA > .5 ? uCol : uOff, 1.); }`);
+const flat = G.prog(`in vec3 q; in vec3 c; uniform mat4 uM; uniform vec3 uAt; uniform float uS, uLift; out vec3 vC; void main(){ vC = c; gl_Position = uM*vec4(vec3(uAt.x, uAt.y*uLift, uAt.z) + q*uS, 1.); }`, `in vec3 vC; out vec4 o; uniform vec3 uTint; uniform float uGlow; void main(){ o = vec4(vC.r > 1. ? mix(vec3(.11, .07, .28), vec3(1., .78, .36), uGlow) : vC*uTint, 1.); }`);
+const trees = G.prog(`in vec3 q; in vec4 at; uniform mat4 uM; uniform float uLift; out float vS; void main(){ vS = q.z; vec3 r = vec3(q.x*at.w, q.y*at.w, 0.); gl_Position = uM*vec4(vec3(at.x, at.y*uLift, at.z) + r, 1.); }`, `in float vS; out vec4 o; uniform vec3 uCol; void main(){ o = vec4(uCol*(vS > .5 ? .78 : 1.), 1.); }`);
+const stars = G.prog(`in vec4 s; uniform mat4 uM; uniform vec3 uEye; uniform float uTurn, uLen; out float vA; void main(){ float a = s.x + uTurn - s.w*uLen, r = s.y; vec3 pole = normalize(vec3(.05, .62, -1.)), u = normalize(cross(pole, vec3(1, 0, 0))), w = cross(pole, u); vec3 d = pole*cos(r) + (u*cos(a) + w*sin(a))*sin(r); vA = s.z*(1. - s.w*.75); gl_Position = uM*vec4(uEye + d*30., 1.); gl_Position.z = gl_Position.w*.9999; }`, `in float vA; out vec4 o; uniform float uK; void main(){ o = vec4(1., .95, .88, vA*uK); }`);
+// ground
+const NX = 260, NZ = 440, X0 = -7, X1 = 7, Z0 = -12, Z1 = 10, H = new Float32Array(NX*NZ), P4 = new Float32Array(NX*NZ*4), N3 = new Float32Array(NX*NZ*3), IX = new Uint32Array((NX - 1)*(NZ - 1)*6), sx = (X1 - X0)/(NX - 1), sz = (Z1 - Z0)/(NZ - 1);
+for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) H[j*NX + i] = height(X0 + i*sx, Z0 + j*sz);
+for (let j = 0, k = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const o = j*NX + i, h = H[o], g = norm([(H[o - (i > 0)] - H[o + (i < NX - 1)])/(2*sx), 1, (H[o - (j > 0)*NX] - H[o + (j < NZ - 1)*NX])/(2*sz)]); P4.set([X0 + i*sx, h, Z0 + j*sz, h], o*4); N3.set(g, o*3); if (i < NX - 1 && j < NZ - 1) { IX.set([o, o + NX, o + 1, o + 1, o + NX, o + NX + 1], k); k += 6; } }
+const vLand = G.vao(land, [['p', 4, P4], ['n', 3, N3]], IX);
+const path = Array.from({length:260}, (_, i) => i/259), vDots = G.vao(dots, [['q', 3, new Float32Array(path.flatMap(t => at(t)))], ['t', 1, new Float32Array(path)]]);
+// hut and bridge from boxes; red over 1 marks a window
+const box = (a, b, c) => { const [x, y, z] = a, [X, Y, Z] = b, f = (q, s) => [0, 1, 2, 0, 2, 3].flatMap(i => [...q[i], ...c.map(v => c[0] > 1 ? v : v*s)]); return [...f([[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]], .92), ...f([[X, y, Z], [X, y, z], [X, Y, z], [X, Y, Z]], .72), ...f([[x, y, z], [x, y, Z], [x, Y, Z], [x, Y, z]], 1), ...f([[X, y, z], [x, y, z], [x, Y, z], [X, Y, z]], .6), ...f([[x, Y, Z], [X, Y, Z], [X, Y, z], [x, Y, z]], 1.08)]; };
+const tri = (q, c) => q.flatMap(p => [...p, ...c]), RED = [1, .36, .24], WOOD = [.98, .83, .66], WIN = [2, 2, 2];
+const hut = [...box([-1.05, -.6, -.75], [1.05, .12, .75], [.62, .5, .66]), ...box([-1, .12, -.7], [1, .86, .7], WOOD), ...tri([[-1, .86, .7], [1, .86, .7], [0, 1.6, .7], [1, .86, -.7], [-1, .86, -.7], [0, 1.6, -.7]], WOOD.map(v => v*.92)), ...tri([[-1.2, .74, .85], [0, 1.7, .85], [0, 1.7, -.85], [-1.2, .74, .85], [0, 1.7, -.85], [-1.2, .74, -.85]], RED), ...tri([[1.2, .74, .85], [1.2, .74, -.85], [0, 1.7, -.85], [1.2, .74, .85], [0, 1.7, -.85], [0, 1.7, .85]], RED.map(v => v*.8)), ...box([.45, 1.1, -.35], [.65, 1.85, -.15], [.5, .4, .55]), ...[-.72, -.22, .42].flatMap(x => box([x, .34, .7], [x + .3, .64, .715], WIN)), ...box([-.15, 1.0, .7], [.15, 1.28, .715], WIN), ...[-.45, .15].flatMap(z => box([-1.015, .34, z], [-1, .64, z + .3], WIN)), ...box([-1.7, -.6, .75], [1.3, .1, 1.5], [.74, .6, .62])];
+const split = a => { const q = [], c = []; for (let i = 0; i < a.length; i += 6) { q.push(a[i], a[i + 1], a[i + 2]); c.push(a[i + 3], a[i + 4], a[i + 5]); } return [['q', 3, new Float32Array(q)], ['c', 3, new Float32Array(c)]]; }, vHut = G.vao(flat, split(hut)), nHut = hut.length/6;
+const br = [...box([-1, .1, -.12], [1, .16, .12], WOOD), ...box([-1.05, -.2, -.16], [-.95, .5, -.1], RED), ...box([.95, -.2, -.16], [1.05, .5, -.1], RED), ...box([-1, .44, -.15], [1, .47, -.12], RED)], vBr = G.vao(flat, split(br));
+// pines: flat cut-outs, only below the tree line and off the path
+const TR = []; for (let i = 0; TR.length < 1500 && i < 30000; i++) { const x = lerp(-5.4, 5.4, hs(i, 1.7)), z = lerp(-1.2, 9.8, hs(i, 5.1)), h = height(x, z), d = Math.abs(x - mid(z)); if (d < .42 || h > 1.75 + .3*ns(x*2, z*2) || ns(x*1.1 + 9, z*1.1) < .42 + smooth(3, -1, z)*.3) continue; TR.push(x, h - .02, z, .13 + .13*hs(i, 9.3)); if (TR.length >= 6000) break; }
+const cone = [[-.36, .1, .3, .72], [-.28, .42, .22, 1]].flatMap(([l, y, r, top]) => [l, y, 0, 0, y - .04, 0, 0, top, 0, 0, y - .04, 1, -l, y, 1, 0, top, 1]); const vTr = G.vao(trees, [['q', 3, new Float32Array([-.05, 0, 0, .05, 0, 1, 0, .4, 0, ...cone])], ['at', 4, new Float32Array(TR), 1]]);
+const ST = [], SN = 700, SEG = 14; for (let i = 0; i < SN; i++) { const a = hs(i, 3)*6.283, r = Math.acos(1 - hs(i, 8)*1.25), b = .25 + .75*hs(i, 11)**3; for (let j = 0; j < SEG; j++) ST.push(a, r, b, j/SEG, a, r, b, (j + 1)/SEG); } const vSt = G.vao(stars, [['s', 4, new Float32Array(ST)]]);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+let q = through(walk), mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; }); let ax = 0, ay = 0;
+
+loop((t, dt) => {
+  q = still ? through(walk) : damp(q, through(walk), 7, dt); page(q); if (walk.getBoundingClientRect().bottom < 0) return;
+  ax = damp(ax, mx, 4, dt); ay = damp(ay, my, 4, dt); const W = innerWidth, HH = innerHeight, asp = W/HH, tall = asp < .9, s = step(q), d = G.size(1.75);
+  // three cameras: straight down on the map, behind the walker, then round the hut and up at the sky
+  const tip = smooth(.03, .19, q), stay = smooth(.66, .78, q), up = smooth(.85, 1, q), here = avg(s, .035), next = avg(s + .13, .05), dir = norm([next[0] - here[0], 0, next[2] - here[2]]);
+  const mapH = tall ? 45 : 31, mapC = tall ? [0, 0, -.9] : [-3.4, 0, 1.7]; const ea = [mapC[0], mapH, mapC[2] + .01], la = mapC;
+  let eb = [here[0] - dir[0]*2.1 + dir[2]*.55, here[1] + 1.15, here[2] - dir[2]*2.1 - dir[0]*.55], lb = [next[0], next[1] + .25, next[2]];
+  const an = lerp(.75, -.35, smooth(.7, .92, q)), rad = lerp(1.9, 2.3, up)*(tall ? 1.25 : 1), ec = [HUT[0] + Math.sin(an)*rad, HUT[1] + lerp(.55, .3, up), HUT[2] + Math.cos(an)*rad], lc = [HUT[0] - (tall ? 0 : .35), HUT[1] + lerp(.3, tall ? 1.05 : .82, up), HUT[2]];
+  eb = mix(eb, ec, stay); lb = mix(lb, lc, stay); const e3 = mix(ea, eb, tip), l3 = mix(la, lb, 1 - (1 - tip)**2); e3[1] = lerp(mapH, eb[1], 1 - (1 - tip)**2.2); e3[0] += ax*.5*tip; if (tip > .5) e3[1] = Math.max(e3[1] - ay*.25, height(e3[0], e3[2]) + .3);
+  const flatN = 1 - smooth(.35, .8, tip), upv = norm([0, tip, -(1 - tip) - .001]), M = camera(e3, l3, lerp(.5, tall ? 1.15 : .82, tip), asp, .05, 80, [tall ? 0 : .16*tip*(1 - up*.6), tall ? -.12*tip : 0], upv), lift = lerp(.02, 1, smooth(.02, .16, q));
+  const C = hour(q), sun = norm([lerp(-.9, .9, clamp(q/.75)), .62, .45]), glow = smooth(.62, .74, q), stv = smooth(.76, .88, q), sp = project(M, [lerp(-14, 6, q), lerp(9, 1.5, smooth(.2, .74, q)), -30]);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); sky.use({uA:C[0], uB:C[1], uSun:[sp[0]/W, 1 - sp[1]/HH], uRes:[W, HH], uS:tip*(1 - smooth(.7, .77, q)), uSunC:mix([1, .98, .9], [1, .42, .3], smooth(.45, .7, q))}); G.quad();
+  if (stv > 0) { turn = q*2.2 + (still ? 0 : t*.006); gl.enable(gl.BLEND); gl.bindVertexArray(vSt.v); stars.use({uM:M, uEye:e3, uTurn:turn, uLen:lerp(.012, .62, smooth(.86, 1, q)), uK:stv}); gl.drawArrays(gl.LINES, 0, SN*SEG*2); gl.disable(gl.BLEND); }
+  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(vLand.v); land.use({uM:M, uLift:lift, uC0:C[2], uC1:C[3], uC2:C[4], uC3:C[5], uLine:C[6], uFog:C[1], uEye:e3, uSunD:sun, uHut:HUT, uMap:flatN, uFar:lerp(17, 13, stay), uGlow:glow}); gl.drawElements(gl.TRIANGLES, IX.length, gl.UNSIGNED_INT, 0);
+  const tint = mix([1, 1, 1], [.38, .3, .66], smooth(.64, .86, q));
+  if (lift > .3) { gl.bindVertexArray(vTr.v); trees.use({uM:M, uLift:lift, uCol:mix(C[6], C[2], .35)}); gl.drawArraysInstanced(gl.TRIANGLES, 0, 15, TR.length/4); }
+  gl.bindVertexArray(vHut.v); flat.use({uM:M, uLift:lift, uAt:HUT, uS:.17, uTint:tint, uGlow:glow}); gl.drawArrays(gl.TRIANGLES, 0, nHut); const b = at(.24); gl.bindVertexArray(vBr.v); flat.use({uAt:[b[0], b[1] + .02, b[2]], uS:.2}); gl.drawArrays(gl.TRIANGLES, 0, br.length/6);
+  gl.bindVertexArray(vDots.v); dots.use({uM:M, uLift:lift, uPx:HH*d*.055, uD:d, uNow:q < .19 ? 1 : s, uCol:q > .6 ? [1, .85, .66] : mix([1, .42, .3], [1, .97, .92], smooth(.2, .3, q)), uOff:mix(C[6], [1, 1, 1], .1)}); gl.drawArrays(gl.POINTS, 0, 260);
+  // labels follow their places while the map is still a map, then only the ones ahead
+  $$('.pin').forEach((e, i) => { const p = PINS[i].p, [x, y, w] = project(M, [p[0], (p[1] + .02)*lift, p[2]]), on = q < .17 && w > 0 && x > 8 && x < W - 8; e.style.opacity = on ? 1 : 0; if (on) e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
+});
+}
+}
+</script>
+</body>
+</html>

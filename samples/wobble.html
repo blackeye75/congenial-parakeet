@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wobble pottery</title>
+<meta name="claude:search" content="Sample website for a pottery shop called Wobble. Shape a 3D clay pot by dragging it, scroll it through the kiln, pick a glaze that recolours the whole page, and keep pots on a shelf. Loud flat glaze colours, fat rounded lettering.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="wobble.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#top">wobble</a></b><a href="#shop">Shop</a><a href="#fire">Firing</a><a href="#glaze">Glazes</a><a href="#classes">Classes</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section class="hero" id="top">
+  <div id="stage" role="img" aria-label="A clay pot turning on a wheel. Drag it sideways to shape it, or drag the rim up to make it taller."></div>
+  <h1>Throw your own pot</h1>
+  <div>
+    <p class="hint">Grab the clay. Pull it out, push it in, lift the rim. We’ll make the real one by hand.</p>
+    <dl style="margin-top:14px"><dt>Height</dt><dd id="mH"></dd><dt>Widest</dt><dd id="mW"></dd><dt>Holds</dt><dd id="mV"></dd></dl>
+    <div class="row"><button id="keep">Keep this pot</button><button class="line" id="reset">New clay</button></div>
+  </div>
+</section>
+
+<section class="pin shop" id="shop"><div>
+  <h3 class="lead">Four shapes we throw every week</h3>
+  <div id="cards"></div><div class="dots" aria-hidden="true"></div>
+</div></section>
+
+<section class="pin fire" id="fire"><div>
+  <article class="card"><h2>Wet clay</h2><p>Straight off the wheel it’s soft, cold and a third water. Touch it and it wobbles.</p></article>
+  <article class="card"><h2>Two weeks drying</h2><p>Slowly, under a sheet. Rush this part and it cracks.</p></article>
+  <article class="card"><h2>First firing</h2><p>A gentle 1,000 degrees turns clay into pottery. It’s pink, dry and thirsty.</p></article>
+  <article class="card"><h2>Into the glaze</h2><p>One dip, three seconds, held by the foot. That’s why the bottom stays bare.</p></article>
+  <article class="card"><h2>The long burn</h2><p>Twelve hours up to 1,240 degrees. The glaze melts to glass and runs where it likes.</p></article>
+  <article class="card"><h2>Open the door</h2><p>Every one comes out a bit different. That’s the point of them.</p></article>
+  <p class="big" aria-hidden="true"><span id="deg">18</span><small>°C</small></p>
+</div></section>
+
+<section class="glaze" id="glaze">
+  <h2>Pick a glaze, change everything</h2>
+  <fieldset><legend>Four glazes, mixed in our own shed</legend><div id="sws" style="display:contents"></div></fieldset>
+</section>
+
+<section class="solid">
+  <h2>Your shelf</h2>
+  <ul id="shelf"></ul>
+  <div class="under"><p id="shelfNote" aria-live="polite">Three of ours to start you off. Pots you keep land here.</p><a class="btn" href="#top">Throw another</a></div>
+</section>
+
+<section class="solid classes" id="classes">
+  <h2>Come and get muddy</h2>
+  <div id="cls"></div>
+</section>
+</main>
+<footer>
+  <div class="cols"><p>Wobble is open Wednesday to Sunday, ten till six. Bring an apron and short nails.</p><p>Unit 4, The Old Laundry<br>hello@wobble.example<br>555 0142</p></div>
+  <p class="word" aria-hidden="true">wobble</p>
+  <small>Concept site. The shop, prices and classes are made up for this sample. <a href="wobble-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small>
+</footer>
+<script src="kit.js"></script>
+<script>
+{
+// ---- colour worlds: page ground, ink on it, and the glaze that sits best there
+const WORLDS = {rose:['#f7b5c8','#3b0a1e','#1b3fe0'], butter:['#ffd23f','#3b0a1e','#f0421f'], cobalt:['#1b3fe0','#fff3ea','#ffd23f'], tomato:['#f0421f','#3b0a1e','#f7b5c8'], kiln:['#2a0410','#fff3ea','#1b3fe0'], milk:['#fff3ea','#3b0a1e','#1b3fe0']};
+const GLAZES = [['Deep end','rose','#1b3fe0'], ['Ketchup','butter','#f0421f'], ['Custard','cobalt','#ffd23f'], ['Bubblegum','tomato','#f7b5c8']];
+// ---- shapes: eight radii from foot to rim, and a height. One unit is 10 cm
+const SHAPES = {start:[[.46,.6,.7,.72,.66,.56,.52,.58],1.35], bowl:[[.36,.62,.84,.99,1.09,1.15,1.19,1.21],.78], vase:[[.42,.7,.86,.84,.62,.36,.27,.4],2.05], cup:[[.42,.5,.53,.53,.52,.52,.53,.55],.98], jar:[[.4,.78,1.02,1.1,1.06,.9,.62,.42],1.72]};
+const SHOP = [['Soup bowl','bowl','butter','Deep enough for seconds, wide enough for bread.',34], ['Bud vase','vase','cobalt','One stem looks deliberate. Five looks like a party.',58], ['Desk cup','cup','tomato','No handle. Wait till it’s cool enough to hold and it’s cool enough to drink.',22], ['Moon jar','jar','rose','Two bowls joined at the middle. You can feel the seam if you look for it.',120]];
+const K = 40;   // rings up the wall
+const sample = (a, t) => { const x = t*(a.length - 1), i = Math.min(a.length - 2, x|0), f = x - i, p = j => a[clamp(j, 0, a.length - 1)], [q, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; return b + .5*f*(c - q + f*(2*q - 5*b + 4*c - d + f*(3*(b - c) + d - q))); };
+const shape = n => ({r:Array.from({length:K}, (_, i) => sample(SHAPES[n][0], i/(K - 1))), h:SHAPES[n][1]});
+const copy = s => ({r:[...s.r], h:s.h});
+const measure = s => { let v = 0; for (const r of s.r) v += Math.PI*Math.max(0, r - .07)**2*(s.h - .08)/K; return {h:s.h*10, w:Math.max(...s.r)*20, ml:v*1000}; };
+const outline = (s, k = 100) => { const L = s.r.map((r, i) => [r*k, (1 - i/(K - 1))*s.h*k]); return 'M' + [...L, ...L.map(([x, y]) => [-x, y]).reverse()].map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z'; };
+
+// ---- words made from the data above
+$('#cards').innerHTML = SHOP.map(([n, sh,, t, price], i) => { const m = measure(shape(sh)); return `<article class="card"><h2>${n}</h2><p>${t}</p><dl><dt>Size</dt><dd>${m.h.toFixed(0)} × ${m.w.toFixed(0)} cm</dd><dt>Holds</dt><dd>${(Math.round(m.ml/10)*10).toLocaleString('en')} ml</dd><dt>Price</dt><dd>£${price}</dd></dl><div class="row"><button data-shape="${sh}">Put it on the wheel</button></div></article>`; }).join('');
+$('.dots').innerHTML = SHOP.map(() => '<i></i>').join('');
+$('#sws').innerHTML = GLAZES.map(([n,, c], i) => `<label class="sw"><input type="radio" name="glaze" id="glaze${i}" value="${i}"${i ? '' : ' checked'}><i style="--c:${c}"></i>${n}</label>`).join('');
+$('#cls').innerHTML = [['First go','Two hours, one wheel each, two pots to keep.','Saturdays, 10:00','£48'], ['Six week course','Centre, open, pull, trim, glaze. Same six people every week.','Tuesdays, 18:30','£210'], ['Open shed','For people who know what they’re doing, or say they do.','Fridays, all day','£18']].map(([n, t, d, p], i) => `<div class="cl"><h3>${n}</h3><p>${t}</p><span class="seats">${d}, ${p}</span><button data-class="${n}" aria-pressed="false">Save me a seat</button></div>`).join('');
+const shelfAdd = (s, col, name) => { const h = s.h*100, w = Math.max(...s.r)*100, li = document.createElement('li'), id = 'c' + $('#shelf').children.length; li.style.setProperty('--s', s.h);
+  li.innerHTML = `<svg viewBox="${-w} ${h - 210} ${w*2} 210" role="img" aria-label="${name}"><clipPath id="${id}"><path d="${outline(s)}"/></clipPath><g clip-path="url(#${id})"><rect x="${-w}" y="0" width="${w*2}" height="${h}" fill="${col}"/><rect x="${w*.38}" y="0" width="${w}" height="${h}" fill="#0002"/><ellipse cx="${-w*.52}" cy="${h*.42}" rx="${w*.09}" ry="${h*.2}" fill="#fff9"/><path d="M${-w} ${h*.9}q${w*.25} 9 ${w*.5} 0t${w*.5} 0 ${w*.5} 0 ${w*.5} 0V${h}H${-w}Z" fill="#c98a6b"/></g></svg>`; $('#shelf').append(li); li.scrollIntoView?.call; };
+shelfAdd(shape('jar'), '#f0421f', 'Moon jar'); shelfAdd(shape('cup'), '#1b3fe0', 'Desk cup'); shelfAdd(shape('vase'), '#ffd23f', 'Bud vase');
+
+// ---- state
+let mine = shape('start'), glaze = 0, kept = 0; const cur = copy(mine), wob = {x:0, v:0}, cam = {x:0, y:0, s:1}, fire = {dry:0, bis:0, glz:1, heat:0};
+let world = 'rose', from = rgb(WORLDS.rose[0]), flood = 1, col = rgb(GLAZES[0][2]), spin = 0, rate = 3.2;
+const setWorld = w => { if (w === world) return; from = flood > .5 ? rgb(WORLDS[world][0]) : from; world = w; flood = still ? 1 : 0; const s = document.documentElement.style; s.setProperty('--ground', WORLDS[w][0]); s.setProperty('--ink', WORLDS[w][1]); };
+const readout = () => { const m = measure(mine); $('#mH').textContent = m.h.toFixed(1) + ' cm'; $('#mW').textContent = m.w.toFixed(1) + ' cm'; $('#mV').textContent = (Math.round(m.ml/10)*10).toLocaleString('en') + ' ml'; }; readout();
+$('#keep').onclick = () => { shelfAdd(mine, GLAZES[glaze][2], 'Your pot'); kept++; $('#shelfNote').textContent = `${kept} of yours on the shelf. We’d throw ${kept > 1 ? 'them' : 'it'} for real if this shop were.`; $('#keep').textContent = `Kept (${kept})`; wob.v += .9; $('#shelf').scrollLeft = 1e5; };
+$('#reset').onclick = () => { mine = shape('start'); wob.v += 1.4; readout(); };
+addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.shape) { mine = shape(b.dataset.shape); readout(); scrollTo({top:0, behavior:still ? 'auto' : 'smooth'}); } if (b.dataset.class) { const on = b.getAttribute('aria-pressed') === 'false'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Seat saved' : 'Save me a seat'; } });
+$('#sws').addEventListener('change', e => { glaze = +e.target.value; wob.v += .7; });
+
+// ---- shaping by hand: sideways pushes the wall in or out where you hold it, the rim also pulls up and down
+let P = null, hold = null; const stage = $('#stage');
+const wallAt = y => { const a = project(P, [0, 0, 0])[1], b = project(P, [0, cur.h, 0])[1]; return clamp((a - y)/(a - b), 0, 1); };
+stage.addEventListener('pointerdown', e => { if (!P) return; hold = {t:wallAt(e.clientY), x:e.clientX, y:e.clientY}; stage.classList.add('on'); stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => { if (!hold) return; const c = project(P, [0, cur.h/2, 0]), px = Math.abs(project(P, [1, cur.h/2, 0])[0] - c[0]), side = e.clientX < c[0] ? -1 : 1, dx = side*(e.clientX - hold.x)/px, dy = (hold.y - e.clientY)/px;
+  hold.t = lerp(hold.t, wallAt(e.clientY), .25);
+  mine.r = mine.r.map((r, i) => clamp(r + dx*.8*Math.exp(-(((i/(K - 1) - hold.t)/.17)**2)), i < 3 ? .3 : .16, 1.35)); mine.r = mine.r.map((r, i, a) => lerp(r, ((a[i - 1] ?? r) + (a[i + 1] ?? r))/2, .22));
+  if (hold.t > .7) mine.h = clamp(mine.h + dy*.75, .45, 2.3);
+  wob.v += side*dx*1.6; hold.x = e.clientX; hold.y = e.clientY; readout(); });
+for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, () => { hold = null; stage.classList.remove('on'); });
+
+// ---- picture
+const G = glStart($('#gl'));
+if (!G) document.body.classList.add('nogl');
+else {
+const {gl} = G, SEG = 160, RINGS = K*2 + 6;
+const bg = G.prog(QUAD, `in vec2 v; out vec4 o; uniform vec3 uA, uB; uniform float uF, uT, uHeat; uniform vec2 uC, uRes; uniform vec3 uSh; ${NOISE}
+void main(){ vec2 p = (v - uC)*uRes/uRes.y; float r = length(p), a = atan(p.y, p.x), edge = uF*2.4 - .12 + .07*sin(a*5. + uT*2.)*(1. - uF) + .04*sin(a*9. - uT*3.);
+  vec3 c = mix(uA, uB, uF >= 1. ? 1. : smoothstep(.004, -.004, r - edge));
+  vec2 q = (v - uSh.xy)*uRes/uRes.y; float d = length(q*vec2(1., 3.6))/uSh.z; c *= 1. - .34*exp(-d*d*1.1)*(1. - uHeat);   // the shadow on the table
+  c += vec3(1., .3, .06)*uHeat*(.55*exp(-r*2.4) + .1);
+  o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.012, 1.); }`);
+const pot = G.prog(`uniform mat4 uM; uniform sampler2D uP; uniform float uSpin, uWob, uH, uWheel; out vec3 vN, vW; out vec2 vS; out float vIn;
+const int SEG = ${SEG};
+void main(){ int q = gl_VertexID/6, k = gl_VertexID%6, i = q/SEG, j = q%SEG; if (k == 1 || k == 3 || k == 4) i++; if (k == 2 || k == 4 || k == 5) j++;
+  vec4 t = texelFetch(uP, ivec2(i, 0), 0); float a = float(j%SEG)/float(SEG)*6.2831853, ph = a + uSpin, y = t.y/max(uH, .1);
+  float r = t.x*(1. + uWob*.10*y*cos(a*2. + uSpin*.5)) + (uWheel > .5 ? 0. : .006*sin(t.y*52. + ph) + .004*sin(t.y*23. - ph*2.));   // finger marks run round it as a spiral
+  vec3 p = vec3(cos(a)*r, t.y, sin(a)*r); p.x += uWob*.34*y*y; vN = vec3(cos(a)*t.z, t.w, sin(a)*t.z); 
+  vW = p; vS = vec2(ph, t.y); vIn = float(i)/float(${RINGS}); gl_Position = uM*vec4(p, 1.); }`,
+`in vec3 vN, vW; in vec2 vS; in float vIn; out vec4 o; uniform vec3 uEye, uCol, uGround; uniform vec4 uFire; uniform float uH, uWheel, uT; ${NOISE}
+float win(vec2 p, vec2 c, vec2 s){ vec2 d = abs(p - c) - s; return smoothstep(.05, -.02, max(d.x, d.y)); }
+vec3 env(vec3 r){ float b = win(vec2(atan(r.x, r.z), r.y), vec2(-1.05, .42), vec2(.34, .3)); b *= 1. - .8*win(vec2(atan(r.x, r.z), r.y), vec2(-1.05, .42), vec2(.015, .4)) ; b += .5*win(vec2(atan(r.x, r.z), r.y), vec2(1.5, .3), vec2(.12, .5));
+  return mix(uGround*.5, uGround*.6 + .5, smoothstep(-.5, .9, r.y)) + b*2.2; }
+void main(){ vec3 n = vN; if (uWheel < .5) n.y -= (.17*cos(vS.y*52. + vS.x) + .06*cos(vS.y*23. - vS.x*2.))*length(n.xz); n = normalize(n); vec3 v = normalize(uEye - vW), l = normalize(vec3(-.6, .75, .55)); if (dot(n, v) < 0.) n = -n;
+  float nl = max(dot(n, l), 0.), wrap = max(dot(n, l)*.6 + .4, 0.), f = pow(1. - max(dot(n, v), 0.), 5.), inside = step(.5, vIn), h = vS.y/max(uH, .1);
+  vec2 uv = vec2(cos(vS.x), sin(vS.x)); float sp = mix(noise(vec2(uv.x, vS.y)*24. + 40.), noise(vec2(uv.y, vS.y)*24. + 70.), uv.x*uv.x), fine = mix(noise(vec2(uv.x, vS.y)*95. + 200.), noise(vec2(uv.y, vS.y)*95. + 300.), uv.x*uv.x);
+  if (uWheel > .5) { float rr = length(vW.xz); vec3 c = mix(uGround, vec3(1., .97, .94), .42)*(.62 + .5*nl)*(1. - uFire.w*.8); c *= 1. + .035*sin(rr*70.)*step(rr, 1.5); c += .12*f; o = vec4(c*(1. - .55*exp(-pow(max(rr - .45, 0.)*2.6, 2.))) + vec3(1., .25, .05)*uFire.w*.45*exp(-max(rr - .5, 0.)*1.6), 1.); return; }
+  // clay: grey-brown and wet, then pale, then pink
+  vec3 clay = mix(mix(vec3(.46, .30, .24), vec3(.76, .62, .53), uFire.x), vec3(.90, .56, .42), uFire.y); clay *= .92 + .16*sp - .08*step(.82, fine);
+  float ao = mix(1., .42 + .5*h, inside)*(.75 + .25*smoothstep(0., .12, vS.y)); vec3 c = clay*(.34 + .85*wrap)*ao; c += (1. - uFire.x)*(.25*pow(max(dot(reflect(-l, n), v), 0.), 24.) + .3*f);
+  // glaze: pools in the grooves, breaks pale on the rim, stops in runs above the foot
+  float line = .075 + .035*sin(vS.x*3.) + .03*sin(vS.x*7. + 1.) + .02*sin(vS.x*13.), g = uFire.z*max(smoothstep(line, line + .012, h - (1. - uFire.z)*1.1), inside);
+  float thin = max(smoothstep(.965, 1., h), .35*smoothstep(.2, 1., -vN.y*.0)); vec3 body = uCol*(.86 + .22*sp); body = mix(body, mix(uCol, vec3(1., .86, .74), .6), thin*.7); body = mix(body, uCol*.45, step(.86, fine)*.35);
+  vec3 gloss = body*(.36 + .82*wrap)*ao + env(reflect(-v, n))*(.055 + .75*f)*mix(1., .35, inside); gloss += vec3(1.)*pow(max(dot(reflect(-l, n), v), 0.), 220.)*1.4;
+  float lip = smoothstep(.02, .0, abs(h - line - .008))*(1. - inside); c = mix(c, gloss*(1. - .25*lip), g);
+  float t = uFire.w; vec3 hot = mix(vec3(.7, .04, .01), mix(vec3(1., .3, .05), vec3(1., .74, .3), h*.8 + .25*sp), smoothstep(.35, 1., t))*(.62 + .2*sp + .5*wrap); c = mix(c, hot*(.6 + .9*t), smoothstep(.02, .55, t));
+  o = vec4(pow(clamp(c, 0., 1.), vec3(.96)), 1.); }`);
+const tex = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); return t; }), row = new Float32Array(RINGS*4 + 4);
+// a wall as points: outside from the foot up, round the rim, down the inside and across the floor
+const load = (t, pts) => { const n = pts.length; for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; row.set([pts[i][0], pts[i][1], dy/l, -dx/l], i*4); }
+  gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, row.subarray(0, n*4)); return (n - 1)*SEG*6; };
+const wall = s => { const out = s.r.map((r, i) => [r, i/(K - 1)*s.h]), top = out[K - 1], w = .065; return [[0, 0], [out[0][0]*.96, 0], ...out, [top[0] - w*.25, top[1] + w*.42], [top[0] - w*.75, top[1] + w*.42], ...out.slice(1).reverse().map(([r, y]) => [Math.max(.02, r - w), Math.max(.07, y)]), [0, .07]]; };
+const nWheel = load(tex[1], [[0, -.24], [1.62, -.24], [1.7, -.2], [1.7, -.06], [1.66, -.02], [1.6, 0], [0, 0]]);
+gl.enable(gl.DEPTH_TEST);
+
+loop((t, dt) => {
+  // where the page is decides which pot, how it is lit and where it stands
+  const W = innerWidth, H = innerHeight, tall = W < 760, y = scrollY, shop = $('#shop'), fr = $('#fire'), gz = $('#glaze'), inShop = y > shop.offsetTop - H*.55 && y < shop.offsetTop + shop.offsetHeight - H*.45, ps = through(shop), pf = through(fr), inFire = y > fr.offsetTop - H*.5 && y < gz.offsetTop - H*.5, inGlz = !inFire && y >= gz.offsetTop - H*.5;
+  const si = Math.min(SHOP.length - 1, ps*SHOP.length|0), fi = Math.min(5, pf*6|0);
+  $$('#cards .card').forEach((c, i) => c.classList.toggle('on', i === si)); $$('.dots i').forEach((c, i) => c.classList.toggle('on', i === si)); $$('.fire .card').forEach((c, i) => c.classList.toggle('on', i === fi));
+  $('nav').classList.toggle('away', $('.solid').getBoundingClientRect().top < 70);
+  const target = inShop ? shape(SHOP[si][1]) : mine; let w = inShop ? SHOP[si][2] : inFire ? (pf > .62 && pf < .86 ? 'kiln' : pf >= .86 ? GLAZES[glaze][1] : 'milk') : inGlz ? GLAZES[glaze][1] : GLAZES[glaze][1];
+  setWorld(w); flood = Math.min(1, flood + dt*1.15);
+  for (let i = 0; i < K; i++) cur.r[i] = damp(cur.r[i], target.r[i], hold ? 30 : 7, dt); const oh = cur.h; cur.h = damp(cur.h, target.h, hold ? 30 : 7, dt); wob.v += (cur.h - oh)*1.2;
+  wob.v += (-70*wob.x - 5*wob.v)*dt; wob.x = clamp(wob.x + wob.v*dt, -.5, .5); if (still) wob.x = wob.v = 0;
+  const F = inFire ? {dry:smooth(.1, .26, pf), bis:smooth(.32, .44, pf), glz:smooth(.5, .6, pf), heat:Math.max(.75*smooth(.33, .4, pf)*smooth(.5, .43, pf), smooth(.64, .76, pf)*smooth(.92, .82, pf))} : {dry:1, bis:1, glz:1, heat:0};
+  for (const k in F) fire[k] = damp(fire[k], F[k], 9, dt); col = mix(col, rgb(inShop ? WORLDS[SHOP[si][2]][2] : GLAZES[glaze][2]), 1 - Math.exp(-6*dt));
+  $('#deg').textContent = Math.round(pf < .32 ? 18 : pf < .5 ? lerp(18, 1000, smooth(.32, .4, pf))*(pf < .43 ? 1 : lerp(1, .018, smooth(.43, .49, pf))) : lerp(18, 1240, smooth(.62, .76, pf))*(pf < .82 ? 1 : lerp(1, .0146, smooth(.82, .96, pf)))).toLocaleString('en');
+  rate = damp(rate, inFire && pf > .1 ? .5 : hold ? 6 : 2.6, 3, dt); if (!still) spin += rate*dt;
+  // framing: centre stage in the hero, to the right beside the words
+  const big = Math.max(cur.h, 1.05), goal = tall ? {x:0, y:inShop ? .30 : inFire ? .02 : inGlz ? .02 : .22, s:1.0} : {x:inShop || inFire ? .3 : inGlz ? .28 : .12, y:inShop || inFire || inGlz ? 0 : .2, s:1}; for (const k in goal) cam[k] = damp(cam[k], goal[k], 5, dt);
+  const d = G.size(), asp = W/H, dist = (tall ? 9.4/Math.min(1, asp*1.65) : 8.6)*lerp(1, 1.12, smooth(1.5, 2.3, big)), mid = lerp(.55, .92, smooth(.8, 2, cur.h)), eye = [0, mid + dist*.27, dist*.96];
+  P = camera(eye, [0, mid, 0], .52, asp, .5, 60, [cam.x, cam.y]);
+  const foot = project(P, [0, -.24, 0]), side = project(P, [1.7, -.24, 0]);
+  gl.disable(gl.DEPTH_TEST); bg.use({uA:from, uB:rgb(WORLDS[world][0]), uF:flood*flood*(3 - 2*flood), uT:t, uHeat:fire.heat, uC:[foot[0]/W, 1 - foot[1]/H + .2], uRes:[W, H], uSh:[foot[0]/W + .012, 1 - foot[1]/H - .035, (side[0] - foot[0])/H*1.35]}); G.quad();
+  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); const n = load(tex[0], wall(cur)), ground = mix(from, rgb(WORLDS[world][0]), flood), U = {uM:P, uSpin:spin, uH:cur.h, uEye:eye, uCol:col, uGround:ground, uFire:[fire.dry, fire.bis, fire.glz, fire.heat], uT:t};
+  gl.bindVertexArray(G.none); pot.use({...U, uWob:0, uWheel:1}); gl.bindTexture(gl.TEXTURE_2D, tex[1]); gl.drawArrays(gl.TRIANGLES, 0, nWheel); pot.use({...U, uWob:wob.x, uWheel:0}); gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.drawArrays(gl.TRIANGLES, 0, n);
+});
+}
+}
+</script>
+</body>
+</html>

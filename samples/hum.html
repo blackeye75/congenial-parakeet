@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hum listening festival</title>
+<meta name="claude:search" content="Sample website for a festival of single notes called Hum. Tens of thousands of sand grains spell the name, then shake into a different pattern for each act and each pitch. Slide the pitch, hear the tone, push the sand around, pick tickets. Black, white and pink with tall condensed lettering.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Schibsted+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="hum.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#top">hum</a></b><a href="#acts">Acts</a><a href="#play">Play the plate</a><a href="#times">Times</a><a href="#tickets">Tickets</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section class="hero" id="top"><h1 class="sr">Hum</h1><p>Three days of single notes. 11 to 13 June 2027, in an empty cannery with a very long echo.</p><button id="shake">Shake the sand</button></section>
+<section class="acts" id="acts"><div><p class="lead">Six acts, and the shape of each note</p><div id="alist"></div></div></section>
+<section class="playwrap" id="play"><div class="play"><div class="top"><h2>Play the plate</h2><p class="fig"><output id="hz">196</output> Hz</p></div>
+  <div class="keys"><input type="range" id="pitch" min="0" max="1000" value="330" aria-label="Pitch"><button id="tone" aria-pressed="false">Turn sound on</button></div></div></section>
+<section class="solid black" id="times"><h2>Who hums when</h2><div class="days" id="days"></div></section>
+<section class="solid pink" id="tickets"><h2>Come and be quiet with us</h2><div class="tix" id="tix"></div><div class="sum"><button id="buy">Get tickets</button><p id="total" aria-live="polite"></p></div></section>
+</main>
+<footer class="solid black" style="padding-inline:var(--gut);padding-bottom:22px"><div class="cols"><p>The Old Cannery, Pier 9. Trams run till one. Earplugs are free and so is the soup.</p><p>hello@hum.example<br>555 0190</p></div><p class="word" aria-hidden="true">hum</p><small>Concept site. The festival and all six acts are made up for this sample. <a href="hum-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script>
+<script>
+{
+// a square plate rings in patterns made of two wave counts; more waves, higher note
+const C = 12, hzOf = m => C*(m[0]**2 + m[1]**2);
+const ACTS = [['Nine Fridges',[1,3,1],'Friday, main hall','Nine fridges, tuned with coins and patience.'], ['Low Tide Choir',[2,3,-1],'Friday, midnight','Forty people breathing in at different times so the note never stops.'], ['Slow Door',[2,5,1],'Saturday, loading bay','A steel door, a bow, and an hour.'], ['The Long E',[3,5,-1],'Saturday, main hall','One vowel. They promise it gets funny, then sad.'], ['Kettle',[3,7,1],'Sunday, boiler room','Starts at a simmer. Bring a cup.'], ['Mother of Pylons',[5,7,-1],'Sunday, main hall','Mains electricity, transposed up until it sings.']];
+const MODES = [[1,2,1],[1,3,1],[2,3,-1],[1,4,1],[3,4,-1],[2,5,1],[3,5,-1],[4,5,1],[2,6,-1],[3,7,1],[4,7,-1],[5,7,-1],[6,8,1],[5,9,-1],[7,9,1]];
+$('#alist').innerHTML = ACTS.map(([n, m, w, t], i) => `<article class="act"><h2>${n}</h2><div class="meta"><p>${t}</p><p><b>${w}</b></p><div class="row"><p class="fig">${hzOf(m)} Hz</p></div><button data-act="${i}">Hear the note</button></div></article>`).join('');
+$('#days').innerHTML = [['Friday', [['18:00','Doors'],['19:30',0],['22:00','Soup'],['24:00',1]]], ['Saturday', [['14:00','Tuning workshop'],['17:00',2],['19:00','Soup'],['20:30',3]]], ['Sunday', [['11:00','Quiet breakfast'],['14:00',4],['16:30',5],['18:00','Lights up']]]].map(([d, l]) => `<div><h3>${d}</h3><ul>${l.map(([t, a]) => `<li><span>${t}</span>${a === +a ? `<b>${ACTS[a][0]}</b><span>${hzOf(ACTS[a][1])} Hz</span>` : `<span>${a}</span><span></span>`}</li>`).join('')}</ul></div>`).join('');
+const TIX = [['One day','Pick the day at the door.',38], ['All three days','Includes soup, every time there’s soup.',95], ['Sleep over','Three days and a camp bed in the net loft.',140]], cart = [0, 2, 0];
+$('#tix').innerHTML = TIX.map(([n, d, p], i) => `<div><h3>${n}</h3><p class="d">${d}</p><p class="fig">€${p}</p><div class="n"><button data-t="${i}" data-d="-1" aria-label="One fewer: ${n}">−</button><output id="q${i}"></output><button data-t="${i}" data-d="1" aria-label="One more: ${n}">+</button></div></div>`).join('');
+const sum = () => { cart.forEach((q, i) => $('#q' + i).textContent = q); const n = cart.reduce((a, b) => a + b, 0); $('#total').textContent = n ? `${n} ticket${n > 1 ? 's' : ''}, €${cart.reduce((a, q, i) => a + q*TIX[i][2], 0)}` : 'Nothing picked yet'; $('#buy').disabled = !n; }; sum();
+$('#tix').onclick = e => { const b = e.target.closest('button'); if (b) { const i = +b.dataset.t; cart[i] = clamp(cart[i] + +b.dataset.d, 0, 8); sum(); } }; $('#buy').onclick = () => $('#total').textContent = 'On the real site this opens the checkout. This is a sample, so nothing was sold.';
+
+// ---- sound: one sine and a quiet octave
+let ac, osc = [], gain, until = 0, live = false, kick = 0;
+const note = (hz, vol) => { try { if (!ac) { ac = new (window.AudioContext || webkitAudioContext)(); gain = ac.createGain(); gain.gain.value = 0; gain.connect(ac.destination); osc = [1, 2.003].map((k, i) => { const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = i ? .22 : 1; o.connect(g).connect(gain); o.start(); return o; }); } ac.resume(); osc.forEach((o, i) => o.frequency.setTargetAtTime(hz*(i ? 2.003 : 1), ac.currentTime, .03)); gain.gain.setTargetAtTime(vol*Math.min(1, 260/hz + .35), ac.currentTime, .12); } catch {} };
+let hz = 196; const slider = $('#pitch'), hzs = MODES.map(hzOf), toHz = v => hzs[0]*(hzs.at(-1)/hzs[0])**(v/1000), pitch = () => { hz = toHz(+slider.value); $('#hz').textContent = Math.round(hz); slider.setAttribute('aria-valuetext', Math.round(hz) + ' hertz'); if (live) note(hz, .16); kick = Math.max(kick, .6); }; slider.oninput = pitch; pitch(); kick = 0;
+const setLive = on => { live = on; $('#tone').setAttribute('aria-pressed', on); $('#tone').textContent = on ? 'Turn sound off' : 'Turn sound on'; note(hz, on ? .16 : 0); }; $('#tone').onclick = () => setLive(!live);
+let word = 1, shaken = 0; $('#shake').onclick = () => { shaken = shaken ? 0 : 1; kick = 1; $('#shake').textContent = shaken ? 'Spell it again' : 'Shake the sand'; if (shaken) { note(156, .16); until = performance.now() + 2600; } };
+$('#alist').onclick = e => { const b = e.target.closest('button'); if (b) { if (live) setLive(false); note(hzOf(ACTS[+b.dataset.act][1]), .16); until = performance.now() + 3200; kick = 1; } };
+document.addEventListener('visibilitychange', () => { if (document.hidden && ac) { setLive(false); } });
+
+// ---- which figure, how tilted, which colours: from where the page is
+let act = -1; const S = {tilt:.0, x:0, y:0, zoom:1, inv:0}, from = [1, 3, 1]; let A = ACTS[0][1], B = A, k = 0;
+const where = () => { const H = innerHeight, y = scrollY, a = $('#acts'), p = $('#play'), t = $('#times'), tall = innerWidth < 760, inA = y > a.offsetTop - H*.6, inP = y > p.offsetTop - H*.5; $('nav').classList.toggle('away', y > t.offsetTop - 60);
+  const i = Math.min(5, through(a)*6|0); if (i !== act) { act = i; $$('.act').forEach((e, j) => e.classList.toggle('on', j === i)); if (inA) kick = 1; }
+  if (inP) { let j = hzs.findLastIndex(h => hz >= h - .01); j = clamp(j, 0, MODES.length - 2); A = MODES[j]; B = MODES[j + 1]; k = smooth(.3, .7, (hz - hzs[j])/(hzs[j + 1] - hzs[j])); } else { A = B = inA ? ACTS[i][1] : [2, 3, 1]; k = 0; }
+  word = !inA && !shaken ? 1 : 0; if (!inP && live) setLive(false); document.documentElement.style.cssText = inP ? '--bg:#000;--fg:#fff' : '';
+  return inP ? {tilt:0, x:tall ? 0 : .0, y:tall ? .02 : 0, zoom:tall ? Math.min(1, innerWidth/H*1.2) : 1, inv:1} : inA ? {tilt:[.95, .5, 1.05, .2, .85, .0][i], x:tall ? 0 : .2, y:tall ? .3 : .2, zoom:tall ? Math.min(.8, innerWidth/H*1.15) : .84, inv:0} : {tilt:shaken ? .7 : .12, x:0, y:.14, zoom:tall && shaken ? innerWidth/H*1.15 : 1, inv:0}; };
+
+const G = glStart($('#gl'), {antialias:false});
+if (!G) { document.body.classList.add('nogl'); loop(where); }
+else {
+const {gl} = G, N = innerWidth < 760 ? 42000 : 90000;
+const FIG = 'uniform vec3 uA, uB; uniform float uK; float mode(vec2 p, vec3 m){ p = (p + 1.)*1.5707963; return (cos(m.x*p.x)*cos(m.y*p.y) + m.z*cos(m.y*p.x)*cos(m.x*p.y))*.5; } float fig(vec2 p){ return mix(mode(p, uA), mode(p, uB), uK); }';
+// each frame every grain moves on the graphics chip: shaken where the plate moves, still where it doesn't
+const simP = (() => { const p = gl.createProgram(), sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); };
+  sh(gl.VERTEX_SHADER, `layout(location=0) in vec4 s; layout(location=1) in vec3 tg; out vec4 o; ${FIG} uniform float uT, uDt, uE, uWord; uniform vec4 uPt; ${NOISE}
+  void main(){ vec2 p = s.xy; float z = s.z, vz = s.w, sd = tg.z; vec2 rnd = vec2(hash(p*71.3 + fract(uT) + sd), hash(p.yx*53.7 + fract(uT*1.7) + sd*3.1)) - .5;
+    if (uWord > .5) { vec2 d = tg.xy - p; float far = length(d); p += d*min(1., uDt*(1.6 + 5.*sd)) + rnd*uDt*.35*min(1., far*3.); vz -= 9.*uDt; z += vz*uDt; if (z < 0.) { z = 0.; vz = far > .03 ? .9*sd : (uE > .02 && hash(p*31. + uT) < .06 ? uE*.7 : 0.); } }
+    else { float f = fig(p), a = min(1., abs(f)*1.5), e = .002; vec2 g = vec2(fig(p + vec2(e, 0.)) - f, fig(p + vec2(0., e)) - f)/e; vec2 pull = -sign(f)*g/(1. + length(g)*.7);
+      p += pull*a*smoothstep(.03, .22, a)*uDt*(.4 + 1.3*uE) + rnd*sqrt(uDt)*(.035 + a*(.2 + .5*uE)); if (max(abs(p.x), abs(p.y)) > 1.) { if (max(abs(s.x), abs(s.y)) > 1.08) p = s.xy + (clamp(s.xy, -1., 1.) - s.xy)*min(1., uDt*5.) + rnd*.02; else p = (vec2(hash(p + sd), hash(p.yx - sd))*2. - 1.); }
+      if (hash(p*17. + uT*.31 + sd) < uDt*(.05 + .6*uE)) { p = vec2(hash(p.yx*91. + sd + uT), hash(p*37. - sd))*2. - 1.; z = .05 + .2*sd*uE; vz = 0.; }   // a few grains are always thrown somewhere new, which keeps the lines even
+      vz -= 9.*uDt; z += vz*uDt; if (z <= 0.) { z = 0.; vz = a > .1 ? a*(.7 + 1.5*uE)*(rnd.x + .5) : 0.; } }
+    vec2 away = p - uPt.xy; float r = length(away); if (r < uPt.w && uPt.z > 0.) { float h = 1. - r/uPt.w; p += away/max(r, .001)*h*uPt.z*uDt; vz = max(vz, h*uPt.z*.45*sd); }
+    o = vec4(p, z, vz); }`); sh(gl.FRAGMENT_SHADER, 'void main(){}'); gl.transformFeedbackVaryings(p, ['o'], gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; })();
+const L = {}, u = n => L[n] ??= gl.getUniformLocation(simP, n);
+const grain = G.prog(`layout(location=0) in vec4 s; layout(location=1) in vec3 tg; uniform mat4 uM; uniform float uPx, uD; out float vZ; void main(){ gl_Position = uM*vec4(s.xyz, 1.); vZ = s.z; gl_PointSize = clamp(uPx*(.7 + .7*tg.z)/gl_Position.w, 1.2*uD, 9.); }`, `in float vZ; out vec4 o; uniform vec3 uFg, uPink; void main(){ if (length(gl_PointCoord - .5) > .5) discard; o = vec4(mix(uFg, uPink, step(.012, vZ)), 1.); }`);
+const plate = G.prog(`uniform mat4 uM; out vec2 v; void main(){ v = vec2(gl_VertexID%2, gl_VertexID/2)*2. - 1.; gl_Position = uM*vec4(v*1.03, -.012, 1.); }`, `in vec2 v; out vec4 o; uniform vec3 uFg; uniform float uO; void main(){ o = vec4(uFg, uO); }`);
+const start = new Float32Array(N*4), tgt = new Float32Array(N*3); for (let i = 0; i < N; i++) { start[i*4] = (Math.random()*2 - 1)*1.7; start[i*4 + 1] = Math.random()*2 - 1; tgt[i*3 + 2] = Math.random(); }
+const bT = gl.createBuffer(), S2 = [0, 1].map(() => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, start, gl.DYNAMIC_COPY); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bT); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); return {v, b}; });
+// the word, as places to land: drawn once on a small canvas and picked at random from the filled pixels
+let snap = true; const spell = () => { const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently:true}), W = 900, H = 520; c.width = W; c.height = H; x.font = '900 560px "Big Shoulders Display","Arial Narrow",Impact,sans-serif'; const m = x.measureText('hum'), k = Math.min(W/m.width, H/(m.actualBoundingBoxAscent)); x.setTransform(k, 0, 0, k, 0, 0); x.fillText('hum', 0, H/k - 2); const d = x.getImageData(0, 0, W, H).data, on = []; for (let i = 0; i < W*H; i++) if (d[i*4 + 3] > 120) on.push(i); const w = m.width*k, h = m.actualBoundingBoxAscent*k, asp = innerWidth/innerHeight, tall = asp < .9, s = Math.min(asp*2*.94/w*1.13, (tall ? 1 : 1.52)*1.13/h);
+  for (let i = 0; i < N; i++) { const q = on[Math.random()*on.length|0]; tgt[i*3] = ((q%W + Math.random()) - w/2)*s; tgt[i*3 + 1] = (H - h/2 - (q/W + Math.random()*.9))*s; if (snap) { start[i*4] = tgt[i*3]; start[i*4 + 1] = tgt[i*3 + 1]; } }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bT); gl.bufferData(gl.ARRAY_BUFFER, tgt, gl.STATIC_DRAW); if (snap && scrollY < 50) for (const {b} of S2) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, start); } gl.bindBuffer(gl.ARRAY_BUFFER, null); }; spell(); document.fonts?.load('900 100px "Big Shoulders Display"').then(() => { spell(); snap = false; poke(); }); let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; spell(); } });
+const tf = gl.createTransformFeedback(); let cur = 0, eyeM = null, ptr = [0, 0, 0], last = null;
+addEventListener('pointermove', e => { const s = last ? Math.hypot(e.clientX - last[0], e.clientY - last[1]) : 0; last = [e.clientX, e.clientY]; ptr = [e.clientX/innerWidth*2 - 1, 1 - e.clientY/innerHeight*2, Math.min(3, ptr[2] + s*.05)]; }, {passive:true});
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+const step1 = (dt, t, pt) => { gl.useProgram(simP); gl.uniform3f(u('uA'), ...A); gl.uniform3f(u('uB'), ...B); gl.uniform1f(u('uK'), k); gl.uniform1f(u('uT'), t%61); gl.uniform1f(u('uDt'), dt); gl.uniform1f(u('uE'), Math.max(kick, live ? .12 : 0)); gl.uniform1f(u('uWord'), word); gl.uniform4f(u('uPt'), ...pt);
+  gl.bindVertexArray(S2[cur].v); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, S2[1 - cur].b); gl.enable(gl.RASTERIZER_DISCARD); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, N); gl.endTransformFeedback(); gl.disable(gl.RASTERIZER_DISCARD); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); cur = 1 - cur; };
+
+loop((t, dt) => {
+  const goal = where(); if (until && performance.now() > until) { until = 0; if (!live) note(hz, 0); } if ($('#times').getBoundingClientRect().top < 0) return;
+  for (const n in goal) S[n] = damp(S[n], goal[n], 3.6, dt); kick = Math.max(until ? .35 : 0, kick - dt*1.1);
+  const W = innerWidth, H = innerHeight, asp = W/H, d = G.size(), D = 4.2/S.zoom, fov = 2*Math.atan(1.13/4.2), e = [0, -Math.sin(S.tilt)*D, Math.cos(S.tilt)*D], M = camera(e, [0, 0, 0], fov, asp, .1, 30, [S.x, S.y]);
+  // where the pointer touches the plate
+  let pt = [9, 9, 0, .3]; if (last) { const f = 1.13/4.2, ry = (ptr[1] - S.y)*f, rx = (ptr[0] - S.x)*f*asp, ct = Math.cos(S.tilt), st = Math.sin(S.tilt), dir = [rx, ry*ct + st, ry*st - ct], q = -e[2]/dir[2]; pt = [e[0] + dir[0]*q, e[1] + dir[1]*q, still ? 0 : ptr[2], .3]; ptr[2] *= Math.exp(-6*dt); }
+  if (still) { kick = 0; for (let i = 0; i < 260; i++) step1(.03, i*.137, pt); } else step1(dt, t, pt);
+  const inv = S.inv, bg = mix([1, 1, 1], [0, 0, 0], inv), fg = mix([0, 0, 0], [1, 1, 1], inv); gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!word) { gl.enable(gl.BLEND); gl.bindVertexArray(G.none); plate.use({uM:M, uFg:fg, uO:.07}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
+  gl.bindVertexArray(S2[cur].v); grain.use({uM:M, uPx:H*d*.0125, uD:d, uFg:fg, uPink:rgb('#ff3d9a')}); gl.drawArrays(gl.POINTS, 0, N);
+});
+}
+}
+</script>
+</body>
+</html>

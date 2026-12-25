@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hum design system</title>
+<meta name="claude:search" content="Design system for the sample website Hum: its colours with hex values, type sizes, spacing, buttons and other parts, and a short list of do and don't.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Schibsted+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="hum.css">
+<link rel="stylesheet" href="system.css">
+</head>
+<body class="sys">
+<main>
+<section style="background:#fff;color:#000;padding-top:0"><nav aria-label="Main" style="padding-inline:0"><b><a href="hum.html">hum</a></b><a class="all" href="hum.html">See the site</a><a class="all" href="index.html">All samples</a></nav>
+<h2 style="margin-top:clamp(40px,8vw,120px)">The rules of hum</h2><p class="lede" style="font-size:21px;line-height:1.4">The picture is made by the sound. Sand on a plate settles where the plate is still, so every note draws its own figure and we never need another illustration.</p></section>
+<section style="background:#000;color:#fff;--bg:#000;--fg:#fff;padding-bottom:0"><h2>Colour</h2><p>Black and white do everything. Pink means motion: a grain in the air, a button under your finger. The ticket section is the one place it fills the screen.</p><div class="sw-row"><div class="chip" style="background:#ffffff;color:#000000"><b>Plate</b>#ffffff<span>Day screens</span></div><div class="chip" style="background:#000000;color:#ffffff"><b>Sand</b>#000000<span>Text, grains, night screens</span></div><div class="chip" style="background:#ff3d9a;color:#000000"><b>Moving</b>#ff3d9a<span>What moves, what can be pressed, and tickets</span></div></div></section>
+<section style="background:#ff3d9a;color:#000"><h2>Type</h2><div class="type"><h2>Slow Door</h2><p><b>Big Shoulders Display Black</b><br>72 to 270 px, line height 0.86. As tall as the screen allows.</p></div><div class="type"><h3>Saturday</h3><p><b>Big Shoulders Display Black, small</b><br>30 to 54 px. Days, prices, ticket names.</p></div><div class="type"><p>A steel door, a bow, and an hour.</p><p><b>Schibsted Grotesk</b><br>17 px, line height 1.45, up to 28 characters beside a figure.</p></div></section>
+<section style="background:#fff;color:#000"><h2>Parts</h2><div class="parts"><div><div class="demo"><button>Hear the note</button><button aria-pressed="true">Turn sound off</button></div><p>Buttons are blocks: 54 px tall, square corners. Pink when pressed or playing.</p></div><div><div class="demo"><input type="range" value="40" aria-label="Pitch, example" id="ex"></div><p>Pitch slider. A line and one pink block, as tall as the buttons.</p></div><div><div class="demo"><div class="n"><button aria-label="One fewer, example">−</button><output>2</output><button aria-label="One more, example">+</button></div></div><p>Ticket counter. Big digits between two blocks.</p></div><div><div class="demo"><svg id="fig" viewBox="0 0 120 120" width="150" role="img" aria-label="The figure for 408 hertz"></svg></div><p>Figures. Two wave counts make one pattern: 3 and 5 at 408 Hz. Higher notes draw finer lines.</p></div></div></section>
+<section style="background:#000;color:#fff;--bg:#000;--fg:#fff"><h2>Space</h2><p>Five steps, in pixels. Side margins grow with the screen, from 16 to about 50.</p><div class="space"><div><i style="width:12px;height:12px"></i>12</div><div><i style="width:16px;height:16px"></i>16</div><div><i style="width:24px;height:24px"></i>24</div><div><i style="width:48px;height:48px"></i>48</div><div><i style="width:120px;height:120px"></i>120</div></div></section>
+<section style="background:#fff;color:#000"><h2>Do and don’t</h2><div class="rules"><div><h3 style="margin-bottom:16px">Do</h3><ul class="r"><li>Let a note draw the picture</li><li>Set names as big as they’ll go</li><li>Start silent, and play only when asked</li><li>Leave the white empty</li></ul></div><div><h3 style="margin-bottom:16px">Don’t</h3><ul class="r"><li>Add a fourth colour</li><li>Round a corner</li><li>Use pink anywhere else</li><li>Draw a figure no note could make</li></ul></div></div><p class="foot" style="margin-top:40px"><a class="btn" href="hum.html">See the site</a></p></section>
+</main>
+<script>
+{ const s = document.getElementById('fig'), f = (x, y) => Math.cos(3*x)*Math.cos(5*y) - Math.cos(5*x)*Math.cos(3*y); let o = ''; for (let i = 0; i < 9000 && s; i++) { const a = Math.random(), b = Math.random(); if (Math.abs(f(a*Math.PI, b*Math.PI)) < .07) o += `<circle cx="${(a*120).toFixed(1)}" cy="${(b*120).toFixed(1)}" r=".8"/>`; } if (s) s.innerHTML = `<g fill="currentColor">${o}</g>`; }
+</script>
+</body>
+</html>
