@@ -23,8 +23,9 @@
 *{box-sizing:border-box;min-width:0}
 html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}   /* no scrollbar; scrolling still works */
 html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{overflow-x:clip}   /* with this the clip on body is its own, so nothing sliding in sideways widens a phone page */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-body.locked{overflow:hidden}
+html:has(>body.locked){overflow:hidden}
 .dch{position:relative}
 .dch[data-s]{color:transparent!important}
 .dch[data-s]::after{content:attr(data-s);position:absolute;left:50%;top:0;transform:translateX(-50%);color:var(--acc)}
@@ -458,8 +459,8 @@ body.ct #gl{z-index:10}
 nav,nav ul{transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .ctin nav ul{transform:translateX(-22vw)}
 .ctin nav::after{content:"";position:absolute;z-index:-1;inset:0 0 -40px;background:linear-gradient(#000a,#0000);pointer-events:none}
-.ctdn nav:not(:focus-within){transform:translateY(-110%)}
-.ctdn nav:not(:focus-within)::before,.ctdn nav:not(:focus-within)::after{opacity:0}
+.ctdn nav:not(:focus-within),.nxend nav:not(:focus-within){transform:translateY(-110%)}
+.nxend nav:not(:focus-within)::before,.nxend nav:not(:focus-within)::after,.ctdn nav:not(:focus-within)::before,.ctdn nav:not(:focus-within)::after{opacity:0}
 .ctsc nav::before{content:"";position:absolute;z-index:-1;inset:0 0 -20px auto;width:min(44.5rem,52vw);background:linear-gradient(#111 70%,#1110)}
 @media(max-width:1280px) and (min-width:1025px){.in{width:17rem}.ctl{grid-template-columns:1fr 17rem}.cth{font-size:80px}.cth .in{padding-left:84px}.ctd{font-size:56px}}
 @media(max-width:1024px){
@@ -558,12 +559,10 @@ body.ab #gl{z-index:10}
 .abkk{position:relative;aspect-ratio:16/9;width:min(78%,142svh)}
 .abkk canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;will-change:transform}
 .abks .note{position:absolute;right:max(108px,calc(2vw + 84px));bottom:28px;margin:0}
-.abz{display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;padding-top:140px;padding-bottom:0}
+.abz{display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;padding-top:140px;padding-bottom:20px;min-height:100svh;box-sizing:border-box}
 .abz .tag{margin:0}.abz h2{font-size:clamp(56px,9vw,150px);line-height:.84}
 .abz .more{opacity:1;transform:none;align-self:center}
-.abnx{align-self:stretch;display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin:112px 0 0;padding:28px 0 max(112px,calc(2vw + 84px));border-top:1px solid #f2f2f2;text-decoration:none;transition:color .3s}
-.abnx b{font:400 clamp(56px,9vw,150px)/.84 "Instrument Serif",Georgia,serif;text-transform:uppercase;letter-spacing:-.01em}
-.abnx:hover{color:var(--acc)}
+.abzb{align-self:stretch;margin-top:auto;text-align:left}
 .abdk nav::before{content:"";position:absolute;z-index:-1;inset:0 0 -24px;background:linear-gradient(#111d,#1110);pointer-events:none}
 #about.still{background:#111}#about.abgl.still{background:none}   /* reduced motion or no WebGL: the same page, laid out flat */
 .still #abY,.still .abk{background:#111}
@@ -571,7 +570,7 @@ body.ab #gl{z-index:10}
 .still .abp,.still .aby,.still .abks{position:relative;height:auto}
 .still .scr{position:relative;visibility:visible;min-height:100svh;box-sizing:border-box}
 .still .abw,.still .abq{position:relative;min-height:100svh;box-sizing:border-box}
-.still .abf{max-height:none}.still #abZ,.still .abn{display:none}
+.still .nxp{position:static;transform:none!important;clip-path:none!important}.still .nxr{padding-bottom:0}.still .abf{max-height:none}.still #abZ,.still .abn{display:none}
 .still #abC{inset:auto 0 0;height:100svh;opacity:1;display:block}
 .still .abcs article,.still .abbig span{opacity:1}
 .still .abks{min-height:0;padding:60px 0}.still .abkk canvas:nth-child(n+2){display:none}
@@ -587,7 +586,7 @@ body.ab #gl{z-index:10}
 @media(max-width:700px){
   #abS{height:660svh}
   .a1,.a2,.a3,.a4,.a5{align-content:end;justify-items:start;justify-content:stretch;grid-template-columns:minmax(0,1fr);text-align:left}
-  .abdk #pal{display:none}
+  .abdk #pal,.nxend #pal{display:none}
   .a2{align-content:start;padding-top:136px}.a2 .st{font-size:min(9vw,60px);white-space:nowrap}
   .a4>div{width:auto}
   .a5 .sp{grid-column:1;grid-row:auto;margin:20px 0 0}
@@ -595,7 +594,7 @@ body.ab #gl{z-index:10}
   .abf{max-height:calc(100svh - 660px)}
   .abt{padding-top:80px;padding-bottom:72px}
   .abkk{width:88%}.abk{height:260svh}
-  .abz{padding-top:96px}.abnx{margin-top:72px;align-items:flex-start;flex-direction:column}
+  .abz{padding-top:96px}
 }
 @media(max-width:460px){.abcs{row-gap:52px}.abcs article,.abcs article+article{grid-column:1/-1}}
 @media(max-height:640px){.abf{display:none}}
@@ -736,13 +735,22 @@ body.ab #gl{z-index:10}
   </div>
 </section>
 
-<section class="dk abz" aria-labelledby="abZt">
+<div class="nxr" id="nbr"><div class="nxpin">
+<section class="dk abz" id="nbf" aria-labelledby="abZt">
   <span class="tag mono">Next step</span>
   <h2 id="abZt">Bring us <em>the feeling</em></h2>
   <p class="dtx">A launch, a product or a half-formed hunch. We will help you give it a shape.</p>
   <a class="more" href="#contact">Start a project <span aria-hidden="true">↳</span></a>
-  <a class="abnx" href="#work"><span class="mono">Next page</span><b>Work <span aria-hidden="true">↳</span></b></a>
+  <div class="ftbot abzb"><div class="ftline"></div><div class="ftrow"><span>© 2026 Lumen Studio</span><span class="ftkeep mono">Keep scrolling <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15l5 5 5-5"/><path d="M4 4h7a4 4 0 0 1 4 4v12"/></svg></span></div></div>
 </section>
+<div class="nxp" id="nbp"><div class="nxc" id="nbc">
+  <p class="g12 nxtop mono"><span>(Keep</span><span>going</span><span>and it</span><span>opens)</span></p>
+  <a class="nxring" id="nbRing" href="#work" aria-label="Next page: Work"><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="48"/><circle class="bar" id="nbBar" cx="50" cy="50" r="48"/></svg><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15l5 5 5-5"/><path d="M4 4h7a4 4 0 0 1 4 4v12"/></svg></a>
+  <p class="nxnext mono">[ next page ]</p>
+  <p class="nxt">Work</p>
+</div></div>
+</div>
+</div>
 </section>
 
 <section id="contact" aria-labelledby="ctT" hidden>
@@ -1786,23 +1794,23 @@ if (glOK && fxOK) { try {
     }`));
   // their water: the scene above the shore mirrored in the lake, bent by two crossing wave fields that shrink toward the
   // horizon, with lit crests, the moon's glitter path, and on every pulse a disc of light
-  // spreading over the water in true perspective, from the viewer's own bank out toward the hills
+  // spreading over the water in true perspective: an even dome with no rim, from behind the grass below the mark
   progWt = tag(prog(V, `precision highp float; uniform mat3 uM; uniform vec3 uMap, uL0, uL1, uFl; uniform vec2 uView, uMark; uniform float uHz, uT, uTurn, uMoonX, uFoc; uniform vec4 uAge; uniform sampler2D uTex; varying vec2 vP; ${NOISE}
-    float ring(float d, float w, float p){ if (p <= 0. || p >= 1.) return 0.; float e = 1. - pow(1. - p, 3.), f = 1. - smoothstep(.2, .9, p);
-      return (.4*smoothstep(e - w, e, d)*(1. - smoothstep(e, e + w, d)) + .15*pow(1. - smoothstep(e, e + .008 + w, d), 3.))*f*f*smoothstep(0., .03, p); }
+    float ring(float d, float p){ if (p <= 0. || p >= 1.) return 0.; float e = 1. - pow(1. - p, 3.), f = 1. - smoothstep(.1, .7, p);
+      return .15*pow(1. - smoothstep(e, e + .008, d), 3.)*f*f*smoothstep(0., .03, p); }
     void main(){
       float v = max(vP.y - uHz, 0.), s = 60./(v + 26.), near = min(1., v/26.);
       vec2 w = vec2((vP.x - 800.)*.03*s - uTurn*.004, 40.*s);
       float a = vn(w + vec2(uT*.22, -uT*.5)), b = vn(w*vec2(1.9, 1.7) + vec2(-uT*.3, -uT*.36) + 31.);   // the swell runs away from the viewer, toward the hills
-      float dz = uMark.y/max(v, 1.), d = length(vec2((vP.x - uMark.x)/uFoc*dz, dz - 1.))/2.6 + (a + b - 1.)*.008, rw = .0012 + dz/max(v, 1.);   // dz: distance over that of the middle
-      float rg = min(ring(d, rw, uAge.x) + ring(d, rw, uAge.y) + ring(d, rw, uAge.z), .6);
+      float dz = uMark.y/max(v, 1.), d = length(vec2((vP.x - uMark.x)/uFoc*dz, dz - 1.))/1.4;   // dz: distance over that of the middle
+      float rg = min(ring(d, uAge.x) + ring(d, uAge.y) + ring(d, uAge.z), .6);
       vec2 m = vec2(vP.x + (a + b - 1.)*(5. + v*.11)*near, 2.*uHz - vP.y + (b - a)*(5. + v*.09)*near);
       vec2 q = uMap.xy + (uM*vec3(m.x, min(m.y, uHz - 1.), 1.)).xy*uMap.z;
       vec3 refl = texture2D(uTex, clamp(vec2(q.x/uView.x, 1. - q.y/uView.y), .001, .999)).rgb;
       vec3 col = mix(mix(uL0, uL1, clamp(v/480., 0., 1.)), refl, mix(.62, .4, smoothstep(0., 340., v)));
       float cr = smoothstep(.58, .82, .5*(a + b)); col += uFl*cr*cr*.2*near;
       float gl = exp(-pow((vP.x - uMoonX)/(26. + v*.42), 2.))*smoothstep(.52, .78, vn(w*vec2(2.6, 2.2) + vec2(uT*.2, -uT*.9)));
-      col += mix(uFl, vec3(1.), .4)*gl*.5 + uFl*rg;
+      col += mix(uFl, vec3(1.), .4)*gl*.5 + uFl*uFl*rg;
       gl_FragColor = vec4(col, 1.);
     }`));
   // their leaves: a slow wind drift, a spiral, a bob and a slow fall, tumbling as they turn; the field wraps around the
@@ -1914,7 +1922,7 @@ const drawBG = t => {
   if (wl > 0) resolveBG(wl - .05, wl*2 + .1);   // what stands above the shore so far is what the lake mirrors
   use(progWt, BG.world); tex(progWt,'uTex',0,bgFB.t); tex(progWt,'uNz',1,noiseTx);
   u(progWt,'uHz',hz); u(progWt,'uT',wt); u(progWt,'uTurn',BG.turn); u(progWt,'uMoonX',BG.m.moon[4]); u(progWt,'uL0',...col.lake0); u(progWt,'uL1',...col.lake1); u(progWt,'uFl',...col.haze);
-  u(progWt,'uMark',((camLast ? camLast.cx : W/2) - map[0])/map[2], H*wl/map[2]); u(progWt,'uFoc',(camLast ? camLast.F : 1.07*H)/map[2]); u(progWt,'uAge',...waves.map(w => (t - w)/1.8), 0); quad('lake');
+  u(progWt,'uMark',((camLast ? camLast.cx : W/2) - map[0])/map[2], H*Math.max(.69*wl, wl - .1)/map[2]); u(progWt,'uFoc',(camLast ? camLast.F : 1.07*H)/map[2]); u(progWt,'uAge',...waves.map(w => (t - w)/1.2), 0); quad('lake');
   use(progB, BG.m.duck); for (const [f, o] of [[-1, .2], [1, 1]]) { M(duckM(wt, f)); flat('duck_body', mixc(col.h1, col.haze, .42), o); flat('duck_wing', mixc(col.h1, col.haze, .22), o); flat('duck_beak', [1, .706, .369], o); flat('duck_eye', [.04, .02, .06], o); }
   M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
   gl.disableVertexAttribArray(la);
@@ -2861,11 +2869,12 @@ const abStep = () => {
 // footer. At the very bottom (settled, under .5px/frame) the wheel or touch fills a 700px (touch 200px) charge that
 // eases in (14/s), drains in .9s once idle for 90ms and, when full, latches and completes in .18s. The ring shows it.
 // While the band is near, a window into the hero (at its start) sits under it, rising 15% of its way as it charges;
-// when it fires the window opens to the full screen (1s, power2.inOut) and the page lands at the top .1s later.
-const NXS = {T: 700, T_TOUCH: 200, PREVIEW: .15, WARM: .5, OVER: -.05, HYST: .15, EXPAND: 1, DELAY: .1, LATCH: .18, DECAY: .9,
+// when it fires the window opens to the full screen (1s, power2.inOut), holds a moment on the lake, and About opens over it.
+const NXS = {T: 700, T_TOUCH: 200, PREVIEW: .15, WARM: .5, OVER: -.05, HYST: .15, EXPAND: 1, DELAY: .1, HOLD: .5, LATCH: .18, DECAY: .9,
   IDLE: 90, EPS: .001, SETTLE: .5, BLEED: .004};
-const nx = {o: 0, n: 0, p: 0, latched: false, fired: false, at: false, last: 0, ty: 0, py: scrollY, on: false, tw: null, r: 0};
-const nxEl = {r: $('nxr'), p: $('nxp'), c: $('nxc'), ft: $('ft'), bar: $('nxBar')};
+const CHG = {o: 0, n: 0, p: 0, latched: false, fired: false, at: false, last: 0, ty: 0, on: false, tw: null, r: 0};
+const nx = {...CHG, py: scrollY, keep: 0};
+const nxEl = {r: $('nxr'), p: $('nxp'), c: $('nxc'), ft: $('ft'), bar: $('nxBar'), a: $('nxRing')};
 const SLT = [$('ftT'), $('abT')].map(el => ({el, ic: el.querySelector('i'), sl: [...el.querySelectorAll('b, [data-sl]')]}));
 const sltStep = () => {
   for (const o of SLT) {
@@ -2879,19 +2888,39 @@ const sltStep = () => {
 };
 const NXC = 2*Math.PI*48, nxT = matchMedia('(pointer: coarse)').matches ? NXS.T_TOUCH : NXS.T, nxPortal = glOK && !reduce;
 nxEl.bar.style.strokeDasharray = NXC; nxEl.bar.style.strokeDashoffset = NXC;
-const nxMeasure = () => { nx.r = nxEl.p.offsetHeight; nxEl.r.style.setProperty('--rd', nx.r + 'px'); };
+const nxMeasure = () => { nx.r = reduce ? 0 : nxEl.p.offsetHeight; nxEl.r.style.setProperty('--rd', nx.r + 'px'); };
 nxMeasure(); new ResizeObserver(nxMeasure).observe(nxEl.p);
-const nxAdd = d => { if (!nx.at || nx.fired || d <= 0) return; nx.o = Math.min(nxT, nx.o + d); nx.last = performance.now(); };
-addEventListener('wheel', e => nxAdd(e.deltaY*(e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)), {passive: true});
-addEventListener('touchstart', e => { nx.ty = e.touches[0]?.clientY ?? 0; }, {passive: true});
-addEventListener('touchmove', e => { const y = e.touches[0]?.clientY ?? nx.ty; nxAdd(nx.ty - y); nx.ty = y; }, {passive: true});
+const nxAdd = (o, d) => { if (!o.at || o.fired || d <= 0) return; o.o = Math.min(nxT, o.o + d); o.last = performance.now(); };
+const nxListen = (el, o) => {
+  el.addEventListener('wheel', e => nxAdd(o, e.deltaY*(e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)), {passive: true});
+  el.addEventListener('touchstart', e => { o.ty = e.touches[0]?.clientY ?? 0; }, {passive: true});
+  el.addEventListener('touchmove', e => { const y = e.touches[0]?.clientY ?? o.ty; nxAdd(o, o.ty - y); o.ty = y; }, {passive: true});
+};
+nxListen(window, nx);
+const nxCharge = (o, bar, now, l) => {
+  if (!o.latched && o.o >= nxT) { o.latched = true; o.o = nxT; }
+  if (o.latched) o.n = Math.min(nxT, o.n + nxT/NXS.LATCH*l);
+  else {
+    if (!o.at || now - o.last > NXS.IDLE) o.o = Math.max(0, o.o - nxT/NXS.DECAY*l);
+    o.n += (o.o - o.n)*(1 - Math.exp(-14*l));
+  }
+  const p = clamp(o.n/nxT, 0, 1);
+  if (Math.abs(p - o.p) > 1e-4 || (p === 0) !== (o.p === 0)) bar.style.strokeDashoffset = (NXC*(1 - p)).toFixed(2);
+  o.p = p;
+};
+// the band g of the way up: pinned to the bottom of the screen and unmasked as the section above scrolls off it
+const nxBand = (el, r, g) => { el.style.transform = `translate3d(0,${(r*g).toFixed(1)}px,0)`; el.style.clipPath = `inset(${(r*(1 - g)).toFixed(1)}px 0px 0px 0px)`; };
+const nxTop = (y, e) => { const a = 1 - y/H + NXS.BLEED; return H*(1 - (a + (1.05 - a)*e)); };
+const nxEase = p => p < .5 ? 2*p*p : 1 - 2*(1 - p)*(1 - p);
+const nxCover = () => wr.on || (ct.on && ct.gl) || (ab.on && ab.gl);   // a view has the canvas: it is cut in page() instead
 // the window's top edge (px) for a footer bottom y and an opening e; the canvas shows only below it, the footer only above
 const nxClip = (y, e) => {
-  const a = 1 - y/H + NXS.BLEED, top = H*(1 - (a + (1.05 - a)*e)), f = nxEl.ft.getBoundingClientRect();
+  const top = nxTop(y, e), f = nxEl.ft.getBoundingClientRect();
   const c = `inset(${Math.max(0, top).toFixed(1)}px 0px 0px 0px)`;
   nx.top = Math.max(0, top); $('scene').style.clipPath = c;
   // with footer smoke the canvas also keeps the footer's band (40px spare: the solid section above covers it)
-  $('gl').style.clipPath = nxEl.ft.classList.contains('gl') ? `inset(${clamp(Math.min(top, f.top - 40), 0, H).toFixed(1)}px 0px 0px 0px)` : c;
+  nx.keep = nxEl.ft.classList.contains('gl') ? clamp(Math.min(top, f.top - 40), 0, H) : nx.top;
+  $('gl').style.clipPath = nxCover() ? '' : `inset(${nx.keep.toFixed(1)}px 0px 0px 0px)`;
   const l = clamp(f.bottom - top, 0, f.height);
   nxEl.ft.style.clipPath = l > 0 ? `inset(0px 0px ${l.toFixed(1)}px 0px)` : '';
 };
@@ -2901,48 +2930,36 @@ const nxPortalOn = on => {
   if (!on) $('gl').style.clipPath = $('scene').style.clipPath = nxEl.ft.style.clipPath = '';
   glVis();
 };
-const nxReset = () => { Object.assign(nx, {o: 0, n: 0, p: 0, latched: false, fired: false}); nxEl.bar.style.strokeDashoffset = NXC; };
-const nxLand = () => {   // their commit: the hero takes over and the page is at its top
+const nxReset = (o = nx, el = nxEl) => { Object.assign(o, {o: 0, n: 0, p: 0, latched: false, fired: false, tw: null}); el.bar.style.strokeDashoffset = NXC; el.c.classList.remove('fade'); };
+const nxLand = () => {   // About covers the screen now: the page under it goes back to its top
   if (SS.on) { SS.tw = null; SS.target = SS.anim = SS.set = 0; }
-  scrollTo(0, 0); heroOn = true; nx.tw = null; nxPortalOn(false); nxReset();
-  nxEl.c.classList.remove('fade');
+  scrollTo(0, 0); heroOn = true; nxPortalOn(false); nxReset(); ab.from = null;
 };
 const nxFire = now => {
-  if (!nxPortal || !nx.on) { nxLand(); return; }
-  nxEl.c.classList.add('fade'); SS.lock = now + (NXS.EXPAND + NXS.DELAY)*1000 + 300;
+  nx.fired = true; if (!nxPortal || !nx.on) { nx.tw = {go: true}; viewOf('#about', null, nxEl.a); return; }
+  nxEl.c.classList.add('fade'); SS.lock = now + (NXS.EXPAND + NXS.HOLD)*1000 + 300;
   nx.tw = {t0: now, y: nxEl.ft.getBoundingClientRect().bottom, from: nx.p*NXS.PREVIEW};
 };
 const nxStep = (now, dt) => {
   const l = dt || 1/60, max = maxY(), y = scrollY, v = SS.on ? SS.vel : y - nx.py; nx.py = y;
-  // the band: pinned to the bottom of the screen and unmasked as the footer scrolls off it
-  const g = nx.r > 0 ? clamp((y - (max - nx.r))/nx.r, 0, 1) : 1;
-  nxEl.p.style.transform = `translate3d(0,${(nx.r*g).toFixed(1)}px,0)`;
-  nxEl.p.style.clipPath = `inset(${(nx.r*(1 - g)).toFixed(1)}px 0px 0px 0px)`;
+  nxBand(nxEl.p, nx.r, nx.r > 0 ? clamp((y - (max - nx.r))/nx.r, 0, 1) : 1);
+  document.body.classList.toggle('nxend', max - y < nx.r && !document.body.classList.contains('locked'));   // their header is away here too
   sltStep(); abStep();
-  if (nx.tw) {   // firing: open the window, then land
-    const p = clamp((now - nx.tw.t0)/(NXS.EXPAND*1000), 0, 1), e = p < .5 ? 2*p*p : 1 - 2*(1 - p)*(1 - p);
-    nxClip(nx.tw.y, nx.tw.from + (1 - nx.tw.from)*e);
-    if (now - nx.tw.t0 >= (NXS.EXPAND + NXS.DELAY)*1000) nxLand();
+  if (nx.tw) {   // firing: open the window, hold, let About open over the lake, then land under it
+    if (nx.tw.go) { if (!ab.on || ab.p >= 1) nxLand(); return; }
+    nxClip(nx.tw.y, nx.tw.from + (1 - nx.tw.from)*nxEase(clamp((now - nx.tw.t0)/(NXS.EXPAND*1000), 0, 1)));
+    if (now - nx.tw.t0 >= (NXS.EXPAND + NXS.HOLD)*1000) { nx.tw.go = true; viewOf('#about', null, nxEl.a); }
     return;
   }
-  // the charge
   nx.at = !document.body.classList.contains('locked') && max - y <= Math.max(2, max*NXS.EPS) && Math.abs(v) <= NXS.SETTLE;
-  if (!nx.latched && nx.o >= nxT) { nx.latched = true; nx.o = nxT; }
-  if (nx.latched) nx.n = Math.min(nxT, nx.n + nxT/NXS.LATCH*l);
-  else {
-    if (!nx.at || now - nx.last > NXS.IDLE) nx.o = Math.max(0, nx.o - nxT/NXS.DECAY*l);
-    nx.n += (nx.o - nx.n)*(1 - Math.exp(-14*l));
-  }
-  const p = clamp(nx.n/nxT, 0, 1);
-  if (Math.abs(p - nx.p) > 1e-4 || (p === 0) !== (nx.p === 0)) nxEl.bar.style.strokeDashoffset = (NXC*(1 - p)).toFixed(2);
-  nx.p = p;
+  nxCharge(nx, nxEl.bar, now, l);
   // the window: on while the band is within half a screen, off again past a 15% margin
   if (nxPortal) {
     const bt = nxEl.p.getBoundingClientRect().top, wm = H*(1 + NXS.WARM);
     if (!nx.on && bt < wm) nxPortalOn(true); else if (nx.on && bt > wm + H*NXS.HYST) nxPortalOn(false);
-    if (nx.on) nxClip(nxEl.ft.getBoundingClientRect().bottom, p*NXS.PREVIEW);
+    if (nx.on) nxClip(nxEl.ft.getBoundingClientRect().bottom, nx.p*NXS.PREVIEW);
   }
-  if (!nx.fired && nx.n >= nxT) { nx.fired = true; nxFire(now); }
+  if (!nx.fired && nx.n >= nxT) nxFire(now);
 };
 if (reduce) { nxEl.p.style.position = 'static'; nxEl.r.style.setProperty('--rd', '0px'); for (const o of SLT) o.sl.forEach(b => { b.style.transform = 'none'; }); }
 // copy the address: "Copied" for 1.2s
@@ -3005,8 +3022,8 @@ const wrInk = (o, h, now) => {   // the sheet at hover h, their glyph decode
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, o.tex); pjUpload(o); gl.generateMipmap(gl.TEXTURE_2D);
 };
 const wrInit = () => {
-  const VS = `uniform float uF, uAsp, uCY, uD, uR, uTilt;
-    vec4 proj(vec3 p){ vec3 r = p - vec3(0., uCY, uR + uD); float s = sin(uTilt), c = cos(uTilt); float w = -s*r.y - c*r.z; return vec4(r.x*uF/uAsp, (c*r.y - s*r.z)*uF, 0., w); }`;
+  const VS = `uniform float uF, uAsp, uCY, uD, uR, uTilt, uSh;
+    vec4 proj(vec3 p){ vec3 r = p - vec3(0., uCY, uR + uD); float s = sin(uTilt), c = cos(uTilt); float w = -s*r.y - c*r.z; return vec4(r.x*uF/uAsp, (c*r.y - s*r.z)*uF - uSh*w, 0., w); }`;
   const G = wr.gl = {quad:gl.createBuffer(), lay:gl.createBuffer(), smp:gl.createSampler(), sheet:[]};
   gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0,1,0,0,1,1,1]), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, G.lay); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Array.from({length:WR.LAY}, (_, i) => WR.LAY - 1 - i)), gl.STATIC_DRAW);   // back to front
@@ -3057,12 +3074,12 @@ const wrHit = (x, y) => {
   return best;
 };
 const wrSlots = () => { const st = Math.PI*2/wrN(), k = (Math.acos(wrR()/(wrR() + WR.D)))/st + .5, o = []; for (let j = Math.ceil(wr.pos - k); j <= wr.pos + k; j++) o.push(j); return o.sort((a, b) => Math.abs(b - wr.pos) - Math.abs(a - wr.pos)); };
-const wrRing = t => {
+const wrRing = (t, sh = 0) => {   // sh: how far down the picture sits, for About's window
   const G = wr.gl, cv = $('gl'), R = wrR(), st = Math.PI*2/wrN(), glow = wr.glow, n = wr.list.length;
   gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFB.f); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0);
   gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const cam = p => { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    u(p,'uF',WR.F); u(p,'uAsp',W/H); u(p,'uCY',WR.CY); u(p,'uD',WR.D); u(p,'uR',R); u(p,'uTilt',WR.TILT); u(p,'uGlow',...glow); u(p,'uTime',t); };
+    u(p,'uF',WR.F); u(p,'uAsp',W/H); u(p,'uCY',WR.CY); u(p,'uD',WR.D); u(p,'uR',R); u(p,'uTilt',WR.TILT); u(p,'uSh',sh); u(p,'uGlow',...glow); u(p,'uTime',t); };
   const slabs = mir => { cam(G.slab); const l = gl.getAttribLocation(G.slab, 'aL'); gl.bindBuffer(gl.ARRAY_BUFFER, G.lay); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 0, mir ? (WR.LAY - 1)*4 : 0); gl.vertexAttribDivisor(l, 1);   // the mirror needs only the faces
     u(G.slab,'uSz',WR.W,WR.H); u(G.slab,'uPx',cv.height); u(G.slab,'uThick',WR.THICK); u(G.slab,'uLay',WR.LAY); u(G.slab,'uMir',mir); u(G.slab,'uFloor',WR.FLOOR); u(G.slab,'uGl',wr.glitch);
     gl.uniform1i(gl.getUniformLocation(G.slab,'uTex'), 0); gl.uniform1i(gl.getUniformLocation(G.slab,'uSheet'), 1); gl.bindSampler(0, G.smp); gl.bindSampler(1, G.smp);
@@ -3115,7 +3132,7 @@ const wrRest = () => [...document.body.children].filter(e => !e.matches('nav, #g
 const wrOpen = (i, from) => {
   if (wr.on && wr.dir > 0) { if (i != null) wrGo(Math.max(0, wr.list.indexOf(i))); return; }
   try { wr.gl || wrInit(); } catch (e) { console.warn(e); wr.gl = null; $('projects').scrollIntoView(); return; }
-  if (!wr.on) { if (wr.cat) wrFilter(null); wr.tgt = i ?? 0; wr.pos = wr.tgt - 5; wr.front = -1; wr.tap = null; wr.lit.clear(); wr.p = ct.on ? 1 : .001; wr.to = null; }
+  if (!wr.on) { if (wr.cat) wrFilter(null); wr.tgt = i ?? 0; if (nb.tw) wr.tgt = wr.pos; else wr.pos = wr.tgt - 5; wr.front = -1; wr.tap = null; wr.lit.clear(); wr.p = ct.on || nb.tw ? 1 : .001; wr.to = null; }
   wr.on = true; wr.dir = 1; wr.hold = i == null ? 0 : WR.HOLD; wr.from = from || null; wrEl.hidden = false; document.body.classList.add('wr', 'locked', 'wrin'); for (const e of wrRest()) e.inert = true;
   if (location.hash !== '#work') try { history.pushState({wr:1}, '', '#work'); } catch {}
   document.querySelector('nav a[href="#work"]').setAttribute('aria-current', 'page'); glVis(); whoosh(); $('wrRange').focus({preventScroll:true});
@@ -3438,7 +3455,28 @@ const abRoom = (k, t) => {   // into the bound buffer
   room(G.fly); u(G.fly,'uFly',hexRGB(c.fly)); gl.bindVertexArray(A.vf); gl.drawArrays(gl.POINTS, 0, A.nf);
   gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST);
 };
+// About ends like the home page: a window under it, here onto the turning Work ring, that opens into the ring itself
+const nb = {...CHG, top: Infinity}, nbEl = {p: $('nbp'), c: $('nbc'), ft: $('nbf'), bar: $('nbBar'), a: $('nbRing')}, nbOK = () => wrOK && !!ab.gl && !ab.flat;
+nbEl.bar.style.strokeDasharray = NXC; nbEl.bar.style.strokeDashoffset = NXC; nxListen(abEl, nb);
+const nbReset = () => { nxReset(nb, nbEl); nb.on = false; nb.top = Infinity; nbEl.ft.style.clipPath = ''; };
+const nbFire = now => { if (!nb.on) { viewOf('#work', null, nbEl.a); return; } nb.fired = true; nbEl.c.classList.add('fade'); nb.tw = {t0: now, y: nbEl.ft.getBoundingClientRect().bottom, from: nb.p*NXS.PREVIEW}; };
+const nbStep = (now, dt) => {
+  const max = abEl.scrollHeight - H, y = ab.top; nxBand(nbEl.p, nb.r, clamp((y - (max - nb.r))/(nb.r || 1), 0, 1));
+  if (ab.dir < 0 || ct.on || wr.on) { if (nb.on && ab.dir < 0) nbReset(); return; }
+  const f = nbEl.ft.getBoundingClientRect();
+  if (f.bottom < H*1.5 && !wr.gl) try { wrInit(); } catch (e) { console.warn(e); wr.gl = null; }
+  if (f.bottom < H && wr.gl && !nb.on) { nb.on = true; if (wr.cat) wrFilter(null); wr.glitch = 0; wr.lit.clear(); wr.pos = 0; wr.gkey = null; }
+  if (f.bottom >= H && nb.on && !nb.tw) nbReset();
+  if (!nb.on) return;
+  let e = nb.p*NXS.PREVIEW, yy = f.bottom;
+  if (nb.tw) { yy = nb.tw.y; e = nb.tw.from + (1 - nb.tw.from)*nxEase(clamp((now - nb.tw.t0)/(NXS.EXPAND*1000), 0, 1));
+    if (now - nb.tw.t0 >= (NXS.EXPAND + NXS.DELAY)*1000) { viewOf('#work', null, null); nbReset(); return; } }
+  else { nb.at = ab.p >= 1 && max - y <= 2 && Math.abs(ab.tgt - y) < 1; nxCharge(nb, nbEl.bar, now, dt); if (nb.n >= nxT) nbFire(now); }
+  nb.top = Math.max(0, nxTop(yy, e)); const l = clamp(f.bottom - nb.top, 0, f.height); nbEl.ft.style.clipPath = l > 0 ? `inset(0px 0px ${l.toFixed(1)}px 0px)` : '';
+  wr.pos += WR.DRIFT*dt; wr.glow = hexRGB(WR.GLOW[pal]);
+};
 const abDraw = t => {
+  const win = nb.on && nb.top < H; if (win) wrRing(t, nb.top/H);   // the ring stays in the middle of its window
   const cv = $('gl'), main = Math.min(ab.i, AB.MAIN)/AB.MAIN*4, out = clamp((ab.i - AB.MAIN)/(1 - AB.MAIN), 0, 1);
   if (ab.flat) { if (ab.top > ab.m.sEnd + H) return; msDepth(); gl.bindFramebuffer(gl.FRAMEBUFFER, bgMS ? bgMS.f : null); gl.viewport(0, 0, cv.width, cv.height); abRoom(Math.round(clamp(ab.top/ab.m.scr, 0, 4)), t);
     if (bgMS) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bgMS.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null); gl.blitFramebuffer(0,0,cv.width,cv.height, 0,0,cv.width,cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); } return; }
@@ -3449,7 +3487,7 @@ const abDraw = t => {
     if (ab.cur > 0 && y > -H) { const P = ab.gl.fold, L = AB.COL[pal].leaf, yy = Math.min(0, y), b = Math.round(-yy*k); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.max(0, b), cv.width, cv.height);
       gl.useProgram(P); bindQuad(); u(P,'uBox',0,b,cv.width,cv.height); u(P,'uT',t); u(P,'uZ',ab.cz); u(P,'uA',ab.cur); [AB.COL[pal].fog, L[4], L[2], L[0]].forEach((h, i) => u(P,'uC' + i,hexRGB(h))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(0); gl.disable(gl.SCISSOR_TEST); } }
   else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); AT.forEach((o, i) => drawTitle(o, AS[i], AS[i].noise, t)); }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT); smokePass(0, H, ab.ring < 1 ? ab.ring : 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); if (win) { smokePass(0, nb.top); return; } gl.clear(gl.COLOR_BUFFER_BIT); smokePass(0, H, ab.ring < 1 ? ab.ring : 0);
 };
 const abWords = (el, wrap) => { el.innerHTML = el.textContent.split(' ').map(w => wrap(w)).join(' '); return [...el.children]; };
 const abQw = abWords($('abQt'), w => `<span class="wm"><span>${w}</span></span>`), abBw = abWords($('abB'), w => `<span>${w}</span>`);
@@ -3474,6 +3512,7 @@ const abPic = (cv, kind) => {   // our own drawings, in the palette
 };
 const abArtDraw = () => { [0, 1, 2].forEach(i => abPic($('abP' + i), i)); if (!ab.art) { abCards.forEach((c, i) => pjArt(c, AB.ARTS[i], 20 + i)); ab.art = true; } };
 const abMeasure = () => {
+  nb.r = ab.flat ? 0 : nbEl.p.offsetHeight; $('nbr').style.setProperty('--rd', nb.r + 'px');
   const m = ab.m, s = $('abS'), y = $('abY'); m.sEnd = s.offsetHeight - H; m.scr = Math.max(1, s.offsetHeight/5); m.y = y.offsetTop; m.yh = y.offsetHeight; m.yb = W > 700 ? Math.max(96, W*.02 + 66) : 36; m.s0 = Math.min(H*.17, W*.27)/100; m.pad = Math.max(W*.02, 16); abEl.style.setProperty('--yb', m.yb + 'px'); abEl.style.setProperty('--yh', m.s0*100 + 'px');
   let l = -1, last = null; for (const e of abQw) { if (e.offsetTop !== last) { l++; last = e.offsetTop; } e.style.setProperty('--l', l); }
   if (txOn && !ab.flat) requestAnimationFrame(() => { if (ab.on) for (const o of AT) { drawText(o); o.title.classList.add('gltx'); } });
@@ -3498,7 +3537,7 @@ const abEnd = () => { ab.on = false; abEl.hidden = true; document.body.classList
 const abRun = (now, t, dt, under) => {
   if (!ct.on && !wr.on) swapStep(ab, ab.dir > 0 ? 1 : 0, dt);   // waits as it is while another view opens or closes over it
   if (ab.p <= 0) { abEnd(); under(); return; }
-  if (SS.on) boxStep(abEl, ab, dt); ab.flat || abTick(now);
+  if (nb.tw) ab.tgt = ab.top; if (SS.on) boxStep(abEl, ab, dt); if (!ab.flat) abTick(now); if (nbOK()) nbStep(now, dt);
   if (!ab.gl) { under(); return; }
   if (!ab.flat) wakeStep(now/1000); abDraw(t); if (ab.p < 1) glSwap(ab.p, under);
 };
@@ -3509,7 +3548,7 @@ const abOpen = from => {
   if (!ab.gl) ab.flat = true;
   const fresh = !ab.on; if (fresh) { ab.p = ct.on || wr.on || reduce ? 1 : .001; ab.to = null; if (from) ab.top = 0; }
   ab.on = true; ab.dir = 1; ab.from = from || null; abEl.hidden = false; abEl.inert = false; abEl.classList.toggle('still', ab.flat); abEl.classList.toggle('abgl', !!ab.gl); if (ab.flat) $('abQ').classList.add('on'); abArtDraw(); abMeasure(); abEl.scrollTop = ab.tgt = ab.set = ab.top; void abEl.offsetWidth;
-  document.body.classList.add('ab', 'locked', 'abin'); for (const e of abRest()) e.inert = true;
+  document.body.classList.add('ab', 'locked', 'abin'); document.body.classList.toggle('ctdn', ab.top > ab.m.sEnd); document.body.classList.toggle('abdk', ab.top > ab.m.y + ab.m.yh - H*.2); for (const e of abRest()) e.inert = true;
   if (location.hash !== '#about') try { history.pushState({ab:1}, '', '#about'); } catch {}
   if (fresh && !ab.flat) { ab.i = clamp(ab.top/ab.m.sEnd, 0, 1); ab.scr = Math.round(Math.min(ab.i, AB.MAIN)/AB.MAIN*4); for (const s of AS) { killTw(s); Object.assign(s, {noise:0, decode:0, pill:0, pillS:0, tOp:1, op:1, sx:0, sy:0}); } swapScr(AS, (ab.scr + 1)%5, ab.scr); }
   document.querySelector('nav a[href="#about"]').setAttribute('aria-current', 'page'); glVis(); whoosh(); abEl.focus({preventScroll:true}); if (reduce && ab.gl) abDraw(1.5);
@@ -3538,6 +3577,7 @@ const viewOf = (h, i, from) => {   // the ones being left close first, so the on
   if (h !== '#work' && wrOK) wrClose(false); if (h !== '#contact') ctClose(false); if (h !== '#about') abClose(false);
   if (h === '#contact') ctOpen(from); else if (h === '#about') abOpen(from); else if (h === '#work' && wrOK) wrOpen(i, from); };
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; const h = a.getAttribute('href');
+  const o = a === nxEl.a && nx.on ? nx : a === nbEl.a && nb.on ? nb : null; if (o) { e.preventDefault(); e.stopImmediatePropagation(); if (!o.fired) (o === nx ? nxFire : nbFire)(performance.now()); return; }   // the ring opens its window
   if (isView(h)) { e.preventDefault(); e.stopImmediatePropagation(); } viewOf(h, a.dataset.i ? +a.dataset.i : null, a); }, true);
 addEventListener('popstate', () => viewOf(location.hash, null));
 if (isView(location.hash)) { const w = setInterval(() => { if (!document.body.classList.contains('locked')) { clearInterval(w); viewOf(location.hash, null); } }, 200); }   // a shared link opens it after the intro
@@ -3577,7 +3617,8 @@ const loop = now => {
   pjStep(performance.now()); waterStep(dt);
   const page = () => {
     if (glOK && story.dark) { glVis(); if (darkOn && pjOn()) darkDraw(t); }
-    else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke(); }
+    else if (glOK && (heroOn || nx.on)) { simAndDraw(t, dt); if (nx.on && pjOn() && $('ft').classList.contains('gl')) ftSmoke();
+      if (nx.on && nxCover() && nx.keep > 0) { const c = $('gl'), b = Math.round(nx.keep*c.height/H); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, c.height - b, c.width, b); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); } }
   };
   if (ab.on && ab.dir < 0 && ((ct.on && ct.dir > 0 && ct.p >= 1) || (wr.on && wr.dir > 0 && wr.p >= 1))) abEnd();   // fully covered by the view that replaced it
   const below = () => ab.on ? abRun(performance.now(), t, dt, page) : page();
@@ -3644,6 +3685,7 @@ $('noSound').addEventListener('click',()=>enter(false));
   const tick=now=>{
     let k=dur?Math.min(1,(now-s0)/dur):1; if(!fontsOk) k=Math.min(k,.9);
     const v=Math.round((1-(1-k)**3)*100);
+    if (!$('pct')) return;   // entered before the count was done
     $('pct').textContent=String(v).padStart(3,'0')+'%'; $('lrow').style.setProperty('--p',v+'%');
     if(v<100) requestAnimationFrame(tick); else { $('enter').classList.add('on'); $('withSound').focus({preventScroll:true}); }
   };
