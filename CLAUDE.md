@@ -5,9 +5,9 @@
 - `lumen-studio/`: the Lumen Studio landing page, a single self-contained HTML page (WebGL particle mark, flowmap text, night scene).
   Edit `src/tpl.html` (hero and scripts) or `src/sections.html` (lower sections), then run `./lumen-studio/build.sh` to regenerate `index.html`.
   Also published as a private claude.ai artifact: https://claude.ai/artifact/MLSmFvu2D1tkFigcvGtwtj
-- `samples/`: sample websites for the freelance service. `index.html` links to three concept sites (`wobble`, `hut`, `hum`), each with
+- `samples/`: sample websites for the freelance service. `index.html` links to six concept sites (`seventytwo`, `longway`, `verglas`, `wobble`, `hut`, `hum`), each with
   its own stylesheet and a `*-system.html` design system page built from that stylesheet, and to Lumen in three colours.
-  Shared WebGL helpers are in `kit.js`. `lumen.html` and the `*-system.html` pages are generated: run `./samples/build.sh`
+  Shared WebGL helpers are in `kit.js`; `seventytwo` and `longway` also use `three.js` (r169, bundled with esbuild) through the studio set-up in `kit3d.js`. `lumen.html` and the `*-system.html` pages are generated: run `./samples/build.sh`
   after changing `mk_systems.py` or rebuilding Lumen.
   Private claude.ai artifact: https://claude.ai/artifact/9VQwpZU3rqaCzFMWpAWKiQ
 - `face-filter-kit/`: face filter kit (web preview, shared shaders, Expo module), moved here from `blackeye75/filtters`.

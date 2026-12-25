@@ -36,3 +36,7 @@ let poke = () => {};
 const loop = draw => { let last = performance.now(), queued = false;
   if (still) { poke = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(4, 1); }); } }; for (const e of ['scroll', 'resize', 'pointermove', 'click', 'input']) addEventListener(e, poke, {passive:true}); poke(); return; }
   const f = now => { requestAnimationFrame(f); if (document.hidden) { last = now; return; } const dt = Math.min(.05, (now - last)/1000); last = now; draw(now/1000, dt); }; requestAnimationFrame(f); };
+// value at p from [[p, value], …], eased between points; two points with the same value make a rest
+const keys = (p, k) => { let i = k.findIndex(a => a[0] > p); if (i < 0) return k.at(-1)[1]; if (!i) return k[0][1]; const [a, u] = k[i - 1], [b, v] = k[i], t = smooth(a, b, p); return Array.isArray(u) ? mix(u, v, t) : lerp(u, v, t); };
+// how far a section has come up the screen: 0 when its top is at the bottom edge, 1 when it reaches the top
+const rise = el => clamp(1 - el.getBoundingClientRect().top/innerHeight);

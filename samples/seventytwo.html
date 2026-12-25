@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seventy-two film camera</title>
+<meta name="claude:search" content="Sample product website for a half-frame film camera called Seventy-two. Scrolling takes a 3D camera apart into labelled pieces, sets its aperture and flies through the lens. Press the red button to take pictures on a roll of film, and choose a colour. One flat colour per screen, tone on tone.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="seventytwo.css">
+</head>
+<body>
+<div id="num" aria-hidden="true"><span>72</span></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="flash"></div>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Seventy-two</a></b><a href="#mirror">Try it</a><a href="#colours">Colours</a><a href="#spec">Buy</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div>
+  <h1 class="sr">Seventy-two, a half-frame film camera</h1>
+  <article class="say wide" data-r="0 .055"><p>A film camera that gets 72 pictures from a roll of 36. No screen, no menu, no battery to charge.</p><a class="btn" href="#spec">From €240</a></article>
+  <article class="say" data-r=".13 .25"><h2>Half the frame, twice the roll</h2><p>It stands each picture upright and fits two where there used to be one. You stop counting and start shooting.</p><div class="frames"><div><i><b></b></i>One ordinary frame</div><div class="h"><i><b></b><b></b></i>Two of ours</div></div></article>
+  <article class="say" data-r=".33 .37"><h2>Nine parts, all of them fixable</h2></article>
+  <div id="labels" aria-hidden="true"></div>
+  <article class="say" data-r=".66 .8"><h2>Turn one ring for the light</h2><p>Open it wide indoors. Close it down in the sun. That’s the whole manual.</p><p class="f"><output id="stop">f/2.8</output><span id="when">Kitchen, evening</span></p></article>
+</div></section>
+
+<section id="mirror"><div class="hold"><div class="top"><h2>Everyone’s first roll is mirrors</h2><button id="shoot">Take a picture</button></div>
+  <div><p style="display:flex;justify-content:space-between;margin-bottom:14px;font-weight:500"><span id="msg" aria-live="polite">Press the button. The camera poses for itself.</span><span id="left" style="flex:none;padding-left:20px;font-variant-numeric:tabular-nums"></span></p><div id="roll" tabindex="0" role="group" aria-label="Your roll of film"></div></div></div></section>
+
+<section id="colours"><div class="hold"><h2>Four colours, right through</h2><fieldset><legend class="sr">Camera colour</legend><div id="sws" style="display:contents"></div></fieldset></div></section>
+
+<section class="solid" id="spec"><h2>Small enough to forget you’re carrying it</h2>
+  <div class="spec"><p><b>72</b>pictures on a roll of 36</p><p><b>290 g</b>with film in it</p><p><b>25 mm</b>lens, f/2.8 to f/16</p><p><b>0</b>batteries</p></div>
+  <div class="box"><div><h3>In the box</h3><ul style="margin-top:18px"><li><span>Seventy-two, in <span id="cname">Pool</span></span><span>1</span></li><li><span>Rolls of colour film</span><span>2</span></li><li><span>Wrist strap, same colour</span><span>1</span></li><li><span>Small screwdriver, for the nine parts</span><span>1</span></li></ul></div>
+  <div><p style="max-width:42ch">Every part is sold on its own, with a one-page guide to swapping it. If the shutter wears out in ten years, you replace the shutter.</p><div class="buy"><strong>€240</strong><button id="buy">Add to bag</button><span id="bag" aria-live="polite"></span></div></div></div></section>
+</main>
+<footer><div class="cols"><p style="max-width:34ch">We make one camera, in one small workshop, and answer our own email.</p><p>hello@seventytwo.example<br>555 0172</p></div><small>Concept site. The camera, its prices and its maker are made up for this sample. <a href="seventytwo-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script>
+{
+const COLS = {Pool:['#5ab2ec','#3f9fe2','#1f6fae','#06263f'], Fern:['#4aa564','#2f8f4e','#1c5c33','#03200d'], Bone:['#e6decd','#e9e1d0','#bfb196','#2a2318'], Soot:['#3b3e44','#2a2c31','#131416','#f4f2ec']};
+let col = 'Pool'; const root = document.documentElement, dark = '#0b0c0e';
+$('#sws').innerHTML = Object.entries(COLS).map(([n, c]) => `<label class="sw"><input type="radio" name="col" id="col${n}" value="${n}"${n === col ? ' checked' : ''}><i style="--c:${c[1]}"></i>${n}</label>`).join('');
+$('#buy').onclick = () => $('#bag').textContent = `One in ${col}. This is a sample, so there’s no checkout.`;
+const says = $$('.say').map(e => [e, ...e.dataset.r.split(' ').map(Number)]), tour = $('#tour'), mir = $('#mirror'), clr = $('#colours'), spec = $('#spec');
+const STOPS = [[2.8,'Kitchen, evening'],[4,'By the window'],[5.6,'Cloudy street'],[8,'Open shade'],[11,'Bright day'],[16,'Snow, or the beach']];
+const page = p => { for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); const i = clamp(Math.floor((p - .665)/.13*6), 0, 5); if ($('#stop').dataset.i !== String(i)) { $('#stop').dataset.i = i; $('#stop').textContent = 'f/' + STOPS[i][0]; $('#when').textContent = STOPS[i][1]; }
+  $('nav').classList.toggle('away', spec.getBoundingClientRect().top < 60); };
+const ground = d => { const b = mix(rgb(COLS[col][0]), rgb(dark), d).map(v => Math.round(v*255)), s = root.style; root.classList.toggle('scrub', d > 0 && d < 1); s.setProperty('--bg', `rgb(${b})`); s.setProperty('--ink', d > .5 ? '#f4f2ec' : COLS[col][3]); };
+
+const start = async () => {
+await Promise.race([document.fonts.load('700 20px "Host Grotesk"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});   // the camera's lettering is painted once, so the font has to be there
+const G = studio($('#gl'), {shadow:7});
+if (!G) { document.body.classList.add('nogl'); ground(0); $('#sws').onchange = e => { col = e.target.value; $('#cname').textContent = col; ground(0); }; }
+else {
+// ---- materials
+const M = (o, T = THREE.MeshPhysicalMaterial) => new T(o), skin = M({roughness:.36, clearcoat:.6, clearcoatRoughness:.22}), hide = M({roughness:.62}), steel = M({color:'#d5d8dc', metalness:1, roughness:.2}), gun = M({color:'#4b4e55', metalness:1, roughness:.34}), black = M({color:'#0d0e10', roughness:.42, clearcoat:.25}), rubber = M({color:'#141517', roughness:.72}), red = M({color:'#f03a24', roughness:.25, clearcoat:1}), pit = new THREE.MeshBasicMaterial({color:'#020203'});
+// glass only adds its reflections to what is behind it
+const glass = M({color:'#000', roughness:.02, iridescence:.7, iridescenceIOR:1.5, iridescenceThicknessRange:[180, 420], envMapIntensity:1.5, side:THREE.DoubleSide, transparent:true, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneFactor, blendSrcAlpha:THREE.ZeroFactor, blendDstAlpha:THREE.OneFactor});
+const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const v = Math.random()*255|0, r = 2 + Math.random()*4, X = Math.random()*256, Y = Math.random()*256; x.fillStyle = `rgba(${v},${v},${v},.5)`; for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { x.beginPath(); x.arc(X + dx, Y + dy, r, 0, 7); x.fill(); } } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.9, .9); return t; })(); hide.bumpMap = grain; hide.bumpScale = 1.6;
+const mark = (w, h, txt, size, color = '#fff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({transparent:true, roughness:.5, polygonOffset:true, polygonOffsetFactor:-2, map:paint(w*200|0, h*200|0, (x, W, H) => { x.fillStyle = color; x.font = `700 ${size}px "Host Grotesk",Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, W/2, H/2); })})); return m; };
+const flat = a => [Math.PI/2, 0, a || 0];   // lay a turned part along the lens axis
+// ---- the nine parts. Each group knows where it goes when the camera comes apart
+const W = 5.4, H = 3.3, parts = [], part = (name, off, ...kids) => { const g = group(...kids); g.off = V(...off); g.name = name; parts.push(g); return g; };
+const lens = r => [ring(r)];
+part('Front glass', [0, 0, 5.3], mesh(disc(1.1, .4, .05, .9), skin, [0, 0, 1.42], flat()), mesh(disc(1.0, .06, .02, .86), steel, [0, 0, 1.8], flat()), mesh(lathe([[.88, 0], [.8, -.1], [.7, -.12], [.7, -.2], [.62, -.22]]), black, [0, 0, 1.8], flat()), (() => { const g = new THREE.SphereGeometry(1.5, 64, 24, 0, Math.PI*2, 0, .62); g.translate(0, -1.5, 0); return mesh(g, glass, [0, 0, 1.74], flat()); })());
+part('Focus ring', [0, 0, 4.05], mesh(knurl(1.24, .5, 64, .05, .03, lens(.95)), rubber, [0, 0, .93]), mesh(disc(1.2, .08, .02, .9), steel, [0, 0, 1.4], flat()), mesh(disc(.98, .5, .02, .9), black, [0, 0, .93], flat()));
+const blades = Array.from({length:7}, (_, i) => { const g = plateOf(rrect(.98, .62, .06), .012, .004); g.translate(0, .31, 0); const m = mesh(g, gun), h = group(m); h.rotation.z = i/7*Math.PI*2; m.rotation.x = .05; m.rotation.z = .16; m.position.z = i*.004; h.b = m; return h; });
+part('Light ring', [0, 0, 3.0], ...blades.map(b => { b.position.z = .84; return b; }), mesh(plateOf(ring(1.16, THREE.Shape), .1, .02, lens(.62)), black, [0, 0, .88]), mesh(plateOf(ring(1.16, THREE.Shape), .06, .02, lens(.7)), gun, [0, 0, .76]));
+part('Front plate', [0, 0, 1.9], mesh(plateOf(rrect(W, H, .5), .16, .05, lens(1.0)), skin, [0, 0, .6]), mesh(plateOf(rrect(W - .3, H - .72, .3), .06, .025, lens(1.32)), hide, [0, 0, .75]), mesh(disc(1.32, .12, .03, 1.0), steel, [0, 0, .76], flat()));
+part('Shutter', [0, 0, 1.0], mesh(plateOf(rrect(2.7, 2.6, .16), .12, .03, lens(.78)), gun, [0, 0, .36]), mesh(plateOf(rrect(1.7, .84, .04), .03, .01), black, [0, .42, .34]), mesh(plateOf(rrect(1.7, .84, .04), .03, .01), black, [0, -.42, .31]), ...[[-1.15, 1.1], [1.15, 1.1], [-1.15, -1.1], [1.15, -1.1]].map(([x, y]) => mesh(disc(.08, .05, .015, 0, 24), steel, [x, y, .47], flat())));
+const tub = group(mesh(plateOf(rrect(W, H, .5), 1.2, .05, [rrect(W - .34, H - .34, .36, THREE.Path)]), skin, [0, 0, -.6]), mesh(plateOf(rrect(W - .3, H - .3, .36), .05, .01, [rrect(1.5, 1.9, .06, THREE.Path)]), black, [0, 0, -.05])); part('Body', [0, 0, -.35], tub);
+const film = paint(1024, 420, (x, w, h) => { x.fillStyle = '#6d3415'; x.fillRect(0, 0, w, h); x.fillStyle = '#e9a15c'; x.font = '600 20px Arial'; for (let i = 0; i < 9; i++) { x.fillStyle = '#2a1208'; x.fillRect(12 + i*114, 74, 104, h - 148); x.fillStyle = '#e9a15c'; x.fillText(`${i + 1}`, 18 + i*114, 64); } x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 37; i++) for (const y of [14, h - 38]) { x.beginPath(); x.roundRect(8 + i*28, y, 15, 24, 4); x.fill(); } }), label = paint(1024, 512, (x, w, h) => { x.fillStyle = '#f7c62f'; x.fillRect(0, 0, w, h); x.fillStyle = '#101214'; x.fillRect(0, h*.66, w, h*.34); x.font = '800 210px "Host Grotesk",Arial'; for (const X of [40, 560]) { x.fillText('72', X, 250); } x.fillStyle = '#f7c62f'; x.font = '600 58px "Host Grotesk",Arial'; for (const X of [40, 560]) x.fillText('Colour 200', X, 440); });
+part('Film', [0, 0, -2.1], mesh(new THREE.PlaneGeometry(3.7, 1.52), M({map:film, transparent:true, alphaTest:.2, side:THREE.DoubleSide, roughness:.2, clearcoat:1}), [.1, 0, -.3]), group(mesh(new THREE.CylinderGeometry(.42, .42, 1.8, 64, 1, true), M({map:label, roughness:.3, metalness:.2}), [0, 0, 0], [0, 2.2, 0]), mesh(disc(.45, .1, .03), steel, [0, .88, 0]), mesh(disc(.45, .1, .03), steel, [0, -.98, 0]), mesh(disc(.2, .3, .03), black, [0, .95, 0])).translateX(-2.0).translateZ(-.25), group(mesh(disc(.3, 1.9, .03), black, [0, -.95, 0]), mesh(disc(.4, .08, .02), black, [0, .9, 0]), mesh(disc(.4, .08, .02), black, [0, -.98, 0])).translateX(2.0).translateZ(-.25));
+part('Back door', [0, 0, -3.7], mesh(plateOf(rrect(W, H, .5), .16, .05), skin, [0, 0, -.76]), mesh(plateOf(rrect(W - .3, H - .72, .3), .05, .02), hide, [0, 0, -.8]), mesh(plateOf(rrect(1.0, .42, .08), .04, .015), black, [-1.7, .3, -.83]));
+const press = mesh(disc(.27, .2, .07), red, [1.55, 2.36, 0]), dial = mesh(knurl(.5, .26, 40, .03), steel, [-1.75, 2.36, 0], [-Math.PI/2, 0, 0]);
+const marks = [mark(1, .5, '72', 74), mark(1.5, .3, 'half frame', 40)]; marks[0].position.set(1.9, 2.03, .765); marks[1].position.set(-1.7, 2.03, .765);
+part('Top plate', [0, 1.5, -.35], mesh(new THREE.RoundedBoxGeometry(W, .74, 1.52, 6, .16), skin, [0, 2.02, 0]), mesh(new THREE.RoundedBoxGeometry(1.5, .62, 1.34, 6, .14), skin, [0, 2.52, 0]), mesh(plateOf(rrect(.52, .62, .1), .08, .03), black, [0, 2.44, .64]), mesh(plateOf(rrect(.38, .48, .05), .03, .01), M({color:'#0a1420', roughness:.03, clearcoat:1, iridescence:.6}), [0, 2.44, .71]), press, mesh(disc(.38, .08, .03), steel, [1.55, 2.36, 0]), dial, mesh(disc(.4, .03, .01), skin, [-1.75, 2.62, 0]), ...marks);
+const well = mesh(new THREE.CircleGeometry(.75, 48), pit, [0, 0, .72]); well.castShadow = false; const cam3 = group(...parts, well), pose = group(cam3); cam3.position.y = -.45; G.scene.add(pose); G.floor.position.y = -2.12;
+const dye = (n, seen) => { const c = COLS[n]; skin.color.set(c[1]); hide.color.set(c[2]); G.floor.material.color.set(c[3] === '#f4f2ec' ? '#000' : c[3]); if (seen !== false) G.room(c[0], n === 'Soot' ? {wall:.35, top:8, side:6} : {wall:.62, top:7, side:4.5}); }; dye(col); ground(0);
+let spin = 0, hit = 0; $('#sws').onchange = e => { col = e.target.value; dye(col); $('#cname').textContent = col; spin += Math.PI*2; };
+$('#labels').innerHTML = parts.map((g, i) => `<div class="lab"><i></i><span>${g.name}</span></div>`).join(''); const labs = $$('.lab');
+
+// ---- pictures: a small render of the camera itself, printed warm onto the roll
+let shots = 0; const roll = $('#roll'), left = () => $('#left').textContent = `${72 - shots} left`; left();
+const snap = () => { if (shots >= 72) { $('#msg').textContent = 'That’s the roll. Reload the page to load another.'; return; } const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 240; c.height = 320; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Picture ${shots + 1}`);
+  const {r, scene, cam} = G, keep = [pose.rotation.clone(), pose.position.clone(), G.floor.visible], ph = shots*2.4, bgs = ['#d9a441','#8c3b2a','#365a4c','#c9b79a','#5b7f9e','#23252b'], b = bgs[shots%6]; parts.forEach(g => g.position.set(0, 0, 0)); pose.rotation.set(.25*Math.sin(ph*1.3), Math.sin(ph)*.9, shots%5 === 3 ? Math.PI/2 : .12*Math.sin(ph*2)); pose.position.set(0, 0, 0); G.floor.visible = false;
+  r.setPixelRatio(1); r.setSize(240, 320, false); r.w = 0; cam.clearViewOffset(); cam.aspect = .75; cam.position.set(Math.sin(ph*3)*1.5, .3, 13 + 5*Math.cos(ph*1.7)); cam.lookAt(Math.sin(ph*5)*.8, 0, 0); cam.updateProjectionMatrix(); scene.background = new THREE.Color(b); G.draw(); x.drawImage(r.domElement, 0, 0); scene.background = null;
+  x.globalCompositeOperation = 'soft-light'; x.fillStyle = '#ffb36b'; x.globalAlpha = .55; x.fillRect(0, 0, 240, 320); x.globalCompositeOperation = 'source-over'; const v = x.createRadialGradient(120, 160, 90, 120, 160, 210); v.addColorStop(0, '#0000'); v.addColorStop(1, '#1a0a04cc'); x.globalAlpha = 1; x.fillStyle = v; x.fillRect(0, 0, 240, 320); if (shots%7 === 0) { const l = x.createLinearGradient(0, 0, 90, 0); l.addColorStop(0, '#ff5a1fcc'); l.addColorStop(1, '#ff5a1f00'); x.fillStyle = l; x.fillRect(0, 0, 90, 320); }
+  for (let i = 0; i < 2600; i++) { x.fillStyle = Math.random() < .5 ? '#fff1' : '#0002'; x.fillRect(Math.random()*240, Math.random()*320, 1.4, 1.4); }
+  pose.rotation.copy(keep[0]); pose.position.copy(keep[1]); G.floor.visible = keep[2]; roll.append(c); shots++; left(); };
+$('#shoot').onclick = () => { hit = 1; snap(); roll.scrollTo({left:1e5, behavior:still ? 'auto' : 'smooth'}); if (shots < 72) $('#msg').textContent = ['Good one.', 'Bit blurry. Keep it.', 'That’s its best side.', 'Thumb in the corner.', 'Frame that.'][shots%5]; if (!still) $('#flash').animate([{opacity:.95}, {opacity:0}], {duration:420, easing:'cubic-bezier(.1,.6,.3,1)'}); };
+
+let p = through(tour), mx = 0, my = 0, ax = 0, ay = 0, primed = false, yaw = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+const num = $('#num span'), numBox = $('#num'); let word = '72';
+loop((t, dt) => {
+  p = damp(p, through(tour), 7, dt); page(p); const m = rise(mir), c = rise(clr); if (spec.getBoundingClientRect().top < 0) return;
+  ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); yaw = damp(yaw, spin, 3.4, dt); hit = damp(hit, 0, 9, dt);
+  const [w, h] = G.size(), tall = w/h < .9, in2 = m > .001, in3 = c > .35;
+  // the scroll plan: [where on the scroll, value], with rests where there is something to read
+  const ry = keys(p, [[0, -.52], [.05, -.52], [.13, .28], [.25, .28], [.33, tall ? -.5 : -.98], [.56, tall ? -.5 : -.98], [.66, .42], [.8, .3], [.84, 0]]), rx = keys(p, [[0, .2], [.05, .2], [.13, .06], [.25, .06], [.33, tall ? 1.0 : .2], [.56, tall ? 1.0 : .2], [.66, .1], [.8, .06], [.84, 0]]);
+  const ex = keys(p, [[.27, 0], [.38, 1], [.54, 1], [.63, 0]]), open = keys(p, [[0, .5], [.62, .5], [.665, .56], [.79, .07], [.83, .07], [.88, .56]]), base = tall ? Math.max(19, 13.6/(w/h)) : 17*Math.max(1, 1.6/(w/h));
+  let D = base*keys(p, [[0, 1], [.05, 1], [.13, 1.02], [.25, 1.02], [.35, tall ? 1.75 : 1.62], [.56, tall ? 1.75 : 1.62], [.66, tall ? .66 : .6], [.8, tall ? .62 : .57], [.84, .7]]), sh = keys(p, [[0, [0, .02]], [.05, [0, .02]], [.13, tall ? [0, .3] : [.38, 0]], [.25, tall ? [0, .3] : [.38, 0]], [.35, tall ? [.27, .06] : [.02, .02]], [.56, tall ? [.27, .06] : [.02, .02]], [.66, tall ? [0, .44] : [.46, .08]], [.8, tall ? [0, .44] : [.46, .08]], [.85, [0, 0]]]), Y = -.45, look = [0, keys(p, [[.62, .1], [.68, Y], [1, Y]]), 0];
+  const dive = smooth(.84, .935, p); D = lerp(D, 1.5, dive**.7); let shade = smooth(.875, .925, p); pose.rotation.set(rx, ry, 0); pose.position.set(0, 0, 0);
+  if (p > .95 || in2) { const e = smooth(.6, 1, m); D = base*(tall ? 1.4 : 1.5)*lerp(1.5, 1, e); look = [0, .1, 0]; sh = tall ? [0, .1] : [.04, .2]; pose.rotation.set(.1 + ay*.12, ax*.35, 0); shade = 1 - smooth(.35, .75, c); if (in3) { const k = smooth(.35, 1, c); pose.rotation.set(lerp(.1, .2, k), lerp(ax*.35, -.52, k) + yaw, 0); D = base*(tall ? 1.05 : 1.0); sh = tall ? [0, .06] : [0, .02]; } }
+  const vis = p > .95 || in2 ? smooth(.7, 1, m) : 1; ground(shade); G.r.domElement.style.opacity = vis; numBox.style.opacity = p < .5 ? smooth(.12, .075, p) : in3 ? smooth(.55, .9, c) : 0;
+  const nw = in3 ? col : '72'; if (nw !== word) { word = nw; num.textContent = nw; } num.style.transform = p < .5 ? `translateY(${(-p*260).toFixed(1)}px)` : ''; numBox.style.fontSize = in3 ? (tall ? '38vw' : 'min(33vw,74svh)') : ''; 
+  parts.forEach((g, i) => { const k = clamp(ex*1.35 - Math.abs(i - 5)*.05); g.position.copy(g.off).multiplyScalar(k*k*(3 - 2*k)); }); well.visible = ex < .02; glass.envMapIntensity = lerp(1.5, .6, smooth(.62, .68, p));
+  const near = p > .95 || in2 ? 1 : 1 - smooth(.62, .65, p); marks.forEach(k => k.material.opacity = near);   // no lettering behind the menu in the close-up
+  blades.forEach(b => b.b.position.y = open - .02 + hit*-.4); press.position.y = 2.36 - .1*Math.min(1, hit*1.4); dial.rotation.z = -(p*9 + shots*.5); G.floor.material.opacity = (in3 ? .34*smooth(.5, 1, c) : .34*(1 - smooth(.06, .12, p)))*(1 - shade); if (!still && p < .1) pose.rotation.y += ax*.1;
+  G.key.intensity = 2.3 + hit*3; G.aim([look[0], look[1] + (p < .1 || in3 ? D*.05 : 0), D], look, sh); pose.updateMatrixWorld(true);
+  G.draw();
+  if (in2 && !primed) { snap(); primed = shots >= 6; G.size(); G.aim([look[0], look[1], D], look, sh); G.draw(); }   // one a frame, so the roll fills without a stall
+  // names sit on two straight rows and drop a line to their part
+  const show = p > .385 && p < .54, box = labs[0].parentNode.getBoundingClientRect(); const low = tall && labs.map((_, i) => [i, G.at(parts[i], i === 8 ? [-2.7, 2.1, .7] : [-(i < 3 ? 1.1 : i === 6 ? 2.3 : i === 4 ? 1.35 : 2.6), 0, parts[i].name === 'Body' ? .5 : i > 5 ? -.7 : .8])]).sort((a, b) => a[1][1] - b[1][1]); let last = 0; const row = {}; if (low) for (const [i, [, y]] of low) row[i] = last = Math.max(y - 26, last + 25);
+  labs.forEach((e, i) => { const g = parts[i], up = i%2 === 0; e.classList.toggle('on', show); if (!show && !e.style.transform) return; const A = i === 8 ? [0, 2.6, 0] : [0, 0, g.name === 'Film' ? -.3 : g.name === 'Back door' ? -.8 : g.name === 'Body' ? -.4 : .7]; let edge = i === 8 ? A : tall ? [-(i < 3 ? 1.1 : 2.6), 0, A[2]] : [0, (up ? 1 : -1)*(i < 3 ? 1.0 : i === 4 ? 1.2 : 1.55), A[2]]; const [x, y] = G.at(g, edge);
+    if (tall) { e.className = `lab side${show ? ' on' : ''}`; const [X, Y] = low.find(l => l[0] === i)[1], dx = X - box.left - 92, dy = Y - row[i]; e.style.transform = `translate(0,${row[i].toFixed(1)}px)`; e.style.setProperty('--l', `${Math.hypot(dx, dy).toFixed(1)}px`); e.style.setProperty('--a', `${Math.atan2(dy, dx)}rad`); }
+    else { e.className = `lab ${up ? 'up' : 'dn'}${show ? ' on' : ''}`; const Y0 = up ? h*.15 : h*.86; e.style.transform = `translate(${(x - box.left).toFixed(1)}px,${(up ? Y0 : Y0 - 20).toFixed(1)}px)`; e.style.setProperty('--l', `${Math.max(8, up ? y - Y0 - 26 : Y0 - 6 - y).toFixed(1)}px`); } });
+});
+}
+}; start();
+}
+</script>
+</body>
+</html>

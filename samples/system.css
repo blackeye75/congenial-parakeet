@@ -1,5 +1,5 @@
-/* Layout for the three design system pages. Colours, type and components come from each site's own stylesheet. */
-.sys section{padding:clamp(56px,7vw,112px) var(--gut)}.sys nav{position:static;color:inherit}.sys section>p,.sys .lede{max-width:56ch;margin-top:max(22px,.4em)}.sys section>h2{padding-bottom:.08em}
+/* Layout for the design system pages. Colours, type and components come from each site's own stylesheet. */
+.sys section{padding:clamp(56px,7vw,112px) var(--gut)}.sys nav{position:static;color:inherit}.sys nav a{background:none}.sys{background:none}.sys section>p,.sys .lede{max-width:56ch;margin-top:max(22px,.4em)}.sys section>h2{padding-bottom:.08em}
 .sys .sw-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:clamp(28px,4vw,56px) calc(-1*var(--gut)) 0}
 .sys .chip{min-height:clamp(210px,24vw,330px);padding:18px var(--gut) 18px 18px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:600}.sys .chip b{font:inherit;font-size:20px}.sys .chip span{font-weight:400;font-size:15px;margin-top:6px}
 .sys .chip:first-child{padding-left:var(--gut)}

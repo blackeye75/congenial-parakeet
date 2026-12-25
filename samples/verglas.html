@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verglas perfume</title>
+<meta name="claude:search" content="Sample website for a perfume house called Verglas. A 3D glass bottle bends giant blackletter words as they pass behind it and changes shape for each scent: Rain, Ember and Frost. Drag to shake it and the three coloured layers mix, then settle.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Grenze+Gotisch:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="verglas.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Verglas</a></b><a href="#buy">Bottles</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div id="scenes"></div></section>
+<section class="solid" id="buy"><h2>One bottle, filled for life</h2>
+  <table><thead><tr><th>Scent</th><th>Wear it when</th><th>50 ml</th><th>Refill</th></tr></thead><tbody><tr><th>Rain</th><td>You want to be left alone, nicely</td><td>€118</td><td>€62</td></tr><tr><th>Ember</th><td>The evening has no plan</td><td>€124</td><td>€68</td></tr><tr><th>Frost</th><td>You slept well, or want to look it</td><td>€118</td><td>€62</td></tr></tbody></table>
+  <div class="pair"><div><h3>Shake before wearing</h3><p>We leave out the chemical that keeps the layers together. So they part, and you put them back.</p></div><div><h3>Send it back empty</h3><p>Post us the bottle and we fill it again, with the same scent or another one.</p></div><div><h3>Try before you choose</h3><p>Three 2 ml samples for €9. We take it off the price of a bottle.</p></div></div></section>
+</main>
+<footer><span>hello@verglas.example</span><small>Concept site. The house, its scents and its prices are made up for this sample. <a href="verglas-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script>
+<script>
+{
+// each world: ground, ink, the three liquids from top to bottom, how full, how the bottle is shaped (sphere, twisted slab, hexagon), and the words
+const W = [
+  {w:'Verglas', bg:'#d5e0db', ink:'#0e2a26', c:['#cfe9f2','#7fd6c4','#1f8f7a'], full:.30, s:[1, 0, 0], h:'Perfume that won’t sit still', t:'Three scents in one bottle that changes shape for each. The layers inside drift apart, so you shake it before you wear it.', r:[0, .13]},
+  {w:'Rain', bg:'#a9c4bd', ink:'#07231f', c:['#d4f0ea','#4fb79d','#0c5c4c'], full:.34, s:[1, 0, 0], h:'The five minutes after a storm', t:'Cold stone, crushed ivy, and somebody’s garden two streets away.', n:['Wet slate','Ivy leaf','Oakmoss'], p:'€118', r:[.24, .42]},
+  {w:'Ember', bg:'#170806', ink:'#ff8a4c', c:['#ffd27a','#ff7a2b','#c41e0c'], full:.2, s:[0, 1, 0], h:'What’s left of a good fire', t:'Blood orange up front, then smoke that stays in your scarf until Tuesday.', n:['Blood orange','Birch smoke','Labdanum'], p:'€124', r:[.52, .7]},
+  {w:'Frost', bg:'#e9e6f7', ink:'#2a16a8', c:['#ffffff','#b9b4ff','#5a3df0'], full:.42, s:[0, 0, 1], h:'Air so cold it has a taste', t:'Juniper and mint on the way in. Warm skin on the way out.', n:['Juniper','Frozen mint','White musk'], p:'€118', r:[.82, 1.01]}];
+$('#scenes').innerHTML = W.map((s, i) => `<article class="sc" data-w="${s.w}"><div class="a">${i ? `<h2><span class="sr">${s.w}. </span>${s.h}</h2>` : `<h1><span class="sr">Verglas. </span>${s.h}</h1>`}<p>${s.t}</p>${i ? `<div class="row"><a class="btn full" href="#buy">${s.w}, ${s.p}</a><button class="spray needs" id="spray${s.w}">Spray it</button></div>` : ''}</div><div class="z">${i ? `<ul class="notes" aria-label="Notes in ${s.w}">${s.n.map((n, j) => `<li><i style="--c:${s.c[j]}"></i><span>${['Top','Heart','Base'][j]}</span><span>${n}</span></li>`).join('')}</ul><p class="tip needs">Drag the bottle to mix them.</p>` : '<p class="needs" style="margin:0">Drag the bottle to shake it.</p>'}</div></article>`).join('');
+const FS = `in vec2 v; out vec4 o; uniform vec2 res, tilt; uniform vec3 bg, ink, c0, c1, c2, sh, pos; uniform float up, gap, yaw, pitch, lev, sep, strip, cell, time, spray, dark, tanf; uniform sampler2D words;
+${NOISE}
+const float TH = .11, ZB = -1.75;
+mat2 rot(float a){ float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
+float box(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.)/k; return min(a, b) - h*h*k*.25; } float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+float outer(vec3 p){ float d = 0.; vec3 q = p; q.y += .15;
+  if(sh.x > .001) d += sh.x*smax(length(q*vec3(1., 1.03, 1.)) - 1.08, -q.y - .86, .16);
+  if(sh.y > .001){ vec3 r = q; r.xz = rot(q.y*.62)*r.xz; d += sh.y*box(r, vec3(.8, 1., .56), .1)*.86; }
+  if(sh.z > .001){ vec3 r = q; float k = 1. - .16*r.y; vec2 h = abs(r.xz)/k; d += sh.z*smax(max(h.y*.866 + h.x*.5, h.x) - .8, abs(r.y) - 1.04, .1)*.9; }
+  float n = length(p.xz) - .23; n = max(n, abs(p.y - 1.02) - .3); return smin(d, n, .16); }
+float solid(vec3 p, out float id){ vec3 q = p - vec3(0, 1.52, 0); float s = length(q) - .36, b = box(vec3(rot(.4)*q.xz, q.y).xzy, vec3(.34, .3, .34), .05), h = max(max(abs(q.x)*.866 + abs(q.z)*.5, abs(q.z)) - .34 + q.y*.16, abs(q.y) - .34); float cap = sh.x*s + sh.y*b + sh.z*h*.9;
+  float col = max(length(p.xz) - .27, abs(p.y - 1.17) - .06), tube = max(length(p.xz + vec2(.05*sin(p.y*1.2), 0)) - .034, abs(p.y - .1) - 1.); id = cap < min(col, tube) ? 0. : col < tube ? 1. : 2.; return min(cap, min(col, tube)); }
+vec3 grad(vec3 p){ vec2 e = vec2(.0025, 0); float d = outer(p); return normalize(vec3(outer(p + e.xyy), outer(p + e.yxy), outer(p + e.yyx)) - d); }
+vec3 gradS(vec3 p){ vec2 e = vec2(.002, 0); float i, d = solid(p, i); return normalize(vec3(solid(p + e.xyy, i), solid(p + e.yxy, i), solid(p + e.yyx, i)) - d); }
+float surf(vec3 p){ return lev + dot(tilt, p.xz) + .012*sin(p.x*5. + time*2.)*length(tilt)*4.; }
+// the words sit on one long strip behind the bottle
+float letter(vec2 q, float lod){ vec2 u = vec2(q.x/cell + .5, strip*gap - (q.y - up)/(cell*.46)); float row = floor(u.y/gap + .5); u.y -= row*gap; if(u.x < 0. || u.x > 1. || abs(u.y) > .49 || row < 0. || row > 3.) return 0.; return textureLod(words, vec2(u.x, (row + .5 + u.y)/4.), lod).r; }
+vec3 back(vec2 q, float lod){ vec3 c = bg*(1. - .1*smoothstep(1.5, 5., length(q))); c = mix(c, ink, letter(q, lod));
+  vec2 s = q - pos.xy - vec2(.55, -.6); float d = length(s*vec2(1., .82)); vec3 tint = mix(c1, c2, .4); c = mix(c, c*mix(tint, vec3(.25), .45), .55*exp(-d*d*.95)*(1. - dark*.7)); return c + tint*(dark*.5 + .16)*exp(-dot(s + vec2(-.25, .2), s + vec2(-.25, .2))*2.6); }
+vec3 env(vec3 d){ vec3 c = bg*mix(.45, 1.02, smoothstep(-.7, .7, d.y)); c = mix(c, vec3(.05), dark*.4); float a = atan(d.x, d.z); float l = smoothstep(.22, .16, abs(a + .95))*smoothstep(.75, .6, abs(d.y - .1)) + .8*smoothstep(.1, .06, abs(a - 1.15))*smoothstep(.8, .6, abs(d.y)) + smoothstep(.72, .82, d.y)*.9; c *= 1. - .6*smoothstep(.3, .1, abs(abs(a) - 1.75)); return c + l*vec3(1.5); }
+vec3 W(vec3 d){ d.yz = rot(-pitch)*d.yz; d.xz = rot(-yaw)*d.xz; return d; } vec3 L(vec3 d){ d.xz = rot(yaw)*d.xz; d.yz = rot(pitch)*d.yz; return d; }
+vec3 liquid(float y){ float w = .05*sin(y*0. + time*.4); vec3 l = mix(c2, c1, smoothstep(-.52, -.4, y + w)); l = mix(l, c0, smoothstep(lev - .36, lev - .24, y - w)); return mix(mix(c1, c2, .35), l, sep); }
+vec3 outside(vec3 p, vec3 d, float lod){ p = W(p) + pos; d = W(d); vec3 e = env(d); if(d.z > -.04) return e; vec2 q = p.xy + d.xy*(ZB - p.z)/d.z; vec3 b = mix(back(q, lod), bg, letter(q, lod)*.28*(1. - dark)); vec2 g = q - pos.xy; b += dark*mix(c1, c0, .35)*1.1*exp(-dot(g, g)*.22);   // Ember is lit from behind
+  return mix(e*.7, b, smoothstep(-.06, -.3, d.z)); }
+vec3 metal(vec3 p, vec3 d, float id){ vec3 n = gradS(p), r = W(reflect(d, n)); float f = pow(1. - max(dot(-d, n), 0.), 4.); if(id > 1.5) return mix(vec3(.85), bg, .3); if(id > .5) return env(r)*vec3(.95, .93, .9)*.8; vec3 b = mix(ink*.3, ink*.75, dark); return b*(.5 + .5*W(n).y*.6 + .3) + env(r)*(.1 + .8*f)*.55; }
+vec3 trace(vec3 ro, vec3 rd, out float hit, out float near){ hit = 0.; near = 1e3; vec3 oc = ro - vec3(0, .25, 0); float b = dot(oc, rd), h = b*b - dot(oc, oc) + 3.1; if(h < 0.) return vec3(0); vec3 p = ro + rd*max(0., -b - sqrt(h)), T = vec3(1), R = vec3(0); int m = 0, ev = 0; float id;
+  for(int i = 0; i < 130; i++){ float u = outer(p), s = solid(p, id), d; if(s < .002){ hit = 1.; return R + T*metal(p, rd, id); }
+    if(m == 0){ near = min(near, min(u, s)); if(dot(p - ro, rd) > 12.) return vec3(0); if(u < .0015){ hit = 1.; vec3 n = grad(p); float f = .04 + .96*pow(1. - max(dot(-rd, n), 0.), 5.); R += T*f*env(W(reflect(rd, n))); T *= 1. - f; rd = refract(rd, n, .667); m = 1; p += rd*.012; continue; } d = min(u, s); }
+    else if(m == 1){ float c = u + TH; if(u > -.0012){ vec3 n = grad(p); if(dot(rd, n) > 0.){ vec3 a = refract(rd, -n, 1.47), g = refract(rd, -n, 1.5), e = refract(rd, -n, 1.535); if(dot(e, e) < .1 || dot(g, g) < .1){ if(++ev > 5) return R + T*env(W(rd)); rd = reflect(rd, -n); p += rd*.012; continue; } vec3 g1 = outside(p, g, 1.); return R + T*vec3(outside(p, a, 1.).r, g1.g, outside(p, e, 1.).b); } }
+      if(c < .001){ vec3 n = grad(p); if(dot(rd, n) < 0.){ if(p.y < surf(p)) m = 2; else { vec3 r = refract(rd, n, 1.5); if(dot(r, r) < .1){ if(++ev > 5) return R + T*env(W(rd)); rd = reflect(rd, n); } else { rd = r; m = 3; } } p += rd*.012; continue; } } d = min(max(-u, .004), s); if(c > 0.) d = min(d, max(c, .004)); }
+    else { float c = -(u + TH), y = p.y - surf(p); if(m == 2){ if(c < .001){ m = 1; p += rd*.004; continue; } if(y > -.0015 && rd.y > 0.){ vec3 r = refract(rd, vec3(0, -1, 0), 1.38); if(dot(r, r) < .1) { rd = reflect(rd, vec3(0, -1, 0)); if(++ev > 5) return R + T*env(W(rd)); } else { rd = r; m = 3; } p += rd*.01; continue; } d = min(min(c, max(-y, .004)), s); T *= pow(liquid(p.y), vec3(d*1.15)); }
+      else { if(c < .001){ vec3 n = -grad(p); rd = refract(rd, n, .667); m = 1; p += rd*.012; if(++ev > 6) return R + T*env(W(rd)); continue; } if(y < .0015 && rd.y < 0.){ float f = .03 + .97*pow(1. + rd.y, 5.); R += T*f*env(W(reflect(rd, vec3(0, 1, 0)))); T *= 1. - f; rd = refract(rd, vec3(0, 1, 0), .725); m = 2; p += rd*.01; continue; } d = min(min(c, max(y, .004)), s); } }
+    p += rd*d*(m == 0 ? .9 : .92); }
+  return hit > 0. ? R + T*env(W(rd)) : vec3(0); }
+void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.4), rd = normalize(vec3(s*tanf, -1.)); vec2 q = rd.xy/-rd.z*(ro.z - ZB); vec3 c = back(q, 0.); float hit, near; vec3 g = trace(L(ro - pos), L(rd), hit, near); if(hit > .5) c = g; else c = mix(c, c*.55, smoothstep(.012, 0., near)*.6);
+  if(spray > 0.){ vec2 a = rd.xy/-rd.z*ro.z - pos.xy - vec2(.2, 1.5), dir = vec2(cos(.16), sin(.16)); float x = dot(a, dir), y = dot(a, vec2(-dir.y, dir.x)), t = spray, w = .05 + max(x, 0.)*.36, f = 0.; vec2 k = a*1.7 - vec2(t*4., -t); for(int i = 0; i < 4; i++){ f += noise(k)*pow(.55, float(i))*.52; k = rot(.8)*k*2.1; } float m = smoothstep(0., .1, x)*exp(-y*y/(w*w))*smoothstep(t*6.5 + .2, t*6.5 - 1.6, x)*smoothstep(1.5, .35, t)*smoothstep(.1, 1., f + .4*exp(-x)); float dots = step(.985, hash(floor(a*70. - vec2(t*90., 0))))*m; c = mix(c, mix(vec3(1), c0, .4), m*.85) + dots*.4; }
+  c += (hash(gl_FragCoord.xy + fract(time)) - .5)/160.; o = vec4(c, 1); }`;
+const cv = $('#gl'), tour = $('#tour'), buy = $('#buy'), G = glStart(cv, {antialias:false}), scs = $$('.sc'), root = document.documentElement; let on = -1, ink = '';
+const css = c => `rgb(${c.map(x => Math.round(x*255))})`;
+const page = (p, a, b) => { const i = W.findIndex(s => p >= s.r[0] && p <= s.r[1]); if (i !== on) { on = i; scs.forEach((e, j) => e.classList.toggle('on', i === j)); } const k = css(b); if (k !== ink) { ink = k; root.style.setProperty('--ink', k); root.style.setProperty('--bg', css(a)); } $('nav').classList.toggle('away', buy.getBoundingClientRect().top < 70); };
+W.forEach(s => { s.B = rgb(s.bg); s.I = rgb(s.ink); s.C = s.c.map(rgb); });
+if (!G) { document.body.classList.add('nogl'); page(0, W[0].B, W[0].I); }
+else (async () => {
+  await Promise.race([document.fonts.load('600 100px "Grenze Gotisch"', 'VerglasRmbo'), new Promise(r => setTimeout(r, 1800))]).catch(() => {});
+  const {gl} = G, q = G.prog(QUAD, FS), c = document.createElement('canvas'), x = c.getContext('2d'), CW = 2048, CH = CW*.46; c.width = CW; c.height = CH*4; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+  W.forEach((s, i) => { x.font = '600 1000px "Grenze Gotisch",serif'; const m = x.measureText(s.w), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(CW*.98/w, CH*.7/h); x.save(); x.translate(CW/2, CH*(i + .5)); x.scale(k, k); x.fillText(s.w, m.actualBoundingBoxLeft - w/2, m.actualBoundingBoxAscent - h/2); x.restore(); });
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  let p = through(tour), yaw = .5, spin = 0, held = null, tilt = [0, 0], tv = [0, 0], sep = 1, mist = -1, mx = 0, my = 0, ax = 0, ay = 0, fast = 1.5, slow = 0;
+  cv.onpointerdown = e => { held = e.clientX; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); }; cv.onpointermove = e => { if (held === null) return; const d = e.clientX - held; held = e.clientX; spin = clamp(spin*.6 + d*.09, -9, 9); if (still) { yaw += d*.01; sep = 0; } }; cv.onpointerup = cv.onpointercancel = () => { held = null; cv.classList.remove('held'); }; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+  $$('.spray').forEach(b => b.onclick = () => { mist = still ? .45 : 0; if (still) setTimeout(() => { mist = -1; poke(); }, 1200); });
+  // where each world rests on the scroll, and the change between them
+  const stops = f => keys(p, [[0, f(W[0], 0)], [.12, f(W[0], 0)], [.25, f(W[1], 1)], [.42, f(W[1], 1)], [.53, f(W[2], 2)], [.7, f(W[2], 2)], [.83, f(W[3], 3)], [1, f(W[3], 3)]]);
+  loop((t, dt) => {
+    p = damp(p, through(tour), 6, dt); const bg = stops(s => s.B), ik = stops(s => s.I); page(p, bg, ik); if (buy.getBoundingClientRect().top <= 0) return;
+    if (!still) { slow = lerp(slow, dt, .05); if (slow > .03 && fast > .7) { fast *= .85; slow = .016; } }   // draw fewer pixels on slower machines
+    G.size(fast); const w = innerWidth, h = innerHeight, tall = w/h < .95, tanf = .3, half = tanf*(7.4 + 1.75);
+    ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); spin = damp(spin, 0, 2.2, dt); if (!still) yaw += (spin + .16)*dt;
+    // the liquid leans against the turn and swings back
+    const push = [spin*.05*Math.cos(yaw) + ax*.02, spin*.05*Math.sin(yaw)]; for (const i of [0, 1]) { tv[i] += ((push[i] - tilt[i])*42 - tv[i]*3.2)*dt; tilt[i] = clamp(tilt[i] + tv[i]*dt, -.5, .5); } sep = clamp(sep + (Math.abs(spin) > 1.4 ? -Math.abs(spin)*.5 : .22)*dt); if (mist >= 0 && !still) { mist += dt; if (mist > 1.5) mist = -1; }
+    const strip = stops((s, i) => i), size = tall ? .86 : 1, turn = strip*1.9;
+    q.use({res:[cv.width, cv.height], bg, ink:ik, c0:stops(s => s.C[0]), c1:stops(s => s.C[1]), c2:stops(s => s.C[2]), sh:stops(s => s.s), lev:stops(s => s.full), dark:stops((s, i) => i === 2 ? 1 : 0), strip, gap:tall ? 5 : 2, up:tall ? 2.02 : half*.33, pos:[0, tall ? .62 : -.16 + .05*Math.sin(t*.8), 0], yaw:yaw + turn + ax*.25, pitch:.1 - ay*.1 + .05*Math.sin(t*.6), tilt, sep, cell:tall ? half*1.32*2*w/h*.96 : Math.min(half*2*w/h*.76, half*2.75), time:t, spray:mist, tanf:tanf*(tall ? 1.32 : 1)}); q.int('words', 0); G.quad();
+  });
+})();
+}
+</script>
+</body>
+</html>

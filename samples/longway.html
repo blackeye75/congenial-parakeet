@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long Way Round chocolate</title>
+<meta name="claude:search" content="Sample shop website for a chocolate maker called Long Way Round. Scrolling rolls one 3D hazelnut along a red track, through a roaster, down a spiral, under a pour of chocolate and through a tub of crumbs into a box. Then fill a box of nine yourself.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="longway.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#run">Long Way Round</a></b><a href="#fill">Fill a box</a><a href="#visit">Visit</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="run"><div>
+  <div class="say hero l t" data-r="0 .06"><h1>One nut takes the long way round</h1><p>Scroll to let it go. It ends up in a box of chocolates.</p></div>
+  <article class="say r t" data-r=".13 .24"><h2>Roasted till it smells like toast</h2><p>Eleven minutes, turning the whole time. We pull each batch by nose, not by the clock.</p></article>
+  <article class="say l b" data-r=".3 .42"><h2>Then it needs to calm down</h2><p>Hot nuts make dull chocolate. Three slow turns bring this one back to room temperature.</p></article>
+  <article class="say l b" data-r=".5 .63"><h2>Goes in bare, comes out dressed</h2><p>Dark chocolate, 64 percent, poured from the height of a tall jug.</p></article>
+  <article class="say r t" data-r=".71 .82"><h2>And a roll in the crumbs</h2><p>Crushed wafer and a little salt. It sticks because the chocolate hasn’t made up its mind yet.</p></article>
+</div></section>
+<section id="fill"><div class="hold"><div><h2>Eight spaces left</h2><p id="tell" style="margin-top:16px;font-weight:500" aria-live="polite">Yours is already in the middle. Tap to add the rest.</p></div>
+  <div><div class="pick" id="pick" role="group" aria-label="Add a chocolate"></div><div class="sum"><span><output id="price">€2.40</output></span><div><button class="alt" id="clear">Start again</button><button id="mix">Fill it for me</button></div></div></div></div></section>
+<section id="visit"><h2>Come and watch the track run</h2><div class="three"><div><h3>The shop</h3><p>4 Cooper’s Row, behind the station. The track goes across the front window.</p></div><div><h3>Hours</h3><p>Wednesday to Sunday, 10 to 6. The pour runs until about 4, or until we run out of nuts.</p></div><div><h3>By post</h3><p>Boxes go out on Mondays, so nothing sits in a warm van over the weekend.</p></div></div></section>
+</main>
+<footer><span>hello@longwayround.example</span><small>Concept site. The shop, its address and its prices are made up for this sample. <a href="longway-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script>
+{
+const KINDS = [['Hazelnut crumb','#5a2a16',2.4],['Sea salt square','#2c1410',2.2],['Cherry dome','#c4182c',2.6],['White whirl','#ffeeda',2.2]], N = 9;
+let box = Array(N).fill(-1); box[4] = 0; let drop = Array(N).fill(1), order = [0, 2, 6, 8, 1, 3, 5, 7];
+$('#pick').innerHTML = KINDS.map(([n, c, e], i) => `<button data-i="${i}"><i style="--c:${c}"></i>${n}<small>€${e.toFixed(2)}</small></button>`).join('');
+const WORDS = ['A full box','One space left','Two spaces left','Three spaces left','Four spaces left','Five spaces left','Six spaces left','Seven spaces left','Eight spaces left'];
+const show = () => { const free = box.filter(k => k < 0).length; $('#fill h2').textContent = WORDS[free]; $('#price').textContent = '€' + box.reduce((s, k) => s + (k < 0 ? 0 : KINDS[k][2]), 0).toFixed(2); $$('#pick button').forEach(b => b.disabled = !free); $('#mix').disabled = false; $('#mix').textContent = free ? 'Fill it for me' : 'Buy this box'; $('#tell').textContent = free === 8 ? 'Yours is already in the middle. Tap to add the rest.' : free ? 'Good choice. Keep going.' : 'That’s nine. It looks good.'; };
+const put = k => { const at = order.find(i => box[i] < 0); if (at === undefined) return; box[at] = k; drop[at] = still ? 1 : 0; show(); };
+$('#pick').onclick = e => { const b = e.target.closest('button'); if (b) put(+b.dataset.i); };
+$('#clear').onclick = () => { box.fill(-1); box[4] = 0; show(); };
+$('#mix').onclick = () => { if (!box.includes(-1)) { $('#tell').textContent = 'This is a sample, so there’s no checkout.'; return; } let i = 0; const go = () => { if (box.includes(-1)) { put(1 + (i++ + (i > 4 ? 1 : 0))%3); still ? go() : setTimeout(go, 130); } }; go(); }; show();
+const run = $('#run'), fill = $('#fill'), visit = $('#visit'), says = $$('.say').map(e => [e, ...e.dataset.r.split(' ').map(Number)]);
+const page = p => { for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); $('nav').classList.toggle('away', visit.getBoundingClientRect().top < 70); };
+
+const G = studio($('#gl'), {fov:30, shadow:15});
+if (!G) { document.body.classList.add('nogl'); }
+else {
+const {scene, key, floor} = G, M = o => new THREE.MeshPhysicalMaterial(o);
+scene.background = new THREE.Color('#f6a9b8'); G.room('#f6a9b8', {wall:.55, top:7, side:5, back:2}); key.intensity = 2.5; key.color.set('#fff3e6');
+const red = M({color:'#d31f30', roughness:.3, clearcoat:.8, clearcoatRoughness:.15, side:THREE.DoubleSide}), pink = M({color:'#f08ca2', roughness:.55}), copper = M({color:'#e08a58', metalness:1, roughness:.24, side:THREE.DoubleSide}), choc = M({color:'#33130b', side:THREE.DoubleSide, roughness:.16, clearcoat:1, clearcoatRoughness:.08}), milk = M({color:'#ffe6cf', roughness:.35, clearcoat:.5}), cherry = M({color:'#b80f26', roughness:.12, clearcoat:1}), deep = M({color:'#8f1422', roughness:.6}), glow = new THREE.MeshBasicMaterial({color:new THREE.Color('#ff7a2e').multiplyScalar(1.6)});
+// the wall behind takes the shadows; the shadow-only floor from the kit is hung upright
+floor.rotation.x = 0; floor.position.z = -2.1; floor.geometry = new THREE.PlaneGeometry(200, 200); floor.material.color.set('#7a0f22'); floor.material.opacity = .3;
+// ---- the track: one path in pieces, each point with a tilt for the banked spiral
+const P = [], add = (x, y, z = 0) => P.push(V(x, y, z)), SP = [20, -3.4], R = 1.55, TURNS = 3;
+add(-1.2, 1.9); add(0, 1.0); add(1.6, .25); add(3.8, -.2); add(6, -.55); add(8.2, -.95); add(11, -1.45); add(14, -1.95); add(17.2, -2.45, .3); add(18.6, -2.7, 1.1);
+for (let i = 0; i <= TURNS*12; i++) { const a = Math.PI/2 - i/12*Math.PI*2; add(SP[0] + Math.cos(a)*R, -2.95 - i/12*1.25, Math.sin(a)*R); }
+add(21.8, -7.0, 1.2); add(23.6, -7.35, .4); add(26, -7.75); add(29, -8.2); add(32, -8.65); add(35, -9.1); add(38, -9.6); add(41, -10.1); add(44, -10.55); add(47, -11.05); add(49.6, -11.5); add(51.2, -11.9);
+const curve = new THREE.CatmullRomCurve3(P, false, 'centripetal'), LEN = curve.getLength(); curve.arcLengthDivisions = 900; curve.updateArcLengths();
+const uAt = x0 => { let b = 0, d = 1e9; for (let i = 0; i <= 900; i++) { const q = curve.getPointAt(i/900), e = Math.abs(q.x - x0) + (Math.abs(q.z) > 1 ? 9 : 0); if (e < d) { d = e; b = i/900; } } return b; };
+{ // half-pipe with a rolled lip, swept along the path
+  const S = 900, prof = [], rr = .62; for (let i = 0; i <= 14; i++) { const a = Math.PI*(1.03 + .94*i/14); prof.push([Math.cos(a)*rr, Math.sin(a)*rr + .06]); } for (let i = 14; i >= 0; i--) { const a = Math.PI*(1.03 + .94*i/14); prof.push([Math.cos(a)*(rr + .09), Math.sin(a)*(rr + .09) + .06]); } prof.push(prof[0]);
+  const n = prof.length, pos = new Float32Array((S + 1)*n*3), idx = [], T = V(), B = V(), U = V(), up = V(0, 1, 0); for (let i = 0; i <= S; i++) { const c = curve.getPointAt(i/S); curve.getTangentAt(i/S, T); B.crossVectors(T, up).normalize(); U.crossVectors(B, T); prof.forEach(([a, b], j) => { const k = (i*n + j)*3; pos[k] = c.x + B.x*a + U.x*b; pos[k + 1] = c.y + B.y*a + U.y*b; pos[k + 2] = c.z + B.z*a + U.z*b; }); if (i < S) for (let j = 0; j < n - 1; j++) { const a = i*n + j, b = a + n; idx.push(a, b, a + 1, b, b + 1, a + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = mesh(g, red); m.frustumCulled = false; scene.add(m); }
+// brackets hold it to the wall
+const arm = new THREE.CylinderGeometry(.09, .09, 1.75, 20), foot = disc(.26, .1, .03, 0, 40), arms = [2.4, 10, 13.6, 25.6, 29, 38.4, 41, 47.6, 50.4]; for (const x of arms) { const q = curve.getPointAt(uAt(x)); scene.add(mesh(arm, pink, [q.x, q.y - .62, q.z - 1.15], [Math.PI/2, 0, 0]), mesh(foot, pink, [q.x, q.y - .62, -2.1], [Math.PI/2, 0, 0])); }
+scene.add(mesh(disc(.34, 6.2, .1), pink, [SP[0], -8.1, 0]), mesh(new THREE.SphereGeometry(.62, 48, 32), red, [SP[0], -1.75, 0]));
+// ---- a hazelnut
+const skin = paint(512, 256, (x, w, h) => { x.fillStyle = '#c9823f'; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { x.strokeStyle = `rgba(${i%2 ? '120,60,20' : '240,180,110'},${.1 + Math.random()*.22})`; x.lineWidth = 1 + Math.random()*5; const X = Math.random()*w; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + 8, h*.3, X - 8, h*.6, X, h); x.stroke(); } x.fillStyle = '#ead0a2'; x.fillRect(0, h*.83, w, h*.17); x.fillStyle = '#d9b680'; for (let i = 0; i < 300; i++) x.fillRect(Math.random()*w, h*.83 + Math.random()*h*.17, 3, 3); });
+const nutG = lathe([[0, -.45], [.17, -.44], [.32, -.37], [.43, -.22], [.47, -.02], [.44, .16], [.34, .32], [.19, .43], [.07, .49], [0, .52]], 64), raw = M({map:skin, roughness:.42, clearcoat:.35}), brown = M({map:skin, color:'#b06a3a', roughness:.34, clearcoat:.55}), coat = new THREE.SphereGeometry(.53, 64, 48);
+{ const a = coat.attributes.position, v = V(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); v.multiplyScalar(1 + .035*Math.sin(v.x*9 + v.y*4) + .03*Math.sin(v.y*8 - v.z*6)); a.setXYZ(i, v.x, v.y, v.z); } coat.computeVertexNormals(); }
+const crumbG = new THREE.DodecahedronGeometry(.075, 0), wafer = M({color:'#ffffff', roughness:.7}), tint = ['#e9b56d','#f7dcae','#c9823f','#fff4e2'].map(c => new THREE.Color(c));
+const crumbs = (n, place) => { const m = new THREE.InstancedMesh(crumbG, wafer, n), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { place(o, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, tint[i*7%4]); } m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; };
+const stuck = r => crumbs(150, (o, i) => { const y = 1 - (i + .5)/75, a = i*2.39996, s = Math.sqrt(Math.max(0, 1 - y*y)); o.position.set(Math.cos(a)*s, y, Math.sin(a)*s).multiplyScalar(r); o.rotation.set(i, i*2, i*3); o.scale.setScalar(.65 + (i*37%10)/14); });
+const nut = new THREE.Mesh(nutG, raw), shell = new THREE.Mesh(coat, choc), jacket = stuck(.535), roller = group(nut, shell, jacket); [nut, shell].forEach(o => o.castShadow = o.receiveShadow = true); scene.add(roller);
+// ---- 1 the hopper it waits in
+const hop = group(mesh(lathe([[.62, -.5], [.66, -.45], [.68, .1], [1.75, 1.7], [1.82, 1.74], [1.84, 1.68], [1.86, 1.72], [1.82, 1.82], [1.72, 1.8], [.6, .14], [.56, .06], [.56, -.5], [.62, -.5]]), red)); hop.position.set(-1.75, 3.6, 0); scene.add(hop);
+{ const m = new THREE.InstancedMesh(nutG, raw, 60), o = new THREE.Object3D(); for (let i = 0; i < 60; i++) { const a = i*2.39996, r = 1.5*Math.sqrt(((i%30) + .4)/30), top = i < 30; o.position.set(-1.75 + Math.cos(a)*r, 3.6 + (top ? 1.95 + .7*(1 - r/1.5) : 1.55), Math.sin(a)*r); o.rotation.set(i*1.7, i*2.3, i); o.scale.setScalar(.95 + (i%5)*.03); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.castShadow = m.receiveShadow = true; scene.add(m); }
+// ---- 2 the roaster: a turning copper drum with a hot mouth
+const ox = 7.1, oq = curve.getPointAt(uAt(ox)), oven = new THREE.Group(), drum = group(mesh(lathe([[1.02, -1.5], [1.32, -1.5], [1.4, -1.42], [1.4, 1.42], [1.32, 1.5], [1.02, 1.5], [1.02, 1.42], [1.24, 1.38], [1.24, -1.38], [1.02, -1.42], [1.02, -1.5]]), copper), ...Array.from({length:16}, (_, i) => mesh(disc(.06, .05, .02, 0, 16), copper, [Math.cos(i/16*Math.PI*2)*1.38, 0, Math.sin(i/16*Math.PI*2)*1.38], [0, -i/16*Math.PI*2, -Math.PI/2])), ...[-1.1, 1.1].map(y => mesh(disc(1.47, .14, .04, 1.3), red, [0, y - .07, 0]))); const inside = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.7, 48, 1, true), new THREE.MeshBasicMaterial({color:new THREE.Color('#ff6a24').multiplyScalar(1.3), side:THREE.BackSide})); inside.rotation.z = Math.PI/2; const spin = group(drum); drum.rotation.z = 0; spin.rotation.z = Math.PI/2; oven.add(spin, inside); oven.position.set(oq.x, oq.y + .12, 0); oven.rotation.z = -.17; scene.add(oven); scene.add(...[-.9, .9].map(d => mesh(plateOf(rrect(.3, 1.5, .1), 1.7, .05), pink, [oq.x + d, oq.y - 1.6 - d*.17, -1.9])));
+const hot = new THREE.PointLight('#ff7a2e', 26, 7, 1.6); hot.position.set(oq.x, oq.y + .1, .2); scene.add(hot);
+// ---- 3 the pour: a column of chocolate that keeps falling
+const px = 34, pq = curve.getPointAt(uAt(px)), PH = 5.6, pourG = new THREE.CylinderGeometry(1, 1, PH, 72, 70, true), pour = mesh(pourG, choc, [px, pq.y + 1.45, 0]), home = pourG.attributes.position.array.slice(); pour.frustumCulled = false;
+const flow = t => { const a = pourG.attributes.position; for (let i = 0; i < a.count; i++) { const x = home[i*3], y = home[i*3 + 1], z = home[i*3 + 2], an = Math.atan2(z, x), d = (PH/2 - y)/PH, s = y*1.0 + t*3.1, r = .78 + .36*Math.exp(-d*7) + .55*Math.exp(-(1 - d)*13) + .055*Math.sin(an*5 + Math.sin(s*.8)*.9) + .04*Math.sin(an*9 - s*.7) + .035*Math.sin(s*2.1 + an*2); a.setXYZ(i, x*r, y, z*r); } a.needsUpdate = true; pourG.computeVertexNormals(); }; flow(0);
+const jug = lathe([[.95, -.3], [1.12, -.32], [1.55, .1], [1.72, .9], [1.7, 1.6], [1.78, 1.72], [1.86, 1.68], [1.84, .85], [1.66, 0], [1.2, -.45], [.95, -.45], [.95, -.3]]), pan = lathe([[0, -.5], [1.9, -.5], [2.12, -.36], [2.24, .2], [2.34, .26], [2.4, .18], [2.26, -.44], [1.98, -.64], [0, -.64]]), pool = mesh(disc(2.16, .16, .08), M({color:'#33130b', roughness:.5}), [px, pq.y - 1.55, 0]); scene.add(pour, mesh(jug, copper, [px, pq.y + 4.2, 0]), mesh(pan, copper, [px, pq.y - 1.4, 0]), pool, mesh(disc(1.6, .1, .03), choc, [px, pq.y + 5.1, 0]));
+// ---- 4 the crumb tub: it goes in smooth and comes out rough
+const cx = 44, cq = curve.getPointAt(uAt(cx)), tub = group(mesh(lathe([[0, -1.0], [1.5, -1.0], [1.7, -.86], [1.95, .3], [2.05, .38], [2.13, .3], [1.86, -.94], [1.56, -1.14], [0, -1.14]]), red)); tub.position.set(cx, cq.y - .1, 0); scene.add(tub, crumbs(900, (o, i) => { const a = i*2.39996, r = 1.86*Math.sqrt((i + .5)/900); o.position.set(cx + Math.cos(a)*r, cq.y + .18 + .85*Math.exp(-r*r*.62) + (i*13%7)*.02, Math.sin(a)*r); o.rotation.set(i, i*2, i*3); o.scale.setScalar(.9 + (i*31%10)/12); }));
+const HOP = 26, spray = crumbs(HOP, o => o.scale.setScalar(.001)), dust = new THREE.Object3D(); scene.add(spray);
+// ---- 5 the box
+const BX = 57.6, BY = -16.4, CELL = 1.42, bx = new THREE.Group(), half = CELL*1.5; bx.position.set(BX, BY, .5); const wallM = M({color:'#ffd9e0', roughness:.7}), rim = half + .16;
+bx.add(mesh(new THREE.RoundedBoxGeometry(rim*2, .16, rim*2, 4, .06), red, [0, -.08, 0]), ...[[0, 1], [0, -1], [1, 0], [-1, 0]].map(([x, z]) => mesh(new THREE.RoundedBoxGeometry(x ? .14 : rim*2, 1.0, z ? .14 : rim*2, 4, .05), red, [x*rim, .42, z*rim])), mesh(new THREE.BoxGeometry(half*2, .04, half*2), wallM, [0, .02, 0]), ...[-.5, .5].flatMap(k => [mesh(new THREE.BoxGeometry(.05, .6, half*2), wallM, [k*CELL, .3, 0]), mesh(new THREE.BoxGeometry(half*2, .6, .05), wallM, [0, .3, k*CELL])]));
+const cup = (() => { const g = new THREE.CylinderGeometry(.62, .46, .34, 96, 1, true), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), k = 1 + .045*Math.cos(Math.atan2(z, x)*24); a.setX(i, x*k); a.setZ(i, z*k); } g.computeVertexNormals(); return g; })(), foil = M({color:'#fff1ea', roughness:.5, side:THREE.DoubleSide}), base = mesh(new THREE.PlaneGeometry(200, 60), M({color:'#f6a9b8', roughness:.9}), [BX, BY - .17, 8], [-Math.PI/2, 0, 0]); base.castShadow = false; scene.add(bx); const table = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), new THREE.ShadowMaterial({opacity:.3, color:'#7a0f22'})); table.rotation.x = -Math.PI/2; table.position.set(BX, BY - .16, 8); table.receiveShadow = true; scene.add(table);
+const whirl = lathe([[0, 0], [.4, 0], [.47, .1], [.44, .2], [.36, .24], [.38, .32], [.33, .4], [.25, .43], [.26, .5], [.2, .57], [.12, .6], [.1, .68], [0, .78]]), dome = lathe([[0, 0], [.42, 0], [.48, .06], [.47, .22], [.38, .42], [.22, .54], [0, .58]]), saltG = new THREE.BoxGeometry(.07, .07, .07), salt = M({color:'#fff', roughness:.2, transmission:0});
+const MAKE = [() => { const g = group(mesh(coat, choc), stuck(.535)); g.position.y = .5; return group(g); }, () => group(mesh(new THREE.RoundedBoxGeometry(.86, .56, .86, 5, .1), choc, [0, .3, 0]), ...[[.1, .16], [-.16, .05], [.04, -.18], [.22, -.04], [-.05, .22], [-.2, -.16]].map(([x, z], i) => mesh(saltG, salt, [x, .6, z], [i, i*2, i]))), () => group(mesh(dome, cherry), mesh(new THREE.TorusGeometry(.2, .025, 12, 40, 4.6), milk, [0, .53, 0], [Math.PI/2, 0, 1])), () => group(mesh(whirl, milk))];
+const cells = Array.from({length:N}, (_, i) => { const g = new THREE.Group(); g.position.set((i%3 - 1)*CELL, .06, (Math.floor(i/3) - 1)*CELL); g.add(mesh(cup, foil, [0, .19, 0])); g.kinds = MAKE.map(f => { const m = f(); m.visible = false; g.add(m); return m; }); bx.add(g); return g; });
+
+// ---- the ride. Where the nut is along the track, and where the camera waits, both by scroll
+const U = {oven:uAt(ox), pour:uAt(px), tub:uAt(cx)}, uSp = uAt(17), uSpEnd = uAt(23.8), roll = {v:0}, last = V(), face = new THREE.Quaternion(), tmp = V(), axis = V();
+const nutAt = p => keys(p, [[.03, .012], [.12, U.oven - .075], [.19, U.oven + .02], [.27, uSp - .01]]), along = p => p < .27 ? nutAt(p) : p < .44 ? lerp(uSp - .01, uSpEnd - .03, clamp((p - .27)/.17)) : keys(p, [[.44, uSpEnd - .03], [.52, U.pour - .055], [.61, U.pour + .055], [.7, U.tub - .05], [.8, U.tub + .045], [.88, 1]]);
+const sq = curve.getPointAt(uSp), endP = curve.getPointAt(1), landing = V(BX, BY + .56, .5);
+let p = through(run), prevU = -1, ax = 0, ay = 0, mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+loop((t, dt) => {
+  p = damp(p, through(run), 6, dt); page(p); if (visit.getBoundingClientRect().top <= 0) return; const f = rise(fill); ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); turn += dt;
+  const [w, h] = G.size(), tall = w/h < .95, wide = tall ? 1.55 : Math.max(1, 1.55/(w/h));
+  // nut
+  const u = clamp(along(p), .001, 1), q = curve.getPointAt(u, tmp); q.y += .04; let fall = smooth(.885, .955, p); if (p > .88) { const k = clamp((p - .885)/.075); q.set(lerp(endP.x, landing.x, 1 - (1 - k)**1.5), endP.y + .04 + k*1.2 - (endP.y + 1.24 - landing.y)*k*k, lerp(endP.z, landing.z, k)); }
+  const step = V().subVectors(q, last), dist = step.length(); if (prevU >= 0 && dist > 1e-4 && dist < 6) { axis.crossVectors(V(0, 1, 0), step).normalize(); if (axis.lengthSq() > .5) roller.quaternion.premultiply(face.setFromAxisAngle(axis, dist/.5)); } last.copy(q); prevU = u; roller.position.copy(q); nut.material = u < U.oven ? raw : brown; shell.visible = u > U.pour; nut.visible = !shell.visible; jacket.visible = u > U.tub;
+  roller.visible = p < .957; box.forEach((k, i) => { drop[i] = Math.min(1, drop[i] + dt*1.7); const g = cells[i], e = drop[i], b = e < .55 ? 1 - (e/.55)**2 : .16*Math.sin((e - .55)/.45*Math.PI)*(1 - e)*2.2; g.kinds.forEach((m, j) => { m.visible = j === k && !(i === 4 && p < .957); m.position.y = b*3.2; m.scale.setScalar(1); m.scale.y = 1 - .18*Math.sin(clamp((e - .5)/.2)*Math.PI); }); });
+  // things that keep moving
+  drum.rotation.y = turn*.9; if (Math.abs(p - .56) < .16) flow(turn); hot.intensity = 24 + 3*Math.sin(turn*9);
+  for (let i = 0; i < HOP; i++) { const k = (turn*.9 + i/HOP)%1, on = Math.abs(u - U.tub) < .03, a = i*2.4; dust.position.set(cx + Math.cos(a)*(.5 + k*1.2), cq.y + .7 + Math.sin(k*Math.PI)*(1 + i%4*.25), Math.sin(a)*(.5 + k)); dust.rotation.set(i + turn*3, turn*2, i); dust.scale.setScalar(on ? 1 : .001); dust.updateMatrix(); spray.setMatrixAt(i, dust.matrix); } spray.instanceMatrix.needsUpdate = true;
+  // camera: [look x, y, z], distance, height angle, side angle, picture shift
+  const S = (x, y, z, d, el, az, sx, sy, tx = 0, ty = .28) => [x, y, z, d*(tall ? wide : wide), el, az, tall ? tx : sx, tall ? ty : sy];
+  const shots = [[.0, S(-.4, 3.0, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.4)], [.045, S(-.3, 2.9, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.4)], [.13, S(ox, oq.y + .1, 0, 11, .16, -.5, -.42, -.04)], [.23, S(ox + .3, oq.y, 0, 11, .16, -.38, -.42, -.04)], [.3, S(SP[0], -4.7, 0, 14.5, .26, .1, .42, .02)], [.42, S(SP[0], -4.9, 0, 14.5, .26, .3, .42, .02)], [.5, S(px, pq.y + .9, 0, 15, .13, .3, .42, .2)], [.62, S(px, pq.y + .9, 0, 15, .13, .12, .42, .2)], [.7, S(cx, cq.y + .3, 0, 11.5, .3, -.3, -.42, -.24)], [.81, S(cx + .4, cq.y + .2, 0, 11.5, .3, -.15, -.42, -.24)], [.87, S(BX - 2.6, BY + 3.0, 0, 15, .26, -.2, 0, 0, 0, .1)], [.955, S(BX, BY + .4, .5, tall ? 13 : 11.5, 1.05, 0, .4, 0, 0, .1)], [1, S(BX, BY + .3, .5, tall ? 13.6 : 11.5, 1.05, 0, .42, 0, 0, .13)]];
+  const c = keys(p, shots), az = c[5] + ax*.07, el = c[4] - ay*.04, look = [c[0], c[1], c[2]], eye = [c[0] + Math.sin(az)*Math.cos(el)*c[3], c[1] + Math.sin(el)*c[3], c[2] + Math.cos(az)*Math.cos(el)*c[3]];
+  G.aim(eye, look, [c[6], c[7]]); key.target.position.set(...look); key.position.set(look[0] - 5, look[1] + 9, look[2] + 9); base.visible = table.visible = p > .8;
+  G.draw();
+});
+}
+}
+</script>
+</body>
+</html>
