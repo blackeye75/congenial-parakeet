@@ -1,6 +1,6 @@
 #!/bin/sh
-# Writes the design system pages, and a copy of Lumen that can open in a colour (lumen.html#lime) and links back to the samples.
-cd "$(dirname "$0")" && python3 mk_systems.py && python3 - <<'PY'
+# Writes the main page, the design system pages, and a copy of Lumen that can open in a colour (lumen.html#lime) and links back to the samples.
+cd "$(dirname "$0")" && python3 mk_systems.py && python3 mk_index.py && python3 - <<'PY'
 t = open('../lumen-studio/index.html').read()
 def once(a, b):
     global t

@@ -5,10 +5,11 @@
 - `lumen-studio/`: the Lumen Studio landing page, a single self-contained HTML page (WebGL particle mark, flowmap text, night scene).
   Edit `src/tpl.html` (hero and scripts) or `src/sections.html` (lower sections), then run `./lumen-studio/build.sh` to regenerate `index.html`.
   Also published as a private claude.ai artifact: https://claude.ai/artifact/MLSmFvu2D1tkFigcvGtwtj
-- `samples/`: sample websites for the freelance service. `index.html` links to six concept sites (`seventytwo`, `longway`, `verglas`, `wobble`, `hut`, `hum`), each with
-  its own stylesheet and a `*-system.html` design system page built from that stylesheet, and to Lumen in three colours.
-  Shared WebGL helpers are in `kit.js`; `seventytwo` and `longway` also use `three.js` (r169, bundled with esbuild) through the studio set-up in `kit3d.js`. `lumen.html` and the `*-system.html` pages are generated: run `./samples/build.sh`
-  after changing `mk_systems.py` or rebuilding Lumen.
+- `samples/`: 32 sample websites for the freelance service. `index.html` is the main page: a wall of preview panels with a filter by kind.
+  Each concept site is `<key>.html` + `<key>.css` + a `<key>-system.html` design system page built from that stylesheet. Lumen comes in three colours.
+  Generated, so don't edit by hand: `index.html` (from `mk_index.py`), `*-system.html` (from `mk_systems.py` and `systems_more.py`) and `lumen.html`. Run `./samples/build.sh` after changing any of these.
+  Shared code: `kit.js` (WebGL2 helpers, and `story()` for scroll stories), `kit3d.js` + `three.js` (r169, bundled with esbuild; `studio()` sets up a lit 3D scene),
+  `base.css` (bare layout for the 25 later sites). `media/<key>.mp4` and `.jpg` are the previews. The coastline data in `relay.html` comes from world-atlas (ISC licence, Natural Earth).
   Private claude.ai artifact: https://claude.ai/artifact/9VQwpZU3rqaCzFMWpAWKiQ
 - `face-filter-kit/`: face filter kit (web preview, shared shaders, Expo module), moved here from `blackeye75/filtters`.
 - `docs/design-systems/`: reference design systems.
