@@ -1827,22 +1827,22 @@ if (glOK && fxOK) { try {
     }`));
   // their water: the scene above the shore mirrored in the lake, bent by two crossing wave fields that shrink toward the
   // horizon, with lit crests, the moon's glitter path, and on every pulse a disc of light
-  // spreading over the water in true perspective, from under the mark in the middle of the lake (theirs: 1.2s, 1.4x the distance)
+  // spreading over the water in true perspective, from the viewer's own bank out toward the hills
   progWt = tag(prog(V, `precision highp float; uniform mat3 uM; uniform vec3 uMap, uL0, uL1, uFl; uniform vec2 uView, uMark; uniform float uHz, uT, uTurn, uMoonX, uFoc; uniform vec4 uAge; uniform sampler2D uTex; varying vec2 vP; ${NOISE}
-    float ring(float d, float w, float p){ if (p <= 0. || p >= 1.) return 0.; float e = 1. - pow(1. - p, 3.), f = 1. - smoothstep(.1, .7, p);
+    float ring(float d, float w, float p){ if (p <= 0. || p >= 1.) return 0.; float e = 1. - pow(1. - p, 3.), f = 1. - smoothstep(.2, .9, p);
       return (.4*smoothstep(e - w, e, d)*(1. - smoothstep(e, e + w, d)) + .15*pow(1. - smoothstep(e, e + .008 + w, d), 3.))*f*f*smoothstep(0., .03, p); }
     void main(){
       float v = max(vP.y - uHz, 0.), s = 60./(v + 26.), near = min(1., v/26.);
       vec2 w = vec2((vP.x - 800.)*.03*s - uTurn*.004, 40.*s);
-      float a = vn(w + vec2(uT*.22, uT*.5)), b = vn(w*vec2(1.9, 1.7) + vec2(-uT*.3, uT*.36) + 31.);
-      float dz = uMark.y/max(v, 1.), d = length(vec2((vP.x - uMark.x)/uFoc*dz, dz - 1.))/1.4 + (a + b - 1.)*.008, rw = .0012 + dz/max(v, 1.);   // dz: distance over that of the middle
+      float a = vn(w + vec2(uT*.22, -uT*.5)), b = vn(w*vec2(1.9, 1.7) + vec2(-uT*.3, -uT*.36) + 31.);   // the swell runs away from the viewer, toward the hills
+      float dz = uMark.y/max(v, 1.), d = length(vec2((vP.x - uMark.x)/uFoc*dz, dz - 1.))/2.6 + (a + b - 1.)*.008, rw = .0012 + dz/max(v, 1.);   // dz: distance over that of the middle
       float rg = min(ring(d, rw, uAge.x) + ring(d, rw, uAge.y) + ring(d, rw, uAge.z), .6);
       vec2 m = vec2(vP.x + (a + b - 1.)*(5. + v*.11)*near, 2.*uHz - vP.y + (b - a)*(5. + v*.09)*near);
       vec2 q = uMap.xy + (uM*vec3(m.x, min(m.y, uHz - 1.), 1.)).xy*uMap.z;
       vec3 refl = texture2D(uTex, clamp(vec2(q.x/uView.x, 1. - q.y/uView.y), .001, .999)).rgb;
       vec3 col = mix(mix(uL0, uL1, clamp(v/480., 0., 1.)), refl, mix(.62, .4, smoothstep(0., 340., v)));
       float cr = smoothstep(.58, .82, .5*(a + b)); col += uFl*cr*cr*.2*near;
-      float gl = exp(-pow((vP.x - uMoonX)/(26. + v*.42), 2.))*smoothstep(.52, .78, vn(w*vec2(2.6, 2.2) + vec2(uT*.2, uT*.9)));
+      float gl = exp(-pow((vP.x - uMoonX)/(26. + v*.42), 2.))*smoothstep(.52, .78, vn(w*vec2(2.6, 2.2) + vec2(uT*.2, -uT*.9)));
       col += mix(uFl, vec3(1.), .4)*gl*.5 + uFl*rg;
       gl_FragColor = vec4(col, 1.);
     }`));
@@ -1955,7 +1955,7 @@ const drawBG = t => {
   if (wl > 0) resolveBG(wl - .05, wl*2 + .1);   // what stands above the shore so far is what the lake mirrors
   use(progWt, BG.world); tex(progWt,'uTex',0,bgFB.t); tex(progWt,'uNz',1,noiseTx);
   u(progWt,'uHz',hz); u(progWt,'uT',wt); u(progWt,'uTurn',BG.turn); u(progWt,'uMoonX',BG.m.moon[4]); u(progWt,'uL0',...col.lake0); u(progWt,'uL1',...col.lake1); u(progWt,'uFl',...col.haze);
-  u(progWt,'uMark',((camLast ? camLast.cx : W/2) - map[0])/map[2], .43*H*wl/map[2]); u(progWt,'uFoc',(camLast ? camLast.F : 1.07*H)/map[2]); u(progWt,'uAge',...waves.map(w => (t - w)/1.2), 0); quad('lake');
+  u(progWt,'uMark',((camLast ? camLast.cx : W/2) - map[0])/map[2], H*wl/map[2]); u(progWt,'uFoc',(camLast ? camLast.F : 1.07*H)/map[2]); u(progWt,'uAge',...waves.map(w => (t - w)/1.8), 0); quad('lake');
   use(progB, BG.m.duck); for (const [f, o] of [[-1, .2], [1, 1]]) { M(duckM(wt, f)); flat('duck_body', mixc(col.h1, col.haze, .42), o); flat('duck_wing', mixc(col.h1, col.haze, .22), o); flat('duck_beak', [1, .706, .369], o); flat('duck_eye', [.04, .02, .06], o); }
   M([1,0,0,1,0,0]); grad('fade', col.bg, col.bg, col.bg, 1, VH*.74, VH + 120, 0, 1);
   gl.disableVertexAttribArray(la);
