@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plain Sight glasses</title>
+<meta name="claude:search" content="Sample online shop for glasses called Plain Sight. The first screen is a blurred red and green eye chart, and your pointer is a pair of glasses that makes it sharp. Set your own blur, scroll to put the glasses on, then choose from six frames.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="plainsight.css">
+</head>
+<body>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Plain Sight</a></b><a href="#frames">Frames</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div><h1 class="sr">See what you’ve been missing all this time</h1>
+  <div class="view soft" aria-hidden="true"><div class="view"><p class="chart"><span>S</span><span>EE</span><span>WHAT</span><span>YOU’VE</span><span>BEEN MISSING</span><span>ALL THIS TIME</span></p></div></div>
+  <div class="view sharp" aria-hidden="true"><p class="chart"><span>S</span><span>EE</span><span>WHAT</span><span>YOU’VE</span><span>BEEN MISSING</span><span>ALL THIS TIME</span></p></div>
+  <svg id="frame" aria-hidden="true"><g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="round"></g></svg>
+  <div id="dial"><label for="pw">How bad are your eyes? <output id="po">−3.00</output></label><input id="pw" type="range" min="0" max="8" step=".25" value="3"></div>
+</div></section>
+<section class="solid" id="frames"><h2>Better. Now pick a pair</h2><div class="fr" id="fr" role="group" aria-label="Frame"></div>
+<div class="how"><div><h3>Try five at home</h3><p>We post five frames with plain lenses. Wear them to dinner, ask the wrong people for advice, send back what you don’t want.</p></div><div><h3>Lenses included</h3><p>€89 covers the frame, your prescription, and the coating that stops you seeing yourself on video calls.</p></div><div><h3>Sat on them?</h3><p>First repair is free. So is the second one. After that we’ll suggest a case.</p></div></div>
+<p style="margin-top:44px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center"><button class="go" id="try">Post me the Dot</button><span id="ok" aria-live="polite"></span></p></section>
+</main>
+<footer><span>hello@plainsight.example</span><small>Concept site. The shop, its frames and its prices are made up for this sample, and the slider is a toy, not an eye test. <a href="plainsight-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script>
+<script>
+{
+// a lens is a list of points around its middle, about 100 wide; every frame, clip and picture comes from the same list
+const N = 64, sup = (a, b, n, f) => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2, c = Math.cos(t), s = Math.sin(t); let x = Math.sign(c)*Math.abs(c)**(2/n)*a, y = Math.sign(s)*Math.abs(s)**(2/n)*b; return f ? f(x, y) : [x, y]; });
+const poly = (n, r, sy, rot = 0) => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2 + rot, w = Math.PI*2/n, k = Math.cos(w/2)/Math.cos(((t%w) + w)%w - w/2); const R = r*lerp(k, 1, .22); return [Math.cos(i/N*Math.PI*2)*R, Math.sin(i/N*Math.PI*2)*R*sy]; });
+const FR = [['Dot', 'Round', sup(47, 47, 2), 6], ['Block', 'Square', sup(52, 40, 5), 12], ['Wink', 'Cat-eye', sup(54, 36, 2.8, (x, y) => [x + (y < 0 ? 5 : 0), y - (y < 0 ? (x + 54)*.17 : 0) + 6]), 10], ['Drop', 'Aviator', sup(50, 46, 2.5, (x, y) => [x + (y > 0 ? -y*.16 : 0), y*(y > 0 ? 1.06 : .78)]), 4], ['Nut', 'Six sides', poly(6, 53, .92), 7], ['Sill', 'Half-moon', sup(54, 26, 3.4, (x, y) => [x, y < 0 ? y*.55 : y*1.15]), 9]]; let cur = 0, mx = innerWidth/2, my = innerHeight*.42, x = mx, y = my, moved = false;
+const d = (pts, s, cx, cy, flip) => pts.map(([a, b]) => `${(cx + a*s*flip).toFixed(1)} ${(cy + b*s).toFixed(1)}`), G = 62;   // G: half the distance between the lenses
+const lens = (pts, s, cx, cy) => [d(pts, s, cx - G*s, cy, -1), d(pts, s, cx + G*s, cy, 1)], body = (f, s, cx, cy) => { const [l, r] = lens(f[2], s, cx, cy), top = Math.min(...f[2].map(p => p[1])), inX = G - Math.max(...f[2].map(p => -p[0])), out = G + Math.max(...f[2].map(p => p[0])), by = top*.35; return `<path d="M${l.join('L')}Z M${r.join('L')}Z" stroke-width="${f[3]*s}"/><path d="M${cx - inX*s} ${cy + by*s}Q${cx} ${cy + (by - 11)*s} ${cx + inX*s} ${cy + by*s} M${cx - out*s} ${cy + by*s}l${-9*s} ${-2*s} M${cx + out*s} ${cy + by*s}l${9*s} ${-2*s}" stroke-width="${Math.max(6, f[3])*s}"/>`; };
+$('#fr').innerHTML = FR.map((f, i) => `<button data-i="${i}" aria-pressed="${!i}"><svg viewBox="0 0 280 130" aria-hidden="true"><g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="round">${body(f, 1, 140, 66)}</g></svg><b>${f[0]}<span>€89</span></b>${f[1]}</button>`).join('');
+$('#fr').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; $$('#fr button').forEach(q => q.setAttribute('aria-pressed', q === b)); $('#try').textContent = 'Post me the ' + FR[cur][0]; $('#ok').textContent = ''; };
+$('#try').onclick = () => $('#ok').textContent = 'This is a sample, so nothing is in the post.';
+const soft = $('.soft'), sharp = $('.sharp'), fr = $('#frame g'), set = () => { const v = +$('#pw').value; soft.style.setProperty('--b', (v*4.4).toFixed(1) + 'px'); $('#po').textContent = v ? '−' + v.toFixed(2) : 'Perfect'; }; $('#pw').oninput = set; set();
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; moved = true; }, {passive:true});
+story((p, t, dt, tall) => { const w = innerWidth, h = innerHeight, put = smooth(.22, .92, p); $('#dial').classList.toggle('off', p > .18); if (!moved && !still) { mx = w*(.5 + .2*Math.sin(t*.55)); my = h*(.42 + .2*Math.sin(t*.8 + 1)); }
+  x = damp(x, lerp(mx, w/2 - 62*0, put), 9, dt); y = damp(y, lerp(my, h/2, put), 9, dt); y = Math.max(y, tall ? 150 : 190*(1 - put)); const s = Math.min(w/300, h/210)*lerp(tall ? 1 : .72, 1, put)*Math.exp(put*3.3), cx = x + smooth(0, .4, put)*62*s, [l, r] = lens(FR[cur][2], s, cx, y);   // the left lens comes towards you until it is all you can see
+  sharp.style.setProperty('--clip', put > .97 ? 'none' : `path("M${l.join('L')}Z M${r.join('L')}Z")`); fr.innerHTML = body(FR[cur], s, cx, y); });
+}
+</script>
+</body>
+</html>

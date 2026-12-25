@@ -43,7 +43,8 @@ SITES = {
   parts=[('<button class="full">Rain, €118</button><button>Spray it</button>','Buttons are cut square, 48 px tall, with a 1 px line. Filled for buying, open for playing. They swap when you point at them.'),('<ul class="notes" style="width:100%"><li><i style="--c:#ffd27a"></i><span>Top</span><span>Blood orange</span></li><li><i style="--c:#ff7a2b"></i><span>Heart</span><span>Birch smoke</span></li><li><i style="--c:#c41e0c"></i><span>Base</span><span>Labdanum</span></li></ul>','Notes. Always three, listed in the order the layers float in the bottle. Each dot is the colour of its layer.'),("<span style=\"font:600 72px/1 'Grenze Gotisch',serif\">Ember</span>",'The scent word. Grenze Gotisch Semi Bold, three quarters of the screen wide. Names, and one heading by the prices.')],
   space=[10,14,22,48,76], do=['Put the bottle in front of the word','Give each scent its own shape','Light a dark scent from behind','Let people shake it'], dont=['Set a paragraph in blackletter','Use a third colour on a screen','Round a corner, unless it’s glass','Explain a scent with adjectives']),
 }
-for key, s in SITES.items():
+from systems_more import MORE
+for key, s in (SITES | MORE).items():
     chips = ''.join(f'<div class="chip" style="background:{h};color:{t}"><b>{n}</b>{h}<span>{u}</span></div>' for n, h, t, u in s['colours'])
     types = ''.join(f'<div class="type"><{e}>{x}</{e}><p><b>{n}</b><br>{d}</p></div>' for e, n, d, x in s['types'])
     parts = ''.join(f'<div><div class="demo">{h}</div><p>{t}</p></div>' for h, t in s['parts'])
@@ -61,7 +62,7 @@ for key, s in SITES.items():
 <meta name="claude:search" content="Design system for the sample website {s['name']}: its colours with hex values, type sizes, spacing, buttons and other parts, and a short list of do and don't.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={s['fonts']}&display=swap">
-<link rel="stylesheet" href="{key}.css">
+{'<link rel="stylesheet" href="base.css">' if s.get('base') else ''}<link rel="stylesheet" href="{key}.css">
 <link rel="stylesheet" href="system.css">
 </head>
 <body class="sys">
@@ -70,9 +71,9 @@ for key, s in SITES.items():
 <{s['big']} style="{s.get('bigcss','')}margin-top:clamp(40px,8vw,120px)">{'The rules of hum' if key == 'hum' else s['word']}</{s['big']}><p class="lede" style="font-size:21px;line-height:1.4">{s['idea']}</p></section>
 <section style="{s['b']};padding-bottom:0"><h2>Colour</h2><p>{s['colour_note']}</p><div class="sw-row">{chips}</div></section>
 <section style="{s['c']}"><h2>Type</h2>{types}</section>
-<section style="{s['d']}"><h2>Parts</h2><div class="parts">{parts}</div></section>
+<section style="{s['d']}"><h2>Parts</h2><div class="pts">{parts}</div></section>
 <section style="{s['b']}"><h2>Space</h2><p>Five steps, in pixels. Side margins grow with the screen, from 16 to about 50.</p><div class="space">{space}</div></section>
-<section style="{s['theme']}"><h2>Do and don’t</h2><div class="rules"><div><h3 style="margin-bottom:16px">Do</h3><ul class="r">{li(s['do'])}</ul></div><div><h3 style="margin-bottom:16px">Don’t</h3><ul class="r">{li(s['dont'])}</ul></div></div><p class="foot" style="margin-top:40px"><a class="btn" href="{s['home']}">See the site</a></p></section>
+<section style="{s.get("end", s["theme"])}"><h2>Do and don’t</h2><div class="rules"><div><h3 style="margin-bottom:16px">Do</h3><ul class="rl">{li(s['do'])}</ul></div><div><h3 style="margin-bottom:16px">Don’t</h3><ul class="rl">{li(s['dont'])}</ul></div></div><p class="foot" style="margin-top:40px"><a class="btn" href="{s['home']}">See the site</a></p></section>
 </main>
 {fig}
 </body>

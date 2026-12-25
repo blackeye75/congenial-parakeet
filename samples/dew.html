@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dewpoint skincare</title>
+<meta name="claude:search" content="Sample online shop for a skincare brand called Dewpoint that sells one serum. A single liquid drop fills the screen, wobbles away from your pointer, splits into its four ingredients, joins up again and lands.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Gabarito:wght@500&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="dew.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Dewpoint</a></b><a href="#use">How to use it</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div>
+  <div class="say l" data-r="0 .15"><h1>One drop. That’s the routine</h1></div>
+  <div class="say tags" data-r=".31 .5"><span>Water<small>From a birch, in March</small></span><span>Squalane<small>Pressed from olives</small></span><span>Oat<small>Calms things down</small></span><span>Vitamin C<small>Ten percent, no more</small></span></div>
+  <div class="say lm" data-r=".6 .74"><h2>Four things, and we counted twice</h2><p>No perfume, no glitter, nothing you’d need to look up.</p></div>
+  <div class="say r" data-r=".86 1.01"><h2>Then it’s gone</h2><p>It sinks in before you’ve found your other shoe.</p></div>
+</div></section>
+<section class="solid" id="use"><h2 style="max-width:11em">How to do it, in the time it takes to read this</h2><div class="steps"><article style="--c:#f3b7a6;--r:60px 60px 200px 60px"><h3>Wet your face</h3><p>With water. Whatever comes out of the tap is fine.</p></article><article style="--c:#ffd98a;--r:200px 60px 60px 60px"><div></div><div><h3>One drop</h3><p>Warm it between your palms, then press. Don’t rub.</p></div></article><article style="--c:#c9d8a4;--r:60px 200px 60px 60px"><h3>Carry on</h3><p>Morning and night. A bottle lasts about ten weeks.</p></article></div>
+<p style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:clamp(40px,5vw,72px)"><button id="b">Buy 30 ml, €34</button><span id="ok" aria-live="polite">Glass bottle. Send it back empty and we’ll fill it again for €22.</span></p></section>
+</main>
+<footer><span>sink@dewpoint.example</span><small>Concept site. The brand, its serum and its prices are made up for this sample. <a href="dew-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing was bought.';
+const FS = `in vec2 v; out vec4 o; uniform vec2 res, sh; uniform vec4 b0, b1, b2, b3, b4, m; uniform vec3 bg0, bg1; uniform float t, k, split, land, z; ${NOISE}
+float smin(float a, float b, float q){ float h = max(q - abs(a - b), 0.)/q; return min(a, b) - h*h*h*q/6.; }
+float map(vec3 p){ float w = .035*sin(p.x*3.1 + t*1.3)*sin(p.y*2.7 - t*1.1)*sin(p.z*3.3 + t*.9); float d = length(p - b0.xyz) - b0.w; d = smin(d, length(p - b1.xyz) - b1.w, k); d = smin(d, length(p - b2.xyz) - b2.w, k); d = smin(d, length(p - b3.xyz) - b3.w, k); d = smin(d, length(p - b4.xyz) - b4.w, k*.8); if(land > .001){ vec3 q = p - vec3(0., -1.25, 0.); q.y *= mix(1., 3.4, land); float f = p.y + 1.5; d = min(d, 99.); d = smin(d, f + .02*sin(length(p.xz)*7. - t*5.)*exp(-length(p.xz)*.7)*land, .9*land + .01); } d += w - m.w*exp(-dot(p - m.xyz, p - m.xyz)*3.)*-.34; return d; }
+vec3 nor(vec3 p){ vec2 e = vec2(.004, 0.); return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx))); }
+// the room it reflects: a warm wall, a big soft window and a strip
+vec3 env(vec3 d){ vec3 c = mix(bg1*.75, vec3(1., .96, .92), smoothstep(-.6, 1., d.y)); float w = smoothstep(.12, .0, abs(d.x + .45) - .28)*smoothstep(.12, .0, abs(d.y - .55) - .25)*step(0., d.z); c += w*vec3(1.6); c += smoothstep(.06, 0., abs(d.x - .75) - .05)*smoothstep(.4, 0., abs(d.y) - .5)*.9; return c; }
+vec3 tint(vec3 p){ vec4 a = vec4(length(p - b0.xyz) - b0.w, length(p - b1.xyz) - b1.w, length(p - b2.xyz) - b2.w, length(p - b3.xyz) - b3.w); vec4 w = exp(-max(a, -.4)*5.); w /= dot(w, vec4(1.)); vec3 c = w.x*vec3(.78, .93, .96) + w.y*vec3(1., .78, .30) + w.z*vec3(.80, .86, .60) + w.w*vec3(1., .50, .22); return mix(mix(vec3(1., .74, .60), vec3(1., .86, .78), land), c, split); }
+void main(){ vec2 q = ((gl_FragCoord.xy*2. - res)/res.y - sh); vec3 ro = vec3(0., 0., z), rd = normalize(vec3(q, -3.2)); vec2 g = v - .5; vec3 back = mix(bg0, bg1, smoothstep(1.2, -.3, length((gl_FragCoord.xy*2. - res)/res.y - sh*.8))); vec3 c = back; float T = z - 3.4, d = 1.; int i = 0; for(; i < 80; i++){ d = map(ro + rd*T); if(d < .002 || T > z + 6.) break; T += d*.85; }
+  vec3 fl = ro + rd*((-1.5 - ro.y)/rd.y);
+  if(d < .01){ vec3 p = ro + rd*T, n = nor(p); float f = pow(1. - max(dot(n, -rd), 0.), 4.); vec3 r = refract(rd, n, .75); vec3 col = tint(p); float th = 0.; vec3 ip = p + r*.08; for(int j = 0; j < 22; j++){ float e = -map(ip); if(e < .003) break; ip += r*max(e, .03); th += max(e, .03); } th = mix(th, min(th, .3), land); vec3 n2 = -nor(ip); vec3 ex = refract(r, n2, 1.33); if(dot(ex, ex) < .01) ex = reflect(r, n2); vec3 beh = mix(bg0, bg1, smoothstep(.9, -.2, length(ex.xy*1.3 - vec2(.1, .25)))); beh = mix(beh, env(ex), .42); beh *= pow(col, vec3(.32 + th*.62)); float caus = pow(max(dot(-n2, normalize(vec3(.5, -.75, -.35))), 0.), 5.); beh += col*caus*.9; c = mix(beh, env(reflect(rd, n)), .05 + .9*f); vec3 l = normalize(vec3(-.5, .75, .5)); c += pow(max(dot(reflect(rd, n), l), 0.), 180.)*1.6; if(land > .001){ float flat_ = smoothstep(.10, .0, p.y + 1.5)*land; c = mix(c, mix(back, col*bg1, .35) + .25*pow(max(dot(reflect(rd, n), l), 0.), 14.), flat_*smoothstep(1.2, 4., length(p.xz))); } }
+  c += (hash(gl_FragCoord.xy + 3.) - .5)/130.; o = vec4(c, 1.); }`;
+const cv = $('#gl'), G = glStart(cv, {antialias:false}); if (!G) { document.body.classList.add('nogl'); story(); } else { const q = G.prog(QUAD, FS), tg = $$('.tags span'); let mx = 9, my = 9, vx = 0, vy = 0, f = 0, sc = 1.25, slow = .016; addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; f = 1; }, {passive:true});
+// each blob is a spring, so the drop arrives late and overshoots
+const B = Array.from({length:5}, () => ({p:[0, 0, 0, 1], v:[0, 0, 0, 0]}));
+story((p, t, dt, tall) => { if (!still) { slow = lerp(slow, dt, .05); if (slow > .03 && sc > .55) { sc *= .85; slow = .016; } } G.size(sc); const sp = smooth(.2, .32, p)*(1 - smooth(.5, .6, p)), fall = smooth(.77, .88, p), asp = innerWidth/innerHeight, S = still ? 0 : 1, gone = smooth(.9, 1, p);
+  const sep = tall ? [[-.42, .95], [.42, .95], [-.42, -.35], [.42, -.35]] : [[-1.72, .12], [-.58, .12], [.58, .12], [1.72, .12]], z = 6.4, A = Math.min(1, asp/1.55), rad = tall ? .4 : .47;
+  const to = B.map((_, i) => { const a = t*.5*S + i*1.57, s = i < 4 ? sep[i] : [0, 0], pk = [Math.cos(a)*.3, Math.sin(a*1.3)*.3, Math.sin(a)*.3]; return i < 4 ? [lerp(pk[0], s[0]*(tall ? 1 : A), sp), lerp(pk[1], s[1] + .05*Math.sin(t*1.3*S + i), sp) - fall*1.35, lerp(pk[2], 0, sp), lerp(.62, rad*(tall ? 1 : A), sp)*(1 - fall*.35)*(1 - gone*.75)] : [Math.cos(t*.7*S)*.95*(1 - sp), Math.sin(t*.9*S)*.75*(1 - sp) - fall*1.3, .2, lerp(.17, -.5, Math.max(sp, fall))]; });
+  B.forEach((b, i) => { for (let k = 0; k < 4; k++) { if (still) b.p[k] = to[i][k]; else { b.v[k] += ((to[i][k] - b.p[k])*46 - b.v[k]*7.5)*dt; b.p[k] += b.v[k]*dt; } } });
+  const sh = tall ? [0, lerp(.34, .22, sp)] : keys(p, [[0, [.36*asp, .06]], [.14, [.36*asp, .06]], [.28, [0, .05]], [.5, [0, .05]], [.61, [.36*asp, 0]], [.74, [.36*asp, 0]], [.86, [-.3*asp, .12]]]);
+  f = damp(f, 0, .9, dt); const X = ((mx/innerWidth*2 - 1)*asp - sh[0])/3.2*z*.86, Y = (1 - my/innerHeight*2 - sh[1])/3.2*z*.86; const zz = tall ? z*1.24 : z;
+  q.use({res:[cv.width, cv.height], sh, b0:B[0].p, b1:B[1].p, b2:B[2].p, b3:B[3].p, b4:B[4].p, m:[X, Y, .75, f], bg0:rgb('#ea9d8b'), bg1:rgb('#ffd9c8'), t:t*S, k:lerp(.75, .28, sp), split:sp, land:smooth(.8, .92, p), z:zz}); G.quad();
+  B.slice(0, 4).forEach((b, i) => { const y = b.p[1] - b.p[3] - .1; tg[i].style.left = ((b.p[0]*3.2/zz + sh[0])/asp + 1)/2*innerWidth - parseFloat(getComputedStyle($('#tour')).paddingLeft) + 'px'; tg[i].style.top = (1 - (y*3.2/zz + sh[1]))/2*innerHeight + 'px'; }); }); }
+}
+</script>
+</body>
+</html>

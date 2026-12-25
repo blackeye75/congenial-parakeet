@@ -40,3 +40,6 @@ const loop = draw => { let last = performance.now(), queued = false;
 const keys = (p, k) => { let i = k.findIndex(a => a[0] > p); if (i < 0) return k.at(-1)[1]; if (!i) return k[0][1]; const [a, u] = k[i - 1], [b, v] = k[i], t = smooth(a, b, p); return Array.isArray(u) ? mix(u, v, t) : lerp(u, v, t); };
 // how far a section has come up the screen: 0 when its top is at the bottom edge, 1 when it reaches the top
 const rise = el => clamp(1 - el.getBoundingClientRect().top/innerHeight);
+// the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, hides the menu over the solid sections, then calls draw(p, t, dt, tall)
+const story = (draw, {tour = $('#tour'), end = $('.solid'), k = 6} = {}) => { const says = $$('[data-r]').map(e => [e, ...e.dataset.r.split(' ').map(Number)]); let p = through(tour);
+  loop((t, dt) => { p = damp(p, through(tour), k, dt); for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); const y = end ? end.getBoundingClientRect().top : 1e9; $('nav')?.classList.toggle('away', y < 70); if (y > 0) draw?.(p, t, dt, innerWidth/innerHeight < .9); }); };

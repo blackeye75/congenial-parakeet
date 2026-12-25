@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuesday calendar</title>
+<meta name="claude:search" content="Sample website for a calendar app called Tuesday that clears one day a week for you. The page is a grey, crowded week. As you scroll, every meeting on Tuesday jumps to another day, and the empty column opens up into a green park that fills the screen.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="tuesday.css">
+</head>
+<body>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Tuesday</a></b><a href="#rules">How it decides</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div><div id="wk" aria-hidden="true"></div>
+  <div class="say l" data-r="0 .13"><h1>You had plans for this week, once</h1></div>
+  <div class="say box" data-r=".22 .48"><h2>We ask the other people. You don’t have to</h2></div>
+  <div class="say sky" data-r=".74 1.01"><h2>There’s your Tuesday</h2><p>Nobody can book it. You can sit under a tree in it.</p></div>
+</div></section>
+<section class="solid" id="rules"><h2 style="max-width:13em">It moves the meetings that don’t mind being moved</h2><div class="rules"><div><h3>It knows what’s stuck</h3><p>Clients, doctors and school plays stay where they are. You say what else does.</p></div><div><h3>It asks nicely</h3><p>One short note to everyone involved, with two other times. Most people say yes within the hour.</p></div><div><h3>It gives up politely</h3><p>If the week’s too full, it says so on Monday morning, and tries for half a day.</p></div></div>
+<form class="pick" id="f"><h2 style="font-size:clamp(30px,3.4vw,56px)">What will you do with yours?</h2><fieldset><legend class="sr">Your free day</legend><label><input type="radio" name="d" value="Sleep" checked><span>Sleep</span></label><label><input type="radio" name="d" value="Finish the thing"><span>Finish the thing</span></label><label><input type="radio" name="d" value="Swim"><span>Swim</span></label><label><input type="radio" name="d" value="See my sister"><span>See my sister</span></label><label><input type="radio" name="d" value="Nothing"><span>Nothing</span></label></fieldset><button>Clear next Tuesday</button><p id="ok" aria-live="polite" style="margin-top:14px;min-height:1.5em;font-weight:500"></p></form></section>
+</main>
+<footer><span>later@tuesday.example</span><small>Concept site. The app, and everyone’s meetings, are made up for this sample. <a href="tuesday-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('#f').onsubmit = e => { e.preventDefault(); $('#ok').textContent = `“${new FormData(e.target).get('d')}” is a good answer. This is a sample, though, so your calendar is untouched.`; };
+// [day, start, length, name, and for Tuesday's: the day and hour it moves to]
+const M = [[0,9,1,'Stand-up'],[0,10.25,1.25,'Budget, again'],[0,13,1,'Lunch and learn'],[0,15,1.5,'Roadmap sync'],[1,9,.75,'Stand-up',0,12],[1,10,1.5,'Quarterly thing',2,13.25],[1,11.75,.75,'Quick chat',3,9],[1,12.75,1,'Call about the call',4,14],[1,14,1.25,'Alignment',2,15],[1,15.5,.75,'Coffee, virtual',3,12.5],[1,16.5,1,'Wrap-up',0,16.75],[2,9,.75,'Stand-up'],[2,10,2,'Workshop: ways of working'],[2,16.5,1,'Vendor demo'],[3,10,1,'Review'],[3,11.25,1,'Review of the review'],[3,13.5,2,'Steering group'],[3,16,1,'One-to-one'],[4,9,.75,'Stand-up'],[4,10,1.5,'Planning'],[4,11.75,2,'All hands'],[4,15.25,1.75,'Retro']], NM = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], wk = $('#wk'), hh = v => `${Math.floor(v)}:${String(Math.round(v%1*60)).padStart(2, '0')}`;
+const day = NM.map((n, i) => { const e = document.createElement('div'); e.className = 'day' + (i === 1 ? ' t' : ''); e.innerHTML = `<h3>${n}</h3>` + (i === 1 ? '<svg viewBox="0 0 900 620" fill="none" preserveAspectRatio="xMidYMax meet"><circle id="su" cx="690" cy="170" r="62" fill="#fff3b0"/><path d="M-1400 470Q-300 380 420 452T2300 420V700H-1400Z" fill="#3fa653"/><path d="M-1400 540Q100 470 760 536T2300 520V700H-1400Z" fill="#2c8a45"/><path d="M604 548 612 330 640 330 654 550Z" fill="#15181c"/><path d="M626 420 700 350 M622 390 560 330" stroke="#15181c" stroke-width="11" stroke-linecap="round"/><g id="tr" fill="#1c6b38"><circle cx="620" cy="250" r="104"/><circle cx="530" cy="300" r="66"/><circle cx="722" cy="296" r="76"/><circle cx="668" cy="190" r="70"/></g><g id="pe" stroke="#15181c" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M476 544 400 540 352 496 318 545"/><path d="M400 541 338 547"/><path d="M476 543 520 520 505 498" /><circle cx="508" cy="512" r="13" fill="#15181c"/></g><rect x="424" y="470" width="42" height="28" rx="3" fill="#fff" transform="rotate(-12 445 484)"/></svg>' : ''); wk.append(e); return e; }), el = M.map(m => { const e = document.createElement('div'); e.className = 'm' + (m[0] === 1 ? ' mv' : ''); e.innerHTML = `${m[3]}<small>${hh(m[1])}</small>`; wk.append(e); return e; }), sm = el.map(e => $('small', e));
+story((p, t, dt, tall) => { const w = innerWidth, H = wk.clientHeight, top = 44, hr = (H - top - 8)/9; const open = keys(p, [[.52, 0], [.74, 1]]), cw = w/5, tw = lerp(cw, w*1.0, open), tx = lerp(cw, 0, open), X = i => i === 1 ? tx : i === 0 ? lerp(0, -cw*1.05, open) : lerp(cw*i, w + cw*(i - 2) + 10, open);
+  day.forEach((e, i) => { e.style.left = X(i) + 'px'; e.style.width = (i === 1 ? tw : cw) + 1 + 'px'; }); const grey = smooth(.36, .54, p); day[1].style.zIndex = open > 0 ? 2 : 0; day[1].style.backgroundColor = `rgb(${mix(rgb('#e6e7e9'), rgb('#9fdcf2'), grey).map(v => Math.round(v*255))})`; const sv = $('svg', day[1]); sv.style.opacity = smooth(.5, .6, p); sv.style.translate = `-50% ${lerp(40, 0, smooth(.5, .72, p))}%`; $('#tr').style.transform = still ? '' : `translate(${Math.sin(t*.8)*7}px,${Math.sin(t*1.1)*3}px)`; $('#su').style.transform = `translate(${lerp(-900, 0, smooth(.56, .95, p))}px,${lerp(300, -40, smooth(.56, .95, p))}px)`; day[1].style.borderLeft = grey < .5 ? '1px solid #15181c26' : '0'; let q = 0;
+  M.forEach((m, i) => { let [d, s, l] = m, x = X(d), y = s, turn = 0, up = 0; if (d === 1) { const a = .15 + q++*.042, k = clamp((p - a)/.1), e = k*k*(3 - 2*k); x = lerp(cw, X(m[4]), e); y = lerp(s, m[5], e); up = Math.sin(k*Math.PI); turn = up*(m[4] > 1 ? 7 : -7); el[i].classList.toggle('mv', k < 1 && k > 0 || p < .02 && false); sm[i].textContent = hh(k > .5 ? m[5] : s); l = Math.min(l, 1.25); }
+    const Y = top + (y - 8.6)*hr; el[i].style.width = cw - 12 + 'px'; el[i].style.height = l*hr - 5 + 'px'; sm[i].hidden = l*hr < 52; el[i].style.transform = `translate(${(x + 6).toFixed(1)}px,${(Y - up*46).toFixed(1)}px) rotate(${turn.toFixed(2)}deg) scale(${1 + up*.06})`; }); });
+}
+</script>
+</body>
+</html>

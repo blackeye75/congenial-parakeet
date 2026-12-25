@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hush headphones</title>
+<meta name="claude:search" content="Sample online shop for noise-cancelling headphones called Hush. The page starts loud: orange, with ragged sound waves filling the screen. Scroll and the 3D headphones close, and every wave goes flat until the page itself is quiet. Optional sound.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Onest:wght@400;500&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="hush.css">
+</head>
+<body>
+<canvas id="wv" class="fix" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Hush</a></b><a href="#in">What’s in them</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div>
+  <div class="say l" data-r="0 .17"><h1>It’s loud out here</h1><p>Two trains, a drill, somebody’s speakerphone.</p></div>
+  <div class="say r" data-r=".27 .42"><h2>Hold on</h2><p>Six small microphones are listening to all of it.</p></div>
+  <div class="say l quiet" data-r=".62 .8"><h2>There.</h2></div>
+  <div class="say r quiet" data-r=".86 1.01"><h2>That was the drill. It’s still going.</h2></div>
+  <output id="db" aria-hidden="true"></output><button id="snd" class="needs" aria-pressed="false">Play the sound</button>
+</div></section>
+<section class="solid" id="in"><h2 style="max-width:11em">They listen, so you don’t have to</h2><div class="spec"><div><svg viewBox="0 0 300 100" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path id="w1" vector-effect="non-scaling-stroke"/></svg><h3>They hear the noise</h3><p>Six microphones, three on each side, two hundred thousand times a second.</p></div><div><svg viewBox="0 0 300 100" preserveAspectRatio="none" fill="none" stroke="#e24a0b" stroke-width="2" aria-hidden="true"><path id="w2" vector-effect="non-scaling-stroke"/></svg><h3>They play its opposite</h3><p>Every push gets a pull of the same size, at the same moment.</p></div><div><svg viewBox="0 0 300 100" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 50H300" vector-effect="non-scaling-stroke"/></svg><h3>You hear neither</h3><p>One button. Forty hours on a charge, and cushions you can change yourself.</p></div></div>
+<p style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:clamp(48px,6vw,90px)"><button id="b">Buy Hush, €279</button><span id="ok" aria-live="polite">Try them on your worst commute. Send them back within sixty days if it still sounds like one.</span></p></section>
+</main>
+<footer><span>shh@hush.example</span><small>Concept site. The headphones and their numbers are made up for this sample. <a href="hush-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script>
+{
+$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing was bought.';
+const nz = (x, s) => Math.sin(x*.13 + s)*.5 + Math.sin(x*.31 + s*2.1)*.3 + Math.sin(x*.77 + s*.7)*.2, pt = m => 'M' + Array.from({length:101}, (_, i) => `${i*3} ${(50 + m*nz(i*2.6, 1)*46*Math.sin(i/100*Math.PI)).toFixed(1)}`).join('L'); $('#w1').setAttribute('d', pt(1)); $('#w2').setAttribute('d', pt(-1));
+// sound is made here, not recorded: traffic rumble, a drill and chatter-like noise, all through one low-pass filter that closes
+let ac, gain, lp, on = false, quiet = 0; $('#snd').onclick = async () => { on = !on; $('#snd').textContent = on ? 'Stop the sound' : 'Play the sound'; $('#snd').setAttribute('aria-pressed', on); if (!ac) { ac = new AudioContext(); gain = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; gain.gain.value = 0; lp.connect(gain).connect(ac.destination); const n = ac.createBuffer(1, ac.sampleRate*3, ac.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b*.985 + (Math.random()*2 - 1)*.12; d[i] = b*1.3 + (Math.random()*2 - 1)*.05*(.5 + .5*Math.sin(i/ac.sampleRate*Math.PI*2*3)); } const s = ac.createBufferSource(); s.buffer = n; s.loop = true; s.connect(lp); s.start(); const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 92; g.gain.value = .05; l.type = 'square'; l.frequency.value = 23; lg.gain.value = .05; l.connect(lg).connect(g.gain); o.connect(g).connect(lp); o.start(); l.start(); } await ac.resume(); };
+const G = studio($('#gl'), {fov:24, shadow:6}), wv = $('#wv'), x = wv.getContext('2d'); if (!G) { document.body.classList.add('nogl'); $('#db').style.display = 'none'; }
+let set; if (G) { const {scene, floor, key} = G; floor.visible = false; G.room('#ffffff', {wall:.42, top:7, side:6, back:4}); key.intensity = 2; const M = o => new THREE.MeshPhysicalMaterial(o), shell = M({color:'#f3efe8', roughness:.42, clearcoat:.35, clearcoatRoughness:.4}), pad = M({color:'#2a2320', roughness:.95}), metal = M({color:'#d9d6d2', metalness:1, roughness:.22}), acc = M({color:'#ff6a2b', roughness:.5}), dark = M({color:'#15110f', roughness:.6});
+  const sq = (w, h, d, b) => { const s = rrect(w, h, Math.min(w, h)*.47); return plateOf(s, d, b); };
+  const cup = s => { const g = group(mesh(sq(1.34, 1.62, .42, .17), shell, [0, 0, .1]), mesh(sq(1.02, 1.3, .1, .045), shell, [0, 0, .5]), mesh(sq(1.3, 1.58, .06, .02), metal, [0, 0, .06]), (() => { const m = mesh(new THREE.TorusGeometry(.46, .2, 24, 72), pad, [0, 0, -.14]); m.scale.set(1.02, 1.24, 1); return m; })(), mesh(sq(.7, .95, .05, .02), dark, [0, 0, -.14]), mesh(disc(.11, .05, .015, 0, 48), acc, [0, -.34, .575], [Math.PI/2, 0, 0]), ...[-.05, 0, .05].map(q => mesh(disc(.014, .02, .004, 0, 12), dark, [q, .4, .59], [Math.PI/2, 0, 0]))); g.rotation.y = s*Math.PI/2; const yoke = mesh(new THREE.TorusGeometry(.92, .045, 12, 60, Math.PI), metal, [0, 0, .2]); yoke.scale.set(.9, 1.12, 1); yoke.rotation.y = 0; const o = group(g); g.add(yoke, mesh(disc(.07, .12, .02, 0, 24), metal, [.83, 0, .2], [0, 0, Math.PI/2]), mesh(disc(.07, .12, .02, 0, 24), metal, [-.71, 0, .2], [0, 0, Math.PI/2])); return o; };
+  const L = cup(-1), R = cup(1), arc = (r, y0, a0, w, d, m) => { const pts = Array.from({length:60}, (_, i) => { const a = Math.PI*(a0 + (1 - 2*a0)*i/59); return V(Math.cos(a)*r, Math.sin(a)*r*1.18 + y0, 0); }), c = new THREE.CatmullRomCurve3(pts), s = rrect(w, d, Math.min(w, d)*.48); return mesh(new THREE.ExtrudeGeometry(s, {steps:120, extrudePath:c, bevelEnabled:false, curveSegments:10}), m); };
+  const band = group(arc(1.62, .5, .02, .17, .62, shell), arc(1.5, .5, .14, .12, .52, pad), arc(1.72, .5, -.02, .035, .16, metal)), all = group(L, R, band); all.position.y = -.62; scene.add(all);
+  set = (p, t, k, tall, shut) => { L.position.set(-1.62 - .55*(1 - shut), 0 - .12*(1 - shut), 0); R.position.set(1.62 + .55*(1 - shut), -.12*(1 - shut), 0); L.rotation.z = -.16*(1 - shut); R.rotation.z = .16*(1 - shut); band.scale.set(1 + .16*(1 - shut), 1 - .02*(1 - shut), 1); const sh = still ? 0 : (1 - k)*.018; all.position.x = (Math.random() - .5)*sh; all.rotation.set(.12, keys(p, [[0, -.72], [.17, -.55], [.3, .75], [.42, .6], [.6, 0], [.8, .0], [1, -.5]]) + (still ? 0 : .04*Math.sin(t*.6)), 0); const d = keys(p, [[0, 14.4], [.42, 13.6], [.62, 13.2], [1, 14]]); G.aim([0, .6, d*(tall ? 1.95 : 1)], [0, .1, 0], tall ? [0, .24] : [keys(p, [[0, .3], [.17, .3], [.29, -.26], [.43, -.26], [.6, .2], [.8, .2], [.88, -.24]]), 0]); G.draw(); }; }
+const LO = rgb('#ff6a2b'), QU = rgb('#f1efec');
+story((p, t, dt, tall) => { const k = smooth(.44, .62, p), shut = smooth(.36, .5, p), D = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight; quiet = k; if (wv.width !== Math.round(w*D) || wv.height !== Math.round(h*D)) { wv.width = Math.round(w*D); wv.height = Math.round(h*D); } const c = mix(LO, QU, k); const bg = `rgb(${c.map(v => Math.round(v*255))})`; document.body.style.backgroundColor = bg; document.documentElement.style.setProperty('--now', bg); x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, w, h);
+  // the sound: ragged lines across the page, going flat from the middle outwards
+  const n = tall ? 21 : 19, T = still ? 3 : t; x.lineWidth = lerp(2.2, 1, k); x.strokeStyle = `rgba(18,13,10,${lerp(.85, .22, k)})`; for (let i = 0; i < n; i++) { const y0 = h*(i + .5)/n, amp = h/n*lerp(2.3, 0, smooth(0, 1, k*1.6 - Math.abs(i/n - .5)*1.1)); x.beginPath(); for (let X = 0; X <= w; X += 3) { const u = X/w*200; const e = .25 + .75*Math.abs(Math.sin(u*.045 + i*1.3 + T*.7)*Math.sin(u*.021 - T*.4 + i)), y = y0 + amp*e*(nz(u*2.2 + i*40, T*(5 + i%3)) + .35*Math.sin(u*3.7 + T*31 + i)*Math.sin(u*.2 + T*3)); X ? x.lineTo(X, y) : x.moveTo(X, y); } x.stroke(); }
+  $('#db').textContent = `${Math.round(lerp(94, 21, k) + (still ? 0 : (1 - k)*3*Math.sin(t*7)))} decibels in your ears`; if (gain) { gain.gain.setTargetAtTime(on ? lerp(.3, .012, k) : 0, ac.currentTime, .1); lp.frequency.setTargetAtTime(lerp(7000, 180, k), ac.currentTime, .1); } set?.(p, t, k, tall, shut); });
+addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : on && ac.resume(); }); addEventListener('scroll', () => { if (gain && $('.solid').getBoundingClientRect().top < 0) gain.gain.setTargetAtTime(0, ac.currentTime, .2); }, {passive:true});
+}
+</script>
+</body>
+</html>

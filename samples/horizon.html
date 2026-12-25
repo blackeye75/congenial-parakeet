@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizon Dome planetarium</title>
+<meta name="claude:search" content="Sample website for a planetarium called Horizon Dome. Scrolling flies you towards a black hole that bends the light of its own glowing disc and the stars behind it, while two clocks drift apart. Drag to orbit. At the end you fall in, then choose a show.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&family=Red+Hat+Text:wght@400;500&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="horizon.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Horizon Dome</a></b><a href="#shows">Tonight</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div>
+  <div class="say a" data-r="0 .1"><h1>Come and stand near something that doesn’t let go</h1></div>
+  <div class="say b" data-r=".18 .3"><h2>You can see behind it</h2><p>The arch over the top is the far side of the disc. Its light set off away from you and got bent back.</p></div>
+  <div class="say c" data-r=".4 .52"><h2>One side is brighter</h2><p>The glowing gas moves at nearly half the speed of light. Where it comes towards you, it burns brighter.</p></div>
+  <div class="say b" data-r=".62 .74"><h2>Your watch has slowed</h2><p>It doesn’t feel like it. Look at the two clocks at the bottom.</p></div>
+  <div class="say m" data-r=".91 1.01"><h2>Mind the step</h2><p>Doors open at half past seven.</p></div>
+  <div id="clocks" aria-hidden="true"><span>Clock at home</span><output id="far"></output><span>Clock on you</span><output id="near"></output></div>
+</div></section>
+<section class="solid" id="shows"><h2>Tonight under the dome</h2><div class="shows"><article><h3>Fall, slowly</h3><p>Forty minutes, from the car park to the edge of a black hole. Not for people who hate heights.</p><button>19:30, €14</button></article><article><h3>The sky over this town</h3><p>Exactly what is above the roof right now, with the street lights turned off.</p><button>20:45, €11</button></article><article><h3>Lie down with Saturn</h3><p>No talking, no story. A cushion, the rings, and an hour of cello.</p><button>22:00, €11</button></article></div><p id="ok" aria-live="polite" style="margin-top:22px;min-height:1.5em"></p></section>
+</main>
+<footer><span>desk@horizondome.example</span><small>Concept site. The planetarium, its shows and its prices are made up for this sample. The bending of light is worked out for real, for a black hole that doesn’t spin. <a href="horizon-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('.shows').onclick = e => { if (e.target.matches('button')) $('#ok').textContent = 'This is a sample, so no seat was booked.'; };
+const FS = `in vec2 v; out vec4 o; uniform vec2 res, shift; uniform vec3 eye, r0, r1, r2; uniform float t, f, dim; ${NOISE}
+float fb(vec2 p){ float s = 0., a = .5; for(int i = 0; i < 4; i++){ s += a*noise(p); p = p*2.1 + 3.7; a *= .5; } return s; }
+vec3 heat(float k){ return mix(mix(vec3(.9, .16, .03), vec3(1., .55, .2), smoothstep(.1, .5, k)), vec3(1., .93, .84), smoothstep(.45, 1.1, k)); }
+vec3 stars(vec3 d){ vec3 c = vec3(0); for(int i = 0; i < 2; i++){ vec3 a = abs(d); vec2 u; float fc; if(a.x > a.y && a.x > a.z){ u = d.yz/a.x; fc = d.x > 0. ? 1. : 2.; } else if(a.y > a.z){ u = d.xz/a.y; fc = d.y > 0. ? 3. : 4.; } else { u = d.xy/a.z; fc = d.z > 0. ? 5. : 6.; } u *= 34. + float(i)*38.; vec2 g = floor(u), q = fract(u) - .5; float h = hash(g + fc*17. + float(i)*91.); q -= .3*vec2(hash(g + 4.) - .5, hash(g + 8.) - .5); c += step(.86, h)*exp(-dot(q, q)*(130. + 160.*h))*mix(vec3(1., .8, .62), vec3(.72, .84, 1.), hash(g + 2.))*(h - .82)*7.; } float m = fb(d.xy*2.2 + d.z*vec2(1.7, -1.3) + 5.); c += vec3(.10, .055, .045)*smoothstep(.45, .85, m)*exp(-pow(d.y + .3*d.x, 2.)*7.); return c; }
+void main(){ vec2 s = (gl_FragCoord.xy*2. - res)/res.y - shift; vec3 d = normalize(r0*s.x + r1*s.y + r2*f), p = eye; vec3 hv = cross(p, d); float h2 = dot(hv, hv); vec3 c = vec3(0); float tr = 1., glow = 0.; bool in_ = false; p += d*hash(gl_FragCoord.xy + fract(t))*.12;
+  for(int i = 0; i < 210; i++){ float r2_ = dot(p, p), r = sqrt(r2_); if(r < 1.){ in_ = true; break; } if(r > 34. && dot(p, d) > 0.) break; float st = clamp(.075*r, .035, 1.6); st = min(st, max(.04, abs(p.y)*.55 + .05 + max(0., r - 13.)*.2)); vec3 q = p + d*st; 
+    if(p.y*q.y < 0.){ vec3 x = mix(p, q, p.y/(p.y - q.y)); float R = length(x.xz); if(R > 2.6 && R < 12.){ float a = atan(x.z, x.x), w = 2.2/pow(R, 1.5), k = pow(2.9/R, 1.5); float sp = a - t*w*.55; float n = fb(vec2(R*2.6, cos(sp)*2.2 + 4.)*vec2(1.6, 1.) + sin(sp)*1.7); n = mix(n, noise(vec2(R*13., cos(sp)*1.5)), .35); float e = smoothstep(2.6, 3.1, R)*smoothstep(12., 6.5, R); vec3 vel = normalize(vec3(-x.z, 0., x.x)); float b = .707/sqrt(max(R - 1., .6)); float g = 1./(1. + b*dot(vel, d)); float al = clamp(e*(n*1.75 - .22), 0., 1.); vec3 em = heat(k*pow(g, 1.4)*1.05)*k*pow(g, 3.4)*mix(1.5, 3.6, smoothstep(5., 16., length(eye))); c += tr*al*em; tr *= 1. - al*.86; } }
+    glow += st*exp(-abs(r - 1.55)*9.)*.02; d += -1.5*h2*p/(r2_*r2_*r)*st; p = q; }
+  if(!in_) c += tr*stars(normalize(d)); c += vec3(1., .62, .34)*glow*.25; c = c*dim; c = 1. - exp(-c*1.25); c = pow(c, vec3(.86)); o = vec4(c + (hash(gl_FragCoord.xy + 7.) - .5)/200., 1.); }`;
+const cv = $('#gl'), G = glStart(cv, {antialias:false}); let yaw = 0, vy = 0, held = null; cv.onpointerdown = e => { held = e.clientX; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (held !== null) { vy = (e.clientX - held)*.004; yaw -= vy; held = e.clientX; } }; cv.onpointerup = cv.onpointercancel = () => held = null;
+if (!G) { document.body.classList.add('nogl'); $('#clocks').style.display = 'none'; story(); } else { const q = G.prog(QUAD, FS); let home = 0, own = 0, fast = 1.1, slow = .016; const fmt = s => { const k = n => String(Math.floor(n)).padStart(2, '0'); return `${k(19 + s/3600)}:${k(s/60%60)}:${k(s%60)}.${Math.floor(s*10%10)}`; };
+story((p, t, dt, tall) => { if (!still) { slow = lerp(slow, dt, .05); if (slow > .03 && fast > .45) { fast *= .85; slow = .016; } } G.size(fast); if (held === null) { vy = damp(vy, 0, 3, dt); yaw -= vy; }
+  const c = keys(p, [[0, [25, .1, .5, .22, -.12]], [.1, [22, .1, .4, .22, -.12]], [.2, [14, .075, .1, -.5, -.16]], [.31, [12.5, .06, -.15, -.5, -.16]], [.41, [15, .42, -.7, .4, 0]], [.53, [13, .5, -1.2, .4, 0]], [.63, [8.4, .1, -1.9, -.55, -.34]], [.75, [7, .06, -2.4, -.55, -.34]], [.9, [1.75, .3, -3.6, 0, 0]], [1, [1.2, .3, -3.8, 0, 0]]]), R = c[0]*(tall ? lerp(1.55, 1, smooth(.75, .9, p)) : 1), a = c[2] + yaw + (still ? 0 : t*.012), eye = [Math.sin(a)*Math.cos(c[1])*R, Math.sin(c[1])*R, Math.cos(a)*Math.cos(c[1])*R], z = norm(eye.map(v => -v)), x = norm(cross(z, [.12*Math.sin(p*9), 1, 0])), y = cross(x, z);
+  const rate = Math.sqrt(Math.max(.004, 1 - 1/Math.max(R, 1.004))); home += dt; own += dt*(p > .55 ? rate**2 : 1); $('#far').textContent = fmt(1800 + (home - own) + own); $('#near').textContent = fmt(1800 + own); $('#clocks').style.opacity = p > .84 ? 0 : 1;
+  const sh = innerWidth <= 820 ? [0, .42*(1 - smooth(.8, .9, p))] : [c[3]*innerWidth/innerHeight, c[4]]; q.use({res:[cv.width, cv.height], shift:sh, eye, r0:x, r1:y, r2:z, t:still ? 9 : t, f:2.1, dim:1 - smooth(.84, .9, p)}); G.quad(); }); }
+}
+</script>
+</body>
+</html>

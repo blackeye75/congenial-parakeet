@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ondine silk</title>
+<meta name="claude:search" content="Sample online shop for a silk house called Ondine. One square of silk, simulated live, hangs, falls over a sphere and flies on the wind as you scroll. Push it with your pointer and change its dye.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Jost:wght@400&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="fold.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Ondine</a></b><a href="#ways">Ways to wear it</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div>
+  <h1 class="say l" data-r="0 .13">One square of silk, and nothing else</h1>
+  <div class="say t" data-r=".24 .42"><h2>It remembers you</h2><p>Heavy silk takes the shape of whatever it lands on, and lets go of it slowly.</p></div>
+  <div class="say r" data-r=".55 .7"><h2>Hung by a corner</h2><p>That’s how we test every one. If it doesn’t fall in a spiral, it goes back to the loom.</p></div>
+  <div class="say l" data-r=".84 1.01"><h2>Then somebody opens a window</h2></div>
+  <div id="dye" class="needs" role="group" aria-label="Dye"></div>
+</div></section>
+<section class="solid" id="ways"><h2>Ninety centimetres each way, four ways out of the door</h2><div class="ways">
+<div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M10 28 50 78 90 28Z M10 28Q50 44 90 28 M50 78V40"/></svg><h3>At the neck</h3><p>Fold it corner to corner, and knot it where nobody can see.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M18 60Q18 16 50 16T82 60Q66 40 50 40T18 60Z M44 62 50 56 56 62 64 88 50 74 36 88Z"/></svg><h3>Over your hair</h3><p>For open cars, wet days and old films.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M30 26Q50 40 70 26L84 82Q50 94 16 82Z M30 26Q46 60 38 88 M70 26Q56 60 64 87"/></svg><h3>As a top</h3><p>One tie behind the neck, one at the back. Bring confidence.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M24 44H76L68 88H32Z M36 44Q36 18 50 18T64 44 M58 22 86 14 72 32 92 38 62 34"/></svg><h3>On a bag</h3><p>So yours is the one that comes round first.</p></div></div>
+<div class="buy"><button id="b">Buy the square, €240</button><p id="ok" aria-live="polite">Woven, dyed and hemmed by hand in one building.</p></div></section>
+</main>
+<footer><span>loom@ondine.example</span><small>Concept site. The house, its silk and its price are made up for this sample. <a href="fold-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script>
+{
+$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing was bought.';
+const DYE = [['Iris', '#4a1fc4', '#ff8a5c', '#ded7f0'], ['Persimmon', '#e8391c', '#ffb1d6', '#f6d9cd'], ['Moss', '#1f5a3c', '#d8e85a', '#dbe3cf'], ['Oyster', '#e9ddd0', '#c39ad8', '#c4b6d6']]; let cur = 0;
+$('#dye').innerHTML = DYE.map((d, i) => `<button aria-label="${d[0]}" aria-pressed="${!i}" style="--c:${d[1]}"></button>`).join('');
+const G = studio($('#gl'), {fov:26, shadow:5, max:2}); if (!G) { document.body.classList.add('nogl'); story(); } else {
+const {scene, cam, r, key, floor} = G; G.room('#ffffff', {wall:.32, top:6, side:7, back:4}); key.intensity = 2.2; key.position.set(-6, 9, 7); floor.position.y = -1.75;
+const N = 54, S = 3.4, D = S/N, n1 = N + 1, P = new Float32Array(n1*n1*3), O = new Float32Array(n1*n1*3), id = (i, j) => (j*n1 + i)*3; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const k = id(i, j); P[k] = O[k] = (i/N - .5)*S; P[k + 1] = O[k + 1] = (.5 - j/N)*S + .2; P[k + 2] = O[k + 2] = .12*Math.sin(i*.45); }
+const geo = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(P, 3), uv = [], ix = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { uv.push(i/N, 1 - j/N); if (i < N && j < N) { const a = j*n1 + i; ix.push(a, a + n1, a + 1, a + 1, a + n1, a + n1 + 1); } } geo.setAttribute('position', pos); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ix);
+const tex = d => paint(1024, 1024, (x, w) => { x.fillStyle = d[1]; x.fillRect(0, 0, w, w); x.strokeStyle = d[2]; x.lineWidth = 30; x.strokeRect(46, 46, w - 92, w - 92); x.fillStyle = d[2]; for (let i = 0; i < 4; i++) { x.save(); x.translate(w/2, w/2); x.rotate(i*Math.PI/2); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(60, -210, 260, -250, 330, -330); x.bezierCurveTo(250, -260, 210, -60, 0, 0); x.fill(); x.beginPath(); x.arc(0, -330, 46, 0, 7); x.fill(); x.restore(); } });
+const mat = new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide, roughness:.36, metalness:.12, sheen:1, sheenRoughness:.3, sheenColor:new THREE.Color('#fff'), envMapIntensity:1.25, map:tex(DYE[0])}); const silk = mesh(geo, mat); silk.frustumCulled = false; scene.add(silk); const maps = DYE.map((d, i) => i ? null : mat.map);
+let bg = rgb(DYE[0][3]); $('#dye').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = $$('#dye button').indexOf(b); $$('#dye button').forEach(q => q.setAttribute('aria-pressed', q === b)); mat.map = maps[cur] ??= tex(DYE[cur]); };
+const ball = mesh(new THREE.SphereGeometry(.86, 64, 40), new THREE.MeshPhysicalMaterial({color:'#f4f0ea', roughness:.5})), BP = [0, -.35, 0]; scene.add(ball); const pole = mesh(new THREE.CylinderGeometry(.018, .018, 3.6, 16), new THREE.MeshPhysicalMaterial({color:'#222', metalness:1, roughness:.3}), [0, 1.9, 0], [0, 0, Math.PI/2]); scene.add(pole);
+const ray = new THREE.Raycaster(), m2 = new THREE.Vector2(9, 9); let push = 0, hit = V(), last = [0, 0], vel = [0, 0]; addEventListener('pointermove', e => { const x = e.clientX/innerWidth*2 - 1, y = 1 - e.clientY/innerHeight*2; vel = [x - last[0], y - last[1]]; last = [x, y]; m2.set(x, y); push = 1; }, {passive:true});
+let FL = -1.75, mode = -1, acc = 0, tm = 0; const pins = new Map(), setPins = m => { pins.clear(); if (m === 0) for (let i = 0; i <= N; i += 6) pins.set(i, [(i/N - .5)*S*.86, 1.9, .04*Math.sin(i)]); if (m === 2) pins.set(0, [-.2, 2.3, 0]); if (m === 3) { pins.set(0, [-1.9, 1.7, .3]); pins.set(N*n1, [-1.9, -.7, -.2]); } };
+const step = (h, wind) => { const n = n1*n1, dragv = mode === 1 ? .975 : .988, g = mode === 3 ? -1.4 : -5.2; tm += h;
+  for (let k = 0; k < n*3; k += 3) { const x = P[k], y = P[k + 1], z = P[k + 2]; let ax = 0, az = 0, ay = g; const f = Math.sin(tm*2.1 + x*1.7 + y*1.3)*Math.cos(tm*1.3 + y*2.1); if (mode === 3) { ax = 6.5 + 2*Math.sin(tm*1.1); ay += 1.5*Math.sin(tm*2.7 + x*2.2) + .8; az = 6*Math.sin(tm*3.1 - x*2.4 + y*1.1); } else az = wind*f; if (push > .01) { const dx = x - hit.x, dy = y - hit.y, q = Math.exp(-(dx*dx + dy*dy)*3.2)*push; az -= q*26; ax += q*vel[0]*500; ay += q*vel[1]*500; }
+    const vx = clamp((x - O[k])*dragv, -.12, .12), vy = clamp((y - O[k + 1])*dragv, -.12, .12), vz = clamp((z - O[k + 2])*dragv, -.12, .12); O[k] = x; O[k + 1] = y; O[k + 2] = z; P[k] = x + vx + ax*h*h; P[k + 1] = y + vy + ay*h*h; P[k + 2] = z + vz + az*h*h; }
+  const con = (a, b, L, w) => { const dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2], l = Math.sqrt(dx*dx + dy*dy + dz*dz) || 1e-6, e = (l - L)/l*w; P[a] += dx*e; P[a + 1] += dy*e; P[a + 2] += dz*e; P[b] -= dx*e; P[b + 1] -= dy*e; P[b + 2] -= dz*e; };
+  for (let it = 0; it < 9; it++) { const f = it%2; for (let q = 0; q <= N; q++) for (let s = 0; s <= N; s++) { const j = f ? N - q : q, i = f ? N - s : s, a = id(i, j); if (i < N) con(a, a + 3, D, .5); if (j < N) con(a, a + n1*3, D, .5); if (it < 2) { if (i < N - 1) con(a, a + 6, D*2, .06); if (j < N - 1) con(a, a + n1*6, D*2, .06); if (i < N && j < N) { con(a, a + n1*3 + 3, D*1.4142, .12); con(a + 3, a + n1*3, D*1.4142, .12); } } }
+    for (const [i, v] of pins) { const k = i*3; P[k] = damp(O[k], v[0], 9, h); P[k + 1] = damp(O[k + 1], v[1], 9, h); P[k + 2] = damp(O[k + 2], v[2], 9, h); }
+    if (mode === 1) for (let k = 0; k < n*3; k += 3) { const dx = P[k] - BP[0], dy = P[k + 1] - BP[1], dz = P[k + 2] - BP[2], l = Math.hypot(dx, dy, dz); if (l < .89) { const e = .89/l; P[k] = BP[0] + dx*e; P[k + 1] = BP[1] + dy*e; P[k + 2] = BP[2] + dz*e; O[k] = lerp(O[k], P[k], .35); O[k + 1] = lerp(O[k + 1], P[k + 1], .35); O[k + 2] = lerp(O[k + 2], P[k + 2], .35); } }
+    for (let k = 1; k < n*3; k += 3) if (P[k] < FL + .015) { P[k] = FL + .015; O[k - 1] = lerp(O[k - 1], P[k - 1], .5); O[k + 1] = lerp(O[k + 1], P[k + 1], .5); } } };
+const lay = m => { if (m === 1) for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const k = id(i, j); if (P[k + 1] > 9 || mode < 0) continue; } mode = m; FL = m > 1 ? -3.4 : -1.75; setPins(m); };
+// falling on the ball starts from a sheet floating flat above it
+const flat = () => { for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const k = id(i, j); P[k] = O[k] = (i/N - .5)*S + .1; P[k + 1] = O[k + 1] = 1.5 + .05*Math.sin(i*.4)*Math.cos(j*.3); P[k + 2] = O[k + 2] = (j/N - .5)*S; } };
+if (still) { lay(0); for (let i = 0; i < 260; i++) step(1/60, .4); } let gone = 0;
+story((p, t, dt, tall) => { const want = p < .17 ? 0 : p < .48 ? 1 : p < .77 ? 2 : 3; if (want !== mode) { if (want === 1) flat(); lay(want); if (still) for (let i = 0; i < 320; i++) step(1/60, .4); gone = 1; } gone = damp(gone, 0, 5, dt);
+  ray.setFromCamera(m2, cam); ray.ray.intersectPlane(new THREE.Plane(V(0, 0, 1), 0), hit) ?? hit.set(9, 9, 0); push = damp(push, 0, 5, dt); if (!still) { acc = Math.min(acc + dt, .034); while (acc >= 1/60) { step(1/60, mode === 1 ? .0 : 1.5); acc -= 1/60; } }
+  pos.needsUpdate = true; geo.computeVertexNormals(); ball.visible = mode === 1; ball.position.set(...BP); pole.visible = mode === 0; bg = bg.map((v, i) => damp(v, rgb(DYE[cur][3])[i], 4, dt)); document.body.style.backgroundColor = `rgb(${bg.map(v => Math.round(v*255))})`; floor.material.opacity = .2; floor.position.y = FL; key.target.position.set(0, 0, 0);
+  const c = [[0, .25, 11, 0, .15, 0, .34, .06], [1.8, 2.6, 10, 0, -.4, 0, .3, .04], [-1.5, .3, 13, -.1, -.1, 0, -.14, 0], [1, .2, 12.5, .2, .1, 0, .14, .1]]; (story.c ??= [...c[want]]).forEach((v, i, a) => a[i] = damp(v, c[want][i], 2.4, dt)); const s = story.c, z = tall ? 1.42 : 1; G.aim([s[0]*z, s[1]*z, s[2]*z], [s[3], s[4], s[5]], tall ? [-.08, .26] : [s[6], s[7]]); G.draw(); });
+}}
+</script>
+</body>
+</html>

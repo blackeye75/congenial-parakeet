@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murmur notes</title>
+<meta name="claude:search" content="Sample website for an AI voice notes app called Murmur. A flock of thousands of birds wheels across a dusk sky. As you scroll it becomes a sound wave, then settles into written words. Your pointer is the hawk.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&family=Playfair+Display:ital@1&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="murmur.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Murmur</a></b><a href="#ex">What you get</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div>
+  <div class="say l" data-r="0 .17"><h1>You think out loud. So do birds</h1></div>
+  <div class="say c" data-r=".28 .46"><h2>Say it badly</h2><p>Half sentences, wrong order, one shoe on. Murmur is listening.</p></div>
+  <div class="say c" data-r=".57 .76"><h2>Read it back properly</h2><p>It keeps your words, and throws out the ums.</p></div>
+  <div class="say l" data-r=".86 1.01"><h2>Then let it go. It’s written down</h2></div>
+</div></section>
+<section class="solid" id="ex"><h2 style="max-width:14em">What you said on the stairs, and what was waiting at the top</h2><div class="ex"><div><h3>You</h3><blockquote>“Um, right, so we need, the boiler man’s coming Thursday, no, Friday, and tell Sam about the, the keys. Oh, and I had an idea for the talk, start with the story about the boat.”</blockquote></div><div><h3>Murmur</h3><ul><li>Boiler visit on Friday</li><li>Tell Sam about the keys</li><li>Talk: open with the boat story</li></ul></div></div>
+<p style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:clamp(44px,5vw,80px)"><button id="b">Start talking</button><span id="ok" aria-live="polite">Free for ten minutes a day. €6 a month if you go on a bit.</span></p></section>
+</main>
+<footer><span>hum@murmur.example</span><small>Concept site. The app and its price are made up for this sample, and this page never uses your microphone. <a href="murmur-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing is listening.';
+const cv = $('#gl'), G = glStart(cv, {antialias:true}); if (!G) { document.body.classList.add('nogl'); story(); } else { const {gl} = G, N = 15000, small = innerWidth < 820;
+// where each bird lands to write the words
+const words = (() => { const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently:true}), out = new Float32Array(N*2); const make = () => { const tall = innerWidth/innerHeight < .9, L = tall ? ['Boiler', 'on Friday.', 'Tell Sam.'] : ['Boiler on Friday.', 'Tell Sam.']; c.width = 1400; c.height = 700; x.clearRect(0, 0, 1400, 700); x.textAlign = 'center'; x.textBaseline = 'middle'; const fs = tall ? 215 : 190; x.font = `italic 400 ${fs}px "Playfair Display", Georgia, serif`; L.forEach((l, i) => x.fillText(l, 700, 350 + (i - (L.length - 1)/2)*fs*1.06)); x.lineWidth = 3; L.forEach((l, i) => x.strokeText(l, 700, 350 + (i - (L.length - 1)/2)*fs*1.06)); const d = x.getImageData(0, 0, 1400, 700).data, p = []; for (let j = 0; j < 700; j += 2) for (let i = 0; i < 1400; i += 2) if (d[(j*1400 + i)*4 + 3] > 120) p.push(i, j); const n = p.length/2; let s = 5; for (let k = 0; k < N; k++) { s = (s*16807)%2147483647; const q = s%n; out[k*2] = (p[q*2] + (s%7)/3.5 - 1 - 700)/700; out[k*2 + 1] = (350 - p[q*2 + 1])/700; } }; return {out, make}; })(); words.make();
+const id = new Float32Array(N*4); { let s = 77; const r = () => (s = (s*16807)%2147483647)/2147483647; for (let i = 0; i < N; i++) { const a = r()*6.2832, z = r()*2 - 1, R = Math.cbrt(r()); id.set([Math.cos(a)*Math.sqrt(1 - z*z)*R, z*R, Math.sin(a)*Math.sqrt(1 - z*z)*R, r()], i*4); } }
+const sky = G.prog(QUAD, `in vec2 v; out vec4 o; uniform float t, k, asp; ${NOISE} float fb(vec2 p){ float s = 0., a = .5; for(int i = 0; i < 5; i++){ s += a*noise(p); p = p*2.03 + 4.3; a *= .5; } return s; }
+void main(){ float y = v.y; vec3 a = mix(vec3(1., .72, .50), vec3(.97, .80, .72), smoothstep(.0, .34, y)); a = mix(a, vec3(.74, .72, .83), smoothstep(.25, .75, y)); a = mix(a, vec3(.50, .56, .76), smoothstep(.65, 1.1, y)); vec3 l = mix(vec3(.99, .86, .78), vec3(.90, .84, .88), y); vec3 c = mix(a, l, k*.8); float n = fb(vec2(v.x*asp*1.1 + t*.006, y*5.2)); c += (vec3(1., .80, .68) - c)*smoothstep(.5, .85, n)*.42*(1. - k)*smoothstep(1., .3, y); vec2 s = vec2((v.x - .72)*asp, y - .16); float d = length(s); c += vec3(1., .55, .25)*exp(-d*3.4)*.30*(1. - k); c = mix(c, vec3(1., .93, .80), smoothstep(.072, .069, d)*(1. - k)); float h = .055 + .035*noise(vec2(v.x*asp*2.2, 1.)) + .012*noise(vec2(v.x*asp*17., 7.)); float reeds = pow(noise(vec2(v.x*asp*210., 3.)), 3.)*.05*noise(vec2(v.x*asp*7., 9.)); c = mix(c, mix(vec3(.30, .22, .36), vec3(.72, .56, .60), .35), smoothstep(.003, -.003, y - h - .035)*(1. - k)*.6); c = mix(c, vec3(.115, .10, .185), smoothstep(.002, -.002, y - h*.8 - reeds)*(1. - k)); o = vec4(c + (hash(gl_FragCoord.xy) - .5)/150., 1.); }`);
+// each bird is two triangles whose wings beat; the flock is a cloud folded by slow waves that travel through it
+const BIRD = `in vec4 a; in vec2 w; out float fd; uniform float t, asp, wave, word, fly, scale, tall; uniform vec3 hawk; uniform vec2 px;
+vec3 flock(vec3 p, float T, float r){ float th = T*.23; vec3 c = vec3(sin(th*1.3)*.4*min(asp, 1.7) + .12*asp, .26 + .24*sin(th*2.1 + .6), sin(th)*.4); vec3 q = p; float tw = T*.42 + p.x*1.7; q.y = p.y*(.42 + .24*sin(p.x*2.6 - T*1.05)) + .27*sin(p.x*3.1 + T*.92) + .13*sin(p.x*6.3 - T*1.4 + p.z*2.); q.z = p.z*cos(tw) - p.y*sin(tw)*.6; q.x = p.x*(1.02 + .22*sin(T*.37)) + .20*sin(p.y*4.2 + T*.8) + .10*sin(q.y*9. - T*1.3); float pinch = 1. - .62*exp(-pow((p.x - .55*sin(T*.5))*3.4, 2.)); q.y = mix(.27*sin(p.x*3.1 + T*.92), q.y, pinch); q.z *= pinch; return c + q*vec3(.78, .62, .62)*mix(1., .46, tall); }
+void main(){ float r = a.w; vec3 f = flock(a.xyz, t, r), f2 = flock(a.xyz, t + .06, r); float X = (r*2. - 1.); float env = pow(cos(X*1.45), 2.); float amp = env*(.10 + .55*abs(sin(X*7. + t*2.1)*sin(X*17. - t*3.4)) + .25*abs(sin(X*41. + t*6.))); vec3 wv = vec3(X*asp*.84, .12 + a.y*amp*1.15, a.z*.06); float col = floor(X*(tall > .5 ? 34. : 74.) + .5)/(tall > .5 ? 34. : 74.); wv.x = mix(wv.x, (col + a.x*.0045)*asp*.84, .92); vec3 wd = vec3(w.x*scale, .14 + w.y*scale, 0.);
+ float k1 = smoothstep(0., 1., clamp(wave*1.7 - r*.7, 0., 1.)), k2 = smoothstep(0., 1., clamp(word*1.8 - fract(r*7.3)*.8, 0., 1.)), k3 = smoothstep(0., 1., clamp(fly*1.8 - fract(r*3.7)*.8, 0., 1.)); vec3 p = mix(f, wv, k1); p = mix(p, wd, k2); vec3 up = f + vec3(0., .1, 0.); p = mix(p, up, k3); float mid = (k1*(1. - k1) + k2*(1. - k2) + k3*(1. - k3)); p += mid*.7*vec3(sin(r*91. + t*1.4), cos(r*57. + t*1.1), sin(r*33.)); p.xy += .004*(1. - k2*.75)*vec2(sin(t*3. + r*80.), cos(t*2.6 + r*60.));
+ vec2 hd = p.xy - hawk.xy; float hq = exp(-dot(hd, hd)*26.)*hawk.z*(1. - k2*.45); p.xy += normalize(hd + .0001)*hq*.24; p.z += hq*.4*sin(r*50.);
+ vec3 v3 = f2 - f; float an = atan(v3.y, v3.x)*(1. - k2)*(1. - k1); float z = 1.6/(1.9 - p.z); float still_ = clamp(k1 + k2 - k3, 0., 1.); float beat = mix(sin(t*13. + r*100.), .55, still_*.8); int c = gl_VertexID % 6; vec2 s; if(c == 0) s = vec2(.75, 0.); else if(c == 1) s = vec2(-.55, 0.); else if(c == 2) s = vec2(-.35, 1.25*(.35 + .65*abs(beat))*sign(beat + .0001)); else if(c == 3) s = vec2(.75, 0.); else if(c == 4) s = vec2(-.55, 0.); else s = vec2(-.35, -.85*(.2 + .5*abs(beat))*sign(beat + .3)); float ca = cos(an), sa = sin(an); s = mat2(ca, sa, -sa, ca)*s; float sz = mix(px.x*z*(.7 + .6*r), px.y, still_); vec2 P = p.xy*mix(z, 1., still_); gl_Position = vec4((P.x + s.x*sz)/asp, P.y + s.y*sz, 0., 1.); fd = mix(clamp(.35 + z*.62, 0., 1.), 1., still_); }`;
+const bird = G.prog(BIRD, 'in float fd; out vec4 o; void main(){ o = vec4(.115, .10, .185, fd); }'); const six = (arr, n) => arr; const va = G.vao(bird, [['a', 4, id, 1], ['w', 2, words.out, 1, gl.DYNAMIC_DRAW]]); const re = () => { words.make(); gl.bindBuffer(gl.ARRAY_BUFFER, va.bufs[1].b ?? va.bufs[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, words.out); poke(); }; document.fonts?.load('italic 400 90px "Playfair Display"').then(re); addEventListener('resize', re);
+let mx = -9, my = -9, hk = 0, hx = 0, hy = 0; addEventListener('pointermove', e => { mx = (e.clientX/innerWidth*2 - 1)*innerWidth/innerHeight; my = 1 - e.clientY/innerHeight*2; hk = 1; }, {passive:true});
+story((p, t, dt, tall) => { const asp = innerWidth/innerHeight, D = G.size(2); hk = damp(hk, 0, .7, dt); hx = damp(hx, mx, 7, dt); hy = damp(hy, my, 7, dt); const wave = smooth(.18, .29, p), word = smooth(.47, .58, p), fly = smooth(.77, .9, p), T = still ? 6 : t; gl.disable(gl.BLEND); sky.use({t:T, k:Math.max(0, wave*.75 + word*.25 - fly), asp}); G.quad(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); bird.use({t:T, asp, wave, word, fly, scale:tall ? asp*1.28 : Math.min(asp*.98, 1.7), tall:tall ? 1 : 0, hawk:[hx, hy, hk], px:tall ? [.0085, .0032] : [.0092, .0046]}); gl.bindVertexArray(va.v); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, tall ? 11000 : N); }); }
+}
+</script>
+</body>
+</html>

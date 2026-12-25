@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Southpaw boxing</title>
+<meta name="claude:search" content="Sample website for a boxing gym called Southpaw. A heavy 3D punch bag hangs in front of huge lettering. Click it and it swings with real weight, the letters jump and the page counts your punches. Scroll to go from round one to round three.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700&family=Saira+Extra+Condensed:wght@900&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="southpaw.css">
+</head>
+<body>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Southpaw</a></b><a href="#wk">Classes</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="tour"><div><h1 class="sr">Southpaw, a boxing gym. Hit it</h1><div class="bigw" id="bw" aria-hidden="true"><span class="on">Hit it</span><span>Again</span><span>Harder</span><span>Ding</span></div><canvas id="gl" aria-hidden="true" style="position:absolute;left:calc(-1*var(--gut));width:calc(100% + 2*var(--gut));height:100%"></canvas>
+  <p id="cnt" aria-hidden="true"><span>0</span><small>punches so far</small></p>
+  <div class="say l" data-r="0 .2"><p>It won’t hit back. Click the bag, or tap it.</p></div>
+  <div class="say r" data-r=".27 .46"><p>Round one is all arms. Everybody’s is. We’ll show you where the rest of you goes.</p></div>
+  <div class="say l" data-r=".53 .72"><p>From the hip now. Feel how far it went?</p></div>
+  <div class="say r" data-r=".8 1.01"><p>That’s three rounds. You’ve done more than most people do in January.</p></div>
+</div></section>
+<section class="solid" id="wk"><h2>Turn up. We’ve got spare gloves</h2><div class="wk"><div><h3>Mon, 18:30<br>First timers</h3><p>No sparring, no mirrors, no shouting.</p></div><div><h3>Tue, 06:15<br>Before work</h3><p>Forty minutes on the bags. The showers are hot.</p></div><div><h3>Thu, 19:00<br>Over fifties</h3><p>Our loudest class by some way.</p></div><div><h3>Sat, 10:00<br>Everybody</h3><p>Kids, parents, and one very patient dog.</p></div></div><p style="display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin-top:36px"><button id="b">Come to a free class</button><span id="ok" aria-live="polite">Then €45 a month, and you can stop whenever you like.</span></p></section>
+</main>
+<footer><span>bell@southpaw.example</span><small>Concept site. The gym, its classes and its prices are made up for this sample. <a href="southpaw-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script>
+{
+$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so no place was booked.';
+const G = studio($('#gl'), {fov:24, shadow:5}); if (!G) { document.body.classList.add('nogl'); $('#cnt').style.display = 'none'; story(); } else {
+const {scene, cam, floor, key, r} = G; G.room('#ffffff', {wall:.5, top:6, side:7, back:3}); floor.rotation.x = 0; floor.position.z = -2.6; floor.material.opacity = .22; key.position.set(-5, 6, 10); key.intensity = 2.4; const S = o => new THREE.MeshPhysicalMaterial(o);
+const hide = paint(1024, 1024, (x, w) => { x.fillStyle = '#d8241b'; x.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '80,0,0' : '255,120,100'},${Math.random()*.10})`; x.beginPath(); x.arc(Math.random()*w, Math.random()*w, 1 + Math.random()*5, 0, 7); x.fill(); } x.fillStyle = '#fff'; x.fillRect(0, w*.60, w, w*.115); x.fillStyle = '#d8241b'; x.font = '900 74px "Saira Extra Condensed", Impact'; x.textAlign = 'center'; for (const c of [0, .5, 1]) x.fillText('SOUTHPAW', w*c, w*.683); x.strokeStyle = '#7d0d08'; x.lineWidth = 3; x.setLineDash([12, 8]); for (const y of [.035, .97]) { x.beginPath(); x.moveTo(0, w*y); x.lineTo(w, w*y); x.stroke(); } }), leather = S({map:hide, roughness:.42, clearcoat:.35, clearcoatRoughness:.4}), steel = S({color:'#c9cdd2', metalness:1, roughness:.25}), black = S({color:'#191614', roughness:.6}), red = S({color:'#e2261c', roughness:.35, clearcoat:.6});
+// the bag is one soft skin: a dent travels where you hit it
+const LEN = 3.5, RAD = .74, g = new THREE.CylinderGeometry(RAD, RAD, LEN, 96, 60, true), cap = pts => lathe(pts, 96), base = g.attributes.position.array.slice(), bag = mesh(g, leather, [0, -1.25 - LEN/2, 0]); const swing = group(bag, mesh(cap([[0, .16], [.5, .15], [RAD - .06, .08], [RAD, 0]]), leather, [0, -1.25, 0]), mesh(cap([[RAD, 0], [RAD - .06, -.1], [.45, -.17], [0, -.18]]), leather, [0, -1.25 - LEN, 0])); leather.side = THREE.DoubleSide;
+for (let i = 0; i < 4; i++) { const a = i*Math.PI/2 + .78; for (let j = 0; j < 7; j++) { const k = (j + .5)/7, l = mesh(new THREE.TorusGeometry(.052, .015, 8, 20), steel, [Math.cos(a)*lerp(.56, .03, k), lerp(-1.1, -.12, k), Math.sin(a)*lerp(.56, .03, k)], [j%2 ? Math.PI/2 : 0, a, 0]); l.scale.y = 1.6; swing.add(l); } } for (let j = 0; j < 26; j++) { const l = mesh(new THREE.TorusGeometry(.062, .018, 8, 20), steel, [0, -.05 + j*.135, 0], [0, j%2 ? Math.PI/2 : 0, 0]); l.scale.y = 1.55; swing.add(l); } swing.position.y = 2.55; scene.add(swing);
+// a glove: fist, thumb, cuff
+const lump = (rx, ry, rz, p) => { const m = mesh(new THREE.SphereGeometry(1, 40, 28), red, p); m.scale.set(rx, ry, rz); return m; }, glove = group(lump(.46, .42, .5, [0, 0, 0]), lump(.43, .34, .4, [0, -.1, .3]), lump(.17, .19, .36, [-.38, .08, .12]), mesh(lathe([[.3, 0], [.31, .1], [.3, .55], [.33, .62], [.27, .62]], 48), S({color:'#fff', roughness:.5}), [0, .02, .42], [Math.PI/2, 0, 0]), mesh(new THREE.CylinderGeometry(.2, .42, 11, 24), S({color:'#8a5a3c', roughness:.7}), [0, .02, 6.4], [Math.PI/2, 0, 0])); glove.visible = false; scene.add(glove);
+let ax = 0, az = 0, vx = 0, vz = 0, tw = 0, vt = 0, dent = 0, vd = 0, da = 0, dy = 0, n = 0, jolt = 0, hitT = 9, hp = V(), side = 1; const ray = new THREE.Raycaster(), cv = $('#gl'), bw = $$('#bw span'), punch = (pt, pow) => { const l = swing.worldToLocal(pt.clone()); hp.copy(pt); side = l.x > 0 ? 1 : -1; da = Math.atan2(l.x, l.z); dy = l.y + 1.25 + LEN/2; const lev = clamp((-l.y)/4.4, .3, 1); vx -= pow*lev*Math.cos(da)*1.0; vz -= -pow*lev*Math.sin(da)*-1.0*-1; vt -= Math.sin(da)*pow*1.2; dent = 1; vd = 0; n++; jolt = pow/2.4; hitT = 0; $('#cnt span').textContent = n; poke(); };
+let pw = 1.8; cv.onclick = e => { const m = new THREE.Vector2(e.offsetX/cv.clientWidth*2 - 1, 1 - e.offsetY/cv.clientHeight*2); ray.setFromCamera(m, cam); const h = ray.intersectObject(bag, false)[0]; if (h) punch(h.point, pw); }; const auto = [[.24, 1.7], [.38, 1.9], [.5, 2.4], [.63, 2.7], [.76, 3.0]]; let lp = 0;
+const L = [[0, .24], [.24, .5], [.5, .76], [.76, 1.1]];
+story((p, t, dt, tall) => { pw = lerp(1.7, 3, p); for (const [a, k] of auto) if (lp < a && p >= a && !still) { const s = Math.sin(a*40)*.4; punch(swing.localToWorld(V(RAD*Math.sin(s), -3.1 + s, RAD*Math.cos(s))), k); } lp = p; bw.forEach((e, i) => e.classList.toggle('on', p >= L[i][0] && p < L[i][1]));
+  const K = 5.2; for (let i = 0; i < 2; i++) { const h = dt/2; vx += (-Math.sin(ax)*K - vx*.42)*h; vz += (-Math.sin(az)*K - vz*.42)*h; ax += vx*h; az += vz*h; vt += (-tw*2.2 - vt*.7)*h; tw += vt*h; vd += (-dent*420 - vd*16)*h; dent += vd*h; } if (still) { ax *= .2; az *= .2; } ax = clamp(ax, -.9, .9); az = clamp(az, -.9, .9); swing.rotation.set(ax, tw, az, 'ZXY'); 
+  if (Math.abs(dent) > .004) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = base[i*3], y = base[i*3 + 1], z = base[i*3 + 2], th = Math.atan2(x, z), d = Math.atan2(Math.sin(th - da), Math.cos(th - da)), q = Math.exp(-(d*d*2.6 + ((y - dy)**2)*2.4)), k = 1 - dent*(.34*q - .05*Math.exp(-((y - dy)**2)*1.1)); a.setXYZ(i, x*k, y, z*k); } a.needsUpdate = true; g.computeVertexNormals(); }
+  hitT += dt; glove.visible = hitT < .34 && !still; if (glove.visible) { const k = hitT < .05 ? 1 : 1 - smooth(.07, .34, hitT), d = V(side*.55, -.25, 1).normalize(); glove.position.copy(hp).addScaledVector(d, .34 + (1 - k)*5); glove.lookAt(glove.position.clone().add(d)); }
+  jolt = damp(jolt, 0, 6, dt); const j = still ? 0 : jolt, w = $('#bw'); w.style.transform = `translate(${(Math.sin(t*90)*j*16).toFixed(1)}px,${(Math.cos(t*77)*j*12).toFixed(1)}px) rotate(${(Math.sin(t*60)*j*1.6).toFixed(2)}deg) scale(${(1 + j*.05).toFixed(3)})`; const col = mix(rgb('#c9dcf2'), rgb('#ef9a90'), smooth(.46, .56, p)*(1 - smooth(.72, .8, p))); $('#tour').style.backgroundColor = $('#tour>div').style.backgroundColor = `rgb(${col.map(v => Math.round(v*255))})`;
+  const d = tall ? 15.5 : 11.6, a = keys(p, [[0, -.12], [.4, .2], [.7, -.22], [1, 0]]); G.aim([Math.sin(a)*d, .2, Math.cos(a)*d], [0, -.05, 0], [0, tall ? .1 : 0]); G.draw(); });
+}}
+</script>
+</body>
+</html>
