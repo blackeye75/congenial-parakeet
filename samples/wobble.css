@@ -54,3 +54,5 @@ footer small{font-size:14px}
   .row{margin-top:12px}.card{bottom:5svh}.card h2{margin-bottom:16px}.fire .card{top:84px}.shop h3.lead{top:84px;font-size:22px}.cl{grid-template-columns:1fr auto;gap:4px 16px}.cl p{grid-column:1/-1;grid-row:2}.cl .seats{grid-row:3}.cl button{grid-column:2;grid-row:1}}
 .nogl #stage,.nogl .hint,.nogl .dots,.nogl .fire .big{display:none}.nogl .pin{height:auto;padding-block:96px;margin-top:0}.nogl .over{margin-top:0}.nogl .pin>div{position:static;height:auto;opacity:1;pointer-events:auto}.nogl .glaze>div{padding:0;gap:40px}.nogl #cards,.nogl .fire>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:48px 32px}.nogl .card{position:static;opacity:1;visibility:visible;transform:none}.nogl .shop h3.lead{position:static;margin-bottom:36px}   /* no 3D here: everything as plain sections */
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+h2[data-end]{max-width:none!important;width:100%;padding-bottom:.08em}

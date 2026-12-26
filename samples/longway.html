@@ -22,7 +22,7 @@
 </div></section>
 <section id="fill"><div class="hold"><div><h2>Eight spaces left</h2><p id="tell" style="margin-top:16px;font-weight:500" aria-live="polite">Yours is already in the middle. Tap to add the rest.</p></div>
   <div><div class="pick" id="pick" role="group" aria-label="Add a chocolate"></div><div class="sum"><span><output id="price">€2.40</output></span><div><button class="alt" id="clear">Start again</button><button id="mix">Fill it for me</button></div></div></div></div></section>
-<section id="visit"><h2>Come and watch the track run</h2><div class="three"><div><h3>The shop</h3><p>4 Cooper’s Row, behind the station. The track goes across the front window.</p></div><div><h3>Hours</h3><p>Wednesday to Sunday, 10 to 6. The pour runs until about 4, or until we run out of nuts.</p></div><div><h3>By post</h3><p>Boxes go out on Mondays, so nothing sits in a warm van over the weekend.</p></div></div></section>
+<section id="visit"><h2 data-end="roll">Come and watch the track run</h2><div class="three"><div><h3>The shop</h3><p>4 Cooper’s Row, behind the station. The track goes across the front window.</p></div><div><h3>Hours</h3><p>Wednesday to Sunday, 10 to 6. The pour runs until about 4, or until we run out of nuts.</p></div><div><h3>By post</h3><p>Boxes go out on Mondays, so nothing sits in a warm van over the weekend.</p></div></div></section>
 </main>
 <footer><span>hello@longwayround.example</span><small>Concept site. The shop, its address and its prices are made up for this sample. <a href="longway-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
 <script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
@@ -97,7 +97,7 @@ const cells = Array.from({length:N}, (_, i) => { const g = new THREE.Group(); g.
 const U = {oven:uAt(ox), pour:uAt(px), tub:uAt(cx)}, uSp = uAt(17), uSpEnd = uAt(23.8), roll = {v:0}, last = V(), face = new THREE.Quaternion(), tmp = V(), axis = V();
 const nutAt = p => keys(p, [[.03, .012], [.12, U.oven - .075], [.19, U.oven + .02], [.27, uSp - .01]]), along = p => p < .27 ? nutAt(p) : p < .44 ? lerp(uSp - .01, uSpEnd - .03, clamp((p - .27)/.17)) : keys(p, [[.44, uSpEnd - .03], [.52, U.pour - .055], [.61, U.pour + .055], [.7, U.tub - .05], [.8, U.tub + .045], [.88, 1]]);
 const sq = curve.getPointAt(uSp), endP = curve.getPointAt(1), landing = V(BX, BY + .56, .5);
-const follow = spring(through(run)); let p, prevU = -1, ax = 0, ay = 0, mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+const follow = glide(through(run), run); let p, prevU = -1, ax = 0, ay = 0, mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
 loop((t, dt) => {
   p = follow(through(run), 6, dt); page(p); if (visit.getBoundingClientRect().top <= 0) return; const f = rise(fill); ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); turn += dt;
   const [w, h] = G.size(), tall = w/h < .95, wide = tall ? 1.55 : Math.max(1, 1.55/(w/h));

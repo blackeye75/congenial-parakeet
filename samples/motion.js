@@ -22,9 +22,11 @@ const add = (el, draw, size) => { const p = {el, draw, size}; parts.push(p); ret
 const pin = (el, fn, size) => el && add(el, (o, y) => fn(paced(el, M.pin(y, o.top, o.height, vh)), {in:clamp(1 - (o.top - y)/vh), out:clamp((y - o.top - o.height + vh)/vh), y:y - o.top, part:o}), size);
 // passing: calls fn(c) with c 1..-1 as the element crosses the screen
 const passing = (el, fn, size) => el && add(el, (o, y) => fn(M.cross(y, o.top, o.height, vh), o), size);
+// things hung in a row on slightly springy couplings: the gaps open with speed and close as it stops
+const hang = (row, x) => { if (rush === row.rush) return; row.rush = rush; const c = [...row.children]; row.mid ??= c.map(e => e.offsetLeft + e.offsetWidth/2); c.forEach((e, i) => e.style.translate = rush ? `${(clamp((row.mid[i] - x - vw/2)/vw, -1.2, 1.2)*Math.abs(rush)*46).toFixed(2)}px 0` : ''); };
 // sideways: <section><div class="stick"><div class="row">; fn(p, x) gets the travel too. Keyboard focus brings its item into view
-const sideways = (el, fn) => { const row = $('.row', el); let d = 0; const o = add(el, (o, y) => { const p = M.pin(y, o.top, o.height, vh); row.style.transform = `translate3d(${(-p*d).toFixed(2)}px,0,0)`; fn?.(p, p*d); }, () => { const h = M.row(row.scrollWidth, vw, vh); d = h - vh; el.style.height = h + 'px'; });
-  row.addEventListener('focusin', e => { const r = e.target.getBoundingClientRect(), x = r.left - row.getBoundingClientRect().left; if (e.target.matches(':focus-visible')) { $('.stick', el).scrollLeft = 0; scrollTo({top:o.top + clamp(x - vw*.3, 0, d), behavior:'instant'}); } }); return o; };
+const sideways = (el, fn) => { const row = $('.row', el); let d = 0; const o = add(el, (o, y) => { const p = M.pin(y, o.top, o.height, vh); row.style.transform = `translate3d(${(-p*d).toFixed(2)}px,0,0)`; if (!still) hang(row, p*d); fn?.(p, p*d); }, () => { const h = M.row(row.scrollWidth, vw, vh); d = h - vh; row.mid = null; el.style.height = h + 'px'; });
+  row.addEventListener('focusin', e => { const r = e.target.getBoundingClientRect(), x = r.left - row.getBoundingClientRect().left; if (e.target.matches(':focus-visible')) { $('.stick', el).scrollLeft = 0; scrollTo({top:o.top + clamp(x - vw*.3, 0, d), behavior:'instant'}); } }); o.row = true; return o; };
 // words or lines wrapped in spans. Lines are found from where the words really fall, and put back to plain text once shown
 const words = el => { if (!el.words) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t = []; while (w.nextNode()) t.push(w.currentNode); el.words = t.flatMap(n => { const f = document.createDocumentFragment(), s = n.data.split(/(\s+)/).map(x => { if (!x.trim()) { f.append(x && ' '); return; } const e = document.createElement('span'); e.className = 'w'; e.textContent = x; f.append(e); return e; }).filter(Boolean); n.replaceWith(f); return s; }); } return el.words; };
 const lines = el => { const plain = el.innerHTML, all = words(el), rows = []; let y = -1e9; for (const w of all) { if (Math.abs(w.offsetTop - y) > 4) { rows.push([]); y = w.offsetTop; } rows.at(-1).push(w.textContent); }
@@ -44,16 +46,18 @@ const mixer = (box, frag) => { const imgs = $$('img', box), cv = document.create
   const size = () => { w = box.clientWidth || 1; h = box.clientHeight || 1; }; add(box, () => {}, size); size(); fade(0);
   const near = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { near.disconnect(); load(); } }, {rootMargin:'150% 0%'}); near.observe(box); return draw; };
 // everything asked for in the markup
-const start = () => {
-  for (const f of $$('[data-par]')) { const a = +f.dataset.par || .12, im = f.firstElementChild; im.style.cssText += `position:absolute;left:0;width:100%;max-width:none;object-fit:cover;top:${-a*100}%;height:${100 + a*200}%`; if (!still) passing(f, (c, o) => im.style.transform = `translate3d(0,${M.par(c, a, o.height).toFixed(2)}px,0)`); }
+const swell = [];   // pictures in frames come forward a touch with speed
+const start = () => { let puff = 0;
+  for (const f of $$('[data-par]')) { const a = +f.dataset.par || .12, im = f.firstElementChild; im.style.cssText += `position:absolute;left:0;width:100%;max-width:none;object-fit:cover;top:${-a*100}%;height:${100 + a*200}%`; if (!still) passing(f, (c, o) => im.style.transform = `translate3d(0,${M.par(c, a, o.height).toFixed(2)}px,0)`), swell.push(im); }
   if (!still) for (const e of $$('[data-drift]')) { const d = +e.dataset.drift; passing(e.parentElement, c => e.style.translate = `0 ${(c*d).toFixed(2)}px`); }
   for (const e of $$('[data-words]')) { const w = words(e); add(e, (o, y) => { const p = clamp((y + vh*.88 - o.top)/(o.height + vh*.4)); w.forEach((s, i) => s.style.opacity = (.2 + .8*M.turn(p, i, w.length, 5)).toFixed(3)); }); }
   const io = new IntersectionObserver(es => es.forEach(({target:e, isIntersecting:on}) => { if (!on) return; io.unobserve(e); e.classList.add('seen'); if (e.plain) setTimeout(e.plain, still ? 0 : 900 + 90*e.children.length); if (e.dataset.count) count(e); }), {rootMargin:'0px 0px -9% 0px'});
   const count = e => { const to = +e.dataset.count, f = v => v.toLocaleString('en-GB', {minimumFractionDigits:+e.dataset.dp || 0, maximumFractionDigits:+e.dataset.dp || 0}); if (still) return; const t0 = performance.now(), go = t => { const k = clamp((t - t0)/1500); e.textContent = f(to*out(k)); if (k < 1) requestAnimationFrame(go); }; go(t0); };
   const ready = () => { for (const e of $$('[data-in=lines]')) lines(e); $$('[data-in],[data-count]').forEach(e => io.observe(e)); measure(); document.documentElement.classList.add('ready'); poke(); };
   Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(ready);
-  let was = scrollY, nav = $('nav'); const follow = spring(scrollY); measure();
+  let was = scrollY, nav = $('nav'); const follow = glide(scrollY); measure();
   addEventListener('resize', measure); addEventListener('load', measure); new ResizeObserver(() => { measure(); poke(); }).observe($('main'));
   loop((t, dt) => { const now = scrollY; sy = follow(now, 7, dt); if (Math.abs(sy - now) < .05) sy = now; if (Math.abs(now - was) > 6 || now < 60) { nav?.classList.toggle('away', now > was && now > vh*.5); was = now; } nav?.classList.toggle('lid', now > vh*.5);
-    for (const o of parts) { const near = sy > o.top - vh*1.6 && sy < o.top + o.height + vh*.6; if (o.last === sy && !o.always && !opening.live || !near && o.off) continue; o.off = !near; o.last = sy; o.draw(o, sy); } for (const f of frames) f(t, dt); });
+    if (rush !== puff) { puff = rush; for (const e of swell) e.style.scale = rush ? (1 + .045*Math.abs(rush)).toFixed(4) : ''; }
+    for (const o of parts) { const near = sy > o.top - vh*1.6 && sy < o.top + o.height + vh*.6; if (o.last === sy && !o.always && !opening.live && !(rush && o.row) || !near && o.off) continue; o.off = !near; o.last = sy; o.draw(o, sy); } for (const f of frames) f(t, dt); });
 };

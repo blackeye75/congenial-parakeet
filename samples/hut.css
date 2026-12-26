@@ -35,3 +35,5 @@ footer .word{font:900 16.7vw/.8 var(--display);font-stretch:150%;letter-spacing:
 @media(max-width:760px),(max-aspect-ratio:9/10){nav a:not(.logo,.all){display:none}.two{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.menu{grid-template-columns:1fr}.stop{bottom:auto;top:76px;padding:20px 62px 22px 18px;clip-path:polygon(0 0,calc(100% - 44px) 0,100% 50%,calc(100% - 44px) 100%,0 100%)}.stop h2{font-size:32px}.stop p{margin-top:8px}nav a{height:50px}#prof output{font-size:18px}#title{bottom:auto;top:92px}#title p{margin-top:14px;max-width:30ch}#title h1{font-size:16.6vw}
   #nights{gap:4px}#nights button{padding:7px;min-height:66px}#nights small{font-size:13px}#nights small i{display:none}.pin{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+h2[data-end]{max-width:none!important;width:100%;padding-bottom:.08em}

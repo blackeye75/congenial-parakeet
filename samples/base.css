@@ -10,3 +10,6 @@ footer{position:relative;z-index:1;padding:28px var(--gut) 32px;display:flex;fle
 .nogl #gl{display:none}.nogl #tour{height:auto}.nogl #tour>div{position:static;height:auto;display:grid;gap:80px;padding-block:120px 60px}.nogl .say{position:static;translate:none;opacity:1;visibility:visible;transform:none;width:auto;max-width:680px}.nogl .needs{display:none}
 @media(max-width:820px){nav{height:64px}nav a:not(.logo,.all){display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* the last line of the page is the biggest thing on it */
+h2[data-end]{max-width:none!important;width:100%;overflow-wrap:normal;padding-bottom:.08em;margin-bottom:clamp(14px,3vh,36px)!important}section [data-end]~p:first-of-type{font-size:clamp(19px,1.75vw,28px);line-height:1.4;max-width:36ch}
+section [data-end]~button:not([aria-pressed]),section [data-end]~.r>button:only-of-type{min-height:clamp(60px,5.4vw,84px);font-size:clamp(19px,1.6vw,26px);padding-inline:clamp(28px,2.8vw,48px)}

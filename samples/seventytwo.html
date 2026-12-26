@@ -29,7 +29,7 @@
 
 <section id="colours"><div class="hold"><h2>Four colours, right through</h2><fieldset><legend class="sr">Camera colour</legend><div id="sws" style="display:contents"></div></fieldset></div></section>
 
-<section class="solid" id="spec"><h2>Small enough to forget you’re carrying it</h2>
+<section class="solid" id="spec"><h2 data-end="orbit">Small enough to forget you’re carrying it</h2>
   <div class="spec"><p><b>72</b>pictures on a roll of 36</p><p><b>290 g</b>with film in it</p><p><b>25 mm</b>lens, f/2.8 to f/16</p><p><b>0</b>batteries</p></div>
   <div class="box"><div><h3>In the box</h3><ul style="margin-top:18px"><li><span>Seventy-two, in <span id="cname">Pool</span></span><span>1</span></li><li><span>Rolls of colour film</span><span>2</span></li><li><span>Wrist strap, same colour</span><span>1</span></li><li><span>Small screwdriver, for the nine parts</span><span>1</span></li></ul></div>
   <div><p style="max-width:42ch">Every part is sold on its own, with a one-page guide to swapping it. If the shutter wears out in ten years, you replace the shutter.</p><div class="buy"><strong>€240</strong><button id="buy">Add to bag</button><span id="bag" aria-live="polite"></span></div></div></div></section>
@@ -93,7 +93,7 @@ const snap = () => { if (shots >= 72) { $('#msg').textContent = 'That’s the ro
   pose.rotation.copy(keep[0]); pose.position.copy(keep[1]); G.floor.visible = keep[2]; roll.append(c); shots++; left(); };
 $('#shoot').onclick = () => { hit = 1; snap(); roll.scrollTo({left:1e5, behavior:still ? 'auto' : 'smooth'}); if (shots < 72) $('#msg').textContent = ['Good one.', 'Bit blurry. Keep it.', 'That’s its best side.', 'Thumb in the corner.', 'Frame that.'][shots%5]; if (!still) $('#flash').animate([{opacity:.95}, {opacity:0}], {duration:420, easing:'cubic-bezier(.1,.6,.3,1)'}); };
 
-const follow = spring(through(tour)); let p, mx = 0, my = 0, ax = 0, ay = 0, primed = false, yaw = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+const follow = glide(through(tour), tour); let p, mx = 0, my = 0, ax = 0, ay = 0, primed = false, yaw = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
 const num = $('#num span'), numBox = $('#num'); let word = '72';
 loop((t, dt) => {
   p = follow(through(tour), 7, dt); page(p); const m = rise(mir), c = rise(clr); if (spec.getBoundingClientRect().top < 0) return;

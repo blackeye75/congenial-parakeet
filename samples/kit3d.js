@@ -12,7 +12,7 @@ const studio = (cv, {fov = 26, shadow = 9, max = 2} = {}) => {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({opacity:.3})); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
   const size = () => { const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, max); if (r.w !== w || r.h !== h) { r.w = w; r.h = h; r.setPixelRatio(d); r.setSize(w, h, false); } return [w, h]; };
   // aim the camera; shift moves the picture, in half-screens, without changing its perspective
-  const aim = (eye, look, [sx, sy] = [0, 0]) => { const [w, h] = size(); cam.aspect = w/h; cam.position.set(...eye); cam.lookAt(...look); cam.setViewOffset(w, h, -sx*w/2, sy*h/2, w, h); cam.updateMatrixWorld(); };
+  const aim = (eye, look, [sx, sy] = [0, 0]) => { const [w, h] = size(); cam.aspect = w/h; const base = cam.fov; if (rush) [eye, cam.fov] = lean(eye, look, base); cam.position.set(...eye); cam.lookAt(...look); cam.setViewOffset(w, h, -sx*w/2, sy*h/2, w, h); cam.fov = base; cam.updateMatrixWorld(); };
   const at = (o, p = [0, 0, 0]) => { const v = V(...p).applyMatrix4(o.matrixWorld).project(cam); return [(v.x + 1)/2*r.w, (1 - v.y)/2*r.h]; };
   return {r, scene, cam, key, floor, room, aim, at, size, draw:() => r.render(scene, cam)};
 };

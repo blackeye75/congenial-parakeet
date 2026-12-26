@@ -31,7 +31,7 @@
 </section>
 
 <section class="band paper" id="book">
-  <h2>Choose your night</h2>
+  <h2 data-end="walk">Choose your night</h2>
   <div id="nights"></div>
   <div class="book"><div class="step"><button id="less" aria-label="One bed fewer">−</button><output id="beds" aria-live="polite">2 beds</output><button id="more" aria-label="One bed more">+</button></div><button class="btn" id="hold">Hold these beds</button><p id="note" aria-live="polite"></p></div>
 </section>
@@ -131,7 +131,7 @@ const TR = []; for (let i = 0; TR.length < 1500 && i < 30000; i++) { const x = l
 const cone = [[-.36, .1, .3, .72], [-.28, .42, .22, 1]].flatMap(([l, y, r, top]) => [l, y, 0, 0, y - .04, 0, 0, top, 0, 0, y - .04, 1, -l, y, 1, 0, top, 1]); const vTr = G.vao(trees, [['q', 3, new Float32Array([-.05, 0, 0, .05, 0, 1, 0, .4, 0, ...cone])], ['at', 4, new Float32Array(TR), 1]]);
 const ST = [], SN = 700, SEG = 14; for (let i = 0; i < SN; i++) { const a = hs(i, 3)*6.283, r = Math.acos(1 - hs(i, 8)*1.25), b = .25 + .75*hs(i, 11)**3; for (let j = 0; j < SEG; j++) ST.push(a, r, b, j/SEG, a, r, b, (j + 1)/SEG); } const vSt = G.vao(stars, [['s', 4, new Float32Array(ST)]]);
 gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-const follow = spring(through(walk, 1)); let q = through(walk, 1), mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; }); let ax = 0, ay = 0;
+const follow = glide(through(walk, 1), walk); let q = through(walk, 1), mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; }); let ax = 0, ay = 0;
 
 loop((t, dt) => {
   q = still ? through(walk, 1) : follow(through(walk, 1), 7, dt); page(q); if ($('#hut').getBoundingClientRect().top < 0) return;

@@ -27,3 +27,5 @@ footer{overflow:clip}footer .cols{display:flex;flex-wrap:wrap;gap:20px 80px}foot
   .play{padding-top:72px}.keys{flex-wrap:wrap}.keys input{flex:1 0 100%;order:-1}.days{grid-template-columns:1fr}.tix>div{grid-template-columns:1fr auto;gap:6px 16px}.tix p.d{grid-column:1/-1;grid-row:2}.tix .n{grid-column:1/-1;grid-row:3;margin-top:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .nogl h1.sr{position:static;overflow:visible;width:auto;height:auto;clip-path:none;font-size:48vw;line-height:.75}.nogl .hero{flex-wrap:wrap;height:auto;padding-top:88px}
+
+h2[data-end]{max-width:none!important;width:100%;padding-bottom:.08em}

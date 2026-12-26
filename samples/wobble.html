@@ -50,7 +50,7 @@
 </section>
 
 <section class="solid classes" id="classes">
-  <h2>Come and get muddy</h2>
+  <h2 data-end="prove">Come and get muddy</h2>
   <div id="cls"></div>
 </section>
 </main>
@@ -155,7 +155,7 @@ gl.enable(gl.DEPTH_TEST);
 
 loop((t, dt) => {
   // where the page is decides which pot, how it is lit and where it stands
-  const W = innerWidth, H = innerHeight, tall = W < 760 || W/H < .9, y = scrollY, shop = $('#shop'), fr = $('#fire'), gz = $('#glaze'), inShop = y > shop.offsetTop - H*.55 && y < fr.offsetTop - 1, ps = through(shop), pf = through(fr), inFire = y >= fr.offsetTop - 1 && y < gz.offsetTop - 1, inGlz = y >= gz.offsetTop - 1; show(); $('.hero').style.setProperty('--o', 1 - smooth(.06, .4, y/H));
+  const W = innerWidth, H = innerHeight, tall = W < 760 || W/H < .9, y = scrollY, shop = $('#shop'), fr = $('#fire'), gz = $('#glaze'), inShop = y > shop.offsetTop - H*.55 && y < fr.offsetTop - 1, ps = (shop.f ??= glide(through(shop), shop))(through(shop), 7, dt), pf = (fr.f ??= glide(through(fr), fr))(through(fr), 7, dt), inFire = y >= fr.offsetTop - 1 && y < gz.offsetTop - 1, inGlz = y >= gz.offsetTop - 1; show(); $('.hero').style.setProperty('--o', 1 - smooth(.06, .4, y/H));
   const si = Math.min(SHOP.length - 1, ps*SHOP.length|0), fi = Math.min(5, pf*6|0);
   $$('#cards .card').forEach((c, i) => c.classList.toggle('on', i === si)); $$('.dots i').forEach((c, i) => c.classList.toggle('on', i === si)); $$('.fire .card').forEach((c, i) => c.classList.toggle('on', i === fi));
   $('nav').classList.toggle('away', $('.solid').getBoundingClientRect().top < 70);
