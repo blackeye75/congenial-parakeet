@@ -12,7 +12,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] relay_
   - [x] Slate
   - [x] Halden
-  - [ ] hum
+  - [x] hum
   - [ ] Fifty-three stops
   - [ ] Harrow & Pell
   - [ ] Vane

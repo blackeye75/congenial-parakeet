@@ -3,61 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hum listening festival</title>
-<meta name="claude:search" content="Sample website for a festival of single notes called Hum. Tens of thousands of sand grains spell the name, then shake into a different pattern for each act and each pitch. Slide the pitch, hear the tone, push the sand around, pick tickets. Black, white and pink with tall condensed lettering.">
+<title>hum, three days of single notes</title>
+<meta name="claude:search" content="Sample site for hum, a small festival of slow, quiet music. The name is written in ninety thousand grains of sand, which you can shake. The page is a real festival timetable, three days side by side: tap an act and the sand on the plate beside it runs into the figure of that note, which you can also hear. What you pick works out your ticket. Then an instrument: a slider that plays the plate. Black, white, one pink, tall narrow lettering.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Schibsted+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="hum.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Schibsted+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="hum.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#top">hum</a></b><a href="#acts">Acts</a><a href="#play">Play the plate</a><a href="#times">Times</a><a href="#tickets">Tickets</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#top">hum</a></b><a href="#times">Timetable</a><a href="#play">Play the plate</a><a class="go" href="#tickets">Tickets</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
-<section class="hero" id="top"><h1 class="sr">Hum</h1><p>Three days of single notes. 11 to 13 June 2027, in an empty cannery with a very long echo.</p><button id="shake">Shake the sand</button></section>
-<section class="pin acts" id="acts"><div><p class="lead">Six acts, and the shape of each note</p><div id="alist"></div></div></section>
-<section class="pin playwrap" id="play"><div class="play"><div class="top"><h2>Play the plate</h2><p class="fig"><output id="hz">196</output> Hz</p></div>
-  <div class="keys"><input type="range" id="pitch" min="0" max="1000" value="330" aria-label="Pitch"><button id="tone" aria-pressed="false">Turn sound on</button></div></div></section>
-<section class="solid black over" id="times"><h2>Who hums when</h2><div class="days" id="days"></div></section>
-<section class="solid pink" id="tickets"><h2 data-end="wave">Come and be quiet with us</h2><div class="tix" id="tix"></div><div class="sum"><button id="buy">Get tickets</button><p id="total" aria-live="polite"></p></div></section>
+<section id="top"><div class="sand" aria-hidden="true"><div><svg viewBox="0 0 338.2 100"><path id="top1" d="M0 100L0 0L30 0L30 53L35.2 53Q39.4 45.8 44 41.9Q48.6 38 58 38Q70.5 38 77.5 45.8Q84.6 53.6 84.6 71.8L84.6 100L54.6 100L54.6 69.2Q54.6 64.4 52.1 62.1Q49.7 59.8 45 59.8Q41 59.8 36.4 62.1Q31.8 64.5 30 68.4L30 100ZM127.2 100L99.8 100L99.8 40L129.8 40L129.8 100L139 100L154 100L154 40L184 40L184 100L154 100L154 100L150 100L127.2 100ZM200.4 100L200.4 40L230.4 40L230.4 53L235.6 53Q239.8 45.8 244.4 41.9Q249 38 258.4 38Q267.4 38 273.5 42Q279.6 46 282.4 55L287.2 55Q291.4 47.8 296.9 42.9Q302.4 38 311.8 38Q324.3 38 331.2 45.8Q338.2 53.6 338.2 71.8L338.2 100L308.2 100L308.2 69.2Q308.2 64.4 305.9 62.1Q303.5 59.8 298.8 59.8Q295.1 59.8 290.9 62.6Q286.8 65.4 284.8 69L284.8 100L254.8 100L254.8 69.2Q254.8 64.4 252.4 62.1Q250.1 59.8 245.4 59.8Q241.4 59.8 236.8 62.1Q232.2 64.5 230.4 68.4L230.4 100Z"/></svg><svg viewBox="0 0 338.2 9" preserveAspectRatio="none"><path d="M0 0h30v9h-30zM54.6 0h30v9h-30zM99.8 0h30v9h-30zM154 0h30v9h-30zM200.4 0h30v9h-30zM254.8 0h30v9h-30zM308.2 0h30v9h-30z"/></svg><svg viewBox="0 0 338.2 62"><path id="top2" d="M0 60L0 0L30 0L30 0L35.2 0L58 0L84.6 0L84.6 60L54.6 60L54.6 0L45 0L30 0L30 60ZM127.2 62Q114.8 62 107.3 54.1Q99.8 46.3 99.8 28.2L99.8 0L129.8 0L129.8 30.8Q129.8 35.6 132.1 37.9Q134.4 40.2 139 40.2Q143.1 40.2 147.7 37.9Q152.2 35.5 154 31.6L154 0L184 0L184 60L154 60L154 47L150 47Q145.4 55.1 140.1 58.5Q134.7 62 127.2 62ZM200.4 60L200.4 0L230.4 0L230.4 0L235.6 0L258.4 0L282.4 0L287.2 0L311.8 0L338.2 0L338.2 60L308.2 60L308.2 0L298.8 0L284.8 0L284.8 60L254.8 60L254.8 0L245.4 0L230.4 0L230.4 60Z"/></svg></div></div>
+  <div class="tx"><h1>Three days of single notes</h1><p class="what">hum is a small festival for slow, quiet music. 11 to 13 June 2027, in an empty cannery at the harbour. A day costs €38.</p><div class="two"><a class="btn" href="#tickets">Get tickets</a><button type="button" class="line" id="shake">Shake the sand</button></div></div>
+</section>
+
+<section id="times">
+  <div class="hd"><h2>Pick what you want to hear</h2><p>Tap an act to put it on your list. We work out the ticket.</p></div>
+  <div class="now"><div class="plate"></div><div class="txt"><p class="fig" id="freq"></p><h3 id="name"></h3><p id="what"></p><button type="button" class="line" id="hear" aria-pressed="false">Hear the note</button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="bar"><p id="list" aria-live="polite"></p><b class="fig" id="eur"></b><a class="btn" href="#tickets">See the ticket</a></div>
+</section>
+
+<section id="play"><div class="row1"><h2>Play the plate</h2><p class="fig"><output id="hz">196</output> Hz</p></div><div class="plate"></div><div class="keys"><input type="range" id="pitch" min="0" max="1000" value="330" aria-label="Pitch"><button type="button" class="btn" id="tone" aria-pressed="false">Turn sound on</button></div></section>
+
+<section id="tickets"><h2 data-end="wave">Come and be quiet with us</h2><div id="tix"></div>
+  <dl class="ship"><div><dt>Getting there</dt><dd><b>Tram 4 to Pier 9</b>It runs until one at night, half an hour after the last note.</dd></div><div><dt>Food</dt><dd><b>Soup is in the price</b>There’s bread with it, and a kettle all day.</dd></div><div><dt>Ears</dt><dd><b>Earplugs are free</b>Nothing is loud, but some notes are very low.</dd></div><div><dt>If you can’t come</dt><dd><b>Money back until 1 June</b>After that you can give the ticket to somebody else.</dd></div></dl></section>
 </main>
-<footer class="solid black" style="padding-inline:var(--gut);padding-bottom:22px"><div class="cols"><p>The Old Cannery, Pier 9. Trams run till one. Earplugs are free and so is the soup.</p><p>hello@hum.example<br>555 0190</p></div><p class="word" aria-hidden="true">hum</p><small>Concept site. The festival and all six acts are made up for this sample. <a href="hum-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script>
+<footer><p>The Old Cannery, Pier 9</p><p>hello@hum.example<br>555 0190</p><small>Concept site. The festival and all six acts are made up for this sample. <a href="hum-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><svg class="word" viewBox="0 0 338.2 161" aria-hidden="true"><use href="#top1"/><use href="#top2" y="99"/></svg></footer>
+<script src="kit.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: the sand's been thrown all over the plate. The note starts, and it walks into place
-const op = opening(3.6, {text:[['#top p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.7}]]});
+const op = opening(3.6);
 // a square plate rings in patterns made of two wave counts; more waves, higher note
 const C = 12, hzOf = m => C*(m[0]**2 + m[1]**2);
-const ACTS = [['Nine Fridges',[1,3,1],'Friday, main hall','Nine fridges, tuned with coins and patience.'], ['Low Tide Choir',[2,3,-1],'Friday, midnight','Forty people breathing in at different times so the note never stops.'], ['Slow Door',[2,5,1],'Saturday, loading bay','A steel door, a bow, and an hour.'], ['The Long E',[3,5,-1],'Saturday, main hall','One vowel. They promise it gets funny, then sad.'], ['Kettle',[3,7,1],'Sunday, boiler room','Starts at a simmer. Bring a cup.'], ['Mother of Pylons',[5,7,-1],'Sunday, main hall','Mains electricity, transposed up until it sings.']];
+const ACTS = [['Nine Fridges', [1, 3, 1], 'Main hall', 'Nine fridges, tuned by hand until they agree.'], ['Low Tide Choir', [2, 3, -1], 'Main hall', 'Forty people who breathe at different times, so the note never stops.'], ['Slow Door', [2, 5, 1], 'Loading bay', 'A steel door, a bow, and an hour and a half.'], ['The Long E', [3, 5, -1], 'Main hall', 'One vowel, for two hours.'], ['Kettle', [3, 7, 1], 'Boiler room', 'It starts at a simmer. Bring a cup.'], ['Mother of Pylons', [5, 7, -1], 'Main hall', 'Mains electricity, moved up until it sings.']];
 const MODES = [[1,2,1],[1,3,1],[2,3,-1],[1,4,1],[3,4,-1],[2,5,1],[3,5,-1],[4,5,1],[2,6,-1],[3,7,1],[4,7,-1],[5,7,-1],[6,8,1],[5,9,-1],[7,9,1]];
-$('#alist').innerHTML = ACTS.map(([n, m, w, t], i) => `<article class="act"><h2>${n}</h2><div class="meta"><p>${t}</p><p><b>${w}</b></p><div class="row"><p class="fig">${hzOf(m)} Hz</p><button data-act="${i}" aria-pressed="false">Hear the note</button></div></div></article>`).join('');
-$('#days').innerHTML = [['Friday', [['18:00','Doors'],['19:30',0],['22:00','Soup'],['24:00',1]]], ['Saturday', [['14:00','Tuning workshop'],['17:00',2],['19:00','Soup'],['20:30',3]]], ['Sunday', [['11:00','Quiet breakfast'],['14:00',4],['16:30',5],['18:00','Lights up']]]].map(([d, l]) => `<div><h3>${d}</h3><ul>${l.map(([t, a]) => `<li><span>${t}</span>${a === +a ? `<b>${ACTS[a][0]}</b><span>${hzOf(ACTS[a][1])} Hz</span>` : `<span>${a}</span><span></span>`}</li>`).join('')}</ul></div>`).join('');
-const TIX = [['One day','Pick the day at the door.',38], ['All three days','Includes soup, every time there’s soup.',95], ['Sleep over','Three days and a camp bed in the net loft.',140]], cart = [0, 2, 0];
-$('#tix').innerHTML = TIX.map(([n, d, p], i) => `<div><h3>${n}</h3><p class="d">${d}</p><p class="fig">€${p}</p><div class="n"><button data-t="${i}" data-d="-1" aria-label="One fewer: ${n}">−</button><output id="q${i}"></output><button data-t="${i}" data-d="1" aria-label="One more: ${n}">+</button></div></div>`).join('');
-const sum = () => { cart.forEach((q, i) => $('#q' + i).textContent = q); const n = cart.reduce((a, b) => a + b, 0); $('#total').textContent = n ? `${n} ticket${n > 1 ? 's' : ''}, €${cart.reduce((a, q, i) => a + q*TIX[i][2], 0)}` : 'Nothing picked yet'; $('#buy').disabled = !n; }; sum();
-$('#tix').onclick = e => { const b = e.target.closest('button'); if (b) { const i = +b.dataset.t; cart[i] = clamp(cart[i] + +b.dataset.d, 0, 8); sum(); } }; $('#buy').onclick = () => $('#total').textContent = 'On the real site this opens the checkout. This is a sample, so nothing was sold.';
+const DAYS = [['Friday', '11 June', [[18, 19, 'Doors'], [19.5, 21.5, 0], [22, 23, 'Soup'], [24, 25.5, 1]]], ['Saturday', '12 June', [[14, 15.5, 'Tuning workshop'], [17, 18.5, 2], [19, 20, 'Soup'], [20.5, 22.5, 3]]], ['Sunday', '13 June', [[11, 12.5, 'Quiet breakfast'], [14, 15.5, 4], [16, 18, 5], [18, 19, 'Lights up']]]];
+const mode = (x, y, [n, m, s]) => { const a = (x + 1)*Math.PI/2, b = (y + 1)*Math.PI/2; return (Math.cos(n*a)*Math.cos(m*b) + s*Math.cos(m*a)*Math.cos(n*b))/2; };
+const figure = m => { const c = document.createElement('canvas'), n = c.width = c.height = 200, x = c.getContext('2d'), d = x.createImageData(n, n); for (let i = 0; i < n*n; i++) d.data[i*4 + 3] = 255*clamp(1.5 - Math.abs(mode(i%n/n*2 - 1, (i/n|0)/n*2 - 1, m))/.055); x.putImageData(d, 0, 0); return c.toDataURL(); };   // where the plate stands still the sand lies
+
+// ---- the timetable: three days side by side, half an hour is a row, and each day begins at the top
+const F = ACTS.map(a => figure(a[1])), clock = h => `${String(h%24|0).padStart(2, '0')}:${h%1 ? '30' : '00'}`, row = (h, day) => (h - DAYS[day][2][0][0])*2 + 2, picks = new Set(), dayOf = a => DAYS.findIndex(d => d[2].some(s => s[2] === a));
+$('#grid').innerHTML = DAYS.map(([d, date, slots], i) => `<h3 style="grid-area:1/${i + 1}">${d} <span>${date}</span></h3>` + slots.map(([a, b, s]) => { const area = `grid-area:${row(a, i)}/${i + 1}/${row(b, i)}`; return s === +s ? `<button type="button" class="act" data-a="${s}" aria-pressed="false" style="${area}"><i style="--m:url(${F[s]})"></i><time>${clock(a)}</time><b>${ACTS[s][0]}</b><small>${ACTS[s][2]}</small></button>` : `<p class="other" style="${area}"><time>${clock(a)}</time> ${s}</p>`; }).join('')).join('');
+const boxes = $$('.plate'); let act = 0, kick = opening.live && !opening.read ? 2.2 : 0; const names = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), NUM = ['no', 'one', 'two', 'three'];
+const face = i => { act = i; const [n, m,, t] = ACTS[i]; $('#name').textContent = n; $('#what').textContent = t; $('#freq').textContent = hzOf(m) + ' Hz'; boxes[0].style.setProperty('--m', `url(${F[i]})`); $$('.act').forEach(b => b.classList.toggle('here', +b.dataset.a === i)); };
+// what they picked decides the ticket: a day for each day, or all three for less than three single days
+const plan = () => { const days = [...new Set([...picks].map(dayOf))].sort(); return {days, lines:days.length > 2 ? [['All three days', 95]] : days.map(d => [`One day, ${DAYS[d][0]}`, 38])}; };
+const tell = () => { const {days, lines} = plan(), sum = lines.reduce((s, l) => s + l[1], 0), n = picks.size; $$('.act').forEach(b => b.setAttribute('aria-pressed', picks.has(+b.dataset.a))); $('#list').innerHTML = n ? `<strong>${names([...picks].sort((a, b) => a - b).map(a => ACTS[a][0]))}</strong>${days.length > 2 ? 'All three days' : names(days.map(d => DAYS[d][0]))}` : '<strong>Nothing on your list yet</strong>A day costs €38, all three cost €95'; $('#eur').textContent = n ? euro(sum) : ''; cards(); };
+$$('.act').forEach(b => { const a = +b.dataset.a, look = () => { if (act === a) return; face(a); kick = 1; stop(); }; b.onclick = () => { look(); picks.has(a) ? picks.delete(a) : picks.add(a); tell(); }; b.onfocus = look; b.onpointerenter = e => e.pointerType === 'mouse' && look(); });
+
+// ---- the tickets
+const TIX = [['One day', 'Everything on that day, with soup.', 38], ['All three days', 'The whole timetable, soup three times.', 95], ['Sleep over', 'Three days, and a camp bed in the net loft.', 140]];
+$('#tix').innerHTML = TIX.map(([n, d, p], i) => `<article><h3>${n}</h3><p>${d}</p><p class="fig">€${p}</p><button type="button" class="btn" data-t="${i}"></button><p class="fits" hidden>This fits your list</p></article>`).join('');
+function cards() { const {days, lines} = plan(), fit = days.length > 2 ? 1 : days.length ? 0 : -1; $$('#tix article').forEach((e, i) => { e.classList.toggle('fit', i === fit); $('.fits', e).hidden = i !== fit; $('button', e).textContent = i === 0 ? fit === 0 ? `Get ${names(days.map(d => DAYS[d][0]))}` : 'Get a day' : i === 1 ? 'Get three days' : 'Get the bed too'; }); }
+$('#tix').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = +b.dataset.t, {days, lines} = plan(), free = t === 0 && (days.length < 1 || days.length > 2), full = d => `${DAYS[d][0]} ${DAYS[d][1]}`;
+  order({title:'Your tickets', lines:t === 0 && !free ? lines : [[TIX[t][0], TIX[t][2]]], many:8, ask:free ? [['Which day', [0, 1, 2].map(full)]] : [], go:'Get them', done:(a, n) => `${n === 1 ? 'Your ticket is' : `Your ${n} tickets are`} on the way to ${a.at(-1)}. ${t ? 'The doors open on Friday at six in the evening' : `See you on ${free ? a[0] : names(days.map(full))}`}.`}); };
 
 // ---- sound: one sine and a quiet octave
-let ac, osc = [], gain, until = 0, live = false, kick = opening.live ? 2.2 : 0;
+let ac, osc = [], gain, until = 0, live = false;
 const note = (hz, vol) => { try { if (!ac) { ac = new (window.AudioContext || webkitAudioContext)(); gain = ac.createGain(); gain.gain.value = 0; gain.connect(ac.destination); osc = [1, 2.003].map((k, i) => { const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = i ? .22 : 1; o.connect(g).connect(gain); o.start(); return o; }); } ac.resume(); osc.forEach((o, i) => o.frequency.setTargetAtTime(hz*(i ? 2.003 : 1), ac.currentTime, .03)); gain.gain.setTargetAtTime(vol*Math.min(1, 260/hz + .35), ac.currentTime, .12); } catch {} };
-let hz = 196; const slider = $('#pitch'), hzs = MODES.map(hzOf), toHz = v => hzs[0]*(hzs.at(-1)/hzs[0])**(v/1000), pitch = () => { hz = toHz(+slider.value); $('#hz').textContent = Math.round(hz); slider.setAttribute('aria-valuetext', Math.round(hz) + ' hertz'); if (live) note(hz, .16); kick = Math.max(kick, .6); }; slider.oninput = pitch; pitch(); kick = opening.live ? 2.2 : 0;
-const setLive = on => { live = on; $('#tone').setAttribute('aria-pressed', on); $('#tone').textContent = on ? 'Turn sound off' : 'Turn sound on'; note(hz, on ? .16 : 0); }; $('#tone').onclick = () => setLive(!live);
-let word = 1, shaken = 0; $('#shake').onclick = () => { shaken = shaken ? 0 : 1; kick = 1; $('#shake').textContent = shaken ? 'Spell it again' : 'Shake the sand'; if (shaken) { note(156, .16); until = performance.now() + 2600; } };
-$('#alist').onclick = e => { const b = e.target.closest('button'); if (b) { if (live) setLive(false); note(hzOf(ACTS[+b.dataset.act][1]), .16); until = performance.now() + 3200; kick = 1; quiet(); b.setAttribute('aria-pressed', true); b.textContent = 'Listening'; } };
-document.addEventListener('visibilitychange', () => { if (document.hidden && ac) { setLive(false); } });
+const hear = $('#hear'), tone = $('#tone'); function stop() { if (!until) return; until = 0; note(hzOf(ACTS[act][1]), 0); hear.setAttribute('aria-pressed', false); hear.textContent = 'Hear the note'; }
+hear.onclick = () => { if (until) return stop(); setLive(false); note(hzOf(ACTS[act][1]), .16); until = performance.now() + 4000; kick = 1; hear.setAttribute('aria-pressed', true); hear.textContent = 'Stop'; };
+let hz = 196; const slider = $('#pitch'), hzs = MODES.map(hzOf), toHz = v => hzs[0]*(hzs.at(-1)/hzs[0])**(v/1000), pitch = () => { hz = toHz(+slider.value); $('#hz').textContent = Math.round(hz); slider.setAttribute('aria-valuetext', Math.round(hz) + ' hertz'); if (live) note(hz, .16); };
+slider.oninput = () => { pitch(); kick = Math.max(kick, .6); }; pitch();
+function setLive(on) { if (live === on) return; live = on; tone.setAttribute('aria-pressed', on); tone.textContent = on ? 'Turn sound off' : 'Turn sound on'; note(hz, on ? .16 : 0); } tone.onclick = () => { stop(); setLive(!live); };
+let shaken = false; $('#shake').onclick = e => { shaken = !shaken; kick = 1; e.target.textContent = shaken ? 'Write it again' : 'Shake the sand'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); setLive(false); } }); face(0); tell();
 
-// ---- which figure, how tilted, which colours: from where the page is
-let act = -1; const show = handover($$('.pin')), quiet = () => $$('[data-act]').forEach(b => { b.setAttribute('aria-pressed', false); b.textContent = 'Hear the note'; }); const S = {tilt:.0, x:0, y:0, zoom:1, inv:0}, from = [1, 3, 1]; let A = ACTS[0][1], B = A, k = 0;
-const where = () => { const H = innerHeight, y = scrollY, a = $('#acts'), p = $('#play'), t = $('#times'), ar = innerWidth/H, tall = innerWidth < 760 || ar < .9, inA = y > a.offsetTop - H*.6, inP = y >= p.offsetTop - 1; show(); $('.hero').style.setProperty('--o', 1 - smooth(.06, .4, y/H)); $('nav').classList.toggle('away', y > t.offsetTop - 60);
-  const i = Math.min(5, through(a)*6|0); if (i !== act) { act = i; $$('.act').forEach((e, j) => e.classList.toggle('on', j === i)); if (inA) kick = 1; }
-  if (inP) { let j = hzs.findLastIndex(h => hz >= h - .01); j = clamp(j, 0, MODES.length - 2); A = MODES[j]; B = MODES[j + 1]; k = smooth(.3, .7, (hz - hzs[j])/(hzs[j + 1] - hzs[j])); } else { A = B = inA ? ACTS[i][1] : [2, 3, 1]; k = 0; }
-  const was = word; word = !inA && !shaken ? 1 : 0; if (was && !word) kick = 1.8;   /* leaving the word: throw the sand wide so it spreads evenly */ if (!inP && live) setLive(false); document.documentElement.style.cssText = inP ? '--bg:#000;--fg:#fff' : '';
-  return inP ? {tilt:0, x:0, y:tall ? .02 : .03, zoom:tall ? Math.min(.62, ar*1.04) : Math.min(.8, ar*.52), inv:1} : inA ? {tilt:[.95, .5, 1.05, .2, .85, .0][i], x:tall ? 0 : .42, y:tall ? .3 : -.04, zoom:tall ? Math.min(.5, ar*.98) : Math.min(.88, ar*.49), inv:0} : {tilt:shaken ? .7 : .12, x:0, y:tall ? .14 : shaken ? .1 : .06, zoom:shaken ? (tall ? ar*1.04 : .86) : 1, inv:0}; };
+// ---- which figure, where and how tilted: the plate lies in the box that's on the screen, and flies to the next one
+const nav = $('nav'), sand = $('.sand>div'), cv = $('#gl'), table = $('#times'), bar = $('.bar'), playEl = $('#play'), endEl = $('#tickets'), foot = $('footer'); let was = scrollY, A = ACTS[0][1], B = A, k = 0, word = 1, place = 'word'; const S = {tilt:0, x:0, y:0, zoom:1}, rest = {tilt:0, x:0, y:0, zoom:0};
+const lie = (el, tilt) => { const r = el.getBoundingClientRect(), H = cv.clientHeight; return {tilt, x:(r.left + r.width/2)/cv.clientWidth*2 - 1, y:1 - (r.top + r.height/2)/H*2, zoom:Math.min(r.width/lerp(1, 1.24, tilt), r.height/lerp(1, .8, tilt))/H*1.08}; };
+const where = dt => { const H = innerHeight, y = scrollY, p = playEl.getBoundingClientRect(), t = table.getBoundingClientRect(), hold = innerWidth < 821 && t.top < 8 && t.bottom > H*.6; nav.classList.toggle('lid', y > 30); nav.dataset.on = p.top > 38 ? 'white' : endEl.getBoundingClientRect().top > 38 || foot.getBoundingClientRect().top < 38 ? 'black' : 'pink'; if (Math.abs(y - was) > 6) { nav.classList.toggle('away', y > was && y > H*.5); was = y; } if (hold) nav.classList.add('away');   // on a phone the plate stays at the top of the timetable, so the menu waits
+  const now = p.top < H*.45 ? 'play' : y > H*.4 ? 'times' : shaken ? 'shaken' : 'word';
+  if (now === 'play') { const j = clamp(hzs.findLastIndex(h => hz >= h - .01), 0, MODES.length - 2); A = MODES[j]; B = MODES[j + 1]; k = smooth(.3, .7, (hz - hzs[j])/(hzs[j + 1] - hzs[j])); } else { A = B = now === 'times' ? ACTS[act][1] : [2, 3, 1]; k = 0; if (live) setLive(false); }
+  word = now === 'word' ? 1 : 0; const goal = word ? {tilt:0, x:0, y:2*y/cv.clientHeight, zoom:1} : lie(now === 'shaken' ? sand : boxes[now === 'play' ? 1 : 0], now === 'times' ? [.7, .35, .8, .15, .6, 0][act] : now === 'shaken' ? .6 : 0);
+  if (now !== place) { if (place === 'word') kick = 1.8; for (const n in S) rest[n] = S[n] - goal[n]; place = now; } for (const n in S) { rest[n] = still ? 0 : damp(rest[n], 0, 3.2, dt); if (n === 'tilt') S[n] = still ? goal[n] : damp(S[n], goal[n], 3.6, dt); else S[n] = goal[n] + rest[n]; }
+  return [p.top, endEl.getBoundingClientRect().top]; };
 
-const G = glStart($('#gl'), {antialias:false});
-if (!G) { document.body.classList.add('nogl'); loop(where); }
+const G = glStart($('#gl'), {antialias:false, alpha:true});
+if (!G) { document.body.classList.add('nogl'); loop((t, dt) => { where(dt); boxes[1].style.setProperty('--m', `url(${figure(k < .5 ? A : B)})`); }); }
 else {
-const {gl} = G, N = innerWidth < 760 ? 42000 : 90000;
+const {gl} = G, N = innerWidth < 821 ? 42000 : 90000;
 const FIG = 'uniform vec3 uA, uB; uniform float uK; float mode(vec2 p, vec3 m){ p = (p + 1.)*1.5707963; return (cos(m.x*p.x)*cos(m.y*p.y) + m.z*cos(m.y*p.x)*cos(m.x*p.y))*.5; } float fig(vec2 p){ return mix(mode(p, uA), mode(p, uB), uK); }';
 // each frame every grain moves on the graphics chip: shaken where the plate moves, still where it doesn't
 const simP = (() => { const p = gl.createProgram(), sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); };
@@ -71,30 +98,35 @@ const simP = (() => { const p = gl.createProgram(), sh = (t, s) => { const o = g
     vec2 away = p - uPt.xy; float r = length(away); if (r < uPt.w && uPt.z > 0.) { float h = 1. - r/uPt.w; p += away/max(r, .001)*h*uPt.z*uDt; vz = max(vz, h*uPt.z*.45*sd); }
     o = vec4(p, z, vz); }`); sh(gl.FRAGMENT_SHADER, 'void main(){}'); gl.transformFeedbackVaryings(p, ['o'], gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; })();
 const L = {}, u = n => L[n] ??= gl.getUniformLocation(simP, n);
-const grain = G.prog(`layout(location=0) in vec4 s; layout(location=1) in vec3 tg; uniform mat4 uM; uniform float uPx, uD; out float vZ; void main(){ gl_Position = uM*vec4(s.xyz, 1.); vZ = s.z; gl_PointSize = clamp(uPx*(.7 + .7*tg.z)/gl_Position.w, 1.2*uD, 9.); }`, `in float vZ; out vec4 o; uniform vec3 uFg, uPink; void main(){ if (length(gl_PointCoord - .5) > .5) discard; o = vec4(mix(uFg, uPink, step(.012, vZ)), 1.); }`);
-const plate = G.prog(`uniform mat4 uM; out vec2 v; void main(){ v = vec2(gl_VertexID%2, gl_VertexID/2)*2. - 1.; gl_Position = uM*vec4(v*1.03, -.012, 1.); }`, `in vec2 v; out vec4 o; uniform vec3 uFg; uniform float uO; void main(){ o = vec4(uFg, uO); }`);
-const start = new Float32Array(N*4), tgt = new Float32Array(N*3); for (let i = 0; i < N; i++) { start[i*4] = (Math.random()*2 - 1)*1.7; start[i*4 + 1] = Math.random()*2 - 1; tgt[i*3 + 2] = Math.random(); }
+// the canvas lies over the page: grains are white where the black section is behind them, black everywhere else, and go under the bar with the price
+const SIDE = 'uniform vec2 uDark, uBar; vec3 side(){ if (gl_FragCoord.y < uBar.x && gl_FragCoord.y > uBar.y) discard;  return vec3(gl_FragCoord.y < uDark.x && gl_FragCoord.y > uDark.y ? 1. : 0.); }';
+const grain = G.prog(`layout(location=0) in vec4 s; layout(location=1) in vec3 tg; uniform mat4 uM; uniform float uPx, uD; out float vZ; void main(){ gl_Position = uM*vec4(s.xyz, 1.); vZ = s.z; gl_PointSize = clamp(uPx*(.7 + .7*tg.z)/gl_Position.w, 1.2*uD, 9.); }`, `in float vZ; out vec4 o; uniform vec3 uPink; ${SIDE} void main(){ if (length(gl_PointCoord - .5) > .5) discard; o = vec4(mix(side(), uPink, step(.012, vZ)), 1.); }`);
+const metal = G.prog(`uniform mat4 uM; void main(){ gl_Position = uM*vec4((vec2(gl_VertexID%2, gl_VertexID/2)*2. - 1.)*1.03, -.012, 1.); }`, `out vec4 o; ${SIDE} void main(){ o = vec4(side(), 1.)*.08; }`);
+const start = new Float32Array(N*4), tgt = new Float32Array(N*3); for (let i = 0; i < N; i++) tgt[i*3 + 2] = Math.random();
 const bT = gl.createBuffer(), S2 = [0, 1].map(() => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, start, gl.DYNAMIC_COPY); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bT); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); return {v, b}; });
-// the word, as places to land: drawn once on a small canvas and picked at random from the filled pixels
-let snap = true; const spell = () => { const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently:true}), W = 900, H = 520; c.width = W; c.height = H; x.font = '900 560px "Big Shoulders Display","Arial Narrow",Impact,sans-serif'; const m = x.measureText('hum'), k = Math.min(W/m.width, H/(m.actualBoundingBoxAscent)); x.setTransform(k, 0, 0, k, 0, 0); x.fillText('hum', 0, H/k - 2); const d = x.getImageData(0, 0, W, H).data, on = []; for (let i = 0; i < W*H; i++) if (d[i*4 + 3] > 120) on.push(i); const w = m.width*k, h = m.actualBoundingBoxAscent*k, asp = innerWidth/innerHeight, tall = asp < .9, s = Math.min(asp*2*.94/w*1.13, (tall ? 1 : 1.34)*1.13/h);
-  for (let i = 0; i < N; i++) { const q = on[Math.random()*on.length|0]; tgt[i*3] = ((q%W + Math.random()) - w/2)*s; tgt[i*3 + 1] = (H - h/2 - (q/W + Math.random()*.9))*s; if (snap) { start[i*4] = tgt[i*3]; start[i*4 + 1] = tgt[i*3 + 1]; } }
-  gl.bindBuffer(gl.ARRAY_BUFFER, bT); gl.bufferData(gl.ARRAY_BUFFER, tgt, gl.STATIC_DRAW); if (snap && scrollY < 50) for (const {b} of S2) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, start); } gl.bindBuffer(gl.ARRAY_BUFFER, null); }; spell(); document.fonts?.load('900 100px "Big Shoulders Display"').then(() => { spell(); snap = false; poke(); }); let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; spell(); } });
-const tf = gl.createTransformFeedback(); let cur = 0, eyeM = null, ptr = [0, 0, 0], last = null;
-addEventListener('pointermove', e => { const s = last ? Math.hypot(e.clientX - last[0], e.clientY - last[1]) : 0; last = [e.clientX, e.clientY]; ptr = [e.clientX/innerWidth*2 - 1, 1 - e.clientY/innerHeight*2, Math.min(3, ptr[2] + s*.05)]; }, {passive:true});
-gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-const step1 = (dt, t, pt) => { gl.useProgram(simP); gl.uniform3f(u('uA'), ...A); gl.uniform3f(u('uB'), ...B); gl.uniform1f(u('uK'), k); gl.uniform1f(u('uT'), t%61); gl.uniform1f(u('uDt'), dt); gl.uniform1f(u('uE'), Math.max(kick, live ? .12 : 0)); gl.uniform1f(u('uWord'), op() < .75 ? 0 : word); gl.uniform4f(u('uPt'), ...pt);
+let fat = 1, size = 1;   // a bigger word needs bigger grains
+// the word, as places to land: what stands on the page, picked at random from the black
+const spell = first => { const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently:true}), box = sand.getBoundingClientRect(), q = Math.min(1, 800/box.width), W = c.width = box.width*q|0, H = c.height = box.height*q|0; if (W < 2 || H < 2) return;
+  for (const e of $$('svg', sand)) { const r = e.getBoundingClientRect(), v = e.viewBox.baseVal; x.setTransform(r.width/v.width*q, 0, 0, r.height/v.height*q, (r.left - box.left)*q, (r.top - box.top)*q); x.fill(new Path2D($('path', e).getAttribute('d'))); }
+  const d = x.getImageData(0, 0, W, H).data, on = [], w = cv.clientWidth, h = cv.clientHeight; for (let i = 0; i < W*H; i++) if (d[i*4 + 3] > 120) on.push(i); fat = clamp(Math.sqrt(on.length/N)/q/2.1, .8, 1.7);
+  for (let i = 0; i < N; i++) { const p = on[Math.random()*on.length|0]; tgt[i*3] = ((box.left + (p%W + Math.random())/q)/w*2 - 1)*1.13*w/h; tgt[i*3 + 1] = (1 - (box.top + scrollY + ((p/W|0) + Math.random())/q)/h*2)*1.13; if (first) { start[i*4] = tgt[i*3]; start[i*4 + 1] = tgt[i*3 + 1]; } }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bT); gl.bufferData(gl.ARRAY_BUFFER, tgt, gl.STATIC_DRAW); if (first) for (const {b} of S2) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, start); } gl.bindBuffer(gl.ARRAY_BUFFER, null); };
+spell(true); size = fat; document.fonts?.ready.then(() => { spell(); poke(); }); let wide = innerWidth, high = innerHeight; addEventListener('resize', () => { if (innerWidth !== wide || Math.abs(innerHeight - high) > 160) { wide = innerWidth; high = innerHeight; spell(); } });
+const tf = gl.createTransformFeedback(); let cur = 0, ptr = [0, 0, 0], last = null, clean = false;
+addEventListener('pointermove', e => { const s = last ? Math.hypot(e.clientX - last[0], e.clientY - last[1]) : 0; last = [e.clientX, e.clientY]; ptr = [e.clientX/cv.clientWidth*2 - 1, 1 - e.clientY/cv.clientHeight*2, Math.min(3, ptr[2] + s*.05)]; }, {passive:true});
+gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+const step1 = (dt, t, pt) => { gl.useProgram(simP); gl.uniform3f(u('uA'), ...A); gl.uniform3f(u('uB'), ...B); gl.uniform1f(u('uK'), k); gl.uniform1f(u('uT'), t%61); gl.uniform1f(u('uDt'), dt); gl.uniform1f(u('uE'), Math.max(kick, live ? .12 : 0)); gl.uniform1f(u('uWord'), op() < .75 && !opening.read ? 0 : word); gl.uniform4f(u('uPt'), ...pt);
   gl.bindVertexArray(S2[cur].v); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, S2[1 - cur].b); gl.enable(gl.RASTERIZER_DISCARD); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, N); gl.endTransformFeedback(); gl.disable(gl.RASTERIZER_DISCARD); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); cur = 1 - cur; };
 
 loop((t, dt) => {
-  const goal = where(); if (until && performance.now() > until) { until = 0; quiet(); if (!live) note(hz, 0); } if ($('#times').getBoundingClientRect().top < 0) return;
-  for (const n in goal) S[n] = damp(S[n], goal[n], 3.6, dt); kick = Math.max(until ? .35 : 0, kick - dt*1.1);
-  const W = innerWidth, H = innerHeight, asp = W/H, d = G.size(), D = 4.2/S.zoom, fov = 2*Math.atan(1.13/4.2), e = [0, -Math.sin(S.tilt)*D, Math.cos(S.tilt)*D], M = camera(e, [0, 0, 0], fov, asp, .1, 30, [S.x, S.y]);
+  const [top, end] = where(dt), W = cv.clientWidth, H = cv.clientHeight; if (until && performance.now() > until) stop(); kick = Math.max(until ? .35 : 0, kick - dt*1.1); size = damp(size, word ? fat : 1, 5, dt);
+  if (end < 0) { if (!clean) { clean = true; gl.clear(gl.COLOR_BUFFER_BIT); } return; } clean = false;
+  const d = G.size(2, W, H), asp = W/H, D = 4.2/S.zoom, fov = 2*Math.atan(1.13/4.2), e = [0, -Math.sin(S.tilt)*D, Math.cos(S.tilt)*D], M = camera(e, [0, 0, 0], fov, asp, .1, 60, [S.x, S.y]);
   // where the pointer touches the plate
   let pt = [9, 9, 0, .3]; if (last) { const f = 1.13/4.2, ry = (ptr[1] - S.y)*f, rx = (ptr[0] - S.x)*f*asp, ct = Math.cos(S.tilt), st = Math.sin(S.tilt), dir = [rx, ry*ct + st, ry*st - ct], q = -e[2]/dir[2]; pt = [e[0] + dir[0]*q, e[1] + dir[1]*q, still ? 0 : ptr[2], .3]; ptr[2] *= Math.exp(-6*dt); }
   if (still) { kick = 0; for (let i = 0; i < 260; i++) step1(.03, i*.137, pt); } else step1(dt, t, pt);
-  const inv = S.inv, bg = mix([1, 1, 1], [0, 0, 0], inv), fg = mix([0, 0, 0], [1, 1, 1], inv); gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-  if (!word) { gl.enable(gl.BLEND); gl.bindVertexArray(G.none); plate.use({uM:M, uFg:fg, uO:.07}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
-  gl.bindVertexArray(S2[cur].v); grain.use({uM:M, uPx:H*d*.0125, uD:d, uFg:fg, uPink:rgb('#ff3d9a')}); gl.drawArrays(gl.POINTS, 0, N);
+  const b = bar.getBoundingClientRect(), dark = [(H - top)*d, (H - end)*d], under = [(H - b.top)*d, (H - b.bottom)*d]; gl.clear(gl.COLOR_BUFFER_BIT); if (!word) { gl.enable(gl.BLEND); gl.bindVertexArray(G.none); metal.use({uM:M, uDark:dark, uBar:under}); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
+  gl.bindVertexArray(S2[cur].v); grain.use({uM:M, uPx:H*d*.0125*size, uD:d, uDark:dark, uBar:under, uPink:rgb('#ff3d9a')}); gl.drawArrays(gl.POINTS, 0, N); if (!document.body.classList.contains('lit')) document.body.classList.add('lit');
 });
 }
 }
