@@ -3,49 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Halden mountain hut</title>
-<meta name="claude:search" content="Sample website for a mountain hut called Halden. Scrolling lifts a flat contour map into a 3D paper-cut valley and walks the route from morning to a starry night. Drag the height profile to jump, then choose a night and beds. Layered risograph colours, stretchy type.">
+<title>Halden, beds at 2,640 metres</title>
+<meta name="claude:search" content="Sample site for Halden, a mountain hut you can only reach on foot. A paper map with contour lines tips up into a landscape, and the scroll is the walk: from the car park over the bridge and the zigzags to the hut, from morning to a night full of stars, with the time and the height at the bottom. Then you book inside a cut-open hut: pick a night, and its sleepers and supper guests appear; pick your own bunk out of 24. A supper with real pictures, and a rucksack you can weigh. Coral, violet, night blue, very wide lettering.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="hut.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="hut.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#top">halden</a></b><a href="#hut">The hut</a><a href="#eat">Supper</a><a href="#book">Beds</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#top">halden</a></b><a class="go" href="#beds">Beds</a><a href="#eat">Supper</a><a href="#pack">What to bring</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="walk"><div id="view">
-  <div id="title"><h1 id="top">halden</h1><p>A hut at 2,640 metres. There’s no road, so the way up is the first half of your stay.</p></div>
-  <div id="stops"></div><div id="pins"></div>
-  <div id="prof" role="slider" tabindex="0" aria-label="Where you are on the walk" aria-valuemin="0" aria-valuemax="100"><svg preserveAspectRatio="none" viewBox="0 0 1000 76" aria-hidden="true"><path id="pf" fill="currentColor" opacity=".18"/><path id="pd" fill="currentColor"/></svg><div class="now"><output id="clock"></output><output id="alt"></output></div></div>
+  <div id="title"><h1 id="top"><span>Beds at</span> <span>2,640 metres</span></h1><p class="what">Halden is a mountain hut with no road. You walk up, we cook supper, and you sleep under the roof. €68 a night.</p><a class="btn" href="#beds">See free beds</a></div>
+  <article class="say" data-r=".2 .32"><h2>Leave the car</h2><p>The path starts behind the timber pile. This is the last tap and the last signal.</p></article>
+  <article class="say" data-r=".33 .45"><h2>Over the bridge</h2><p>Two planks and a cable. One at a time.</p></article>
+  <article class="say" data-r=".46 .57"><h2>Out of the trees</h2><p>The pines stop all at once, and you see the whole head of the valley. Most people eat here.</p></article>
+  <article class="say" data-r=".58 .72"><h2>The zigzags</h2><p>Twenty-two corners. Go slower than you want to.</p></article>
+  <article class="say" data-r=".73 .86"><h2>There it is</h2><p>The stove has been on since three. Boots off, then tea.</p></article>
+  <article class="say" data-r=".88 1.01"><h2>Stay outside a minute</h2><p>The nearest street lamp is eleven kilometres away.</p></article>
+  <div id="pins" aria-hidden="true"></div>
+  <div id="prof" role="slider" tabindex="0" aria-label="Where you are on the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg preserveAspectRatio="none" viewBox="0 0 1000 76" aria-hidden="true"><path id="pf" fill="currentColor" opacity=".18"/><path id="pd" fill="currentColor"/></svg><div class="now"><output id="clock"></output><output id="alt"></output></div></div>
 </div></section>
 
-<section class="band night over" id="hut">
-  <div class="two"><h2><span style="white-space:nowrap">Twenty-four</span> beds and one long table</h2><p>Halden is timber on a stone base, heated by one stove. Boots come off at the door. Everyone eats together at seven, and the lights go out at ten because the batteries do.</p></div>
-  <svg id="sect" viewBox="0 0 1200 430" role="img" aria-label="A cut through the hut: bunks under the roof, the long table and stove below, boots by the door."></svg>
-  <div class="facts" id="facts"></div>
+<section id="beds">
+  <div class="hd"><h2>Pick a night, then a bunk</h2><p>One night costs €68, with supper, breakfast and two blankets.</p></div>
+  <div id="nights" role="group" aria-label="Nights"></div>
+  <div class="hut"><svg class="roof" viewBox="0 0 1000 214" aria-hidden="true"><path d="M770 34h46v120h-46z" fill="#5b2a86"/><path d="M500 0L1000 196l-14 18H14L0 196z" fill="#ff6a4d"/><path d="M500 34L950 214H50z" fill="#8a3f98"/><circle cx="500" cy="136" r="34" fill="#ffd98a"/><path d="M497 100h6v72h-6zM464 133h72v6h-72z" fill="#5b2a86"/></svg>
+    <div class="loft" role="group" aria-label="The 24 bunks"></div><svg class="room" viewBox="0 0 900 236" role="img"></svg></div>
+  <div class="bar"><p id="sel" aria-live="polite"></p><b id="eur"></b><button class="btn" id="hold">Hold these bunks</button></div>
 </section>
 
-<section class="band coral" id="eat">
-  <h2>Supper is whatever came up the hill</h2>
-  <div class="menu"><div><h3>Soup first</h3><p>Barley and smoked cheese, or squash when the garden down in the valley allows it.</p></div><div><h3>Then the big pan</h3><p>Potatoes, onions, mushrooms and an egg on top. Say so if you don’t eat eggs.</p></div><div><h3>Then plum cake</h3><p>One tin, cut into as many pieces as there are people. Small nights are lucky.</p></div></div>
+<section id="eat"><div class="hd"><h2>Supper is at seven</h2><p>One table and one menu. Tell us when you book if you don’t eat meat or eggs.</p></div>
+  <div class="isles"><figure><span class="isle a"><i></i><i></i><img src="img/hut-stove.webp" width="800" height="672" alt="A log burning in a wood stove" loading="lazy"></span><figcaption><h3>The stove</h3><p>It heats the room, dries your socks and cooks the barley soup.</p></figcaption></figure>
+  <figure><span class="isle b"><i></i><i></i><img src="img/hut-potatoes.webp" width="800" height="672" alt="Small yellow, red and blue potatoes" loading="lazy"></span><figcaption><h3>The big pan</h3><p>Potatoes, onions and mushrooms, with an egg on top.</p></figcaption></figure>
+  <figure><span class="isle c"><i></i><i></i><img src="img/hut-plums.webp" width="800" height="672" alt="Halved ripe plums" loading="lazy"></span><figcaption><h3>Plum cake</h3><p>One tin, cut into as many pieces as there are people.</p></figcaption></figure></div>
+  <ol class="day"><li><b>15:00</b>The stove is lit</li><li><b>17:00</b>Tea, boots off</li><li><b>19:00</b>Supper</li><li><b>22:00</b>Lights out</li><li><b>06:30</b>Porridge and coffee</li></ol>
 </section>
 
-<section class="band paper" id="book">
-  <h2 data-end="walk">Choose your night</h2>
-  <div id="nights"></div>
-  <div class="book"><div class="step"><button id="less" aria-label="One bed fewer">−</button><output id="beds" aria-live="polite">2 beds</output><button id="more" aria-label="One bed more">+</button></div><button class="btn" id="hold">Hold these beds</button><p id="note" aria-live="polite"></p></div>
+<section id="pack"><div class="hd"><h2>Weigh your rucksack</h2><p>Tap what you’d bring. It all goes up 1,340 metres on your back.</p></div>
+  <div class="scale"><p><output id="kg"></output><span id="tip" aria-live="polite"></span></p><div id="bag" role="group" aria-label="Things to bring"></div></div>
+  <dl class="ship"><div><dt>Getting to the path</dt><dd><b>Bus 14, or your own car</b>The bus leaves the valley station at 8:05 and 10:05. Parking is €5 a day.</dd></div><div><dt>If the weather turns</dt><dd><b>We ring you by four</b>That’s the day before. You get all of it back, or another night.</dd></div><div><dt>If you change your mind</dt><dd><b>Free until three days before</b>After that we keep half, because the food is already on its way up.</dd></div><div><dt>Paying</dt><dd><b>In the hut, cash or card</b>We hold the bunk with your phone number, not with your money.</dd></div></dl>
 </section>
 </main>
-<footer class="band night" style="padding-bottom:24px">
-  <div class="two"><p>Open all year, and in winter you come up on skis. Bring a sheet sleeping bag, warm socks and cash.</p><p>hut@halden.example<br>555 0126, evenings only, when the mast is dry</p></div>
-  <p class="word" aria-hidden="true">halden</p>
-  <small>Concept site. The hut, the mountain and the prices are made up for this sample. <a href="hut-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small>
-</footer>
-<script src="kit.js"></script>
+<footer><p>Open all year. In winter you come up on skis.</p><p>hello@halden.example<br>555 0126, evenings from six</p><p class="word" aria-hidden="true">halden</p><small>Concept site. The hut, the mountain and the prices are made up for this sample. <a href="hut-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: the mountain's put together the way the map's made, one sheet of paper on top of another
-const op = opening(3.6, {text:[['#title h1', {by:'letters', delay:1.5, f:1.1, z:.7}], ['#title p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.1}]]});
+const op = opening(3.6);
 // ---- the mountain: one height function used for the mesh, the route, the camera and the numbers on the page
 const fr = v => v - Math.floor(v), hs = (x, y) => { const s = Math.sin(x*127.1 + y*311.7)*43758.5453; return fr(s); };
 const ns = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a*a*(3 - 2*a), v = b*b*(3 - 2*b); return lerp(lerp(hs(i, j), hs(i + 1, j), u), lerp(hs(i, j + 1), hs(i + 1, j + 1), u), v); };
@@ -56,47 +61,55 @@ HUT[1] = raw(HUT[0], HUT[2]); const height = (x, z) => { const d = Math.hypot(x 
 const ROUTE = Array.from({length:401}, (_, i) => { const t = i/400, z = lerp(8.6, HUT[2] + .18, t), sw = smooth(.55, .72, t)*smooth(1, .93, t), x = lerp(mid(z) + .16*Math.sin(z*2.6), mid(z) + .62 + .42*Math.sin(t*75), sw), e = smooth(.93, 1, t); const X = lerp(x, HUT[0] - .1, e); return [X, height(X, z), z]; });
 const metres = h => 1300 + (h - ROUTE[0][1])*(1340/(HUT[1] - ROUTE[0][1])), at = t => { const x = clamp(t)*400, i = Math.min(399, x|0); return mix(ROUTE[i], ROUTE[i + 1], x - i); };
 const avg = (t, w) => { let a = [0, 0, 0]; for (let i = -6; i <= 6; i++) a = a.map((v, k) => v + at(t + i/6*w)[k]/13); return a; };
-
-// ---- words
-const STOPS = [['Leave the car','Last tap, last signal, last chance to repack. The path starts behind the timber pile.'], ['Over the bridge','It’s two planks and a cable. One at a time, and don’t bounce it for photos.'], ['Out of the trees','The pines stop all at once and you can see the whole head of the valley. Lunch is here.'], ['The zigzags','Twenty-two corners. Everyone counts, nobody agrees.'], ['There it is','The stove’s been on since three. Boots off, tea first, questions later.'], ['Stay outside a minute','No road means no streetlights. Lie on the terrace and watch the sky turn.']];
-const AT = [.2, .33, .46, .58, .73, .88];   // where on the scroll each stop begins
-$('#stops').innerHTML = STOPS.map(([h, p]) => `<article class="stop"><h2>${h}</h2><p>${p}</p></article>`).join('');
-const PINS = [['Car park', 0, 1], ['Bridge', .24], ['Last trees', .47, 1], ['Halden hut', 1]].map(([n, t, l]) => ({n, p:at(t), l}));
+const PINS = [['Car park', 0, 1], ['Bridge', .24], ['Last trees', .47, 1], ['Halden', 1]].map(([n, t, l]) => ({n, p:at(t), l}));
 $('#pins').innerHTML = PINS.map(p => `<div class="pin${p.l ? ' l' : ''}"><span>${p.n}<br>${(Math.round(metres(p.p[1])/10)*10).toLocaleString('en')} m</span></div>`).join('');
-$('#facts').innerHTML = [['2,640','metres up'], ['1,340','metres of climb'], ['5½','hours on foot'], ['0','roads']].map(([n, t]) => `<p><b>${n}</b>${t}</p>`).join('');
 const lo = Math.min(...ROUTE.map(p => p[1])), hi = HUT[1], prof = n => 'M0 76' + ROUTE.slice(0, n + 1).map((p, i) => `L${i*2.5} ${(70 - (p[1] - lo)/(hi - lo)*64).toFixed(1)}`).join('') + `L${n*2.5} 76Z`; $('#pf').setAttribute('d', prof(400));
 
-// ---- cut through the hut, drawn flat
-{ const bed = (x, y, c) => `<path d="M${x} ${y}h120v14h-120z" fill="#ffb48f"/><path d="M${x + 4} ${y - 18}h26v18h-26z" fill="#fff6ea"/><path d="M${x + 30} ${y - 14}q44 -12 86 0v14h-86z" fill="${c}"/>`, man = (x, c) => `<circle cx="${x}" cy="268" r="13" fill="#ffd9c2"/><path d="M${x - 20} 330v-28q0 -20 20 -20t20 20v28z" fill="${c}"/>`;
-$('#sect').innerHTML = `<path d="M0 400q180 -26 330 -8t560 0 310 -12v50H0z" fill="#33206b"/><path d="M190 190L600 12l410 178-16 26L600 46 206 216z" fill="#ff6a4d"/><path d="M230 206L600 46l370 160v184H230z" fill="#ffd9c2"/><path d="M230 206L600 46l370 160z" fill="#8a3f98"/><path d="M230 200h740v12H230z" fill="#1c1147"/><path d="M230 212h740v178H230z" fill="#ffc68a"/><path d="M842 46h34v96M842 46h34v96l-34 -15z" fill="#5b2a86"/>
-${bed(330, 186, '#5b2a86')}${bed(470, 186, '#ff6a4d')}${bed(610, 186, '#cfe9ff')}${bed(750, 186, '#ff6a4d')}${bed(470, 134, '#cfe9ff')}${bed(610, 134, '#5b2a86')}
-${[430, 486, 542, 598, 654, 710].map((x, i) => man(x, ['#5b2a86','#ff6a4d','#1c1147','#cfe9ff','#8a3f98','#ff6a4d'][i])).join('')}<path d="M392 322h360v12H392z" fill="#1c1147"/><path d="M410 334h10v56h-10zM724 334h10v56h-10z" fill="#1c1147"/>${[430, 500, 560, 640, 700].map(x => `<path d="M${x - 13} 312h26l-6 10h-14z" fill="#fff6ea"/>`).join('')}
-<path d="M826 290h66v100h-66z" fill="#1c1147"/><path d="M838 318h42v40h-42z" fill="#ff6a4d"/><path d="M859 322q15 16 7 32h-15q-7 -14 8 -32z" fill="#ffe08a"/><path d="M850 212h18v78h-18z" fill="#1c1147"/><path d="M252 262h72v128h-72z" fill="#5b2a86"/><circle cx="312" cy="330" r="4" fill="#ffd9c2"/>${[338, 362].map(x => `<path d="M${x} 366h10v14h12v10h-22z" fill="#1c1147"/>`).join('')}
-<path d="M560 212v24" stroke="#1c1147" stroke-width="3"/><path d="M540 236h40l8 14h-56z" fill="#fff6ea"/><path d="M906 240h42v54h-42z" fill="#1c1147"/><path d="M912 246h30v42h-30z" fill="#cfe9ff"/>`; }
+// ---- the hut, cut open. Fourteen nights, each with its own sleepers (made up), and as many people at the table as there are in the bunks
+const FREE = [0, 3, 9, 14, 2, 0, 6, 12, 18, 20, 7, 1, 0, 11], long = d => d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+const nights = FREE.map((free, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); const beds = Array.from({length:24}, (_, b) => b).sort((a, b) => hs(a + 1, i + 3) - hs(b + 1, i + 3)); return {d, free, taken:new Set(beds.slice(0, 24 - free))}; });
+let night = 2, mine = []; const WOOL = ['#5b2a86', '#8a3f98', '#33206b', '#a8527e'], SKIN = ['#ffd9c2', '#e8b08c', '#c98a66', '#8f5a3f'];
+const sleeper = b => `<circle cx="20" cy="29" r="10" fill="${SKIN[Math.floor(hs(b, night + 2)*4)]}"/><path d="M30 46v-8q6-12 22-13 14 0 22 4 16 1 23 10v7z" fill="${WOOL[Math.floor(hs(b, night + 9)*4)]}"/>`, me = '<circle cx="20" cy="29" r="10" fill="#ffd9c2"/><path d="M10 27q2-12 12-11 9 1 8 10-10-4-20 1z" fill="#1c1147"/><path d="M30 46v-8q6-12 22-13 14 0 22 4 16 1 23 10v7z" fill="#ff6a4d"/>', empty = '<path d="M60 46v-9h37v9z" fill="#cfe9ff"/><path d="M60 41h37v1.6H60z" fill="#7fb4dd"/>';
+const loft = $('.loft'), room = $('.room'); loft.innerHTML = nights[0].d && Array.from({length:24}, (_, b) => `<button type="button" data-b="${b}"><svg viewBox="0 0 100 62" aria-hidden="true"><path d="M0 54h100v8H0z" fill="#7a3a1c"/><path d="M3 46h94v8H3z" fill="#fff6ea"/><path d="M5 36q0-4 4-4h19q4 0 4 4v10H5z" fill="#fff"/><g></g></svg><span>${b + 1}</span></button>`).join('');
+{ const man = i => `<g class="man" style="--i:${i}"><path d="M${190 + i*21.6 - 13} 180v-20q0-17 13-17t13 17v20z"/><circle cx="${190 + i*21.6}" cy="${131 - i*7%5}" r="10"/></g>`, boot = (x, c) => `<path d="M${x} 196h9v13h10q3 3 3 9h-22z" fill="${c}"/>`;
+room.innerHTML = `<path d="M0 0h900v236H0z" fill="#ffb870"/><path d="M0 0h900v10H0z" fill="#7a3a1c"/><path d="M34 62h88v156H34z" fill="#5b2a86"/><path d="M46 76h64v44H46z" fill="#ffd98a"/><circle cx="110" cy="146" r="5" fill="#ffd98a"/>${boot(134, '#1c1147')}${boot(150, '#1c1147')}<path d="M446 10v34" stroke="#1c1147" stroke-width="4"/><path d="M414 44h64l14 22h-92z" fill="#fff6ea"/><path d="M400 66h92l70 78H330z" fill="#fff6ea" opacity=".35"/>${Array.from({length:24}, (_, i) => man(i)).join('')}<path d="M158 168h560v12H158z" fill="#1c1147"/><path d="M170 180h536v38H170z" fill="#33206b"/>${Array.from({length:13}, (_, i) => `<path d="M${186 + i*42} 158h22l-4 10h-14z" fill="#fff6ea"/>`).join('')}<path d="M792 0h24v88h-24z" fill="#1c1147"/><path d="M762 88h84v130h-84z" fill="#1c1147"/><path d="M776 120h56v56h-56z" fill="#ff6a4d"/><path d="M804 126q22 22 10 46h-22q-10-20 12-46z" fill="#ffe08a"/><path d="M0 218h900v18H0z" fill="#7a3a1c"/>`; }
+const list = a => { const s = a.map(b => b + 1); return s.length < 2 ? `Bunk ${s}` : `Bunks ${s.slice(0, -1).join(', ')} and ${s.at(-1)}`; }, WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+$('#nights').innerHTML = nights.map(({d, free}, i) => `<button type="button" data-i="${i}"${free ? '' : ' disabled'}><small>${d.toLocaleDateString('en-GB', {weekday:'short'})}</small><b>${d.getDate()}</b><small>${free ? free + '<i> free</i>' : 'Full'}</small></button>`).join('');
+const show = () => { const {d, taken} = nights[night], there = taken.size + mine.length; $$('#nights button').forEach((b, i) => b.setAttribute('aria-pressed', i === night));
+  $$('button', loft).forEach((e, b) => { const t = taken.has(b), m = mine.includes(b); e.disabled = t; e.className = t ? 't' : m ? 'm' : ''; e.setAttribute('aria-pressed', m); e.setAttribute('aria-label', `Bunk ${b + 1}, ${t ? 'taken' : m ? 'yours' : 'free'}`); $('g', e).innerHTML = t ? sleeper(b) : m ? me : empty; });
+  $$('.man', room).forEach((e, i) => { e.classList.toggle('on', i < there); e.classList.toggle('m', i >= taken.size && i < there); }); room.setAttribute('aria-label', `The room under the bunks: boots by the door, a long table with ${there} people, and the stove`);
+  $('#sel').innerHTML = mine.length ? `<strong>${long(d)}</strong>${list(mine)}. You’d be ${there} at the table` : `<strong>${long(d)}</strong>Tap a bunk that’s free`; $('#eur').textContent = mine.length ? euro(68*mine.length) : ''; $('#hold').disabled = !mine.length; $('#hold').textContent = mine.length === 1 ? 'Hold this bunk' : 'Hold these bunks'; };
+const pick = n => { const {taken} = nights[night = n], open = Array.from({length:24}, (_, b) => b).filter(b => !taken.has(b)), two = open.find(b => b%8 < 7 && open.includes(b + 1)); mine = two === undefined ? open.slice(0, 2) : [two, two + 1]; show(); };   // two next to each other to begin with
+$$('#nights button').forEach((b, i) => b.onclick = () => pick(i)); $$('button', loft).forEach((e, b) => e.onclick = () => { mine = mine.includes(b) ? mine.filter(m => m !== b) : mine.length < 8 ? [...mine, b].sort((x, y) => x - y) : mine; show(); }); pick(2);
+$('#hold').onclick = () => { const {d} = nights[night], what = `${list(mine)}, ${long(d)}`, one = mine.length < 2; order({title:one ? 'Hold a bunk' : `Hold ${WORD[mine.length]} bunks`, lines:[[what, 68*mine.length]], ask:[['Phone', 'tel'], ['What do you eat', ['Everything', 'No meat', 'No meat and no eggs']], ['Anything we should know']], go:one ? 'Hold it' : 'Hold them', done:a => `${list(mine)} ${one ? 'is' : 'are'} yours on ${long(d)}. We ring ${a[0]} the day before if the weather turns. You pay in the hut.`}); };
 
-// ---- beds: the next fourteen nights, with a made-up number free
-let night = 2, beds = 2; const FREE = [0, 3, 9, 14, 2, 0, 6, 12, 18, 20, 7, 1, 0, 11], days = FREE.map((f, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return {d, f}; });
-const drawBeds = () => { $('#nights').innerHTML = days.map(({d, f}, i) => `<button data-i="${i}" id="night${i}" aria-pressed="${i === night}"${f ? '' : ' disabled'}><small>${d.toLocaleDateString('en', {weekday:'short'})}</small><b>${d.getDate()}</b><small>${f ? f + '<i style="font-style:normal"> free</i>' : 'Full'}</small></button>`).join(''); const {d, f} = days[night]; beds = Math.min(beds, f); $('#beds').textContent = beds + (beds > 1 ? ' beds' : ' bed'); $('#less').disabled = beds < 2; $('#more').disabled = beds >= f; $('#note').textContent = `${d.toLocaleDateString('en', {weekday:'long', day:'numeric', month:'long'})}, €${beds*68} with supper and breakfast.`; }; drawBeds();
-$('#nights').onclick = e => { const b = e.target.closest('button'); if (b) { night = +b.dataset.i; drawBeds(); $('#night' + night).focus(); } }; $('#less').onclick = () => { beds--; drawBeds(); }; $('#more').onclick = () => { beds++; drawBeds(); };
-$('#hold').onclick = () => { $('#note').textContent = `On the real site, ${beds > 1 ? 'these ' + beds + ' beds' : 'this bed'} would now be held. This is a sample, so nothing was booked.`; };
+// ---- the rucksack: kilos, whether you need it, and what the warden says when you change your mind about it
+const BAG = [['Rain jacket', .4, 1, 'The weather changes at the bridge.'], ['Warm jumper', .5, 1, 'It’s ten degrees colder up here.'], ['Hat and gloves', .2, 1, 'In August too.'], ['Two litres of water', 2, 1, 'There’s no tap after the car park.'], ['Lunch', .6, 1, 'Supper is a long way off.'], ['Sheet sleeping bag', .3, 1, 'We have blankets, but no sheets.'], ['Hut socks', .1, 1, 'Your boots stay at the door.'], ['Head torch', .1, 1, 'Lights go out at ten.'], ['Toothbrush', .1, 1, 'You’ll share a room with 23 people.'], ['Sleeping bag', 1.4, 0, 'Leave it. You get two blankets.'], ['Towel', .4, 0, 'Leave it. There’s no shower.'], ['Laptop', 1.6, 0, 'Leave it. There’s no signal and no socket.'], ['Big camera', 1.8, 0, 'Your choice. October is worth it.'], ['Wine', 1.2, 0, 'Bring two. The cook will be pleased.']];
+const has = BAG.map(b => !!b[2]), kg = $('#kg'), tip = $('#tip'); let shownKg = 0, seenKg = '';
+$('#bag').innerHTML = BAG.map(([n, w], i) => `<button type="button" data-i="${i}">${n} <small>${w} kg</small></button>`).join('');
+const weigh = i => { const sum = BAG.reduce((s, b, j) => s + (has[j] ? b[1] : 0), 0); $$('#bag button').forEach((b, j) => b.setAttribute('aria-pressed', has[j])); tip.textContent = i !== undefined && has[i] !== !!BAG[i][2] ? BAG[i][3] : sum < 5 ? 'That’s all you need.' : sum < 7 ? 'That’s fine. You’ll feel it at the zigzags.' : 'That’s heavy. Something can stay at home.'; kg.textContent = sum.toFixed(1) + ' kg'; if (i !== undefined && !still) kg.animate({translate:Array.from({length:19}, (_, k) => `0 ${((settle(k/18*.8, 2.4, .3) - 1)*(has[i] ? -1 : 1)*Math.min(26, 8 + BAG[i][1]*12)).toFixed(1)}px`)}, {duration:800}); };   // the scale swings, further for a heavier thing
+$$('#bag button').forEach((b, i) => b.onclick = () => { has[i] = !has[i]; weigh(i); }); weigh();
+// the name at the end widens as it comes into view
+{ const w = $('.word'); if (!still) new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); w.animate({fontStretch:Array.from({length:31}, (_, i) => lerp(50, 150, clamp(settle(i/30*1.6, .8, .8))).toFixed(1) + '%')}, {duration:1600}); }, {threshold:.2}).observe(w); }
 
 // ---- progress, shared by picture and page
-const walk = $('#walk'), view = $('#view'), A0 = .19, A1 = .74, step = p => clamp((p - A0)/(A1 - A0));
-const go = t => scrollTo({top:walk.offsetTop + lerp(A0, A1, clamp(t))*(walk.offsetHeight - 2*innerHeight), behavior:'instant'}), pr = $('#prof'); let slide = false;
-const px = e => { const r = pr.getBoundingClientRect(); go((e.clientX - r.left)/r.width); }; pr.onpointerdown = e => { slide = true; pr.setPointerCapture(e.pointerId); px(e); }; pr.onpointermove = e => slide && px(e); pr.onpointerup = pr.onpointercancel = () => slide = false;
-pr.onkeydown = e => { const k = {ArrowRight:.05, ArrowLeft:-.05}[e.key]; if (k) { e.preventDefault(); go(step(through(walk, 1)) + k); } };
+const walk = $('#walk'), A0 = .19, A1 = .74, step = p => clamp((p - A0)/(A1 - A0)), pr = $('#prof');
+const go = t => scrollTo({top:walk.offsetTop + lerp(A0, A1, clamp(t))*(walk.offsetHeight - innerHeight), behavior:'instant'}); let slid = false;
+const px = e => { const r = pr.getBoundingClientRect(); go((e.clientX - r.left)/r.width); }; pr.onpointerdown = e => { slid = true; pr.setPointerCapture(e.pointerId); px(e); }; pr.onpointermove = e => slid && px(e); pr.onpointerup = pr.onpointercancel = () => slid = false;
+pr.onkeydown = e => { const k = {ArrowRight:.05, ArrowUp:.05, ArrowLeft:-.05, ArrowDown:-.05}[e.key]; if (k) { e.preventDefault(); go(step(through(walk)) + k); } };
 // colours for each hour: sky top, sky bottom, land from low to high, contour line
 const HOURS = [[0, '#ffe9d6','#ffd9c2','#ffc3a6','#ffd7bd','#ffeadb','#fffaf3','#ff6a4d'], [.13, '#ffdcc4','#fff0d6','#ffc46b','#ffdc94','#fff0cc','#fffdf4','#e8604a'], [.225, '#c4e7ff','#fbf4de','#86c069','#c0de8e','#f1f1cc','#fffdf4','#2f6a45'], [.34, '#bfe6ff','#e8f6ff','#1f9d86','#7fd0a8','#f3f0dc','#ffffff','#0d5b63'], [.56, '#ffd38a','#ffeec2','#c2543a','#f08a4b','#ffc27a','#fff3dc','#7a2440'], [.74, '#7b2f8f','#ff7a5c','#2a1259','#5b2a86','#c8407c','#ffb48f','#1c0d45'], [.9, '#0b0730','#2c1c74','#0d0836','#1d1259','#3a2788','#8f7fe0','#6d5bd0'], [1.01, '#060422','#1d1259','#0b0730','#181050','#33237c','#7f70d6','#5c4cc0']].map(([t, ...c]) => [t, c.map(rgb)]);
 const hour = p => { let i = HOURS.findIndex(h => h[0] > p) - 1; if (i < 0) i = 0; const a = HOURS[i], b = HOURS[i + 1], k = smooth(a[0], b[0], p); return a[1].map((c, j) => mix(c, b[1][j], k)); };
-let shown = -2, wide = 0;
-const page = p => { const s = step(p), i = AT.findLastIndex(a => p >= a); if (i !== shown) { shown = i; $$('.stop').forEach((e, j) => e.classList.toggle('on', j === i)); }
-  $('nav').classList.toggle('away', $('#hut').getBoundingClientRect().top < 60); pr.style.opacity = smooth(.05, .14, p); pr.style.pointerEvents = p < .06 ? 'none' : ''; $('#prof svg').style.opacity = p > .8 ? 0 : 1;   // the climb is drawn while there is a climb
-  const T = $('#title'), k = smooth(.055, .008, p); T.style.opacity = k; T.style.visibility = k ? '' : 'hidden'; $('h1').style.fontStretch = lerp(50, 150, k) + '%';   // the name narrows as the view tips over
-  const n = Math.round(s*400), mins = p < A0 ? 550 : p <= A1 ? 550 + s*590 : lerp(1140, 1435, (p - A1)/(1 - A1)); $('#pd').setAttribute('d', prof(n)); $('#clock').textContent = `${mins/60|0}:${String(Math.floor(mins/5)*5%60).padStart(2, '0')}`; const m = (Math.round(metres(ROUTE[n][1])/10)*10).toLocaleString('en') + ' m'; $('#alt').textContent = m; pr.setAttribute('aria-valuenow', Math.round(s*100)); pr.setAttribute('aria-valuetext', $('#clock').textContent + ', ' + m); };
+let wasN = -1, below = 0; const T = $('#title'), H1 = $('h1'), svg = $('#prof svg');
+const page = p => { const s = step(p), k = smooth(.075, .015, p); pr.style.opacity = smooth(.05, .14, p); pr.style.pointerEvents = p < .06 ? 'none' : ''; svg.style.opacity = p > .8 ? 0 : 1;   // the climb is drawn while there is a climb
+  T.style.opacity = k; T.style.visibility = k ? '' : 'hidden'; H1.style.fontStretch = lerp(50, innerWidth < 820 ? 92 : 128, k) + '%';   // the headline narrows as the view tips over
+  const n = Math.round(s*400), mins = p < A0 ? 550 : p <= A1 ? 550 + s*590 : lerp(1140, 1435, (p - A1)/(1 - A1)), clock = `${mins/60|0}:${String(Math.floor(mins/5)*5%60).padStart(2, '0')}`; $('#clock').textContent = clock; if (n === wasN) return; wasN = n; $('#pd').setAttribute('d', prof(n)); const m = (Math.round(metres(ROUTE[n][1])/10)*10).toLocaleString('en') + ' m'; $('#alt').textContent = m; pr.setAttribute('aria-valuenow', Math.round(s*100)); pr.setAttribute('aria-valuetext', clock + ', ' + m); }; page(0);
+
+const measure = () => below = T.offsetTop + T.offsetHeight; measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);   // on a phone the map takes what the words leave free
 
 // ---- picture
 const G = glStart($('#gl'));
-if (!G) { document.body.classList.add('nogl'); $('#pins').remove(); loop(() => page(through(walk, 1))); }
+if (!G) { document.body.classList.add('nogl'); $('#pins').hidden = true; story(page, {tour:walk, end:$('#beds')}); }
 else {
 const {gl} = G;
 const sky = G.prog(QUAD, `in vec2 v; out vec4 o; uniform vec3 uA, uB; uniform vec2 uSun, uRes; uniform float uS; uniform vec3 uSunC; ${NOISE}
@@ -115,7 +128,7 @@ const flat = G.prog(`in vec3 q; in vec3 c; uniform mat4 uM; uniform vec3 uAt; un
 const trees = G.prog(`in vec3 q; in vec4 at; uniform mat4 uM; uniform float uLift; out float vS; void main(){ vS = q.z; vec3 r = vec3(q.x*at.w, q.y*at.w, 0.); gl_Position = uM*vec4(vec3(at.x, at.y*uLift, at.z) + r, 1.); }`, `in float vS; out vec4 o; uniform vec3 uCol; void main(){ o = vec4(uCol*(vS > .5 ? .78 : 1.), 1.); }`);
 const stars = G.prog(`in vec4 s; uniform mat4 uM; uniform vec3 uEye; uniform float uTurn, uLen; out float vA; void main(){ float a = s.x + uTurn - s.w*uLen, r = s.y; vec3 pole = normalize(vec3(.05, .62, -1.)), u = normalize(cross(pole, vec3(1, 0, 0))), w = cross(pole, u); vec3 d = pole*cos(r) + (u*cos(a) + w*sin(a))*sin(r); vA = s.z*(1. - s.w*.75); gl_Position = uM*vec4(uEye + d*30., 1.); gl_Position.z = gl_Position.w*.9999; }`, `in float vA; out vec4 o; uniform float uK; void main(){ o = vec4(1., .95, .88, vA*uK); }`);
 // ground
-const NX = 260, NZ = 440, X0 = -7, X1 = 7, Z0 = -12, Z1 = 10, H = new Float32Array(NX*NZ), P4 = new Float32Array(NX*NZ*4), N3 = new Float32Array(NX*NZ*3), IX = new Uint32Array((NX - 1)*(NZ - 1)*6), sx = (X1 - X0)/(NX - 1), sz = (Z1 - Z0)/(NZ - 1);
+const lite = innerWidth < 820, NX = lite ? 170 : 260, NZ = lite ? 290 : 440, X0 = -7, X1 = 7, Z0 = -12, Z1 = 10, H = new Float32Array(NX*NZ), P4 = new Float32Array(NX*NZ*4), N3 = new Float32Array(NX*NZ*3), IX = new Uint32Array((NX - 1)*(NZ - 1)*6), sx = (X1 - X0)/(NX - 1), sz = (Z1 - Z0)/(NZ - 1);
 for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) H[j*NX + i] = height(X0 + i*sx, Z0 + j*sz);
 for (let j = 0, k = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const o = j*NX + i, h = H[o], g = norm([(H[o - (i > 0)] - H[o + (i < NX - 1)])/(2*sx), 1, (H[o - (j > 0)*NX] - H[o + (j < NZ - 1)*NX])/(2*sz)]); P4.set([X0 + i*sx, h, Z0 + j*sz, h], o*4); N3.set(g, o*3); if (i < NX - 1 && j < NZ - 1) { IX.set([o, o + NX, o + 1, o + 1, o + NX, o + NX + 1], k); k += 6; } }
 const vLand = G.vao(land, [['p', 4, P4], ['n', 3, N3]], IX);
@@ -131,14 +144,13 @@ const TR = []; for (let i = 0; TR.length < 1500 && i < 30000; i++) { const x = l
 const cone = [[-.36, .1, .3, .72], [-.28, .42, .22, 1]].flatMap(([l, y, r, top]) => [l, y, 0, 0, y - .04, 0, 0, top, 0, 0, y - .04, 1, -l, y, 1, 0, top, 1]); const vTr = G.vao(trees, [['q', 3, new Float32Array([-.05, 0, 0, .05, 0, 1, 0, .4, 0, ...cone])], ['at', 4, new Float32Array(TR), 1]]);
 const ST = [], SN = 700, SEG = 14; for (let i = 0; i < SN; i++) { const a = hs(i, 3)*6.283, r = Math.acos(1 - hs(i, 8)*1.25), b = .25 + .75*hs(i, 11)**3; for (let j = 0; j < SEG; j++) ST.push(a, r, b, j/SEG, a, r, b, (j + 1)/SEG); } const vSt = G.vao(stars, [['s', 4, new Float32Array(ST)]]);
 gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-const follow = glide(through(walk, 1), walk); let q = through(walk, 1), mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; }); let ax = 0, ay = 0;
+let mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; }); let ax = 0, ay = 0;
 
-loop((t, dt) => {
-  q = still ? through(walk, 1) : follow(through(walk, 1), 7, dt); page(q); if ($('#hut').getBoundingClientRect().top < 0) return;
+story((q, t, dt) => { page(q);
   ax = damp(ax, mx, 4, dt); ay = damp(ay, my, 4, dt); const W = innerWidth, HH = innerHeight, asp = W/HH, tall = asp < .9, s = step(q), d = G.size(1.75);
   // three cameras: straight down on the map, behind the walker, then round the hut and up at the sky
   const tip = smooth(.03, .19, q), stay = smooth(.66, .78, q), up = smooth(.85, 1, q), here = avg(s, .035), next = avg(s + .13, .05), dir = norm([next[0] - here[0], 0, next[2] - here[2]]);
-  const mapH = tall ? 50 : 36, mapC = tall ? [0, 0, -1.95] : [6.9 - 9.19*asp, 0, 2]; const ea = [mapC[0], mapH, mapC[2] + .01], la = mapC;
+  const V = 13.42/(.95 - Math.min(.68, (below + 52)/HH)), mapH = tall ? V/.5107 : 36, mapC = tall ? [0, 0, 8.6 - .45*V] : [6.9 - 9.19*asp, 0, 2]; const ea = [mapC[0], mapH, mapC[2] + .01], la = mapC;
   let eb = [here[0] - dir[0]*2.1 + dir[2]*.55, here[1] + 1.15, here[2] - dir[2]*2.1 - dir[0]*.55], lb = [next[0], next[1] + .25, next[2]];
   const an = lerp(.75, -.35, smooth(.7, .92, q)), rad = lerp(1.9, 2.3, up)*(tall ? 1.25 : 1), ec = [HUT[0] + Math.sin(an)*rad, HUT[1] + lerp(.55, .3, up), HUT[2] + Math.cos(an)*rad], lc = [HUT[0] - (tall ? 0 : .35), HUT[1] + lerp(.3, tall ? 1.05 : .82, up), HUT[2]];
   eb = mix(eb, ec, stay); lb = mix(lb, lc, stay); const e3 = mix(ea, eb, tip), l3 = mix(la, lb, 1 - (1 - tip)**2); e3[1] = lerp(mapH, eb[1], 1 - (1 - tip)**2.2); e3[0] += ax*.5*tip; if (tip > .5) e3[1] = Math.max(e3[1] - ay*.25, height(e3[0], e3[2]) + .3);
@@ -153,7 +165,7 @@ loop((t, dt) => {
   gl.bindVertexArray(vDots.v); dots.use({uM:M, uLift:lift, uPx:HH*d*.055*Math.max(.01, settle(op() - 2.1, 1.3, .4)), uD:d, uNow:q < .19 ? 1 : s, uCol:q > .6 ? [1, .85, .66] : mix([1, .42, .3], [1, .97, .92], smooth(.2, .3, q)), uOff:mix(C[6], [1, 1, 1], .1)}); gl.drawArrays(gl.POINTS, 0, 260);
   // labels follow their places while the map is still a map, then only the ones ahead
   $$('.pin').forEach((e, i) => { const p = PINS[i].p, [x, y, w] = project(M, [p[0], (p[1] + .02)*lift, p[2]]), on = q < .17 && w > 0 && x > 8 && x < W - 8; e.style.opacity = on ? 1 : 0; if (on) e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
-});
+}, {tour:walk, end:$('#beds'), k:7});
 }
 }
 </script>

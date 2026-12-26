@@ -11,7 +11,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] wobble
   - [x] relay_
   - [x] Slate
-  - [ ] Halden
+  - [x] Halden
   - [ ] hum
   - [ ] Fifty-three stops
   - [ ] Harrow & Pell
