@@ -15,7 +15,7 @@
 <div id="flash"></div>
 <nav aria-label="Main"><b><a class="logo" href="#tour">Seventy-two</a></b><a href="#mirror">Try it</a><a href="#colours">Colours</a><a href="#spec">Buy</a><a class="all" href="index.html">All samples</a></nav>
 <main>
-<section id="tour"><div>
+<section id="tour" data-pace="33 74 108 140 159 175 191 209 235 267 315 357 375 390 406 421 438 460 493 533 579 608 628 646 666 700 754 824 907 958 983"><div>
   <h1 class="sr">Seventy-two, a half-frame film camera</h1>
   <article class="say wide" data-r="0 .055"><p>A film camera that gets 72 pictures from a roll of 36. No screen, no menu, no battery to charge.</p><a class="btn" href="#spec">From €240</a></article>
   <article class="say" data-r=".13 .25"><h2>Half the frame, twice the roll</h2><p>It stands each picture upright and fits two where there used to be one. You stop counting and start shooting.</p><div class="frames"><div><i><b></b></i>One ordinary frame</div><div class="h"><i><b></b><b></b></i>Two of ours</div></div></article>
@@ -91,14 +91,14 @@ const snap = () => { if (shots >= 72) { $('#msg').textContent = 'That’s the ro
   pose.rotation.copy(keep[0]); pose.position.copy(keep[1]); G.floor.visible = keep[2]; roll.append(c); shots++; left(); };
 $('#shoot').onclick = () => { hit = 1; snap(); roll.scrollTo({left:1e5, behavior:still ? 'auto' : 'smooth'}); if (shots < 72) $('#msg').textContent = ['Good one.', 'Bit blurry. Keep it.', 'That’s its best side.', 'Thumb in the corner.', 'Frame that.'][shots%5]; if (!still) $('#flash').animate([{opacity:.95}, {opacity:0}], {duration:420, easing:'cubic-bezier(.1,.6,.3,1)'}); };
 
-let p = through(tour), mx = 0, my = 0, ax = 0, ay = 0, primed = false, yaw = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+const follow = spring(through(tour)); let p, mx = 0, my = 0, ax = 0, ay = 0, primed = false, yaw = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
 const num = $('#num span'), numBox = $('#num'); let word = '72';
 loop((t, dt) => {
-  p = damp(p, through(tour), 7, dt); page(p); const m = rise(mir), c = rise(clr); if (spec.getBoundingClientRect().top < 0) return;
+  p = follow(through(tour), 7, dt); page(p); const m = rise(mir), c = rise(clr); if (spec.getBoundingClientRect().top < 0) return;
   ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); yaw = damp(yaw, spin, 3.4, dt); hit = damp(hit, 0, 9, dt);
   const [w, h] = G.size(), tall = w/h < .9, in2 = m > .001, in3 = c > .35;
   // the scroll plan: [where on the scroll, value], with rests where there is something to read
-  const ry = keys(p, [[0, -.52], [.05, -.52], [.13, .28], [.25, .28], [.33, tall ? -.5 : -.98], [.56, tall ? -.5 : -.98], [.66, .42], [.8, .3], [.84, 0]]), rx = keys(p, [[0, .2], [.05, .2], [.13, .06], [.25, .06], [.33, tall ? 1.0 : .2], [.56, tall ? 1.0 : .2], [.66, .1], [.8, .06], [.84, 0]]);
+  const ry = keys(p, [[0, -.52], [.05, -.52], [.13, .2], [.25, .36], [.33, tall ? -.5 : -.98], [.56, tall ? -.42 : -.86], [.66, .42], [.8, .3], [.84, 0]]), rx = keys(p, [[0, .2], [.05, .2], [.13, .06], [.25, .06], [.33, tall ? 1.0 : .2], [.56, tall ? 1.0 : .2], [.66, .1], [.8, .06], [.84, 0]]);
   const ex = keys(p, [[.27, 0], [.38, 1], [.54, 1], [.63, 0]]), open = keys(p, [[0, .5], [.62, .5], [.665, .56], [.79, .07], [.83, .07], [.88, .56]]), base = tall ? Math.max(19, 13.6/(w/h)) : 17*Math.max(1, 1.6/(w/h));
   let D = base*keys(p, [[0, 1], [.05, 1], [.13, 1.02], [.25, 1.02], [.35, tall ? 1.75 : 1.62], [.56, tall ? 1.75 : 1.62], [.66, tall ? .66 : .6], [.8, tall ? .62 : .57], [.84, .7]]), sh = keys(p, [[0, [0, .02]], [.05, [0, .02]], [.13, tall ? [0, .3] : [.38, 0]], [.25, tall ? [0, .3] : [.38, 0]], [.35, tall ? [.27, .06] : [.02, .02]], [.56, tall ? [.27, .06] : [.02, .02]], [.66, tall ? [0, .44] : [.46, .08]], [.8, tall ? [0, .44] : [.46, .08]], [.85, [0, 0]]]), Y = -.45, look = [0, keys(p, [[.62, .1], [.68, Y], [1, Y]]), 0];
   const dive = smooth(.84, .935, p); D = lerp(D, 1.5, dive**.7); let shade = smooth(.875, .925, p); pose.rotation.set(rx, ry, 0); pose.position.set(0, 0, 0);

@@ -1,6 +1,6 @@
 :root{color-scheme:dark;--bg:#0b0a10;--ink:#fff;--pow:#ff3b1f;--font:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--brush:"Dela Gothic One",Impact,sans-serif}
 body{font-size:17px;line-height:1.55}h1,h2,h3{font:400 clamp(38px,5.6vw,96px)/.98 var(--brush);letter-spacing:-.02em;text-wrap:balance}h3{font-size:24px;letter-spacing:0}
-nav{font-weight:700}nav b{font:400 22px/1 var(--brush)}#ink{z-index:0}
+nav{font-weight:700}nav b{font:400 22px/1 var(--brush)}nav a{background:#0b0a10;padding:9px 12px 10px;margin-inline:-6px}nav .logo{margin-left:-12px}#ink{z-index:0}
 button,.btn{font:700 17px/1 var(--font);padding:0 26px;min-height:54px;border:0;background:#fff;color:#0b0a10;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:background-color .15s,color .15s}button:hover,.btn:hover,button[aria-pressed=true]{background:var(--pow);color:#0b0a10}
 #tour{height:1000vh}.say{max-width:min(92%,900px)}.say p{margin-top:16px;max-width:36ch;font-weight:500}
 .title{left:0;bottom:clamp(28px,7svh,72px)}.title h1{font-size:clamp(60px,14.4vw,250px);line-height:.8;letter-spacing:-.05em}.title p{margin-top:30px;font-size:clamp(18px,1.6vw,23px)}

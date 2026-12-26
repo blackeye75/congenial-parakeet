@@ -13,7 +13,7 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 <nav aria-label="Main"><b><a class="logo" href="#run">Long Way Round</a></b><a href="#fill">Fill a box</a><a href="#visit">Visit</a><a class="all" href="index.html">All samples</a></nav>
 <main>
-<section id="run"><div>
+<section id="run" data-pace="23 65 115 156 177 194 213 247 294 328 348 366 384 417 467 514 539 561 583 613 673 726 751 770 788 810 846 885 921 957 983"><div>
   <div class="say hero l t" data-r="0 .06"><h1>One nut takes the long way round</h1><p>Scroll to let it go. It ends up in a box of chocolates.</p></div>
   <article class="say r t" data-r=".13 .24"><h2>Roasted till it smells like toast</h2><p>Eleven minutes, turning the whole time. We pull each batch by nose, not by the clock.</p></article>
   <article class="say l b" data-r=".3 .42"><h2>Then it needs to calm down</h2><p>Hot nuts make dull chocolate. Three slow turns bring this one back to room temperature.</p></article>
@@ -95,9 +95,9 @@ const cells = Array.from({length:N}, (_, i) => { const g = new THREE.Group(); g.
 const U = {oven:uAt(ox), pour:uAt(px), tub:uAt(cx)}, uSp = uAt(17), uSpEnd = uAt(23.8), roll = {v:0}, last = V(), face = new THREE.Quaternion(), tmp = V(), axis = V();
 const nutAt = p => keys(p, [[.03, .012], [.12, U.oven - .075], [.19, U.oven + .02], [.27, uSp - .01]]), along = p => p < .27 ? nutAt(p) : p < .44 ? lerp(uSp - .01, uSpEnd - .03, clamp((p - .27)/.17)) : keys(p, [[.44, uSpEnd - .03], [.52, U.pour - .055], [.61, U.pour + .055], [.7, U.tub - .05], [.8, U.tub + .045], [.88, 1]]);
 const sq = curve.getPointAt(uSp), endP = curve.getPointAt(1), landing = V(BX, BY + .56, .5);
-let p = through(run), prevU = -1, ax = 0, ay = 0, mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+const follow = spring(through(run)); let p, prevU = -1, ax = 0, ay = 0, mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
 loop((t, dt) => {
-  p = damp(p, through(run), 6, dt); page(p); if (visit.getBoundingClientRect().top <= 0) return; const f = rise(fill); ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); turn += dt;
+  p = follow(through(run), 6, dt); page(p); if (visit.getBoundingClientRect().top <= 0) return; const f = rise(fill); ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); turn += dt;
   const [w, h] = G.size(), tall = w/h < .95, wide = tall ? 1.55 : Math.max(1, 1.55/(w/h));
   // nut
   const u = clamp(along(p), .001, 1), q = curve.getPointAt(u, tmp); q.y += .04; let fall = smooth(.885, .955, p); if (p > .88) { const k = clamp((p - .885)/.075); q.set(lerp(endP.x, landing.x, 1 - (1 - k)**1.5), endP.y + .04 + k*1.2 - (endP.y + 1.24 - landing.y)*k*k, lerp(endP.z, landing.z, k)); }

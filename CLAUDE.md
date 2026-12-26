@@ -41,3 +41,5 @@ Known inconsistencies in the source spec (resolve these when applying it):
 - `{typography.button-md}` is referenced but never defined. Use body-sm (20/25) for buttons.
 - body-lg … caption are all weight 700, which contradicts "heavy weights only for emphasis". Use 400 for body text.
 - The hairline border uses `mute` (`#ff3b30`, red). That is probably an extraction error, so use `#aaaaaa`.
+
+Sample motion: `samples/kit.js` holds the maths (`keys` monotone cubic, `spring` exact critically damped follow, `through` with `data-pace`); check it with `node samples/kit.test.js`. After changing a scroll story's camera, captions or height, run `node samples/pace.js <key>` to spread its scroll again.

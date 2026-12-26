@@ -56,7 +56,7 @@ if (still) { lay(0); for (let i = 0; i < 260; i++) step(1/60, .4); } let gone = 
 story((p, t, dt, tall) => { const want = p < .17 ? 0 : p < .48 ? 1 : p < .77 ? 2 : 3; if (want !== mode) { if (want === 1) flat(); lay(want); if (still) for (let i = 0; i < 320; i++) step(1/60, .4); gone = 1; } gone = damp(gone, 0, 5, dt);
   ray.setFromCamera(m2, cam); ray.ray.intersectPlane(new THREE.Plane(V(0, 0, 1), 0), hit) ?? hit.set(9, 9, 0); push = damp(push, 0, 5, dt); if (!still) { acc = Math.min(acc + dt, .034); while (acc >= 1/60) { step(1/60, mode === 1 ? .0 : 1.5); acc -= 1/60; } }
   pos.needsUpdate = true; geo.computeVertexNormals(); ball.visible = mode === 1; ball.position.set(...BP); pole.visible = mode === 0; bg = bg.map((v, i) => damp(v, rgb(DYE[cur][3])[i], 4, dt)); document.body.style.backgroundColor = `rgb(${bg.map(v => Math.round(v*255))})`; floor.material.opacity = .2; floor.position.y = FL; key.target.position.set(0, 0, 0);
-  const c = [[0, .25, 11, 0, .15, 0, .34, .06], [1.8, 2.6, 10, 0, -.4, 0, .3, .04], [-1.5, .3, 13, -.1, -.1, 0, -.14, 0], [1, .2, 12.5, .2, .1, 0, .14, .1]]; (story.c ??= [...c[want]]).forEach((v, i, a) => a[i] = damp(v, c[want][i], 2.4, dt)); const s = story.c, z = tall ? 1.42 : 1; G.aim([s[0]*z, s[1]*z, s[2]*z], [s[3], s[4], s[5]], tall ? [-.08, .26] : [s[6], s[7]]); G.draw(); });
+  const c = [[0, .25, 11, 0, .15, 0, .34, .06], [1.8, 2.6, 10, 0, -.4, 0, .3, .04], [-1.5, .3, 13, -.1, -.1, 0, -.14, 0], [1, .2, 12.5, .2, .1, 0, .14, .1]]; const s = (story.c ??= c[want].map(v => spring(v))).map((f, i) => f(c[want][i], 2.4, dt)), z = tall ? 1.42 : 1; G.aim([s[0]*z, s[1]*z, s[2]*z], [s[3], s[4], s[5]], tall ? [-.08, .26] : [s[6], s[7]]); G.draw(); });
 }}
 </script>
 </body>

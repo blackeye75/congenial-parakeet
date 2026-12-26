@@ -13,9 +13,9 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 <nav aria-label="Main"><b><a class="logo" href="#tour">Fourlegs</a></b><a href="#size">Sizes</a><a class="all" href="index.html">All samples</a></nav>
 <main>
-<section id="tour"><div>
+<section id="tour" data-pace="23 46 76 127 161 179 196 217 239 271 313 344 371 407 453 492 516 539 560 582 608 636 671 714 775 833 882 918 943 964 983"><div>
   <h1 class="say l" data-r="0 .11">Four legs, a seat, a back</h1>
-  <div class="say t" data-r=".23 .39"><h2>No screws. We looked for the instructions too</h2></div>
+  <div class="say t" data-r=".2 .42"><h2>No screws. We looked for the instructions too</h2></div>
   <div class="say r" data-r=".52 .66"><h2>It bends a bit when you lean</h2><p>Nine layers of birch, glued round a curve. Your back will notice before you do.</p></div>
   <div class="say t" data-r=".84 1.01"><h2>Eight in the space of one</h2><p>Bring out the rest when people come for dinner.</p></div>
   <div id="col" class="needs" role="group" aria-label="Colour"></div>
@@ -42,12 +42,12 @@ const legG = (() => { const s = rrect(.052, .15, .024), c = new THREE.CatmullRom
 const chair = () => { const pair = g => { const e = mesh(g[1], ply); e.castShadow = e.receiveShadow = false; return group(mesh(g[0], face), e); }, P = [[-.44, .42, .07, -.05], [.44, .42, -.07, -.05], [-.42, -.4, .07, .13], [.42, -.4, -.07, .13]].map(([x, z, rz, rx]) => { const m = mesh(legG, face, [0, 0, 0]), g = group(m); m.rotation.set(-rx, 0, rz); m.position.set(x + (x < 0 ? -.07 : .07), 0, z + rx*-1); return g; }), sp = group(mesh(postG, face, [0, .98, -.42])), back = group(...pair(backG).children, sp); return group(...P, pair(seatG), back); };
 const one = chair(), stack = Array.from({length:7}, () => { const c = one.clone(); scene.add(c); return c; }); scene.add(one); const parts = one.children, FROM = [[-1.5, 6.6, 1.2, 1.2, .5], [1.6, 7.8, .9, -1.4, .3], [-1.2, 9, -1, .8, -.9], [1.3, 10.4, -1.2, -.7, 1.1], [0, 6.9, .3, .6, .2], [.2, 9.6, -.6, -1, .4]];
 // a part falls, lands with one small bounce, and settles
-const drop = u => { if (u >= 1) return 0; const a = .72; return u < a ? 1 - (u/a)**2 : .045*4*((u - a)/(1 - a))*(1 - (u - a)/(1 - a)); };
+const drop = u => { if (u >= 1) return 0; const a = .72, s = (u - a)/(1 - a); return u < a ? 1 - (u/a)**2 : ((1 - a)/a)**2*s*(1 - s); };   // falls and bounces under one gravity
 const cyc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({depthTest:false, depthWrite:false, uniforms:{c:{value:new THREE.Color()}}, vertexShader:'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 1., 1.); }', fragmentShader:'varying vec2 u; uniform vec3 c; void main(){ float y = u.y; float f = 1. - .16*smoothstep(.45, .22, y)*smoothstep(-.3, .3, y) + .0*y; float v = 1. - .16*pow(length(u - vec2(.45, .6)), 2.); gl_FragColor = vec4(pow(c, vec3(1./2.2))*f*v, 1.); }'})); cyc.frustumCulled = false; cyc.renderOrder = -9; scene.add(cyc);
 let ax = 0, mx = 0; addEventListener('pointermove', e => mx = e.clientX/innerWidth*2 - 1, {passive:true});
 story((p, t, dt, tall) => { ax = damp(ax, mx, 3, dt); now = now.map((v, i) => damp(v, rgb(COL[cur][1])[i], 5, dt)); face.color.setRGB(...now, THREE.SRGBColorSpace); cyc.material.uniforms.c.value.setRGB(...now, THREE.SRGBColorSpace); floor.material.opacity = .34; floor.material.color.setRGB(...now.map(v => v*.12));
   // whole at the start, goes up in pieces, comes back down one piece at a time
-  const up = smooth(.1, .2, p); parts.forEach((g, i) => { const d = p < .2 ? up**2*(1 + i*.12) : drop(clamp((p - .2 - i*.028)/.11)), [x, y, z, rx, rz] = FROM[i]; g.position.set(x*d*.5, y*d, z*d*.5); g.rotation.set(rx*d, 0, rz*d); });
+  const up = smooth(.09, .17, p); parts.forEach((g, i) => { const d = p < .17 ? up**2*(1 + i*.12) : drop(clamp((p - .17 - i*.02)/.1)), [x, y, z, rx, rz] = FROM[i]; g.position.set(x*d*.5, y*d, z*d*.5); g.rotation.set(rx*d, 0, rz*d); });
   const lean = smooth(.5, .56, p)*(1 - smooth(.64, .7, p)); parts[5].rotation.x -= lean*(.075 + (still ? 0 : .035*Math.sin(t*2.4))); stack.forEach((c, i) => { const u = clamp((p - .7 - i*.013)/.09), d = p < .7 ? 1.3 : drop(u); c.visible = p > .69; c.position.set(0, (i + 1)*.155 + d*7, (i + 1)*.045); });
   const c = keys(p, [[0, [-.62, .2, 8.2, 1.08, .36]], [.1, [-.5, .2, 8.2, 1.08, .36]], [.22, [-.75, .16, 9, 1.25, .3]], [.4, [.35, .16, 9, 1.15, .3]], [.5, [1.62, .1, 6.8, 1.25, -.3]], [.67, [2.2, .12, 6.8, 1.25, -.3]], [.8, [3.9, .16, 10.2, 1.5, .3]], [1, [4.5, .16, 10.2, 1.5, .3]]]), a = c[0] + ax*.12, d = c[2]*(tall ? 1.75 : 1); G.aim([Math.sin(a)*Math.cos(c[1])*d, c[3] + Math.sin(c[1])*d, Math.cos(a)*Math.cos(c[1])*d], [0, c[3], 0], tall ? [0, .26] : [c[4], 0]); G.draw(); });
 }}

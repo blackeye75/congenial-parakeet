@@ -3,10 +3,14 @@ const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a)*t, mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const smooth = (a, b, v) => { const t = clamp((v - a)/(b - a)); return t*t*(3 - 2*t); };
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k*dt));   // the same easing at any frame rate
+// follows a target like a critically damped spring, solved exactly: speed never jumps, no overshoot, the same at any frame rate. k as in damp
+const spring = x => { let v = 0; return (to, k, dt) => { const w = 2*k, d = x - to, c = v + w*d, e = Math.exp(-w*dt); v = (v - w*c*dt)*e; return x = to + (d + c*dt)*e; }; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // how far the page has moved through a tall section with a sticky child: 0 when it sticks, 1 when it lets go. tail 1: the last screen of it is spent under the next section sliding over
-const through = (el, tail = 0) => { const r = el.getBoundingClientRect(); return clamp(-r.top/Math.max(1, r.height - (1 + tail)*innerHeight)); };
+// data-pace on the section spreads the scroll by how much the picture moves (made by pace.js): the scroll, in thousandths, at which each even step of the story is reached
+const through = (el, tail = 0) => { const r = el.getBoundingClientRect(), s = clamp(-r.top/Math.max(1, r.height - (1 + tail)*innerHeight)); if (!el.dataset.pace) return s;
+  el.pace ??= [0, ...el.dataset.pace.split(' ').map(v => v/1000), 1].map((v, i, a) => [v, i/(a.length - 1)]); return keys(s, el.pace); };
 // pinned sections that hand over in place (each starts a screen early, on top of the last): marks the one in view, and goes to one when something inside it gets keyboard focus
 const handover = els => { els.forEach(e => e.addEventListener('focusin', () => e.classList.contains('in') || scrollTo({top:e.offsetTop + 4, behavior:'instant'}))); return () => els.forEach((e, i) => e.classList.toggle('in', scrollY >= e.offsetTop - (i ? 1 : .15*innerHeight) && scrollY < e.offsetTop + e.offsetHeight - innerHeight - (i < els.length - 1 ? 1 : -innerHeight))); };
 const vsub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v*b[i], 0);
@@ -38,10 +42,14 @@ let poke = () => {};
 const loop = draw => { let last = performance.now(), queued = false;
   if (still) { poke = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(4, 1); }); } }; for (const e of ['scroll', 'resize', 'pointermove', 'click', 'input']) addEventListener(e, poke, {passive:true}); poke(); return; }
   const f = now => { requestAnimationFrame(f); if (document.hidden) { last = now; return; } const dt = Math.min(.05, (now - last)/1000); last = now; draw(now/1000, dt); }; requestAnimationFrame(f); };
-// value at p from [[p, value], …], eased between points; two points with the same value make a rest
-const keys = (p, k) => { let i = k.findIndex(a => a[0] > p); if (i < 0) return k.at(-1)[1]; if (!i) return k[0][1]; const [a, u] = k[i - 1], [b, v] = k[i], t = smooth(a, b, p); return Array.isArray(u) ? mix(u, v, t) : lerp(u, v, t); };
+// value at p from [[p, value], …]. A monotone cubic (Fritsch and Carlson): it glides through points on the way instead of stopping at each, never overshoots, and two points with the same value make a rest
+const keys = (p, k) => { let i = k.findIndex(a => a[0] > p); if (i < 0) return k.at(-1)[1]; if (!i) return k[0][1];
+  const one = c => { const y = j => c < 0 ? k[j][1] : k[j][1][c], gap = j => k[j + 1][0] - k[j][0], slope = j => gap(j) > 0 ? (y(j + 1) - y(j))/gap(j) : 0;
+    const bend = j => { if (j <= 0 || j >= k.length - 1) return 0; const a = slope(j - 1), b = slope(j); if (a*b <= 0) return 0; const u = 2*gap(j) + gap(j - 1), v = gap(j) + 2*gap(j - 1); return (u + v)/(u/a + v/b); };
+    const h = gap(i - 1), t = (p - k[i - 1][0])/h, q = t*t, r = q*t; return y(i - 1)*(2*r - 3*q + 1) + y(i)*(3*q - 2*r) + h*(bend(i - 1)*(r - 2*q + t) + bend(i)*(r - q)); };
+  return Array.isArray(k[0][1]) ? k[0][1].map((_, c) => one(c)) : one(-1); };
 // how far a section has come up the screen: 0 when its top is at the bottom edge, 1 when it reaches the top
 const rise = el => clamp(1 - el.getBoundingClientRect().top/innerHeight);
 // the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, hides the menu over the solid sections, then calls draw(p, t, dt, tall)
-const story = (draw, {tour = $('#tour'), end = $('.solid'), k = 6} = {}) => { const says = $$('[data-r]').map(e => [e, ...e.dataset.r.split(' ').map(Number)]); let p = through(tour);
-  loop((t, dt) => { p = damp(p, through(tour), k, dt); for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); const y = end ? end.getBoundingClientRect().top : 1e9; $('nav')?.classList.toggle('away', y < 70); if (y > 0) draw?.(p, t, dt, innerWidth/innerHeight < .9); }); };
+const story = (draw, {tour = $('#tour'), end = $('.solid'), k = 6} = {}) => { const says = $$('[data-r]').map(e => [e, ...e.dataset.r.split(' ').map(Number)]); const follow = spring(through(tour)); let p;
+  loop((t, dt) => { p = follow(through(tour), k, dt); for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); const y = end ? end.getBoundingClientRect().top : 1e9; $('nav')?.classList.toggle('away', y < 70); if (y > 0) draw?.(p, t, dt, innerWidth/innerHeight < .9); }); };
