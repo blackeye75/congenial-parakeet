@@ -7,7 +7,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
 - [ ] **1. All the sites follow one recipe.** The 12 best are rebuilt, each with its own page structure.
   - [x] Seventy-two
   - [x] Verglas
-  - [ ] PITH
+  - [x] PITH
   - [ ] wobble
   - [ ] relay_
   - [ ] Slate
