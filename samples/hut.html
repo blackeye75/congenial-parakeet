@@ -19,8 +19,8 @@
   <div id="prof" role="slider" tabindex="0" aria-label="Where you are on the walk" aria-valuemin="0" aria-valuemax="100"><svg preserveAspectRatio="none" viewBox="0 0 1000 76" aria-hidden="true"><path id="pf" fill="currentColor" opacity=".18"/><path id="pd" fill="currentColor"/></svg><div class="now"><output id="clock"></output><output id="alt"></output></div></div>
 </div></section>
 
-<section class="band night" id="hut">
-  <div class="two"><h2>Twenty-four beds and one long table</h2><p>Halden is timber on a stone base, heated by one stove. Boots come off at the door. Everyone eats together at seven, and the lights go out at ten because the batteries do.</p></div>
+<section class="band night over" id="hut">
+  <div class="two"><h2><span style="white-space:nowrap">Twenty-four</span> beds and one long table</h2><p>Halden is timber on a stone base, heated by one stove. Boots come off at the door. Everyone eats together at seven, and the lights go out at ten because the batteries do.</p></div>
   <svg id="sect" viewBox="0 0 1200 430" role="img" aria-label="A cut through the hut: bunks under the roof, the long table and stove below, boots by the door."></svg>
   <div class="facts" id="facts"></div>
 </section>
@@ -80,34 +80,34 @@ $('#hold').onclick = () => { $('#note').textContent = `On the real site, ${beds 
 
 // ---- progress, shared by picture and page
 const walk = $('#walk'), view = $('#view'), A0 = .19, A1 = .74, step = p => clamp((p - A0)/(A1 - A0));
-const go = t => scrollTo({top:walk.offsetTop + lerp(A0, A1, clamp(t))*(walk.offsetHeight - innerHeight), behavior:'instant'}), pr = $('#prof'); let slide = false;
+const go = t => scrollTo({top:walk.offsetTop + lerp(A0, A1, clamp(t))*(walk.offsetHeight - 2*innerHeight), behavior:'instant'}), pr = $('#prof'); let slide = false;
 const px = e => { const r = pr.getBoundingClientRect(); go((e.clientX - r.left)/r.width); }; pr.onpointerdown = e => { slide = true; pr.setPointerCapture(e.pointerId); px(e); }; pr.onpointermove = e => slide && px(e); pr.onpointerup = pr.onpointercancel = () => slide = false;
-pr.onkeydown = e => { const k = {ArrowRight:.05, ArrowLeft:-.05}[e.key]; if (k) { e.preventDefault(); go(step(through(walk)) + k); } };
+pr.onkeydown = e => { const k = {ArrowRight:.05, ArrowLeft:-.05}[e.key]; if (k) { e.preventDefault(); go(step(through(walk, 1)) + k); } };
 // colours for each hour: sky top, sky bottom, land from low to high, contour line
-const HOURS = [[0, '#ffe9d6','#ffd9c2','#ffc3a6','#ffd7bd','#ffeadb','#fffaf3','#ff6a4d'], [.34, '#bfe6ff','#e8f6ff','#1f9d86','#7fd0a8','#f3f0dc','#ffffff','#0d5b63'], [.56, '#ffd38a','#ffeec2','#c2543a','#f08a4b','#ffc27a','#fff3dc','#7a2440'], [.74, '#7b2f8f','#ff7a5c','#2a1259','#5b2a86','#c8407c','#ffb48f','#1c0d45'], [.9, '#0b0730','#2c1c74','#0d0836','#1d1259','#3a2788','#8f7fe0','#6d5bd0'], [1.01, '#060422','#1d1259','#0b0730','#181050','#33237c','#7f70d6','#5c4cc0']].map(([t, ...c]) => [t, c.map(rgb)]);
+const HOURS = [[0, '#ffe9d6','#ffd9c2','#ffc3a6','#ffd7bd','#ffeadb','#fffaf3','#ff6a4d'], [.13, '#ffdcc4','#fff0d6','#ffc46b','#ffdc94','#fff0cc','#fffdf4','#e8604a'], [.225, '#c4e7ff','#fbf4de','#86c069','#c0de8e','#f1f1cc','#fffdf4','#2f6a45'], [.34, '#bfe6ff','#e8f6ff','#1f9d86','#7fd0a8','#f3f0dc','#ffffff','#0d5b63'], [.56, '#ffd38a','#ffeec2','#c2543a','#f08a4b','#ffc27a','#fff3dc','#7a2440'], [.74, '#7b2f8f','#ff7a5c','#2a1259','#5b2a86','#c8407c','#ffb48f','#1c0d45'], [.9, '#0b0730','#2c1c74','#0d0836','#1d1259','#3a2788','#8f7fe0','#6d5bd0'], [1.01, '#060422','#1d1259','#0b0730','#181050','#33237c','#7f70d6','#5c4cc0']].map(([t, ...c]) => [t, c.map(rgb)]);
 const hour = p => { let i = HOURS.findIndex(h => h[0] > p) - 1; if (i < 0) i = 0; const a = HOURS[i], b = HOURS[i + 1], k = smooth(a[0], b[0], p); return a[1].map((c, j) => mix(c, b[1][j], k)); };
 let shown = -2, wide = 0;
-const page = p => { const s = step(p), i = AT.findLastIndex(a => p >= a), dark = p > .665; if (i !== shown) { shown = i; $$('.stop').forEach((e, j) => e.classList.toggle('on', j === i)); }
-  walk.classList.toggle('dark', dark); const past = walk.getBoundingClientRect().bottom < 60; $('nav').classList.toggle('dark', dark); $('nav').classList.toggle('away', past);
-  const T = $('#title'), k = smooth(.12, .02, p); T.style.opacity = k; T.style.visibility = k ? '' : 'hidden'; $('h1').style.fontStretch = lerp(50, 150, k) + '%';   // the name narrows as the view tips over
+const page = p => { const s = step(p), i = AT.findLastIndex(a => p >= a); if (i !== shown) { shown = i; $$('.stop').forEach((e, j) => e.classList.toggle('on', j === i)); }
+  $('nav').classList.toggle('away', $('#hut').getBoundingClientRect().top < 60); pr.style.opacity = smooth(.05, .14, p); pr.style.pointerEvents = p < .06 ? 'none' : ''; $('#prof svg').style.opacity = p > .8 ? 0 : 1;   // the climb is drawn while there is a climb
+  const T = $('#title'), k = smooth(.055, .008, p); T.style.opacity = k; T.style.visibility = k ? '' : 'hidden'; $('h1').style.fontStretch = lerp(50, 150, k) + '%';   // the name narrows as the view tips over
   const n = Math.round(s*400), mins = p < A0 ? 550 : p <= A1 ? 550 + s*590 : lerp(1140, 1435, (p - A1)/(1 - A1)); $('#pd').setAttribute('d', prof(n)); $('#clock').textContent = `${mins/60|0}:${String(Math.floor(mins/5)*5%60).padStart(2, '0')}`; const m = (Math.round(metres(ROUTE[n][1])/10)*10).toLocaleString('en') + ' m'; $('#alt').textContent = m; pr.setAttribute('aria-valuenow', Math.round(s*100)); pr.setAttribute('aria-valuetext', $('#clock').textContent + ', ' + m); };
 
 // ---- picture
 const G = glStart($('#gl'));
-if (!G) { document.body.classList.add('nogl'); $('#pins').remove(); loop(() => page(through(walk))); }
+if (!G) { document.body.classList.add('nogl'); $('#pins').remove(); loop(() => page(through(walk, 1))); }
 else {
 const {gl} = G;
 const sky = G.prog(QUAD, `in vec2 v; out vec4 o; uniform vec3 uA, uB; uniform vec2 uSun, uRes; uniform float uS; uniform vec3 uSunC; ${NOISE}
 void main(){ float b = v.y*7. + .25*sin(v.x*5. + v.y*3.); vec3 c = mix(uB, uA, (floor(b) + smoothstep(.96, 1., fract(b)))/7.); float d = length((v - uSun)*uRes/uRes.y); c = mix(c, uSunC, uS*.35*step(d, .2)); c = mix(c, uSunC, uS*step(d, .12)); o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.05, 1.); }`);
 const land = G.prog(`in vec4 p; in vec3 n; uniform mat4 uM; uniform float uLift; out vec3 vN, vW; out float vH; void main(){ vW = vec3(p.x, p.y*uLift, p.z); vH = p.w; vN = n; gl_Position = uM*vec4(vW, 1.); }`,
-`in vec3 vN, vW; in float vH; out vec4 o; uniform vec3 uC0, uC1, uC2, uC3, uLine, uFog, uEye, uSunD, uHut; uniform float uMap, uFar, uGlow; ${NOISE}
+`in vec3 vN, vW; in float vH; out vec4 o; uniform vec3 uC0, uC1, uC2, uC3, uLine, uFog, uEye, uSunD, uHut; uniform float uMap, uFar, uGlow; uniform vec3 uEdge; ${NOISE}
 vec3 ramp(float t){ return t < .33 ? mix(uC0, uC1, t/.33) : t < .66 ? mix(uC1, uC2, (t - .33)/.33) : mix(uC2, uC3, min(1., (t - .66)/.34)); }
 void main(){ float s = vH*7., w = max(fwidth(s), .0001), f = fract(s), b = floor(s), far = distance(uEye, vW), wob = .03*noise(vW.xz*9.);
   vec3 c = ramp(clamp((b + .5)/7./3.7, 0., 1.)); float lit = dot(normalize(vN), uSunD) + wob; c *= mix(1., mix(.80, 1., smoothstep(-.02, .04, lit - .28)), 1. - uMap*.6);   // two flat tones, like two inks
   c *= 1. - (.2 - .08*uMap)*smoothstep(.62, 1., f)*(1. - smoothstep(.5, 1.5, w));   // each sheet of paper shades the one below
   float ln = 1. - smoothstep(.8, 1.6, min(f, 1. - f)/w), fine = 1. - smoothstep(.4, 1.1, abs(fract(s*4. - .5) - .5)/(w*4.)); float th = 1. - smoothstep(.12, .5, w); c = mix(c, uLine, max(ln*th, fine*.38*uMap*th));
   c += vec3(1., .5, .14)*uGlow*.5*exp(-dot(vW - uHut, vW - uHut)*3.);
-  float fog = (1. - uMap)*smoothstep(uFar*.3, uFar, far); c = mix(c, uFog, floor(fog*6. + noise(gl_FragCoord.xy*.7)*.6)/6.); o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.05, 1.); }`);
+  float fog = (1. - uMap)*smoothstep(uFar*.3, uFar, far); c = mix(c, uFog, floor(fog*6. + noise(gl_FragCoord.xy*.7)*.6)/6.); o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.05, mix(1., smoothstep(uEdge.x, uEdge.x + 3.4, vW.x)*smoothstep(uEdge.z, uEdge.z - 2.4, vW.x)*smoothstep(uEdge.y, uEdge.y + 2.2, vW.z)*smoothstep(10., 9.1, vW.z), uMap)); }`);   // the map is printed with no edges, so the name has clear paper
 const dots = G.prog(`in vec3 q; in float t; uniform mat4 uM; uniform float uLift, uPx, uNow, uD; out float vA; void main(){ gl_Position = uM*vec4(q.x, (q.y + .02)*uLift, q.z, 1.); gl_Position.z -= .004*gl_Position.w; vA = step(t, uNow); gl_PointSize = clamp(uPx/gl_Position.w, 2.6*uD, 17.*uD)*(vA > .5 ? 1. : .75); }`, `in float vA; out vec4 o; uniform vec3 uCol, uOff; void main(){ if (length(gl_PointCoord - .5) > .5) discard; o = vec4(vA > .5 ? uCol : uOff, 1.); }`);
 const flat = G.prog(`in vec3 q; in vec3 c; uniform mat4 uM; uniform vec3 uAt; uniform float uS, uLift; out vec3 vC; void main(){ vC = c; gl_Position = uM*vec4(vec3(uAt.x, uAt.y*uLift, uAt.z) + q*uS, 1.); }`, `in vec3 vC; out vec4 o; uniform vec3 uTint; uniform float uGlow; void main(){ o = vec4(vC.r > 1. ? mix(vec3(.11, .07, .28), vec3(1., .78, .36), uGlow) : vC*uTint, 1.); }`);
 const trees = G.prog(`in vec3 q; in vec4 at; uniform mat4 uM; uniform float uLift; out float vS; void main(){ vS = q.z; vec3 r = vec3(q.x*at.w, q.y*at.w, 0.); gl_Position = uM*vec4(vec3(at.x, at.y*uLift, at.z) + r, 1.); }`, `in float vS; out vec4 o; uniform vec3 uCol; void main(){ o = vec4(uCol*(vS > .5 ? .78 : 1.), 1.); }`);
@@ -129,14 +129,14 @@ const TR = []; for (let i = 0; TR.length < 1500 && i < 30000; i++) { const x = l
 const cone = [[-.36, .1, .3, .72], [-.28, .42, .22, 1]].flatMap(([l, y, r, top]) => [l, y, 0, 0, y - .04, 0, 0, top, 0, 0, y - .04, 1, -l, y, 1, 0, top, 1]); const vTr = G.vao(trees, [['q', 3, new Float32Array([-.05, 0, 0, .05, 0, 1, 0, .4, 0, ...cone])], ['at', 4, new Float32Array(TR), 1]]);
 const ST = [], SN = 700, SEG = 14; for (let i = 0; i < SN; i++) { const a = hs(i, 3)*6.283, r = Math.acos(1 - hs(i, 8)*1.25), b = .25 + .75*hs(i, 11)**3; for (let j = 0; j < SEG; j++) ST.push(a, r, b, j/SEG, a, r, b, (j + 1)/SEG); } const vSt = G.vao(stars, [['s', 4, new Float32Array(ST)]]);
 gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-let q = through(walk), mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; }); let ax = 0, ay = 0;
+let q = through(walk, 1), mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; }); let ax = 0, ay = 0;
 
 loop((t, dt) => {
-  q = still ? through(walk) : damp(q, through(walk), 7, dt); page(q); if (walk.getBoundingClientRect().bottom < 0) return;
+  q = still ? through(walk, 1) : damp(q, through(walk, 1), 7, dt); page(q); if ($('#hut').getBoundingClientRect().top < 0) return;
   ax = damp(ax, mx, 4, dt); ay = damp(ay, my, 4, dt); const W = innerWidth, HH = innerHeight, asp = W/HH, tall = asp < .9, s = step(q), d = G.size(1.75);
   // three cameras: straight down on the map, behind the walker, then round the hut and up at the sky
   const tip = smooth(.03, .19, q), stay = smooth(.66, .78, q), up = smooth(.85, 1, q), here = avg(s, .035), next = avg(s + .13, .05), dir = norm([next[0] - here[0], 0, next[2] - here[2]]);
-  const mapH = tall ? 45 : 31, mapC = tall ? [0, 0, -.9] : [-3.4, 0, 1.7]; const ea = [mapC[0], mapH, mapC[2] + .01], la = mapC;
+  const mapH = tall ? 50 : 36, mapC = tall ? [0, 0, -1.95] : [-9.3*Math.min(1, asp/1.78), 0, 2]; const ea = [mapC[0], mapH, mapC[2] + .01], la = mapC;
   let eb = [here[0] - dir[0]*2.1 + dir[2]*.55, here[1] + 1.15, here[2] - dir[2]*2.1 - dir[0]*.55], lb = [next[0], next[1] + .25, next[2]];
   const an = lerp(.75, -.35, smooth(.7, .92, q)), rad = lerp(1.9, 2.3, up)*(tall ? 1.25 : 1), ec = [HUT[0] + Math.sin(an)*rad, HUT[1] + lerp(.55, .3, up), HUT[2] + Math.cos(an)*rad], lc = [HUT[0] - (tall ? 0 : .35), HUT[1] + lerp(.3, tall ? 1.05 : .82, up), HUT[2]];
   eb = mix(eb, ec, stay); lb = mix(lb, lc, stay); const e3 = mix(ea, eb, tip), l3 = mix(la, lb, 1 - (1 - tip)**2); e3[1] = lerp(mapH, eb[1], 1 - (1 - tip)**2.2); e3[0] += ax*.5*tip; if (tip > .5) e3[1] = Math.max(e3[1] - ay*.25, height(e3[0], e3[2]) + .3);
@@ -144,7 +144,7 @@ loop((t, dt) => {
   const C = hour(q), sun = norm([lerp(-.9, .9, clamp(q/.75)), .62, .45]), glow = smooth(.62, .74, q), stv = smooth(.76, .88, q), sp = project(M, [lerp(-14, 6, q), lerp(9, 1.5, smooth(.2, .74, q)), -30]);
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); sky.use({uA:C[0], uB:C[1], uSun:[sp[0]/W, 1 - sp[1]/HH], uRes:[W, HH], uS:tip*(1 - smooth(.7, .77, q)), uSunC:mix([1, .98, .9], [1, .42, .3], smooth(.45, .7, q))}); G.quad();
   if (stv > 0) { turn = q*2.2 + (still ? 0 : t*.006); gl.enable(gl.BLEND); gl.bindVertexArray(vSt.v); stars.use({uM:M, uEye:e3, uTurn:turn, uLen:lerp(.012, .62, smooth(.86, 1, q)), uK:stv}); gl.drawArrays(gl.LINES, 0, SN*SEG*2); gl.disable(gl.BLEND); }
-  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(vLand.v); land.use({uM:M, uLift:lift, uC0:C[2], uC1:C[3], uC2:C[4], uC3:C[5], uLine:C[6], uFog:C[1], uEye:e3, uSunD:sun, uHut:HUT, uMap:flatN, uFar:lerp(17, 13, stay), uGlow:glow}); gl.drawElements(gl.TRIANGLES, IX.length, gl.UNSIGNED_INT, 0);
+  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.bindVertexArray(vLand.v); land.use({uM:M, uEdge:tall ? (asp > .53 ? [-7, -8, 7] : [-20, -8, 20]) : [-7, -30, 20], uLift:lift, uC0:C[2], uC1:C[3], uC2:C[4], uC3:C[5], uLine:C[6], uFog:C[1], uEye:e3, uSunD:sun, uHut:HUT, uMap:flatN, uFar:lerp(17, 13, stay), uGlow:glow}); gl.drawElements(gl.TRIANGLES, IX.length, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
   const tint = mix([1, 1, 1], [.38, .3, .66], smooth(.64, .86, q));
   if (lift > .3) { gl.bindVertexArray(vTr.v); trees.use({uM:M, uLift:lift, uCol:mix(C[6], C[2], .35)}); gl.drawArraysInstanced(gl.TRIANGLES, 0, 15, TR.length/4); }
   gl.bindVertexArray(vHut.v); flat.use({uM:M, uLift:lift, uAt:HUT, uS:.17, uTint:tint, uGlow:glow}); gl.drawArrays(gl.TRIANGLES, 0, nHut); const b = at(.24); gl.bindVertexArray(vBr.v); flat.use({uAt:[b[0], b[1] + .02, b[2]], uS:.2}); gl.drawArrays(gl.TRIANGLES, 0, br.length/6);

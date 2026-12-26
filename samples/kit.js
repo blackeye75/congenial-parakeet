@@ -5,8 +5,10 @@ const smooth = (a, b, v) => { const t = clamp((v - a)/(b - a)); return t*t*(3 - 
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k*dt));   // the same easing at any frame rate
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// how far the page has moved through a tall section with a sticky child: 0 when it sticks, 1 when it lets go
-const through = el => { const r = el.getBoundingClientRect(); return clamp(-r.top/Math.max(1, r.height - innerHeight)); };
+// how far the page has moved through a tall section with a sticky child: 0 when it sticks, 1 when it lets go. tail 1: the last screen of it is spent under the next section sliding over
+const through = (el, tail = 0) => { const r = el.getBoundingClientRect(); return clamp(-r.top/Math.max(1, r.height - (1 + tail)*innerHeight)); };
+// pinned sections that hand over in place (each starts a screen early, on top of the last): marks the one in view, and goes to one when something inside it gets keyboard focus
+const handover = els => { els.forEach(e => e.addEventListener('focusin', () => e.classList.contains('in') || scrollTo({top:e.offsetTop + 4, behavior:'instant'}))); return () => els.forEach((e, i) => e.classList.toggle('in', scrollY >= e.offsetTop - (i ? 1 : .15*innerHeight) && scrollY < e.offsetTop + e.offsetHeight - innerHeight - (i < els.length - 1 ? 1 : -innerHeight))); };
 const vsub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v*b[i], 0);
 const norm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v/l); }, cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
 // view-projection matrix (column major). shift moves the picture on screen, in half-screens
