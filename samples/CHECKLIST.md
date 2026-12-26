@@ -10,7 +10,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] PITH
   - [x] wobble
   - [x] relay_
-  - [ ] Slate
+  - [x] Slate
   - [ ] Halden
   - [ ] hum
   - [ ] Fifty-three stops

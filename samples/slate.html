@@ -3,51 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Slate card</title>
-<meta name="claude:search" content="Sample website for a business bank card called Slate. One titanium card you can tilt with your pointer. Type your name and watch it get engraved into the metal, see a flame turn it gold and violet, and scroll it apart into its layers.">
+<title>Slate, a business account that keeps your tax aside</title>
+<meta name="claude:search" content="Sample site for Slate, a business account for people who work for themselves. A titanium card lies on the first screen; type your name and a laser cuts it into the metal, with sparks. The page itself is a bank statement: one month from the first invoice to the tax bill, with a running total at the bottom that shows what's yours and what's kept for tax. Then three heat-coloured finishes, one price with every extra written down, and a sign-up in three steps. Dark green, cream, gold.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Funnel+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="slate.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="slate.css">
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Slate</a></b><a href="#acc">The account</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#top">Slate</a></b><a href="#month">A month with it</a><a href="#metal">The card</a><a href="#price">What it costs</a><a class="go" href="#open">Open an account</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
-<section id="tour" data-pace="22 45 68 93 129 177 229 266 284 300 315 330 345 360 384 433 492 538 574 597 617 638 660 695 761 834 884 913 937 961 982"><div>
-  <div class="say l on" data-r="0 .14"><h1>Nineteen grams of getting paid</h1><p>A business account for people who work for themselves, and the card that goes with it.</p></div>
-  <div class="say r" data-r=".24 .46"><h2>Make it yours</h2><p>We cut your name into the metal. It can’t rub off.</p><label class="name">Name on the card<input id="nm" maxlength="22" autocomplete="off" spellcheck="false" placeholder="Your name"></label></div>
-  <div class="say l" data-r=".56 .7"><h2>Coloured by fire</h2><p>There’s no paint on it. Heat turns titanium gold, then violet, then blue, and no two come out the same.</p></div>
-  <div class="say b" data-r=".84 1.01"><h2>Metal, chip, metal. That’s all of it</h2></div>
-</div></section>
-<section class="solid" id="acc"><h2 data-end="door" style="max-width:13em">The account is duller than the card, on purpose</h2><div class="two"><div><p>Money comes in, and we put the tax to one side before you’ve seen it. When the bill arrives, it’s already there. €9 a month covers everything, card included.</p><p style="margin:28px 0 0"><button id="o">Open an account</button></p><p id="ok" aria-live="polite" style="margin-top:14px;min-height:1.5em"></p></div><ul class="bill"><li><span>Invoice 041, paid<small>Today, 09:12</small></span><b>+ €2,400.00</b></li><li><span>Set aside for tax<small>Today, 09:12</small></span><b>− €600.00</b></li><li><span>Paper and ink<small>Yesterday</small></span><b>− €38.20</b></li><li><span>Yours to spend<small>After tax and bills</small></span><b>€5,117.80</b></li></ul></div></section>
+<section id="top">
+  <div class="tx"><h1>Your tax, already put aside</h1><p class="what">A business account for people who work for themselves. €9 a month, with a titanium card.</p><a class="btn" href="#open">Open an account</a></div>
+  <div class="card"><img src="img/slate-card.webp" width="1400" height="1000" alt="A brushed titanium bank card with rounded corners and a gold chip"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <label class="name">Your name on it<input id="nm" maxlength="22" autocomplete="off" spellcheck="false" placeholder="Type it here"></label>
+</section>
+
+<section id="month"><h2>A month with it, line by line</h2>
+  <ol>
+    <li data-s="2400"><time>2 March</time><div><h3>A client pays invoice 041</h3><p>It lands at 09:12. Your phone tells you who paid, and for what.</p></div><b class="in">+ €2,400.00</b></li>
+    <li data-s="-600" data-t="600"><time>2 March</time><div><h3>A quarter goes to the tax pot</h3><p>In the same second. You choose the share once, and never have to remember it.</p></div><b class="tax">€600.00</b></li>
+    <li data-s="-38.2"><time>5 March</time><div><h3>Paper and ink</h3><p>Photograph the receipt and throw it away. We file it with the payment.</p></div><b>− €38.20</b></li>
+    <li><time>9 March</time><div><h3>Invoice 042 is late</h3><p>We send the reminder on day one, eight and fifteen. You don’t have to write it.</p></div><b>€0.00</b></li>
+    <li data-s="862.5" data-t="287.5"><time>16 March</time><div><h3>Invoice 042 is paid after all</h3><p>€1,150 came in. €287.50 of it went straight to the pot.</p></div><b class="in">+ €862.50</b></li>
+    <li data-t="-1875"><time>20 March</time><div><h3>The tax bill comes</h3><p>It’s paid from the pot. What you have to spend doesn’t move.</p></div><b class="tax">− €1,875.00</b></li>
+    <li data-s="-9"><time>31 March</time><div><h3>Slate</h3><p>That’s us. The card, the transfers, the reminders and the receipts.</p></div><b>− €9.00</b></li>
+  </ol>
+  <div class="sum"><p>Yours to spend<b id="spend">€1,240.30</b></p><p>Kept for tax<b id="tax">€1,100.00</b></p><i></i></div>
+</section>
+
+<section id="metal"><div class="hd"><h2>Coloured by fire, so no two match</h2><p>There’s no paint on it. Heat turns titanium gold, then violet, then blue. Pick how far we take yours.</p></div>
+  <div class="heat" role="radiogroup" aria-label="Finish"><label><input type="radio" name="heat" value="0" checked><img src="img/slate-raw.webp" width="900" height="640" alt="" loading="lazy"><span>Raw</span></label><label><input type="radio" name="heat" value=".5"><img src="img/slate-half.webp" width="900" height="640" alt="" loading="lazy"><span>Half fired</span></label><label><input type="radio" name="heat" value="1"><img src="img/slate-fired.webp" width="900" height="640" alt="" loading="lazy"><span>Fired right across</span></label></div>
+  <div class="open"><img src="img/slate-open.webp" width="1600" height="900" alt="The card taken apart: a titanium plate, a green layer with a copper coil and a chip, and another titanium plate" loading="lazy"><div><h3>Metal, chip, metal</h3><p>Two titanium plates with the electronics between them. It’s as thin as any other card, and it weighs nineteen grams.</p></div></div>
+</section>
+
+<section id="price"><p class="nine"><b>€9</b><span>a month. One price, whatever you earn</span></p>
+  <div class="cols"><div><h2>Included</h2><ul><li>Transfers, as many as you like</li><li>The card, and a new one if it’s stolen</li><li>Reminders for late invoices</li><li>Receipts, filed with their payment</li><li>A year-end file your accountant can open</li></ul></div>
+  <div><h2>Costs extra</h2><dl><div><dt>Cash machines, after four a month</dt><dd>€2</dd></div><div><dt>Paying in another currency</dt><dd>0.5%</dd></div><div><dt>A new card because you lost it</dt><dd>€35</dd></div><div><dt>Leaving, any day you like</dt><dd>€0</dd></div></dl></div>
+  <div><h2>Not here</h2><ul><li>Loans</li><li>Overdrafts</li><li>Paying in cash</li></ul><p>If you need these, keep your old bank next to us. Many people do.</p></div></div>
+</section>
+
+<section id="open"><div class="hi"><h2 data-end="door">Open it in three steps</h2><p>It takes about four minutes. Have your passport or ID card next to you.</p></div>
+  <form novalidate><p class="at" aria-live="polite">Step 1 of 3</p>
+    <fieldset><legend>What do you do?</legend><div class="jobs"></div></fieldset>
+    <fieldset hidden><legend>How much goes to the tax pot?</legend><label class="share"><span id="pc">25%</span><input type="range" id="pct" min="10" max="45" value="25"></label><p id="ex"></p></fieldset>
+    <fieldset hidden><legend>Where do we send the card?</legend><label>Name on the card<input name="name" autocomplete="name" required maxlength="22"></label><label>Address<input name="address" autocomplete="street-address" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label></fieldset>
+    <div class="nx"><button type="button" class="btn line" id="back" hidden>Back</button><button class="btn" id="next">Next</button></div><small>This is a sample site. Nothing is sent, and no account is opened.</small>
+  </form>
+</section>
 </main>
-<footer><span>counter@slate.example</span><small>Concept site. Slate is not a bank, and its card, prices and payments are made up for this sample. The name you type stays on this page. <a href="slate-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<footer><b class="logo">Slate</b><p>hello@slate.example<br>A person answers from eight to six</p><small>Concept site. Slate is not a bank, and its card, prices and payments are made up for this sample. The name you type stays on this page. <a href="slate-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="motion.js"></script>
 <script>
 {
-// opening: it's flicked across to you, and it spins until the air and your eye have had enough
-const op = opening(3.2, {text:[['#tour [data-r^="0 "] h1', {delay:1.2}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.70}]]});
-$('#o').onclick = () => $('#ok').textContent = 'This is a sample, so no account was opened.';
-const G = studio($('#gl'), {fov:22, shadow:4, max:2}); if (!G) { document.body.classList.add('nogl'); story(); } else {
-const {scene, cam, r, key, floor} = G; floor.visible = false; G.room('#a9c0ba', {wall:.75, top:7, side:9, back:3}); key.intensity = 2.3;
+const op = opening(2.6), eur = v => (v < 0 ? '− ' : '') + '€' + Math.abs(v).toLocaleString('en-GB', {minimumFractionDigits:2, maximumFractionDigits:2});
+let name = '', cut = 0, fired = 0;
+const named = v => { name = v; cut = still ? 1 : Math.max(0, (v.length - 1)/Math.max(1, v.length)); poke(); };
+$('#nm').oninput = e => { named(e.target.value); $('[name=name]').value = e.target.value; };
+$$('[name=heat]').forEach(e => e.onchange = () => { fired = +e.value; poke(); });
+
+// ---- the statement: every line that has come up the screen counts, and the total at the bottom follows
+const lines = $$('#month li').map(e => ({e, s:+e.dataset.s || 0, t:+e.dataset.t || 0})), had = {s:1240.3, t:1100}, shown = {...had}; let said = '';
+add($('#month'), () => {}); frames.push((t, dt) => { const at = innerHeight*.7, sum = {...had}; for (const l of lines) { const on = l.e.getBoundingClientRect().top < at; l.e.classList.toggle('on', on); if (on) { sum.s += l.s; sum.t += l.t; } } for (const k of ['s', 't']) { shown[k] = still ? sum[k] : damp(shown[k], sum[k], 7, dt); if (Math.abs(shown[k] - sum[k]) < .5) shown[k] = sum[k]; } const s = eur(shown.s) + eur(shown.t); if (s === said) return; said = s; $('#spend').textContent = eur(shown.s); $('#tax').textContent = eur(shown.t); $('.sum i').style.transform = `scaleX(${shown.t/(shown.s + shown.t)})`; });
+
+// ---- opening it: three short steps on the page itself
+const form = $('#open form'), sets = $$('fieldset', form); let step = 0;
+$('.jobs').innerHTML = ['Design', 'Writing', 'Building', 'Photos and film', 'Teaching', 'Something else'].map((j, i) => `<label><input type="radio" name="job" value="${j}"${i ? '' : ' checked'}><span>${j}</span></label>`).join('');
+const share = () => { const v = +$('#pct').value; $('#pc').textContent = v + '%'; $('#ex').textContent = `From an invoice of €1,000, €${v*10} goes to the pot and €${1000 - v*10} is yours.`; }; $('#pct').oninput = share; share();
+const show = n => { step = n; sets.forEach((f, i) => f.hidden = i !== n); $('.at').textContent = `Step ${n + 1} of 3`; $('#back').hidden = !n; $('#next').textContent = n < 2 ? 'Next' : 'Open my account'; };
+$('#back').onclick = () => show(step - 1); $('[name=name]').oninput = e => { $('#nm').value = e.target.value; named(e.target.value); };
+form.onsubmit = e => { e.preventDefault(); if (step < 2) { show(step + 1); $('input', sets[step]).focus({preventScroll:true}); return; } if (!form.checkValidity()) { form.reportValidity(); return; }
+  const day = n => { const d = new Date(Date.now() + n*864e5); while (d.getDay()%6 === 0) d.setDate(d.getDate() + 1); return d; }, end = document.createElement('div'); end.className = 'end'; end.innerHTML = '<h3 tabindex="-1"></h3><p></p><a class="btn" href="#top">Look at the card again</a><small>This is a sample site, so nothing was sent and no account was opened.</small>'; $('h3', end).textContent = `Thank you, ${form.name.value.trim().split(' ')[0]}`; $('p', end).textContent = `We cut your name on ${day(1).toLocaleDateString('en-GB', {weekday:'long'})}, and the card comes on ${day(6).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'})}. The account works from today, and ${$('#pct').value}% of every invoice goes to the pot.`; form.replaceWith(end); $('h3', end).focus(); };
+
+// ---- the card. A picture of it is there from the start, and the real one takes its place once it has loaded
+const need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+const model = async () => {
+await need('three.js'); await need('kit3d.js');
+const cv = $('#gl'), G = studio(cv, {fov:22, shadow:4, max:2}); if (!G) return;
+const {scene, cam, r, key, floor} = G; floor.visible = false; key.intensity = 1.6;
+// A flat plate mirrors only a small part of the room, so the room is painted for it: soft upright strips of light, which run over the brushed metal as it turns
+const sky = paint(1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [[0, '#cfdad5'], [.3, '#6f8a84'], [.55, '#2f4b46'], [1, '#16302d']].forEach(a => g.addColorStop(...a)); x.fillStyle = g; x.fillRect(0, 0, w, h); for (const [u, half, a] of [[.1, .05, .5], [.4, .06, .5], [.565, .02, .8], [.63, .02, 1], [.7, .016, .7], [.765, .02, 1], [.832, .02, .8], [.893, .02, 1], [.955, .022, .8]]) { const l = x.createLinearGradient((u - half)*w, 0, (u + half)*w, 0); l.addColorStop(0, '#fff0'); l.addColorStop(.35, `rgba(255,255,255,${a})`); l.addColorStop(.65, `rgba(255,255,255,${a})`); l.addColorStop(1, '#fff0'); x.fillStyle = l; x.fillRect((u - half)*w, h*.12, half*2*w, h*.8); } }); sky.mapping = THREE.EquirectangularReflectionMapping; scene.environment = new THREE.PMREMGenerator(r).fromEquirectangular(sky).texture; scene.environmentIntensity = 1.6;
 const W = 3.37, H = 2.125, TW = 2048, TH = Math.round(TW*H/W), T = document.createElement('canvas'), B = document.createElement('canvas'); T.width = B.width = TW; T.height = B.height = TH; const cx = T.getContext('2d'), bx = B.getContext('2d'), tc = new THREE.CanvasTexture(T), tb = new THREE.CanvasTexture(B); tc.colorSpace = THREE.SRGBColorSpace; tc.anisotropy = tb.anisotropy = 8;
 // brushed grain, drawn once
 const brush = document.createElement('canvas'); brush.width = TW; brush.height = TH; { const x = brush.getContext('2d'); x.fillStyle = '#8a8a8a'; x.fillRect(0, 0, TW, TH); for (let i = 0; i < 15000; i++) { const v = Math.random() < .5 ? 60 : 200; x.fillStyle = `rgba(${v},${v},${v},${Math.random()*.13})`; x.fillRect(Math.random()*TW - 200, Math.random()*TH, 200 + Math.random()*900, 1 + Math.random()*1.5); } }
-let name = '', cut = 0, heat = 0, drawn = ''; $('#nm').oninput = e => { name = e.target.value; cut = still ? 1 : Math.max(0, (name.length - 1)/Math.max(1, name.length)); poke(); };
+let heat = 0, drawn = '';
 const engrave = (x, fill, dim) => { x.fillStyle = fill; x.font = '500 118px "Funnel Display", Arial'; x.textBaseline = 'alphabetic'; x.fillText('Slate', 120, 208); x.font = '500 92px "Funnel Display", Arial'; const s = name || 'Your name', w = x.measureText(s).width; x.save(); x.beginPath(); x.rect(0, TH - 300, 120 + w*(name ? cut : 1), 260); x.clip(); x.globalAlpha = name ? 1 : dim; x.fillText(s, 120, TH - 130); x.restore(); x.save(); x.translate(TW - 250, 172); x.lineWidth = 11; x.strokeStyle = fill; x.lineCap = 'round'; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(0, 0, 26 + i*30, -.72, .72); x.stroke(); } x.restore(); for (let i = 0; i < 7; i++) x.fillRect(TW - 520, TH - 140 - i*26, 400 - i*52, 5); return w; };
 let tipW = 0; const redraw = () => { const k = [name, cut.toFixed(3), heat.toFixed(3)].join('|'); if (k === drawn) return; drawn = k; cx.globalAlpha = 1; cx.drawImage(brush, 0, 0); cx.globalCompositeOperation = 'overlay'; cx.fillStyle = '#c9cdd2'; cx.fillRect(0, 0, TW, TH); cx.globalCompositeOperation = 'source-over';
   if (heat > .001) { const g = cx.createRadialGradient(TW*.98, TH*1.02, 0, TW*.98, TH*1.02, TW*1.25*heat + 60); [[0, '#9fc6d6'], [.16, '#2f7fd6'], [.34, '#3a35d8'], [.5, '#8a2fc0'], [.64, '#d0447a'], [.76, '#e08a3a'], [.88, '#e9c37a'], [1, '#e9c37a00']].forEach(([a, c]) => g.addColorStop(a, c)); cx.globalCompositeOperation = 'multiply'; cx.fillStyle = g; cx.fillRect(0, 0, TW, TH); cx.globalCompositeOperation = 'source-over'; }
   tipW = engrave(cx, '#17211f', .42); bx.globalAlpha = 1; bx.drawImage(brush, 0, 0); engrave(bx, '#000', .3); tc.needsUpdate = tb.needsUpdate = true; }; document.fonts?.ready.then(() => { drawn = ''; poke(); }); redraw();
 const shape = h => { const s = rrect(W, H, .125), g = plateOf(s, h, .012), u = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, q.getX(i)/W + .5, q.getY(i)/H + .5); return g; };
-const face = new THREE.MeshPhysicalMaterial({map:tc, bumpMap:tb, bumpScale:1.6, metalness:1, roughness:.3, anisotropy:.75, envMapIntensity:1.5}), back = new THREE.MeshPhysicalMaterial({color:'#b9bfc4', map:null, metalness:1, roughness:.34, anisotropy:.7, envMapIntensity:1.3}), core = new THREE.MeshPhysicalMaterial({color:'#123b36', roughness:.55, clearcoat:.4}), gold = new THREE.MeshPhysicalMaterial({color:'#f0c878', metalness:1, roughness:.22});
+const face = new THREE.MeshPhysicalMaterial({map:tc, bumpMap:tb, bumpScale:1.6, color:new THREE.Color(1.7, 1.7, 1.7), envMap:scene.environment, metalness:1, roughness:.24, anisotropy:.75, anisotropyRotation:Math.PI/2, envMapIntensity:1.9}), back = new THREE.MeshPhysicalMaterial({color:'#b9bfc4', map:null, metalness:1, roughness:.3, anisotropy:.7, anisotropyRotation:Math.PI/2}), core = new THREE.MeshPhysicalMaterial({color:'#123b36', roughness:.55, clearcoat:.4}), gold = new THREE.MeshPhysicalMaterial({color:'#f0c878', metalness:1, roughness:.22});
 const chip = group(mesh(plateOf(rrect(.5, .4, .07), .02, .006), gold), ...[[-.13, 0, .012, .38], [.13, 0, .012, .38], [0, .07, .5, .012], [0, -.07, .5, .012]].map(([x, y, w, h]) => mesh(new THREE.BoxGeometry(w, h, .002), core, [x, y, .0205]))); chip.position.set(-1.14, .2, .05);
 const coil = group(...Array.from({length:7}, (_, i) => { const a = W - .22 - i*.05, b = H - .22 - i*.05, pts = rrect(a, b, .1).getPoints(20).map(q => V(q.x, q.y, 0)); return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 220, .0075, 6, true), gold); }), mesh(new THREE.BoxGeometry(.03, .5, .01), gold, [-1.14, .62, 0])); coil.children.forEach(o => o.position.z = .028);
 const top = group(mesh(shape(.05), face), chip), mid = group(mesh(shape(.026), core), coil), bot = mesh(shape(.05), back), card = group(top, mid, bot); scene.add(card);
 const spark = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(180), 3)), new THREE.PointsMaterial({color:'#ffe2a0', size:.035, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false})), sv = Array.from({length:60}, () => ({l:0, p:[0, 0, 9], v:[0, 0, 0]})); top.add(spark); spark.frustumCulled = false; const hot = new THREE.PointLight('#ffb84a', 0, 1.6, 1.4); top.add(hot);
-let mx = 0, my = 0, ax = 0, ay = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = 1 - e.clientY/innerHeight*2; }, {passive:true}); addEventListener('deviceorientation', e => { if (e.gamma !== null) { mx = clamp(e.gamma/30, -1, 1); my = clamp((45 - e.beta)/30, -1, 1); } }, {passive:true});
-story((p, t, dt, tall) => { ax = damp(ax, mx, 4, dt); ay = damp(ay, my, 4, dt); cut = name ? Math.min(1, cut + dt*1.3) : 0; face.envMapIntensity = 1.5 + heat*1.7; heat = Math.round(keys(p, [[.44, 0], [.6, 1]])*90)/90; redraw(); const cutting = name && cut < 1 && !still, tip = [(120 + tipW*cut)/TW*W - W/2, .5*H - (TH - 160)/TH*H, .09]; hot.intensity = cutting ? 5 : 0; hot.position.set(...tip); const a = spark.geometry.attributes.position; sv.forEach((s, i) => { s.l -= dt; if (s.l <= 0) { if (cutting && Math.random() < .5) { s.l = .25 + Math.random()*.4; s.p = [...tip]; s.v = [(Math.random() - .5)*1.6, Math.random()*1.5, Math.random()*1.7]; } else s.p = [0, 0, 99]; } else { s.v[1] -= 4*dt; s.p = s.p.map((v, k) => v + s.v[k]*dt); } a.setXYZ(i, ...s.p); }); a.needsUpdate = true;
-  const c = keys(p, [[0, [.12, -.5, .1, 10.6, .38, 0, 0]], [.13, [.1, -.4, .08, 10.6, .38, 0, 0]], [.25, [-.16, .24, -.02, 8.6, -.4, 0, 0]], [.46, [-.16, .24, -.02, 8.6, -.4, 0, 0]], [.57, [.25, -.42, .3, 9.2, .4, 0, 0]], [.71, [.2, -.5, .34, 9.2, .4, 0, 0]], [.85, [-.95, 0, .72, 12.6, 0, .12, 1]], [1, [-.95, 0, .9, 12.6, 0, .12, 1]]]), z = c[6]; top.position.z = .02 + z*.85; mid.position.z = 0; bot.position.z = -.07 - z*.85; const go = 1 - slide(op() - .05, 2.5), fly = 1 - settle(op() - .05, .5, .75); card.position.x = fly*7; card.position.z = 0; card.rotation.set(c[0] - ay*.2*(1 - z) + go*1.1, c[1] + ax*.32*(1 - z*.7) - go*15.7, c[2]); if (!still) card.position.y = .03*Math.sin(t*1.1); G.aim([0, 0, c[3]*(tall ? 2 : 1)], [0, 0, 0], tall ? [0, .32] : [c[4], c[5]]); G.draw(); });
-}}
+const burn = dt => { const cutting = name && cut < 1 && !still, tip = [(120 + tipW*cut)/TW*W - W/2, .5*H - (TH - 160)/TH*H, .09]; hot.intensity = cutting ? 5 : 0; hot.position.set(...tip); const a = spark.geometry.attributes.position; sv.forEach((s, i) => { s.l -= dt; if (s.l <= 0) { if (cutting && Math.random() < .5) { s.l = .25 + Math.random()*.4; s.p = [...tip]; s.v = [(Math.random() - .5)*1.6, Math.random()*1.5, Math.random()*1.7]; } else s.p = [0, 0, 99]; } else { s.v[1] -= 4*dt; s.p = s.p.map((v, k) => v + s.v[k]*dt); } a.setXYZ(i, ...s.p); }); a.needsUpdate = true; };
+let mx = 0, my = 0, ax = 0, ay = 0; addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mx = e.clientX/innerWidth*2 - 1; my = 1 - e.clientY/innerHeight*2; }, {passive:true}); addEventListener('deviceorientation', e => { if (e.gamma !== null) { mx = clamp(e.gamma/30, -1, 1); my = clamp((45 - e.beta)/30, -1, 1); } }, {passive:true});
+top.position.z = .02; bot.position.z = -.07; const hero = $('#top'), spot = $('.card'), live = opening.live && !opening.read; let box; const from = {t:0, on:live};
+const pose = {x:.2, y:-.42, z:.1, d:7.4}, frame = (t, dt) => { const H = hero.getBoundingClientRect(); if (H.bottom < 0) return; box = spot.getBoundingClientRect(); ax = damp(ax, mx, 4, dt); ay = damp(ay, my, 4, dt); cut = name ? Math.min(1, cut + dt*1.3) : 0; const was = heat; heat = Math.abs(fired - heat) < .01 ? fired : damp(heat, fired, 2.2, still ? 1 : dt); if (still) heat = fired; face.envMapIntensity = 1.05 + heat*1.7; redraw(); burn(dt);
+  // flicked across to you, spinning until the air has slowed it. Only when nobody has seen the picture yet
+  if (from.on) from.t += dt; const go = from.on ? 1 - slide(from.t, 2.4) : 0, fly = from.on ? 1 - settle(from.t, .5, .75) : 0; card.position.set(fly*7, still ? 0 : .03*Math.sin(t*1.1)*smooth(0, 3, t - t0), 0); card.rotation.set(pose.x - ay*.2 + go*1.1, pose.y + ax*.32 - go*15.7, pose.z);
+  cam.zoom = Math.min(box.height, box.width/1.4)/H.height; G.aim([0, 0, pose.d], [0, 0, 0], [(box.left + box.width/2 - H.left)/H.width*2 - 1, 1 - (box.top + box.height/2 - H.top)/H.height*2]); G.draw(); document.documentElement.classList.add('live'); };
+let t0 = 1e9; frames.push((t, dt) => { t0 = Math.min(t0, t); frame(t, dt); });
+}; addEventListener('load', () => model().catch(console.error));
+start();
+}
 </script>
 </body>
 </html>
