@@ -8,8 +8,8 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] Seventy-two
   - [x] Verglas
   - [x] PITH
-  - [ ] wobble
-  - [ ] relay_
+  - [x] wobble
+  - [x] relay_
   - [ ] Slate
   - [ ] Halden
   - [ ] hum

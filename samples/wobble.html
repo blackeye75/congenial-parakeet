@@ -3,115 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wobble pottery</title>
-<meta name="claude:search" content="Sample website for a pottery shop called Wobble. Shape a 3D clay pot by dragging it, scroll it through the kiln, pick a glaze that recolours the whole page, and keep pots on a shelf. Loud flat glaze colours, fat rounded lettering.">
+<title>Wobble, throw your own pot</title>
+<meta name="claude:search" content="Sample site for Wobble, a pottery shop you use like a workshop. The first screen is a wheel with wet clay on it: pull the pot into shape with the mouse, a thumb or three sliders, pick one of four glazes and the whole room changes colour, then watch its three weeks of drying and firing in half a minute, with real dates. The price follows the shape. Also: pots from the shelf, classes, delivery and returns. Fat rounded lettering, one flat colour at a time.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="wobble.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="wobble.css">
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#top">wobble</a></b><a href="#shop">Shop</a><a href="#fire">Firing</a><a href="#glaze">Glazes</a><a href="#classes">Classes</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#top">wobble</a></b><a href="#top">Make a pot</a><a href="#shelf">On the shelf</a><a href="#classes">Classes</a><a href="#know">Delivery</a><button id="bag" type="button">Bag <output>0</output></button><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
-<section class="hero" id="top">
-  <div id="stage" role="img" aria-label="A clay pot turning on a wheel. Drag it sideways to shape it, or drag the rim up to make it taller."></div>
-  <h1>Throw your own pot</h1>
-  <div>
-    <p class="hint">Grab the clay. Pull it out, push it in, lift the rim. We’ll make the real one by hand.</p>
-    <dl><dt>Height</dt><dd id="mH"></dd><dt>Widest</dt><dd id="mW"></dd><dt>Holds</dt><dd id="mV"></dd></dl>
-    <div class="row"><button id="keep">Keep this pot</button><button class="line" id="reset">New clay</button></div>
+<section id="top">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="stage" role="img" aria-label="A pot turning on a wheel, in the shape and glaze you choose"></div>
+  <p class="hint needs" aria-hidden="true">Grab the clay and pull</p>
+  <div class="part">
+    <div class="tx"><h1>Throw your own pot</h1><p class="what">Shape it here. We throw the real one by hand, fire it and post it to you.</p></div>
+    <div class="ctl"><div class="from" role="group" aria-label="Start from"></div>
+      <div class="knobs"><label>Height<input type="range" id="kH" min=".45" max="2.3" step=".01"></label><label>Belly<input type="range" id="kB" min=".25" max="1.3" step=".01"></label><label>Rim<input type="range" id="kR" min=".18" max="1.3" step=".01"></label></div></div>
   </div>
+  <div class="part" hidden>
+    <div class="tx"><h2 tabindex="-1">Pick a glaze</h2><p>It goes on like milk and comes out like glass. All four are lead-free and safe with food.</p></div>
+    <fieldset class="ctl"><legend class="sr">Glaze</legend><div class="sws"></div></fieldset>
+  </div>
+  <div class="part" hidden>
+    <div class="tx" aria-live="polite"><h2 tabindex="-1"></h2><p></p></div>
+    <div class="ctl"><p class="deg"><span>18</span> °C</p><div class="days" role="group" aria-label="Go to a day"></div></div>
+  </div>
+  <div class="plank"><div class="steps" role="group" aria-label="Steps"><button type="button" aria-current="step">1 Shape</button><button type="button">2 Glaze</button><button type="button">3 Fire</button></div><p><b id="cost">€36</b><span id="size">14 × 14 cm, holds 1.2 litres</span></p><button class="btn" id="next" type="button">Pick a glaze</button></div>
 </section>
 
-<section class="pin shop" id="shop"><div>
-  <h3 aria-level="2" class="lead">Four shapes we throw every week</h3>
-  <div id="cards"></div><div class="dots" aria-hidden="true"></div>
-</div></section>
+<section id="shelf"><div class="hd"><h2>Or take one off the shelf</h2><p>These are fired and waiting, so they leave tomorrow morning. All drawn to the same scale.</p></div><ul></ul></section>
 
-<section class="pin fire" id="fire"><div>
-  <article class="card"><h2>Wet clay</h2><p>Straight off the wheel it’s soft, cold and a third water. Touch it and it wobbles.</p></article>
-  <article class="card"><h2>Two weeks drying</h2><p>Slowly, under a sheet. Rush this part and it cracks.</p></article>
-  <article class="card"><h2>First firing</h2><p>A gentle 1,000 degrees turns clay into pottery. It’s pink, dry and thirsty.</p></article>
-  <article class="card"><h2>Into the glaze</h2><p>One dip, three seconds, held by the foot. That’s why the bottom stays bare.</p></article>
-  <article class="card"><h2>The long burn</h2><p>Twelve hours up to 1,240 degrees. The glaze melts to glass and runs where it likes.</p></article>
-  <article class="card"><h2>Open the door</h2><p>Every one comes out a bit different. That’s the point of them.</p></article>
-  <p class="big" aria-hidden="true"><span id="deg">18</span><small>°C</small></p>
-</div></section>
+<section id="classes"><img src="img/wob-hands.webp" width="900" height="553" alt="Two hands covered in wet clay, opening a small pot on a turning wheel" loading="lazy"><div><h2>Come and get muddy</h2><div class="cls"></div></div></section>
 
-<section class="pin glaze" id="glaze"><div>
-  <h2>Pick a glaze, change everything</h2>
-  <fieldset><legend>Four glazes, mixed in our own shed</legend><div id="sws" style="display:contents"></div></fieldset>
-</div></section>
-
-<section class="solid over">
-  <h2>Your shelf</h2>
-  <ul id="shelf"></ul>
-  <div class="under"><p id="shelfNote" aria-live="polite">Three of ours to start you off. The dashed one is yours, until you keep it.</p><a class="btn" href="#top">Throw another</a></div>
-</section>
-
-<section class="solid classes" id="classes">
-  <h2 data-end="prove">Come and get muddy</h2>
-  <div id="cls"></div>
-</section>
+<section id="know"><h2 data-end="prove">Good to know</h2><dl class="ship"><div><dt>Delivery</dt><dd><b>€8, packed in straw</b>Your own pot leaves about three weeks after you order. We send a photo when the kiln opens.</dd></div><div><dt>If it breaks on the way</dt><dd><b>We throw you another</b>Send a photo within a week. There’s no form.</dd></div><div><dt>Returns</dt><dd><b>30 days for shelf pots</b>Your own shape is made for you, so we only take it back if it’s cracked.</dd></div><div><dt>Washing up</dt><dd><b>Fine in the dishwasher</b>And in the microwave. Not in the freezer.</dd></div></dl></section>
 </main>
-<footer>
-  <div class="cols"><p>Wobble is open Wednesday to Sunday, ten till six. Bring an apron and short nails.</p><p>Unit 4, The Old Laundry<br>hello@wobble.example<br>555 0142</p></div>
-  <p class="word" aria-hidden="true">wobble</p>
-  <small>Concept site. The shop, prices and classes are made up for this sample. <a href="wobble-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small>
-</footer>
-<script src="kit.js"></script>
+<footer><p>Wobble is open Wednesday to Sunday, ten till six. Bring an apron and short nails.</p><p>Unit 4, The Old Laundry<br>hello@wobble.example<br>555 0142</p><p class="word" aria-hidden="true">wobble</p><small>Concept site. The shop, prices and classes are made up for this sample. Photograph by Skitterphoto, public domain (CC0). <a href="wobble-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="order.js"></script><script src="motion.js"></script>
 <script>
 {
-// opening: a lump of clay's thrown down on the wheel, and pulled up into a pot
-const op = opening(4, {text:[['.hero h1', {delay:1.5}]]});
-// ---- colour worlds: page ground, ink on it, and the glaze that sits best there
-const WORLDS = {rose:['#f7b5c8','#3b0a1e','#1b3fe0'], butter:['#ffd23f','#3b0a1e','#f0421f'], cobalt:['#1b3fe0','#fff3ea','#ffd23f'], tomato:['#f0421f','#3b0a1e','#f7b5c8'], kiln:['#2a0410','#fff3ea','#1b3fe0'], milk:['#fff3ea','#3b0a1e','#1b3fe0'], ember:['#ffb08a','#3b0a1e','#1b3fe0']};
+// a lump of clay is thrown down on the wheel and pulled up into a pot
+const op = opening(3.4);
+// ---- colour worlds: ground, ink on it. And the glazes, each with the world it sits best in
+const WORLDS = {rose:['#f7b5c8','#3b0a1e'], butter:['#ffd23f','#3b0a1e'], cobalt:['#1b3fe0','#fff3ea'], tomato:['#f0421f','#3b0a1e'], kiln:['#2a0410','#fff3ea'], milk:['#fff3ea','#3b0a1e'], ember:['#ffb08a','#3b0a1e']};
 const GLAZES = [['Deep end','rose','#1b3fe0'], ['Ketchup','butter','#f0421f'], ['Custard','cobalt','#ffd23f'], ['Bubblegum','tomato','#f7b5c8']];
 // ---- shapes: eight radii from foot to rim, and a height. One unit is 10 cm
 const SHAPES = {start:[[.46,.6,.7,.72,.66,.56,.52,.58],1.35], bowl:[[.36,.62,.84,.99,1.09,1.15,1.19,1.21],.78], vase:[[.42,.7,.86,.84,.62,.36,.27,.4],2.05], cup:[[.42,.5,.53,.53,.52,.52,.53,.55],.98], jar:[[.4,.78,1.02,1.1,1.06,.9,.62,.42],1.72]};
-const SHOP = [['Soup bowl','bowl','butter','Deep enough for seconds, wide enough for bread.',34], ['Bud vase','vase','cobalt','One stem looks deliberate. Five looks like a party.',58], ['Desk cup','cup','tomato','No handle. Wait till it’s cool enough to hold and it’s cool enough to drink.',22], ['Moon jar','jar','rose','Two bowls joined at the middle. You can feel the seam if you look for it.',120]];
 const K = 40;   // rings up the wall
 const sample = (a, t) => { const x = t*(a.length - 1), i = Math.min(a.length - 2, x|0), f = x - i, p = j => a[clamp(j, 0, a.length - 1)], [q, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; return b + .5*f*(c - q + f*(2*q - 5*b + 4*c - d + f*(3*(b - c) + d - q))); };
 const shape = n => ({r:Array.from({length:K}, (_, i) => sample(SHAPES[n][0], i/(K - 1))), h:SHAPES[n][1]});
-const copy = s => ({r:[...s.r], h:s.h});
-const measure = s => { let v = 0; for (const r of s.r) v += Math.PI*Math.max(0, r - .07)**2*(s.h - .08)/K; return {h:s.h*10, w:Math.max(...s.r)*20, ml:v*1000}; };
 const outline = (s, k = 100) => { const L = s.r.map((r, i) => [r*k, (1 - i/(K - 1))*s.h*k]); return 'M' + [...L, ...L.map(([x, y]) => [-x, y]).reverse()].map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z'; };
+// size in cm, what it holds, and the price: by size, and more when the neck closes in, because that's the hard part
+const facts = s => { let v = 0; const w = Math.max(...s.r); for (const r of s.r) v += Math.PI*Math.max(0, r - .07)**2*(s.h - .08)/K; return {size:`${(s.h*10).toFixed(0)} × ${(w*20).toFixed(0)} cm`, holds:v < 1 ? `${Math.round(v*100)*10} ml` : `${v.toFixed(1)} litres`, price:Math.round(10 + 22*s.h*w*(2 - s.r[K - 1]/w))}; };
+const drawn = (s, col, name) => { const h = s.h*100, w = Math.max(...s.r)*100, id = 'c' + name.replace(/\W/g, ''); return `<svg viewBox="${-w} 0 ${w*2} ${h}" style="--w:${(w*2).toFixed(0)}" role="img" aria-label="${name}">${col ? `<clipPath id="${id}"><path d="${outline(s)}"/></clipPath><g clip-path="url(#${id})"><rect x="${-w}" width="${w*2}" height="${h}" fill="${col}"/><rect x="${-w}" width="${w*2}" height="${h}" fill="#0003"/><path d="${outline(s)}" fill="${col}" transform="translate(${-w*.13} 0) scale(.9 1)"/><ellipse cx="${-w*.52}" cy="${h*.42}" rx="${w*.09}" ry="${h*.2}" fill="#fff9"/><path d="M${-w} ${h*.9}q${w*.25} 9 ${w*.5} 0t${w*.5} 0 ${w*.5} 0 ${w*.5} 0V${h}H${-w}Z" fill="#c98a6b"/></g>` : `<path d="${outline(s)}" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="9 8" vector-effect="non-scaling-stroke"/>`}</svg>`; };
+const day = n => { const d = new Date; d.setDate(d.getDate() + n); return d; }, on = (n, how) => day(n).toLocaleDateString('en-GB', how);
 
-// ---- words made from the data above
-$('#cards').innerHTML = SHOP.map(([n, sh,, t, price], i) => { const m = measure(shape(sh)); return `<article class="card"><h2>${n}</h2><p>${t}</p><dl><dt>Size</dt><dd>${m.h.toFixed(0)} × ${m.w.toFixed(0)} cm</dd><dt>Holds</dt><dd>${(Math.round(m.ml/10)*10).toLocaleString('en')} ml</dd><dt>Price</dt><dd>£${price}</dd></dl><div class="row"><button data-shape="${sh}">Put it on the wheel</button></div></article>`; }).join('');
-$('.dots').innerHTML = SHOP.map(() => '<i></i>').join('');
-$('#sws').innerHTML = GLAZES.map(([n,, c], i) => `<label class="sw"><input type="radio" name="glaze" id="glaze${i}" value="${i}"${i ? '' : ' checked'}><i style="--c:${c}"></i>${n}</label>`).join('');
-$('#cls').innerHTML = [['First go','Two hours, one wheel each, two pots to keep.','Saturdays, 10:00','£48'], ['Six week course','Centre, open, pull, trim, glaze. Same six people every week.','Tuesdays, 18:30','£210'], ['Open shed','For people who know what they’re doing, or say they do.','Fridays, all day','£18']].map(([n, t, d, p], i) => `<div class="cl"><h3>${n}</h3><p>${t}</p><span class="seats">${d}, ${p}</span><button data-class="${n}" aria-pressed="false">Save me a seat</button></div>`).join('');
-const ghost = document.createElement('li'); $('#shelf').append(ghost);   // a dashed outline of the pot on the wheel, waiting for its place
-const shelfAdd = (s, col, name) => { const h = s.h*100, w = Math.max(...s.r)*100, li = document.createElement('li'), id = 'c' + $('#shelf').children.length; 
-  li.innerHTML = `<svg viewBox="${-w} ${h - 210} ${w*2} 210" role="img" aria-label="${name}"><clipPath id="${id}"><path d="${outline(s)}"/></clipPath><g clip-path="url(#${id})"><rect x="${-w}" y="0" width="${w*2}" height="${h}" fill="${col}"/><rect x="${-w}" y="0" width="${w*2}" height="${h}" fill="#0003"/><path d="${outline(s)}" fill="${col}" transform="translate(${-w*.13} 0) scale(.9 1)"/><ellipse cx="${-w*.52}" cy="${h*.42}" rx="${w*.09}" ry="${h*.2}" fill="#fff9"/><path d="M${-w} ${h*.9}q${w*.25} 9 ${w*.5} 0t${w*.5} 0 ${w*.5} 0 ${w*.5} 0V${h}H${-w}Z" fill="#c98a6b"/></g></svg>`; $('#shelf').insertBefore(li, ghost); };
-shelfAdd(shape('jar'), '#f0421f', 'Moon jar'); shelfAdd(shape('cup'), '#1b3fe0', 'Desk cup'); shelfAdd(shape('vase'), '#ffd23f', 'Bud vase');
+// ---- the bench: three steps, and one pot that stays where it is
+const G = glStart($('#gl')), pad = $('#stage'), bench = $('#top'), parts = $$('.part'), steps = $$('.steps button'), knobs = [['#kH'], ['#kB', 17, .3], ['#kR', K - 1, .17]].map(([q, ...a]) => [$(q), ...a]);
+let mine = shape('start'), glaze = 0, step = 0, own = false;
+const KILN = [[0, 'Wet clay', 'Straight off the wheel it’s soft, cold and a third water. Touch it and it wobbles.'], [1, 'Two weeks drying', 'Slowly, under a sheet. Rush this part and it cracks.'], [15, 'First firing', 'A gentle 1,000 degrees turns clay into pottery. It comes out pink and thirsty.'], [16, 'Into the glaze', 'One dip, three seconds, held by the foot. That’s why the bottom stays bare.'], [17, 'The long burn', 'Twelve hours up to 1,240 degrees. The glaze melts to glass and runs where it likes.'], [20, 'Open the door', `Every pot comes out a bit different. Yours would be ready on ${on(20, {weekday:'long', day:'numeric', month:'long'})}.`]];
+const tell = () => { const f = facts(mine); $('#cost').textContent = euro(f.price); $('#size').textContent = `${f.size}, holds ${f.holds}`;
+  for (const [e, i] of knobs) { e.value = i === undefined ? mine.h : mine.r[i]; e.setAttribute('aria-valuetext', `${((i === undefined ? mine.h : mine.r[i]*2)*10).toFixed(0)} cm`); }
+  $('#mine').innerHTML = drawn(mine, '', 'Your own pot'); if (!G) pad.innerHTML = drawn(mine, GLAZES[glaze][2], 'Pot on the wheel'); $('#next').textContent = ['Pick a glaze', 'Fire it', 'Add to bag'][step]; poke(); };
+$('.from').innerHTML = [['start', 'New clay'], ['bowl', 'Bowl'], ['vase', 'Vase'], ['cup', 'Cup'], ['jar', 'Jar']].map(([k, n]) => `<button type="button" data-k="${k}">${drawn(shape(k), 'currentColor', n).replace(/<rect[^>]*fill="#0003"\/>|<ellipse[^>]*>|<path d="M[^"]*" fill="#c98a6b"\/>/g, '').replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true"')}${n}</button>`).join('');
+$('.sws').innerHTML = GLAZES.map(([n,, c], i) => `<label class="sw"><input type="radio" name="glaze" value="${i}"${i ? '' : ' checked'}><i style="--c:${c}"></i>${n}</label>`).join('');
+$('.days').innerHTML = KILN.map(([d, n]) => `<button type="button" aria-label="${on(d, {day:'numeric', month:'long'})}: ${n}">${on(d, {day:'numeric'})}<span>${on(d, {month:'short'})}</span></button>`).join('');
+const wob = {x:0, v:0}, hop = {y:0, v:0}, jump = v => { if (!still) hop.v = v; };
+$$('.from button').forEach(b => b.onclick = () => { mine = shape(b.dataset.k); wob.v += .8; tell(); });
+// a slider moves one ring, and its neighbours come along like clay
+const bend = (i0, wide, to) => { const d = to - mine.r[i0]; mine.r = mine.r.map((r, i) => clamp(r + d*Math.exp(-(((i - i0)/(K - 1)/wide)**2)), i < 3 ? .3 : .16, 1.35)); };
+for (const [e, i, wide] of knobs) e.oninput = () => { i === undefined ? mine.h = +e.value : bend(i, wide, +e.value); wob.v += .06; tell(); };
+$('.sws').onchange = e => { glaze = +e.target.value; jump(3); tell(); };
+// the kiln: three weeks in half a minute. Pressing a day goes there and stops the clock
+let pf = 0, until = 0, seen = -1; const fire = {dry:1, bis:1, glz:1, heat:0};
+const play = (i, all) => { pf = i/6 + .001; until = all ? 1 : (i + 1)/6 - .004; if (still) pf = until; seen = -1; poke(); };
+const stage = i => { if (i === seen) return; seen = i; const [h, p] = [$('h2', parts[2]), $('p', parts[2])]; h.textContent = KILN[i][1]; p.textContent = KILN[i][2]; free = null; $$('.days button').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'date' : 'false')); arrive(h); };
+const arrive = h => { if (!still) enter(h, {from:k => `translateY(${k*55}%) rotate(${k*7}deg)`, f:1.7, z:.5, gap:.05, at:'0 100%'}); };
+$$('.days button').forEach((b, i) => b.onclick = () => play(i));
+const go = n => { step = n; free = null; bench.classList.add('known'); parts.forEach((e, i) => e.hidden = i !== n); steps.forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false')); tell(); if (n === 2) { play(0, true); stage(still ? 5 : 0); } else if (n) arrive($('h2', parts[n])); $('h1,h2', parts[n]).focus({preventScroll:true}); };
+steps.forEach((b, i) => b.onclick = () => go(i));
+const bag = basket({title:'Your bag', extra:[['Straw, a box and delivery', 8]], ask:[['Address']], go:'Order', empty:() => scrollTo({top:0, behavior:still ? 'auto' : 'smooth'}), done:() => own ? `We throw yours this week, and it’s ready around ${on(20, {day:'numeric', month:'long'})}. You’ll get a photo when the kiln opens.` : 'It leaves tomorrow morning, in a lot of straw.'});
+$('#next').onclick = () => { if (step < 2) return go(step + 1); own = true; bag.put(`Your own pot, ${facts(mine).size}, in ${GLAZES[glaze][0]}`, facts(mine).price); jump(3.4); bag.open(); };
 
-// ---- state
-let mine = shape('start'), glaze = 0, kept = 0; const cur = copy(mine); if (opening.live) { cur.r = cur.r.map((r, i, a) => .78*Math.sqrt(Math.max(.02, 1 - (i/a.length)**3))); cur.h = .5; } const wob = {x:0, v:0}, hop = {y:opening.live ? 4.2 : 0, v:0}, jump = v => { if (!still) hop.v = v; }, cam = {x:0, y:0, s:1}, fire = {dry:0, bis:0, glz:1, heat:0};
-const show = handover($$('.pin')); let lastShape = -1;
-let world = 'rose', from = rgb(WORLDS.rose[0]), flood = 1, col = rgb(GLAZES[0][2]), spin = 0, rate = 3.2;
-const setWorld = w => { if (w === world) return; from = flood > .5 ? rgb(WORLDS[world][0]) : from; world = w; flood = still ? 1 : 0; const s = document.documentElement.style; s.setProperty('--ground', WORLDS[w][0]); s.setProperty('--ink', WORLDS[w][1]); };
-const readout = () => { const m = measure(mine), w = Math.max(...mine.r)*100 + 3; ghost.innerHTML = `<svg viewBox="${-w} ${mine.h*100 - 210} ${w*2} 210" role="img" aria-label="The pot on the wheel, not kept yet"><path d="${outline(mine)}" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="9 8"/></svg>`; $('#mH').textContent = m.h.toFixed(1) + ' cm'; $('#mW').textContent = m.w.toFixed(1) + ' cm'; $('#mV').textContent = (Math.round(m.ml/10)*10).toLocaleString('en') + ' ml'; }; readout();
-$('#keep').onclick = () => { shelfAdd(mine, GLAZES[glaze][2], 'Your pot'); kept++; $('#shelfNote').textContent = `${kept} of yours on the shelf. We’d throw ${kept > 1 ? 'them' : 'it'} for real if this shop were.`; $('#keep').textContent = `Kept (${kept})`; jump(3.4); $('#shelf').scrollLeft = 1e5; };
-$('#reset').onclick = () => { mine = shape('start'); wob.v += 1.4; readout(); };
-addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.shape) { mine = shape(b.dataset.shape); readout(); scrollTo({top:0, behavior:still ? 'auto' : 'smooth'}); } if (b.dataset.class) { const on = b.getAttribute('aria-pressed') === 'false'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Seat saved' : 'Save me a seat'; } });
-$('#sws').addEventListener('change', e => { glaze = +e.target.value; jump(3); });
+// ---- pots that are ready, and yours at the end of the plank
+$('#shelf ul').innerHTML = [['Soup bowl', 'bowl', 1, 'Deep enough for seconds, wide enough for bread.'], ['Bud vase', 'vase', 2, 'For one stem, or five if you have them.'], ['Desk cup', 'cup', 3, 'No handle, so you wait until it’s cool enough to drink.'], ['Moon jar', 'jar', 0, 'Two bowls joined at the middle. You can feel the seam.']].map(([n, k, g, t]) => { const s = shape(k), f = facts(s); return `<li><div>${drawn(s, GLAZES[g][2], n)}</div><h3>${n}</h3><p>${t}</p><p>${f.size}, holds ${f.holds}</p><button class="btn" type="button" data-n="${n}" data-p="${f.price}">Add, ${euro(f.price)}</button></li>`; }).join('') + '<li><div id="mine"></div><h3>Yours</h3><p>Still on the wheel, wet, and waiting for you.</p><p></p><a class="btn line" href="#top">Back to the wheel</a></li>';
+$$('#shelf [data-n]').forEach(b => b.onclick = () => { bag.put(b.dataset.n, +b.dataset.p); bag.open(); });
+// ---- classes, with the next real dates
+const next = (wd, from = 1) => { let n = from; while (day(n).getDay() !== wd) n++; return n; }, long = {weekday:'long', day:'numeric', month:'long'};
+const CLASS = [['First go', 'Two hours, a wheel each, and two pots to keep.', `${on(next(6, 2), long)}, 10:00`, 48], ['Six week course', 'Centre, open, pull, trim, glaze. The same six people every Tuesday.', `From ${on(next(2, 9), long)}, 18:30`, 210], ['Open shed', 'For people who’ve done it before. A wheel for the day, and clay by the bag.', `${on(next(5, 2), long)}, all day`, 18]];
+$('.cls').innerHTML = CLASS.map(([n, t, d, p], i) => `<article><h3>${n}</h3><p>${t}</p><p><b>${d}</b></p><button class="btn" type="button" data-c="${i}">Book, ${euro(p)}</button></article>`).join('');
+$$('[data-c]').forEach(b => b.onclick = () => { const [n,, d, p] = CLASS[b.dataset.c]; order({title:n, lines:[[d, p]], many:n === 'Six week course' ? 2 : 4, go:'Book', done:(a, k) => `${k > 1 ? `We’re holding ${k} places` : 'We’re holding you a place'} for ${d[0].toLowerCase() === 'f' && n !== 'Open shed' ? d.replace('From ', '') : d}. Wear something you don’t mind.`}); });
+tell();
 
 // ---- shaping by hand: sideways pushes the wall in or out where you hold it, the rim also pulls up and down
-let P = null, hold = null; const stage = $('#stage');
-const wallAt = y => { const a = project(P, [0, 0, 0])[1], b = project(P, [0, cur.h, 0])[1]; return clamp((a - y)/(a - b), 0, 1); };
-stage.addEventListener('pointerdown', e => { if (!P) return; hold = {t:wallAt(e.clientY), x:e.clientX, y:e.clientY}; stage.classList.add('on'); stage.setPointerCapture(e.pointerId); });
-stage.addEventListener('pointermove', e => { if (!hold) return; const c = project(P, [0, cur.h/2, 0]), px = Math.abs(project(P, [1, cur.h/2, 0])[0] - c[0]), side = e.clientX < c[0] ? -1 : 1, dx = side*(e.clientX - hold.x)/px, dy = (hold.y - e.clientY)/px;
-  hold.t = lerp(hold.t, wallAt(e.clientY), .25);
+let P = null, hold = null, W = innerWidth, H = innerHeight; const cur = {r:[...mine.r], h:mine.h}; if (opening.live) { cur.r = cur.r.map((r, i, a) => .78*Math.sqrt(Math.max(.02, 1 - (i/a.length)**3))); cur.h = .5; hop.y = 4.2; }
+const spot = p => { const q = project(P, p); return [q[0]/innerWidth*W, q[1]/innerHeight*H]; }, wallAt = y => { const a = spot([0, 0, 0])[1], b = spot([0, cur.h, 0])[1]; return clamp((a - y)/(a - b)); };
+pad.addEventListener('pointerdown', e => { if (!P || step === 2) return; hold = {t:wallAt(e.offsetY), x:e.offsetX, y:e.offsetY}; bench.classList.add('held', 'known'); pad.setPointerCapture(e.pointerId); });
+pad.addEventListener('pointermove', e => { if (!hold) return; const c = spot([0, cur.h/2, 0]), px = Math.abs(spot([1, cur.h/2, 0])[0] - c[0]), side = e.offsetX < c[0] ? -1 : 1, dx = side*(e.offsetX - hold.x)/px, dy = (hold.y - e.offsetY)/px;
+  hold.t = lerp(hold.t, wallAt(e.offsetY), .25);
   mine.r = mine.r.map((r, i) => clamp(r + dx*.8*Math.exp(-(((i/(K - 1) - hold.t)/.17)**2)), i < 3 ? .3 : .16, 1.35)); mine.r = mine.r.map((r, i, a) => lerp(r, ((a[i - 1] ?? r) + (a[i + 1] ?? r))/2, .22));
   if (hold.t > .7) mine.h = clamp(mine.h + dy*.75, .45, 2.3);
-  wob.v += side*dx*1.6; hold.x = e.clientX; hold.y = e.clientY; readout(); });
-for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, () => { hold = null; stage.classList.remove('on'); });
+  wob.v += side*dx*1.6; hold.x = e.offsetX; hold.y = e.offsetY; tell(); });
+for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, () => { hold = null; bench.classList.remove('held'); });
 
 // ---- picture
-const G = glStart($('#gl'));
-if (!G) document.body.classList.add('nogl');
+let world = 'rose', from = rgb(WORLDS.rose[0]), flood = 1, col = rgb(GLAZES[0][2]), spin = 0, rate = 3.2; const cam = {}; let free = null; const room = () => free ??= (([a, b], t) => [a.getBoundingClientRect().bottom - t + 4, b.getBoundingClientRect().top - t + 24])([$('.tx', parts[step]), $('.ctl', parts[step])], bench.getBoundingClientRect().top); addEventListener('resize', () => free = null); document.fonts.ready.then(() => free = null);
+const setWorld = w => { if (w === world) return; from = flood > .5 ? rgb(WORLDS[world][0]) : from; world = w; flood = still ? 1 : 0; bench.style.setProperty('--ground', WORLDS[w][0]); bench.style.setProperty('--ink', WORLDS[w][1]); if (scrollY < innerHeight*.8) menu(); }, menu = () => { const s = $('nav').style; const w = $('nav').classList.contains('lid') ? WORLDS.milk : WORLDS[world]; s.setProperty('--ground', w[0]); s.setProperty('--ink', w[1]); };
+if (!G) { document.body.classList.add('nogl'); frames.push((t, dt) => { if (step === 2) { pf = Math.min(until, pf + dt/27); stage(Math.min(5, pf*6|0)); } bench.style.setProperty('--ground', WORLDS[GLAZES[glaze][1]][0]); bench.style.setProperty('--ink', WORLDS[GLAZES[glaze][1]][1]); }); }
 else {
 const {gl} = G, SEG = 160, RINGS = K*2 + 6;
 const bg = G.prog(QUAD, `in vec2 v; out vec4 o; uniform vec3 uA, uB; uniform float uF, uT, uHeat; uniform vec2 uC, uRes; uniform vec3 uSh; ${NOISE}
@@ -152,33 +150,29 @@ const load = (t, pts) => { const n = pts.length; for (let i = 0; i < n; i++) { c
 const wall = s => { const out = s.r.map((r, i) => [r, i/(K - 1)*s.h]), top = out[K - 1], w = .065; return [[0, 0], [out[0][0]*.96, 0], ...out, [top[0] - w*.25, top[1] + w*.42], [top[0] - w*.75, top[1] + w*.42], ...out.slice(1).reverse().map(([r, y]) => [Math.max(.02, r - w), Math.max(.07, y)]), [0, .07]]; };
 const nWheel = load(tex[1], [[0, -.24], [1.62, -.24], [1.7, -.2], [1.7, -.06], [1.66, -.02], [1.6, 0], [0, 0]]);
 gl.enable(gl.DEPTH_TEST);
-
-loop((t, dt) => {
-  // where the page is decides which pot, how it is lit and where it stands
-  const W = innerWidth, H = innerHeight, tall = W < 760 || W/H < .9, y = scrollY, shop = $('#shop'), fr = $('#fire'), gz = $('#glaze'), inShop = y > shop.offsetTop - H*.55 && y < fr.offsetTop - 1, ps = (shop.f ??= glide(through(shop), shop))(through(shop), 7, dt), pf = (fr.f ??= glide(through(fr), fr))(through(fr), 7, dt), inFire = y >= fr.offsetTop - 1 && y < gz.offsetTop - 1, inGlz = y >= gz.offsetTop - 1; show(); $('.hero').style.setProperty('--o', 1 - smooth(.06, .4, y/H));
-  const si = Math.min(SHOP.length - 1, ps*SHOP.length|0), fi = Math.min(5, pf*6|0);
-  $$('#cards .card').forEach((c, i) => c.classList.toggle('on', i === si)); $$('.dots i').forEach((c, i) => c.classList.toggle('on', i === si)); $$('.fire .card').forEach((c, i) => c.classList.toggle('on', i === fi));
-  $('nav').classList.toggle('away', $('.solid').getBoundingClientRect().top < 70);
-  if (inShop && si !== lastShape) { if (lastShape >= 0) jump(2.4); lastShape = si; } else if (!inShop) lastShape = -1;
-  const target = inShop ? shape(SHOP[si][1]) : mine; let w = inShop ? SHOP[si][2] : inFire ? (pf < .345 ? 'milk' : pf < .49 ? 'ember' : pf < .667 ? 'milk' : pf < .84 ? 'kiln' : GLAZES[glaze][1]) : inGlz ? GLAZES[glaze][1] : GLAZES[glaze][1];
-  setWorld(w); flood = Math.min(1, flood + dt*1.15);
-  const hand = hold ? 30 : op() > 90 ? 7 : op() < 1.2 ? 0 : 2.6; for (let i = 0; i < K; i++) cur.r[i] = damp(cur.r[i], target.r[i], hand, dt); const oh = cur.h; cur.h = damp(cur.h, target.h, hand, dt); wob.v += (cur.h - oh)*1.2;
+frames.push((t, dt) => {
+  if (step === 2) { pf = Math.min(until, pf + dt/27); stage(Math.min(5, pf*6|0)); $('.deg span').textContent = Math.round(keys(pf, [[.345, 18], [.41, 1000], [.44, 1000], [.497, 18], [.675, 18], [.75, 1240], [.81, 1240], [.93, 18]])).toLocaleString('en'); }
+  menu(); const box = bench.getBoundingClientRect(); if (box.bottom < 0) return;   // nobody can see it
+  W = box.width; H = box.height; const tall = W/H < .9, inFire = step === 2;
+  setWorld(inFire ? (pf < .345 ? 'milk' : pf < .49 ? 'ember' : pf < .667 ? 'milk' : pf < .84 ? 'kiln' : GLAZES[glaze][1]) : GLAZES[glaze][1]); flood = Math.min(1, flood + dt*1.15);
+  const hand = hold ? 30 : op() > 90 ? 9 : op() < 1 ? 0 : 3; for (let i = 0; i < K; i++) cur.r[i] = damp(cur.r[i], mine.r[i], hand, dt); const oh = cur.h; cur.h = damp(cur.h, mine.h, hand, dt); wob.v += (cur.h - oh)*1.2;
   wob.v += (-70*wob.x - 5*wob.v)*dt; wob.x = clamp(wob.x + wob.v*dt, -.5, .5); if (still) wob.x = wob.v = 0;
   hop.v -= 17*dt; hop.y += hop.v*dt; if (hop.y < 0) { hop.y = 0; if (hop.v < -.8) wob.v += .5; hop.v = hop.v < -.8 ? -hop.v*.34 : 0; } const lift = hop.y + (inFire ? .5*smooth(.505, .53, pf)*smooth(.65, .625, pf) : 0);   // lifted off the wheel for its dip
   const F = inFire ? {dry:smooth(.17, .3, pf), bis:smooth(.36, .46, pf), glz:smooth(.53, .61, pf), heat:Math.max(.75*smooth(.35, .4, pf)*smooth(.495, .45, pf), smooth(.675, .74, pf)*smooth(.88, .82, pf))} : {dry:1, bis:1, glz:1, heat:0};
-  for (const k in F) fire[k] = damp(fire[k], F[k], 9, dt); col = mix(col, rgb(inShop ? WORLDS[SHOP[si][2]][2] : GLAZES[glaze][2]), 1 - Math.exp(-6*dt));
-  $('#deg').textContent = Math.round(keys(pf, [[.345, 18], [.41, 1000], [.44, 1000], [.497, 18], [.675, 18], [.75, 1240], [.81, 1240], [.93, 18]])).toLocaleString('en');
+  for (const k in F) fire[k] = damp(fire[k], F[k], 9, dt); col = mix(col, rgb(GLAZES[glaze][2]), 1 - Math.exp(-6*dt));
   rate = damp(rate, inFire && pf > .1 ? .5 : hold ? 6 : 2.6, 3, dt); if (!still) spin += rate*dt;
-  // framing: centre stage in the hero, to the right beside the words
-  const big = Math.max(cur.h, 1.05), goal = tall ? {x:0, y:inShop ? .30 : inFire ? .02 : inGlz ? .1 : .22, s:1} : {x:.34, y:0, s:inShop || inFire || inGlz ? 1 : .86}; for (const k in goal) cam[k] = damp(cam[k], goal[k], 5, dt);
-  const d = G.size(), asp = W/H, dist = (tall ? 9.4/Math.min(1, asp*1.65) : 8.6*Math.max(1, 1.62/asp))*cam.s*lerp(1, 1.12, smooth(1.5, 2.3, big)), mid = lerp(.55, .92, smooth(.8, 2, cur.h)), eye = [0, mid + dist*.27, dist*.96];
-  P = camera(eye, [0, mid, 0], .52, asp, .5, 60, [cam.x, cam.y]);
-  const foot = project(P, [0, -.24, 0]), side = project(P, [1.7, -.24, 0]);
+  G.size(2, W, H); const asp = W/H, mid = lerp(.55, .92, smooth(.8, 2, cur.h)), see = (dist, shift) => { const eye = [0, mid + dist*.27, dist*.96]; P = camera(eye, [0, mid, 0], .52, asp, .5, 60, shift); return eye; };
+  // beside the words on a wide screen. On a phone, the pot and its wheel take what room there is between the words and the buttons
+  let goal = {x:.41, y:.07, d:7.2*Math.max(1, 1.62/asp)*lerp(1, 1.12, smooth(1.5, 2.3, cur.h))};
+  if (tall) { const [a, b] = room(), top = [0, Math.max(cur.h, 1.05), 0], low = [0, -.24, 1.7]; let d = Math.max(8, 15.2/(2*asp)); for (let i = 0; i < 3; i++) { see(d, [0, 0]); d *= Math.max(1, (spot(low)[1] - spot(top)[1])/(b - a)); } see(d, [0, 0]); goal = {x:0, y:(spot(low)[1] + spot(top)[1] - a - b)/H, d}; }
+  for (const k in goal) cam[k] = cam.on ? damp(cam[k], goal[k], 5, dt) : goal[k]; cam.on = true; const eye = see(cam.d, [cam.x, cam.y]);
+  const foot = spot([0, -.24, 0]), side = spot([1.7, -.24, 0]), ground = mix(from, rgb(WORLDS[world][0]), flood);
   gl.disable(gl.DEPTH_TEST); bg.use({uA:from, uB:rgb(WORLDS[world][0]), uF:flood*flood*(3 - 2*flood), uT:t, uHeat:fire.heat, uC:[foot[0]/W, 1 - foot[1]/H + .2], uRes:[W, H], uSh:[foot[0]/W + .012, 1 - foot[1]/H - .035, (side[0] - foot[0])/H*1.35]}); G.quad();
-  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); const n = load(tex[0], wall(cur)), ground = mix(from, rgb(WORLDS[world][0]), flood), U = {uM:P, uSpin:spin, uH:cur.h, uEye:eye, uCol:col, uGround:ground, uFire:[fire.dry, fire.bis, fire.glz, fire.heat], uT:t, uHop:lift};
+  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); const n = load(tex[0], wall(cur)), U = {uM:P, uSpin:spin, uH:cur.h, uEye:eye, uCol:col, uGround:ground, uFire:[fire.dry, fire.bis, fire.glz, fire.heat], uT:t, uHop:lift};
   gl.bindVertexArray(G.none); pot.use({...U, uWob:0, uWheel:1}); gl.bindTexture(gl.TEXTURE_2D, tex[1]); gl.drawArrays(gl.TRIANGLES, 0, nWheel); pot.use({...U, uWob:wob.x, uWheel:0}); gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.drawArrays(gl.TRIANGLES, 0, n);
 });
 }
+start();
 }
 </script>
 </body>
