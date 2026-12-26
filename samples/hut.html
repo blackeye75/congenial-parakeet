@@ -136,7 +136,7 @@ loop((t, dt) => {
   ax = damp(ax, mx, 4, dt); ay = damp(ay, my, 4, dt); const W = innerWidth, HH = innerHeight, asp = W/HH, tall = asp < .9, s = step(q), d = G.size(1.75);
   // three cameras: straight down on the map, behind the walker, then round the hut and up at the sky
   const tip = smooth(.03, .19, q), stay = smooth(.66, .78, q), up = smooth(.85, 1, q), here = avg(s, .035), next = avg(s + .13, .05), dir = norm([next[0] - here[0], 0, next[2] - here[2]]);
-  const mapH = tall ? 50 : 36, mapC = tall ? [0, 0, -1.95] : [-9.3*Math.min(1, asp/1.78), 0, 2]; const ea = [mapC[0], mapH, mapC[2] + .01], la = mapC;
+  const mapH = tall ? 50 : 36, mapC = tall ? [0, 0, -1.95] : [6.9 - 9.19*asp, 0, 2]; const ea = [mapC[0], mapH, mapC[2] + .01], la = mapC;
   let eb = [here[0] - dir[0]*2.1 + dir[2]*.55, here[1] + 1.15, here[2] - dir[2]*2.1 - dir[0]*.55], lb = [next[0], next[1] + .25, next[2]];
   const an = lerp(.75, -.35, smooth(.7, .92, q)), rad = lerp(1.9, 2.3, up)*(tall ? 1.25 : 1), ec = [HUT[0] + Math.sin(an)*rad, HUT[1] + lerp(.55, .3, up), HUT[2] + Math.cos(an)*rad], lc = [HUT[0] - (tall ? 0 : .35), HUT[1] + lerp(.3, tall ? 1.05 : .82, up), HUT[2]];
   eb = mix(eb, ec, stay); lb = mix(lb, lc, stay); const e3 = mix(ea, eb, tip), l3 = mix(la, lb, 1 - (1 - tip)**2); e3[1] = lerp(mapH, eb[1], 1 - (1 - tip)**2.2); e3[0] += ax*.5*tip; if (tip > .5) e3[1] = Math.max(e3[1] - ay*.25, height(e3[0], e3[2]) + .3);
