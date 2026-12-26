@@ -3,35 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verglas perfume</title>
-<meta name="claude:search" content="Sample website for a perfume house called Verglas. A 3D glass bottle bends giant blackletter words as they pass behind it and changes shape for each scent: Rain, Ember and Frost. Drag to shake it and the three coloured layers mix, then settle.">
+<title>Verglas perfume, in layers</title>
+<meta name="claude:search" content="Sample web shop for a perfume house called Verglas. Three scents live in one glass bottle with layers of liquid that part when it rests; you shake it by dragging. A bar at the bottom switches between Rain, Ember and Frost, and with it the whole page: colours, words, bottle shape, notes and prices. A second scene shows how each scent changes over eight hours. With samples, refills and a working bag.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Grenze+Gotisch:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="verglas.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Grenze+Gotisch:wght@600&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="verglas.css">
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Verglas</a></b><a href="#buy">Bottles</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#stage">Verglas</a></b><a href="#hours">Hour by hour</a><a href="#samples">Samples</a><a href="#refill">Refills</a><button class="go" id="bag" type="button">Bag <output>0</output></button><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
-<section id="tour" data-pace="16 32 49 72 118 172 224 264 285 301 317 334 352 391 449 512 562 584 600 616 632 651 691 753 819 881 918 935 951 968 984"><div id="scenes"></div></section>
-<section class="solid" id="buy"><h2 data-end="pour">One bottle, filled for life</h2>
-  <table><thead><tr><th>Scent</th><th>Wear it when</th><th>50 ml</th><th>Refill</th></tr></thead><tbody><tr><th>Rain</th><td>You want to be left alone, nicely</td><td>€118</td><td>€62</td></tr><tr><th>Ember</th><td>The evening has no plan</td><td>€124</td><td>€68</td></tr><tr><th>Frost</th><td>You slept well, or want to look it</td><td>€118</td><td>€62</td></tr></tbody></table>
-  <div class="pair"><div><h3>Shake before wearing</h3><p>We leave out the chemical that keeps the layers together. So they part, and you put them back.</p></div><div><h3>Send it back empty</h3><p>Post us the bottle and we fill it again, with the same scent or another one.</p></div><div><h3>Try before you choose</h3><p>Three 2 ml samples for €9. We take it off the price of a bottle.</p></div></div></section>
+<section id="stage">
+  <div class="view">
+    <picture class="still"><source media="(max-width:820px)" srcset="img/vg-rain-tall.webp"><img src="img/vg-rain-wide.webp" width="1600" height="1000" alt="A round glass bottle with three layers of green liquid, in front of the word Rain"></picture>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="lead"><h1>Shake it, then wear it</h1><p class="what">Perfume in three scents. The layers part in the bottle, and you shake them back together.</p>
+      <div class="r"><button class="btn main" id="add" type="button">Add Rain, €118</button><a class="btn" href="#samples">Three samples, €9</a></div></div>
+  </div>
+  <div class="now" aria-live="polite"><h2></h2><p></p><dl></dl></div>
+</section>
+
+<section id="hours"><div class="top"><h2>Hour by hour</h2><p id="say"></p></div>
+  <div class="layers" aria-hidden="true"></div>
+  <label class="time"><span class="sr">Hours since you put it on</span><input type="range" min="0" max="8" step="0.05" value="0"><span class="marks" aria-hidden="true"><i>Now</i><i>2 h</i><i>4 h</i><i>6 h</i><i>8 h</i></span></label></section>
+
+<section id="samples"><div class="three"></div>
+  <div class="deal"><h2>Try all three first</h2><div><p>Three glass tubes of 2 ml, about a week each. It comes off the price of your bottle.</p><button class="btn main" type="button" id="trio">Order the samples, €9</button></div></div></section>
+
+<section id="refill"><div class="in"><h2>One bottle, filled for life</h2><p>€62 instead of €118, postage included. With the same scent, or another one.</p><button class="btn main" type="button" id="fill">Order a refill, €62</button></div>
+  <ol><li><img src="img/vg-empty.webp" width="700" height="700" loading="lazy" alt="The empty bottle"><p>Post it back empty. The label is in the box.</p></li><li><img src="img/vg-half.webp" width="700" height="700" loading="lazy" alt="The bottle, half full"><p>We wash it, change the pump and fill it.</p></li><li><img src="img/vg-full.webp" width="700" height="700" loading="lazy" alt="The bottle, full again"><p>It’s with you again within a week.</p></li></ol></section>
+
+<section id="ask"><h2>Good to know</h2><div>
+  <details><summary>Why do the layers part?</summary><p>Most perfume contains a chemical that keeps oil and water mixed. It also dulls the scent, so we leave it out. Shake the bottle for three seconds and it’s mixed again.</p></details>
+  <details><summary>How long does it last?</summary><p>About eight hours on skin, and longer on wool. A bottle holds 50 ml, which is roughly 600 sprays.</p></details>
+  <details><summary>What’s in it?</summary><p>Alcohol made from wheat, water, and between 24 and 31 oils. The full list is on the box, with the allergens marked. No animal ingredients, and no tests on animals.</p></details>
+  <details><summary>Delivery and returns</summary><p>Free in Europe, two to four days. If it isn’t for you, send it back within thirty days. It’s fine if you’ve used some of it.</p></details></div></section>
 </main>
-<footer><span>hello@verglas.example</span><small>Concept site. The house, its scents and its prices are made up for this sample. <a href="verglas-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script>
+<div class="pick" role="group" aria-label="Choose a scent"></div>
+<footer><div><b>Verglas</b><span>hello@verglas.example</span><span>18 Mercer Street, first floor</span><span>Tuesday to Saturday, eleven to six</span></div><small>Concept site. The house, its scents and its prices are made up for this sample. <a href="verglas-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="order.js"></script><script src="motion.js"></script>
 <script>
 {
-// opening: it's been picked up, shaken and put down in front of you: oil and water mixed, still turning
-const op = opening(4, {text:[['#scenes article:first-child h1', {by:'all', delay:.8, z:.7}], ['#scenes article:first-child p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.4}]]});
-// each world: ground, ink, the three liquids from top to bottom, how full, how the bottle is shaped (sphere, twisted slab, hexagon), and the words
+// each scent: ground, ink, the three liquids from top to bottom, how full, how the bottle is shaped (round, twisted slab, hexagon), and the words
 const W = [
-  {w:'Verglas', bg:'#d5e0db', ink:'#0e2a26', c:['#cfe9f2','#7fd6c4','#1f8f7a'], full:.30, s:[1, 0, 0], h:'Perfume that won’t sit still', t:'Three scents in one bottle that changes shape for each. The layers inside drift apart, so you shake it before you wear it.', r:[0, .13]},
-  {w:'Rain', bg:'#a9c4bd', ink:'#07231f', c:['#d4f0ea','#4fb79d','#0c5c4c'], full:.34, s:[1, 0, 0], h:'The five minutes after a storm', t:'Cold stone, crushed ivy, and somebody’s garden two streets away.', n:['Wet slate','Ivy leaf','Oakmoss'], p:'€118', r:[.24, .42]},
-  {w:'Ember', bg:'#170806', ink:'#ff8a4c', c:['#ffd27a','#ff7a2b','#c41e0c'], full:.2, s:[0, 1, 0], h:'What’s left of a good fire', t:'Blood orange up front, then smoke that stays in your scarf until Tuesday.', n:['Blood orange','Birch smoke','Labdanum'], p:'€124', r:[.52, .7]},
-  {w:'Frost', bg:'#e9e6f7', ink:'#2a16a8', c:['#ffffff','#b9b4ff','#5a3df0'], full:.42, s:[0, 0, 1], h:'Air so cold it has a taste', t:'Juniper and mint on the way in. Warm skin on the way out.', n:['Juniper','Frozen mint','White musk'], p:'€118', r:[.82, 1.01]}];
-$('#scenes').innerHTML = W.map((s, i) => `<article class="sc" data-w="${s.w}"><div class="a">${i ? `<h2><span class="sr">${s.w}. </span>${s.h}</h2>` : `<h1><span class="sr">Verglas. </span>${s.h}</h1>`}<p>${s.t}</p>${i ? `<div class="row"><a class="btn full" href="#buy">${s.w}, ${s.p}</a><button class="spray needs" id="spray${s.w}">Spray it</button></div>` : ''}</div><div class="z">${i ? `<ul class="notes" aria-label="Notes in ${s.w}">${s.n.map((n, j) => `<li><i style="--c:${s.c[j]}"></i><span>${['Top','Heart','Base'][j]}</span><span>${n}</span></li>`).join('')}</ul><p class="tip needs">Drag the bottle to mix them.</p>` : '<p class="needs" style="margin:0">Drag the bottle to shake it.</p>'}</div></article>`).join('');
-const FS = `in vec2 v; out vec4 o; uniform vec2 res, tilt; uniform vec3 bg, ink, c0, c1, c2, sh, pos; uniform float up, gap, yaw, pitch, lev, sep, strip, cell, time, spray, dark, tanf; uniform sampler2D words;
+  {w:'Rain', bg:'#a9c4bd', ink:'#07231f', c:['#d4f0ea','#4fb79d','#0c5c4c'], full:.34, s:[1, 0, 0], h:'The five minutes after a storm', t:'Cold stone, crushed ivy, and a garden two streets away.', n:['Wet slate','Ivy leaf','Oakmoss'], p:118},
+  {w:'Ember', bg:'#170806', ink:'#ff8a4c', c:['#ffd27a','#ff7a2b','#c41e0c'], full:.2, s:[0, 1, 0], h:'What’s left of a good fire', t:'Blood orange first. Then smoke that stays in a scarf for days.', n:['Blood orange','Birch smoke','Labdanum'], p:124},
+  {w:'Frost', bg:'#e9e6f7', ink:'#2a16a8', c:['#ffffff','#b9b4ff','#5a3df0'], full:.42, s:[0, 0, 1], h:'Air so cold it has a taste', t:'Juniper and mint on the way in. Warm skin on the way out.', n:['Juniper','Frozen mint','White musk'], p:118}];
+const root = document.documentElement, STEP = ['First', 'Then', 'Last']; let now = 0, shake = () => {};
+
+// ---- the scent you chose: every part of the page takes its colours and words from here
+const pickBar = $('.pick'); pickBar.innerHTML = W.map((s, i) => `<button type="button" style="--a:${s.c[1]};--b:${s.c[2]}"><b>${s.w}</b><span>${s.n[0]}, ${s.n[1].toLowerCase()}</span></button>`).join('');
+$('.layers').innerHTML = STEP.map((_, i) => `<div style="background:var(--c${i})"><svg preserveAspectRatio="none"><text></text></svg></div>`).join('');
+const fit = () => $$('.layers text').forEach(t => { const b = t.getBBox(), k = /[gpqyj]/.test(t.textContent) ? .02 : .24; if (b.width) t.parentNode.setAttribute('viewBox', `${b.x + 2} ${b.y + b.height*.2} ${b.width - 4} ${b.height*(.8 - k)}`); });
+const choose = (i, by) => { now = i; const s = W[i], S = root.style;
+  S.setProperty('--bg', s.bg); S.setProperty('--ink', s.ink); s.c.forEach((c, k) => S.setProperty(`--c${k}`, c)); S.setProperty('--on2', i === 2 ? '#fff' : i ? '#ffe9c9' : '#eafff8');
+  $$('button', pickBar).forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $$('.three button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('.now h2').textContent = s.h; $('.now p').textContent = s.t; $('.now dl').innerHTML = s.n.map((n, k) => `<div><dt><i style="background:${s.c[k]}"></i>${STEP[k]}</dt><dd>${n}</dd></div>`).join('');
+  $('#add').textContent = `Add ${s.w}, €${s.p}`; $$('.layers text').forEach((t, k) => t.textContent = s.n[k]); fit(); hour(); shake(by); };
+$$('button', pickBar).forEach((b, i) => b.onclick = () => choose(i, 1));
+$('.three').innerHTML = W.map((s, i) => `<button type="button" style="background-color:${s.bg};color:${s.ink}"><img src="img/vg-${s.w.toLowerCase()}.webp" width="900" height="1100" loading="lazy" alt=""><b>${s.w}</b><span>${s.n.join(', ')}</span></button>`).join('');
+$$('.three button').forEach((b, i) => b.onclick = () => choose(i, 1));
+
+// ---- the bag
+const bag = basket({extra:[['Delivery in Europe', 0]], ask:[['Address']], go:'Place the order', done:'We pour it tomorrow morning, and it’s with you in two to four days.', empty:() => $('#stage').scrollIntoView({behavior:still ? 'auto' : 'smooth'})});
+$('#add').onclick = () => { bag.put(`${W[now].w}, 50 ml`, W[now].p); bag.open(); }; $('#trio').onclick = () => { bag.put('Three samples, 2 ml each', 9); bag.open(); }; $('#fill').onclick = () => { bag.put(`Refill, ${W[now].w}`, 62); bag.open(); };
+
+// ---- hour by hour. The first layer is gone in an hour, the second carries the afternoon, the last one stays. The words are as tall as the part they play
+const slider = $('.time input'), layers = $$('.layers>div'); let mine = false;
+const share = h => { const a = [1.15*Math.exp(-h/.42), .3*Math.exp(-h/.42) + 1.05*(h/1.5)*Math.exp(1 - h/1.5)*(h < 1.5 ? 1 : .9), .16 + .9*smooth(.4, 6, h)], s = a[0] + a[1] + a[2]; return a.map(v => v/s); };
+function hour() { const h = +slider.value, k = share(h), top = k.indexOf(Math.max(...k)), n = W[now].n[top].toLowerCase(), hrs = Math.round(h*2)/2; let y = 0;
+  k.forEach((v, i) => { layers[i].style.transform = `translateY(${(y*100).toFixed(2)}%) scaleY(${v.toFixed(4)})`; y += v; });
+  const say = `${hrs < .5 ? 'As you put it on' : hrs === .5 ? 'After half an hour' : hrs === 1 ? 'After one hour' : `After ${String(hrs).replace('.5', ' and a half').replace(/^0/, '')} hours`}, it’s mostly ${n}.`; if ($('#say').textContent !== say) $('#say').textContent = say; slider.style.setProperty('--p', h/8); }
+slider.oninput = () => { mine = true; hour(); };
+passing($('.layers'), c => { if (!mine) { slider.value = 8*smooth(.42, -.55, c); hour(); } });
+
+// ---- the bottle: glass, air and liquid, followed ray by ray, with the name behind it bent by what it passes through
+const FS = `in vec2 v; out vec4 o; uniform vec2 res, tilt; uniform vec3 bg, ink, c0, c1, c2, sh, pos; uniform float up, gap, yaw, pitch, lev, sep, strip, cell, time, dark, tanf; uniform sampler2D words;
 ${NOISE}
 const float TH = .11, ZB = -1.75;
 mat2 rot(float a){ float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
@@ -48,7 +94,7 @@ vec3 grad(vec3 p){ vec2 e = vec2(.0025, 0); float d = outer(p); return normalize
 vec3 gradS(vec3 p){ vec2 e = vec2(.002, 0); float i, d = solid(p, i); return normalize(vec3(solid(p + e.xyy, i), solid(p + e.yxy, i), solid(p + e.yyx, i)) - d); }
 float surf(vec3 p){ return lev + dot(tilt, p.xz) + .012*sin(p.x*5. + time*2.)*length(tilt)*4.; }
 // the words sit on one long strip behind the bottle
-float letter(vec2 q, float lod){ vec2 u = vec2(q.x/cell + .5, strip*gap - (q.y - up)/(cell*.46)); float row = floor(u.y/gap + .5); u.y -= row*gap; if(u.x < 0. || u.x > 1. || abs(u.y) > .49 || row < 0. || row > 3.) return 0.; return textureLod(words, vec2(u.x, (row + .5 + u.y)/4.), lod).r; }
+float letter(vec2 q, float lod){ vec2 u = vec2(q.x/cell + .5, strip*gap - (q.y - up)/(cell*.46)); float row = floor(u.y/gap + .5); u.y -= row*gap; if(u.x < 0. || u.x > 1. || abs(u.y) > .49 || row < 0. || row > 2.) return 0.; return textureLod(words, vec2(u.x, (row + .5 + u.y)/3.), lod).r; }
 vec3 back(vec2 q, float lod){ vec3 c = bg*(1. - .1*smoothstep(1.5, 5., length(q))); c = mix(c, ink, letter(q, lod));
   vec2 s = q - pos.xy - vec2(.55, -.6); float d = length(s*vec2(1., .82)); vec3 tint = mix(c1, c2, .4); c = mix(c, c*mix(tint, vec3(.25), .45), .55*exp(-d*d*.95)*(1. - dark*.7)); return c + tint*(dark*.5 + .16)*exp(-dot(s + vec2(-.25, .2), s + vec2(-.25, .2))*2.6); }
 vec3 env(vec3 d){ vec3 c = bg*mix(.45, 1.02, smoothstep(-.7, .7, d.y)); c = mix(c, vec3(.05), dark*.4); float a = atan(d.x, d.z); float l = smoothstep(.22, .16, abs(a + .95))*smoothstep(.75, .6, abs(d.y - .1)) + .8*smoothstep(.1, .06, abs(a - 1.15))*smoothstep(.8, .6, abs(d.y)) + smoothstep(.72, .82, d.y)*.9; c *= 1. - .6*smoothstep(.3, .1, abs(abs(a) - 1.75)); return c + l*vec3(1.5); }
@@ -67,34 +113,32 @@ vec3 trace(vec3 ro, vec3 rd, out float hit, out float near){ hit = 0.; near = 1e
     p += rd*d*(m == 0 ? .9 : .92); }
   return hit > 0. ? R + T*env(W(rd)) : vec3(0); }
 void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.4), rd = normalize(vec3(s*tanf, -1.)); vec2 q = rd.xy/-rd.z*(ro.z - ZB); vec3 c = back(q, 0.); float hit, near; vec3 g = trace(L(ro - pos), L(rd), hit, near); if(hit > .5) c = g; else c = mix(c, c*.55, smoothstep(.012, 0., near)*.6);
-  if(spray > 0.){ vec2 a = rd.xy/-rd.z*ro.z - pos.xy - vec2(.2, 1.5), dir = vec2(cos(.16), sin(.16)); float x = dot(a, dir), y = dot(a, vec2(-dir.y, dir.x)), t = spray, w = .05 + max(x, 0.)*.36, f = 0.; vec2 k = a*1.7 - vec2(t*4., -t); for(int i = 0; i < 4; i++){ f += noise(k)*pow(.55, float(i))*.52; k = rot(.8)*k*2.1; } float m = smoothstep(0., .1, x)*exp(-y*y/(w*w))*smoothstep(t*6.5 + .2, t*6.5 - 1.6, x)*smoothstep(1.5, .35, t)*smoothstep(.1, 1., f + .4*exp(-x)); float dots = step(.985, hash(floor(a*70. - vec2(t*90., 0))))*m; c = mix(c, mix(vec3(1), c0, .4), m*.85) + dots*.4; }
   c += (hash(gl_FragCoord.xy + fract(time)) - .5)/160.; o = vec4(c, 1); }`;
-const cv = $('#gl'), tour = $('#tour'), buy = $('#buy'), G = glStart(cv, {antialias:false}), scs = $$('.sc'), root = document.documentElement; let on = -1, ink = '';
-const css = c => `rgb(${c.map(x => Math.round(x*255))})`;
-const page = (p, a, b) => { const i = W.findIndex(s => p >= s.r[0] && p <= s.r[1]); if (i !== on) { on = i; scs.forEach((e, j) => e.classList.toggle('on', i === j)); } const k = css(b); if (k !== ink) { ink = k; root.style.setProperty('--ink', k); root.style.setProperty('--bg', css(a)); } $('nav').classList.toggle('away', buy.getBoundingClientRect().top < 70); };
-W.forEach(s => { s.B = rgb(s.bg); s.I = rgb(s.ink); s.C = s.c.map(rgb); });
-if (!G) { document.body.classList.add('nogl'); page(0, W[0].B, W[0].I); }
-else (async () => {
-  await Promise.race([document.fonts.load('600 100px "Grenze Gotisch"', 'VerglasRmbo'), new Promise(r => setTimeout(r, 1800))]).catch(() => {});
-  const {gl} = G, q = G.prog(QUAD, FS), c = document.createElement('canvas'), x = c.getContext('2d'), CW = 2048, CH = CW*.46; c.width = CW; c.height = CH*4; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+const cv = $('#gl'), stage = $('.view'), flat = s => [...rgb(s.bg), ...rgb(s.ink), ...s.c.flatMap(rgb), ...s.s, s.full, s.w === 'Ember' ? 1 : 0, W.indexOf(s)];
+const start3d = async () => {
+  const G = glStart(cv, {antialias:false}); if (!G) { shake = () => { $('.still').innerHTML = `<img src="img/vg-${W[now].w.toLowerCase()}.webp" width="900" height="1100" alt="">`; }; return; }
+  await Promise.race([document.fonts.load('600 100px "Grenze Gotisch"', 'RainEmbrFost'), new Promise(r => setTimeout(r, 1800))]).catch(() => {});
+  const {gl} = G, q = G.prog(QUAD, FS), c = document.createElement('canvas'), x = c.getContext('2d'), CW = 2048, CH = CW*.46; c.width = CW; c.height = CH*3; x.fillStyle = '#fff';
   W.forEach((s, i) => { x.font = '600 1000px "Grenze Gotisch",serif'; const m = x.measureText(s.w), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(CW*.98/w, CH*.7/h); x.save(); x.translate(CW/2, CH*(i + .5)); x.scale(k, k); x.fillText(s.w, m.actualBoundingBoxLeft - w/2, m.actualBoundingBoxAscent - h/2); x.restore(); });
-  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const follow = glide(through(tour), tour); let p, yaw = .5, spin = opening.live ? 13 : 0, held = null, when = 0, tilt = [0, 0], tv = [0, 0], sep = 1, mist = -1, mx = 0, my = 0, ax = 0, ay = 0, fast = 1.5, slow = 0;
-  cv.onpointerdown = e => { held = e.clientX; when = e.timeStamp; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); }; cv.onpointermove = e => { if (held === null) return; const d = e.clientX - held, s = Math.max(.008, (e.timeStamp - when)/1000); held = e.clientX; when = e.timeStamp; spin = clamp(lerp(spin, d/s*.005, .4), -9, 9); if (still) { yaw += d*.01; sep = 0; } }; cv.onpointerup = cv.onpointercancel = e => { held = null; if (e.timeStamp - when > 90) spin = 0; cv.classList.remove('held'); }; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
-  $$('.spray').forEach(b => b.onclick = () => { mist = still ? .45 : 0; if (still) setTimeout(() => { mist = -1; poke(); }, 1200); });
-  // where each world rests on the scroll, and the change between them
-  const stops = f => keys(p, [[0, f(W[0], 0)], [.12, f(W[0], 0)], [.25, f(W[1], 1)], [.42, f(W[1], 1)], [.53, f(W[2], 2)], [.7, f(W[2], 2)], [.83, f(W[3], 3)], [1, f(W[3], 3)]]);
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [n, v] of [['MIN_FILTER', 'LINEAR_MIPMAP_LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${n}`], gl[v]);
+  let to = flat(W[now]), cur = [...to], yaw = .5, spin = 0, held = null, when = 0, tilt = [0, 0], tv = [0, 0], sep = 1, mx = 0, my = 0, ax = 0, ay = 0, fast = 1.5, slow = 0, seen = true;
+  shake = by => { to = flat(W[now]); if (still) cur = [...to]; else if (by) spin += 7; poke(); };
+  cv.onpointerdown = e => { held = e.clientX; when = e.timeStamp; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); }; cv.onpointermove = e => { if (held === null) return; const d = e.clientX - held, s = Math.max(.008, (e.timeStamp - when)/1000); held = e.clientX; when = e.timeStamp; spin = clamp(lerp(spin, d/s*.005, .4), -9, 9); if (still) { yaw += d*.01; sep = 0; poke(); } }; cv.onpointerup = cv.onpointercancel = e => { held = null; if (e.timeStamp - when > 90) spin = 0; cv.classList.remove('held'); }; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; poke(); }).observe(stage);
+  // one picture. at: how the bottle stands, w and h: the size of the frame
+  const draw = (at, w, h, t) => { const tall = w/h < .95, tanf = tall ? .3 : .262, half = tanf*(7.4 + 1.75), u = i => at.cur.slice(i, i + 3);
+    q.use({res:[w, h], bg:u(0), ink:u(3), c0:u(6), c1:u(9), c2:u(12), sh:u(15), lev:at.cur[18], dark:at.cur[19], strip:at.cur[20], gap:tall ? 5 : 2, up:at.up ?? (tall ? 1.96 : half*.42), pos:at.pos || [0, tall ? .7 : -.12 + .04*Math.sin(t*.8), 0], yaw:at.yaw + at.cur[20]*1.9, pitch:at.pitch, tilt:at.tilt, sep:at.sep, cell:tall ? half*1.32*2*w/h*.96 : Math.min(half*2*w/h*.76, half*2.6), time:t, tanf:at.tanf || tanf*(tall ? 1.32 : 1)}); q.int('words', 0); G.quad(); };
   loop((t, dt) => {
-    p = follow(through(tour), 6, dt); const bg = stops(s => s.B), ik = stops(s => s.I); page(p, bg, ik); if (buy.getBoundingClientRect().top <= 0) return;
-    if (!still) { slow = lerp(slow, dt, .05); if (slow > .03 && fast > .7) { fast *= .85; slow = .016; } }   // draw fewer pixels on slower machines
-    G.size(fast); const w = innerWidth, h = innerHeight, tall = w/h < .95, tanf = .3, half = tanf*(7.4 + 1.75);
-    ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); spin = damp(spin, 0, 2.2, dt); if (!still) yaw += (spin + .16)*dt;
-    // the liquid leans against the turn and swings back
-    const push = [spin*.05*Math.cos(yaw) + ax*.02, spin*.05*Math.sin(yaw)]; for (const i of [0, 1]) { tv[i] += ((push[i] - tilt[i])*42 - tv[i]*3.2)*dt; tilt[i] = clamp(tilt[i] + tv[i]*dt, -.5, .5); } sep = clamp(sep + (Math.abs(spin) > 1.4 ? -Math.abs(spin)*.5 : .22)*dt); if (mist >= 0 && !still) { mist += dt; if (mist > 1.5) mist = -1; }
-    const strip = stops((s, i) => i), size = tall ? .86 : 1, turn = strip*1.9;
-    q.use({res:[cv.width, cv.height], bg, ink:ik, c0:stops(s => s.C[0]), c1:stops(s => s.C[1]), c2:stops(s => s.C[2]), sh:stops(s => s.s), lev:stops(s => s.full), dark:stops((s, i) => i === 2 ? 1 : 0), strip, gap:tall ? 5 : 2, up:tall ? 2.02 : half*.33, pos:[0, tall ? .62 : -.16 + .05*Math.sin(t*.8), 0], yaw:yaw + turn + ax*.25, pitch:.1 - ay*.1 + .05*Math.sin(t*.6), tilt, sep, cell:tall ? half*1.32*2*w/h*.96 : Math.min(half*2*w/h*.76, half*2.75), time:t, spray:mist, tanf:tanf*(tall ? 1.32 : 1)}); q.int('words', 0); G.quad();
+    if (!seen) return; if (!still) { slow = lerp(slow, dt, .05); if (slow > .03 && fast > .7) { fast *= .85; slow = .016; } }   // draw fewer pixels on slower machines
+    G.size(fast, stage.clientWidth, stage.clientHeight); ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); spin = damp(spin, 0, 2.2, dt); if (!still) yaw += (spin + .16)*dt;
+    cur = cur.map((v, i) => damp(v, to[i], i === 20 ? 4.2 : 3.4, dt));
+    // the liquid leans against the turn and swings back, and mixes when the bottle turns fast
+    const push = [spin*.05*Math.cos(yaw) + ax*.02, spin*.05*Math.sin(yaw)]; for (const i of [0, 1]) { tv[i] += ((push[i] - tilt[i])*42 - tv[i]*3.2)*dt; tilt[i] = clamp(tilt[i] + tv[i]*dt, -.5, .5); } sep = clamp(sep + (Math.abs(spin) > 1.4 ? -Math.abs(spin)*.5 : .22)*dt);
+    draw({cur, yaw:yaw + ax*.25, pitch:.1 - ay*.1 + (still ? 0 : .05*Math.sin(t*.6)), tilt, sep}, cv.width, cv.height, t); cv.classList.add('live');
   });
-})();
+};
+choose(0); document.fonts.ready.then(fit); addEventListener('load', () => start3d().catch(console.error));
+start();
 }
 </script>
 </body>

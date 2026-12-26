@@ -3,58 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seventy-two film camera</title>
-<meta name="claude:search" content="Sample product website for a half-frame film camera called Seventy-two. Scrolling takes a 3D camera apart into labelled pieces, sets its aperture and flies through the lens. Press the red button to take pictures on a roll of film, and choose a colour. One flat colour per screen, tone on tone.">
+<title>Seventy-two half-frame film camera</title>
+<meta name="claude:search" content="Sample web shop for one product, a half-frame film camera called Seventy-two. The camera is real 3D in the browser: turn it by dragging, look at the back, the top or the lens, and pick one of four colours beside a buy box that stays in view. Below: a strip of film to push along, a light ring with six real stops, and a numbered drawing of nine spare parts you can order one by one. With a working bag.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="seventytwo.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="seventytwo.css">
 </head>
 <body>
-<div id="num" aria-hidden="true"><span>72</span></div>
-<canvas id="gl" aria-hidden="true"></canvas>
-<div id="flash"></div>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Seventy-two</a></b><a href="#mirror">Try it</a><a href="#colours">Colours</a><a href="#spec">Buy</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#shop">Seventy-two</a></b><a href="#roll">Pictures</a><a href="#parts">Parts</a><a href="#ask">Questions</a><button class="go" id="bag" type="button">Bag <output>0</output></button><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
-<section id="tour" data-pace="33 74 108 140 159 175 191 209 235 267 315 357 375 390 406 421 438 460 493 533 579 608 628 646 666 700 754 824 907 958 983"><div>
-  <h1 class="sr">Seventy-two, a half-frame film camera</h1>
-  <article class="say wide on" data-r="0 .055"><p>A film camera that gets 72 pictures from a roll of 36. No screen, no menu, no battery to charge.</p><a class="btn" href="#spec">From €240</a></article>
-  <article class="say" data-r=".13 .25"><h2>Half the frame, twice the roll</h2><p>It stands each picture upright and fits two where there used to be one. You stop counting and start shooting.</p><div class="frames"><div><i><b></b></i>One ordinary frame</div><div class="h"><i><b></b><b></b></i>Two of ours</div></div></article>
-  <article class="say" data-r=".33 .37"><h2>Nine parts, all of them fixable</h2></article>
-  <div id="labels" aria-hidden="true"></div>
-  <article class="say" data-r=".66 .8"><h2>Turn one ring for the light</h2><p>Open it wide indoors. Close it down in the sun. That’s the whole manual.</p><p class="f"><output id="stop">f/2.8</output><span id="when">Kitchen, evening</span></p></article>
-</div></section>
+<section id="shop">
+  <div class="stage">
+    <b class="n" aria-hidden="true">72</b>
+    <div class="sq"><img id="still" width="900" height="900" src="img/72-pool.webp" alt="A small blue camera with a round lens and a red button on top"><canvas id="cam" role="img" aria-label="The camera in 3D. Drag it to turn it."></canvas></div>
+    <div class="views" role="group" aria-label="Look at it from another side"><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Back</button><button type="button" aria-pressed="false">Top</button><button type="button" aria-pressed="false">Lens</button></div>
+  </div>
+  <div class="buy" id="buy">
+    <h1>Seventy-two</h1>
+    <p class="what">A film camera that takes 72 pictures on a roll of 36.</p>
+    <p class="price"><b>€240</b><span>In stock. Order by two and it leaves today.</span></p>
+    <fieldset id="sws"><legend>Colour: <span id="cname">Pool</span></legend></fieldset>
+    <label class="add"><input type="checkbox" id="rolls"><span><b>Ten more rolls of film</b>Colour, 200 speed. That’s 720 pictures.</span><b>€85</b></label>
+    <button class="btn" id="b" type="button">Add to bag, €240</button>
+    <ul class="facts"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M6.500 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.500 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Free delivery in Europe over €50, two to four days</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H8M8 4.500 3.500 9 8 13.500"/></svg>Thirty days to try it, and we pay the postage back</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 1 5-3.500l-2.500 2.500 1.500 1.500L21 4.500a4 4 0 0 1-5.500 5L6.500 18.500a2.100 2.100 0 0 1-3-3z"/></svg>Ten-year guarantee, and every part is for sale</li></ul>
+    <details><summary>What’s in the box</summary><p>The camera, two rolls of colour film, a wrist strap in the same colour, and a small screwdriver for the parts.</p></details>
+    <details><summary>Size and weight</summary><dl><div><dt>Size</dt><dd>108 × 66 × 41 mm</dd></div><div><dt>Weight, with film</dt><dd>290 g</dd></div><div><dt>Lens</dt><dd>25 mm, f/2.8 to f/16</dd></div><div><dt>Shutter</dt><dd>1/125 of a second</dd></div><div><dt>Closest focus</dt><dd>60 cm</dd></div><div><dt>Batteries</dt><dd>None</dd></div></dl></details>
+    <details><summary>Delivery and returns</summary><p>In Europe it’s free over €50, and €6 below that. Everywhere else it’s €18 and takes about a week. To send it back, use the label in the box. The money’s with you within five days of us getting it.</p></details>
+  </div>
+</section>
 
-<section id="mirror"><div class="hold"><div class="top"><h2>Everyone’s first roll is mirrors</h2><button id="shoot">Take a picture</button></div>
-  <div><p style="display:flex;justify-content:space-between;margin-bottom:14px;font-weight:500"><span id="msg" aria-live="polite">Press the button. The camera poses for itself.</span><span id="left" style="flex:none;padding-left:20px;font-variant-numeric:tabular-nums"></span></p><div id="roll" tabindex="0" role="group" aria-label="Your roll of film"></div></div></div></section>
+<section id="roll"><div class="in"><h2>Two pictures where there used to be one</h2><p>An ordinary camera uses the full width of the film for a single picture. This one uses half and stands it upright, so every roll lasts twice as long.</p></div>
+  <div class="stick"><ol class="row" id="film" aria-label="Pictures taken with the camera"></ol></div></section>
 
-<section id="colours"><div class="hold"><h2>Four colours, right through</h2><fieldset><legend class="sr">Camera colour</legend><div id="sws" style="display:contents"></div></fieldset></div></section>
+<section id="light">
+  <div class="tx"><h2>One ring for the light</h2><p>Open it indoors, close it in the sun. Turn the ring to see where each number belongs.</p></div>
+  <figure class="print"><div id="six"></div><figcaption aria-live="polite"></figcaption></figure>
+  <div class="dial"><div class="turn" role="group" aria-label="Light ring"></div><canvas id="lens" role="img" aria-label="The lens from the front. Seven blades open and close behind the glass."></canvas><i class="dot"></i></div>
+</section>
 
-<section class="solid" id="spec"><h2 data-end="orbit">Small enough to forget you’re carrying it</h2>
-  <div class="spec"><p><b>72</b>pictures on a roll of 36</p><p><b>290 g</b>with film in it</p><p><b>25 mm</b>lens, f/2.8 to f/16</p><p><b>0</b>batteries</p></div>
-  <div class="box"><div><h3>In the box</h3><ul style="margin-top:18px"><li><span>Seventy-two, in <span id="cname">Pool</span></span><span>1</span></li><li><span>Rolls of colour film</span><span>2</span></li><li><span>Wrist strap, same colour</span><span>1</span></li><li><span>Small screwdriver, for the nine parts</span><span>1</span></li></ul></div>
-  <div><p style="max-width:42ch">Every part is sold on its own, with a one-page guide to swapping it. If the shutter wears out in ten years, you replace the shutter.</p><div class="buy"><strong>€240</strong><button id="buy">Add to bag</button><span id="bag" aria-live="polite"></span></div></div></div></section>
+<section id="four" aria-label="The four colours"></section>
+
+<section id="parts"><div class="pic"><div class="sq"><canvas id="apart" role="img" aria-label="The camera taken apart into nine numbered pieces"></canvas><div id="nr" aria-hidden="true"></div></div></div>
+  <div class="list"><h2>Nine parts, all for sale</h2><p>One screwdriver opens it. Each part comes with a page that shows how to swap it.</p><ol id="pl"></ol></div></section>
+
+<section id="ask"><h2>Questions</h2><div>
+  <details><summary>Where do I get film?</summary><p>Any shop that sells 35 mm film. Ours is €9 a roll, and it’s fresh.</p></details>
+  <details><summary>Who develops it?</summary><p>Any lab that does 35 mm. Tell them it’s half-frame, so they scan the pictures in pairs. It costs the same as an ordinary roll.</p></details>
+  <details><summary>Can I repair it myself?</summary><p>Yes, if you can change the batteries in a toy. Or send it to us: you pay for the part, and €20 for the work.</p></details>
+  <details><summary>Does it have a flash?</summary><p>No. The lens is bright enough for a lit room, and there’s a socket on top for any small flash.</p></details>
+  <details><summary>What if it isn’t for me?</summary><p>Send it back within thirty days, used or not. We clean it, check it, and sell it as second-hand.</p></details></div></section>
 </main>
-<footer><div class="cols"><p style="max-width:34ch">We make one camera, in one small workshop, and answer our own email.</p><p>hello@seventytwo.example<br>555 0172</p></div><small>Concept site. The camera, its prices and its maker are made up for this sample. <a href="seventytwo-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<div class="dock" aria-hidden="true"><span><b>€240</b><i id="dn">Pool</i></span><button class="btn" type="button" tabindex="-1">Add to bag</button></div>
+<footer><div><b>Shop</b><a href="#shop">The camera</a><a href="#parts">Spare parts</a><a href="#ask">Questions</a></div><div><b>Workshop</b><span>2 Tanner’s Yard, Leith</span><span>Monday to Friday, nine to five</span></div><div><b>Contact</b><span>hello@seventytwo.example</span><span>555 0172</span></div><small>Concept site. The camera, its prices and its maker are made up for this sample. Photos from Skitterphoto, public domain (CC0). <a href="seventytwo-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="order.js"></script><script src="motion.js"></script>
 <script>
 {
-// opening: every part of it comes in at once and stops where it belongs, and then it takes your picture
-const op = opening(3.2); let flash = opening.live;
 const COLS = {Pool:['#5ab2ec','#3f9fe2','#1f6fae','#06263f'], Fern:['#4aa564','#2f8f4e','#1c5c33','#03200d'], Bone:['#e6decd','#e9e1d0','#bfb196','#2a2318'], Soot:['#3b3e44','#2a2c31','#131416','#f4f2ec']};
-let col = 'Pool'; const root = document.documentElement, dark = '#0b0c0e';
-$('#sws').innerHTML = Object.entries(COLS).map(([n, c]) => `<label class="sw"><input type="radio" name="col" id="col${n}" value="${n}"${n === col ? ' checked' : ''}><i style="--c:${c[1]}"></i>${n}</label>`).join('');
-$('#buy').onclick = () => $('#bag').textContent = `One in ${col}. This is a sample, so there’s no checkout.`;
-const says = $$('.say').map(e => [e, ...e.dataset.r.split(' ').map(Number)]), tour = $('#tour'), mir = $('#mirror'), clr = $('#colours'), spec = $('#spec');
-const STOPS = [[2.8,'Kitchen, evening'],[4,'By the window'],[5.6,'Cloudy street'],[8,'Open shade'],[11,'Bright day'],[16,'Snow, or the beach']];
-const page = p => { for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); const i = clamp(Math.floor((p - .665)/.13*6), 0, 5); if ($('#stop').dataset.i !== String(i)) { $('#stop').dataset.i = i; $('#stop').textContent = 'f/' + STOPS[i][0]; $('#when').textContent = STOPS[i][1]; }
-  $('nav').classList.toggle('away', spec.getBoundingClientRect().top < 60); };
-const ground = d => { const b = mix(rgb(COLS[col][0]), rgb(dark), d).map(v => Math.round(v*255)), s = root.style; root.classList.toggle('scrub', d > 0 && d < 1); s.setProperty('--bg', `rgb(${b})`); s.setProperty('--ink', d > .5 ? '#f4f2ec' : COLS[col][3]); };
+// name, when you'd need it, price, and where it goes when the camera comes apart
+const PARTS = [['Front glass', 'If it gets a scratch', 38], ['Focus ring', 'If the rubber wears smooth', 14], ['Light ring', 'Seven steel blades', 32], ['Front plate', 'Comes in all four colours', 18], ['Shutter', 'Good for about 100,000 pictures', 46], ['Body', 'After a bad fall', 40], ['Film', 'Colour, 200 speed, 36 frames', 9], ['Back door', 'If the catch works loose', 16], ['Top plate', 'With the red button', 24]];
+const TAGS = [[-.9, 1.1, 1.8], [-.95, 1.15, 1.2], [-.9, 1.1, .9], [-2.6, 1.6, .75], [-1.35, 1.3, .45], [-2.6, 1.6, .5], [2, -1.35, -.25], [2.6, 1.6, -.8], [-1.75, 2.9, 0]];   // where each number sits on its part
+const STOPS = [['2.8', 'A kitchen in the evening'], ['4', 'A table by the window'], ['5.6', 'A cloudy street'], ['8', 'Open shade'], ['11', 'A bright day'], ['16', 'Snow, or a white beach']];
+const SHOTS = ['A surfer and a dog on the beach', 'An ice cream with a macaron on top', 'A building with round windows', 'A yellow tram', 'A hot air balloon', 'A round staircase from above', 'A red lighthouse', 'A bicycle on a bridge', 'A ferris wheel', 'Leaf shadows on a fence', 'Roses on a wooden wall', 'Trees and long shadows', 'A fruit stall', 'A red tram going past'];
+const root = document.documentElement; let col = 'Pool', stop = 0, part = -1, hit = 0, dye = () => {}, look = () => {};
 
-const start = async () => {
+// ---- the shop. It works before the 3D arrives, and without it
+const bag = basket({extra:sum => [['Delivery in Europe', sum >= 50 ? 0 : 6]], ask:[['Address']], go:'Place the order', done:'It leaves the workshop tomorrow and takes two to four days. Then you have thirty days to try it.', empty:() => $('#buy').scrollIntoView({behavior:still ? 'auto' : 'smooth'})});
+const buy = () => { bag.put(`Seventy-two, ${col}`, 240); if ($('#rolls').checked) bag.put('Ten rolls of film', 85); hit = 1; bag.open(); };
+$('#b').onclick = $('.dock button').onclick = buy;
+$('#rolls').onchange = e => { $('#b').textContent = `Add to bag, €${e.target.checked ? 325 : 240}`; };
+$('#sws').insertAdjacentHTML('beforeend', Object.entries(COLS).map(([n, c]) => `<label class="sw"><input type="radio" name="col" value="${n}"${n === col ? ' checked' : ''}><i style="--c:${c[1]}"></i><span class="sr">${n}</span></label>`).join(''));
+const pick = n => { col = n; const [bg, , , ink] = COLS[n]; root.style.setProperty('--bg', bg); root.style.setProperty('--ink', ink); $('#cname').textContent = $('#dn').textContent = n; $(`#sws [value=${n}]`).checked = true; $('#still').src = `img/72-${n.toLowerCase()}.webp`; dye(n); };
+$('#sws').onchange = e => pick(e.target.value);
+$('#four').innerHTML = Object.entries(COLS).map(([n, c]) => `<button type="button" data-c="${n}" style="background-color:${c[0]};color:${c[3]}"><img width="900" height="900" src="img/72-${n.toLowerCase()}.webp" alt="" loading="lazy"><span>${n}</span></button>`).join('');
+$$('#four button').forEach(b => b.onclick = () => { pick(b.dataset.c); $('#shop').scrollIntoView({behavior:still ? 'auto' : 'smooth'}); });
+$('#pl').innerHTML = PARTS.map(([n, w, e], i) => `<li data-i="${i}"><i>${i + 1}</i><div><h3>${n}</h3><p>${w}</p></div><b>€${e}</b><button type="button" aria-label="Add the ${n.toLowerCase()} to your bag">Add</button></li>`).join('');
+$$('#pl li').forEach((e, i) => { const me = () => part = i; e.onpointerenter = e.onfocusin = e.onclick = me; $('button', e).onclick = ({currentTarget:b}) => { bag.put(PARTS[i][0], PARTS[i][2]); b.textContent = 'Added'; setTimeout(() => b.textContent = 'Add', 1600); }; });
+$('#pl').onpointerleave = () => part = -1;
+// on a phone the price and the button stay at the bottom edge until the real one is on the screen
+const dock = $('.dock'); let off = true; new IntersectionObserver(([e]) => { off = e.isIntersecting; dock.classList.toggle('in', !off); $('button', dock).tabIndex = off ? -1 : 0; dock.ariaHidden = off; }).observe($('#b'));
+
+// ---- the film: two of our pictures in the place of one, numbered the way half-frame rolls are
+$('#film').innerHTML = SHOTS.map((a, i) => `<li data-n="${1 + (i >> 1)}${i % 2 ? 'A' : ''}"><img width="540" height="720" src="img/shot-${i + 1}.webp" alt="${a}" loading="lazy">${i ? '' : '<span class="one">One ordinary picture</span>'}</li>`).join('');
+sideways($('#roll'));
+
+// ---- the light ring. It turns like the real one: the red mark stays, the number you want comes to it. Drag it, or press a number
+const STEP = 25, turnRing = $('.turn'), ringAt = spring(0); let grip, by = 0, moved = 0;
+$('#six').innerHTML = STOPS.map((s, i) => `<img width="540" height="720" src="img/light-${i + 1}.webp" alt="${s[1]}"${i ? ' loading="lazy"' : ''}>`).join('');
+turnRing.innerHTML = STOPS.map((s, i) => `<button type="button" style="--a:${i*STEP}deg" aria-label="f/${s[0]}, ${s[1].toLowerCase()}">${s[0]}</button>`).join('') + '<span aria-hidden="true">25 mm&emsp;1:2.8</span>';
+const turnTo = i => { stop = i; $$('button', turnRing).forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $$('#six img').forEach((e, k) => e.classList.toggle('on', k === i)); $('#light figcaption').innerHTML = `<b>f/${STOPS[i][0]}</b>${STOPS[i][1]}`; };
+const angle = e => { const r = turnRing.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height/2, e.clientX - r.left - r.width/2)*180/Math.PI; };
+$$('button', turnRing).forEach((b, i) => b.onclick = () => moved < 4 && turnTo(i)); turnTo(0);
+turnRing.onpointerdown = e => { grip = angle(e); by = moved = 0; };
+addEventListener('pointermove', e => { if (grip === undefined) return; const a = angle(e), d = (a - grip + 540)%360 - 180; grip = a; by += d; moved += Math.abs(d); const to = clamp(Math.round(stop - by/STEP), 0, 5); if (to !== stop) { by += (to - stop)*STEP; turnTo(to); } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { grip = undefined; by = 0; });
+
+// ---- the camera
+const FACE = {Front:[.2, -.52, 17.3], Back:[.12, 2.66, 17.3], Top:[1.08, -.3, 17.3], Lens:[.06, .3, 9.6]}; let face = 'Front', drag = [0, 0], held;
+$$('.views button').forEach(b => b.onclick = () => { face = b.textContent; drag = [Math.round(drag[0]/(2*Math.PI))*2*Math.PI, 0]; $$('.views button').forEach(o => o.setAttribute('aria-pressed', o === b)); });
+const cv = $('#cam'); cv.onpointerdown = e => { held = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); };
+cv.onpointermove = e => { if (!held) return; drag = [drag[0] + (e.clientX - held[0])*.009, clamp(drag[1] + (e.clientY - held[1])*.006, -.6, .9)]; held = [e.clientX, e.clientY]; }; cv.onpointerup = cv.onpointercancel = () => { held = null; cv.classList.remove('held'); };
+const need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+
+frames.push((t, dt) => { const a = ringAt(-stop*STEP + (grip === undefined ? 0 : clamp(by, -STEP*.8, STEP*.8)), grip === undefined ? 11 : 30, dt); turnRing.style.rotate = `${a.toFixed(2)}deg`; });
+
+const model = async () => {
+await need('three.js'); await need('kit3d.js');
 await Promise.race([document.fonts.load('700 20px "Host Grotesk"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});   // the camera's lettering is painted once, so the font has to be there
-const G = studio($('#gl'), {shadow:7});
-if (!G) { document.body.classList.add('nogl'); ground(0); $('#sws').onchange = e => { col = e.target.value; $('#cname').textContent = col; ground(0); }; }
-else {
+const G = studio(document.createElement('canvas'), {shadow:7}); if (!G) return;   // no 3D here: the still pictures stay
 // ---- materials
 const M = (o, T = THREE.MeshPhysicalMaterial) => new T(o), skin = M({roughness:.36, clearcoat:.6, clearcoatRoughness:.22}), hide = M({roughness:.62}), steel = M({color:'#d5d8dc', metalness:1, roughness:.2}), gun = M({color:'#4b4e55', metalness:1, roughness:.34}), black = M({color:'#0d0e10', roughness:.42, clearcoat:.25}), rubber = M({color:'#141517', roughness:.72}), red = M({color:'#f03a24', roughness:.25, clearcoat:1}), pit = new THREE.MeshBasicMaterial({color:'#020203'});
 // glass only adds its reflections to what is behind it
@@ -79,48 +134,30 @@ const press = mesh(disc(.27, .2, .07), red, [1.55, 2.36, 0]), dial = mesh(knurl(
 const marks = [mark(1, .5, '72', 74), mark(1.5, .3, 'half frame', 40)]; marks[0].position.set(1.9, 2.03, .765); marks[1].position.set(-1.7, 2.03, .765);
 part('Top plate', [0, 1.5, -.35], mesh(new THREE.RoundedBoxGeometry(W, .74, 1.52, 6, .16), skin, [0, 2.02, 0]), mesh(new THREE.RoundedBoxGeometry(1.5, .62, 1.34, 6, .14), skin, [0, 2.52, 0]), mesh(plateOf(rrect(.52, .62, .1), .08, .03), black, [0, 2.44, .64]), mesh(plateOf(rrect(.38, .48, .05), .03, .01), M({color:'#0a1420', roughness:.03, clearcoat:1, iridescence:.6}), [0, 2.44, .71]), press, mesh(disc(.38, .08, .03), steel, [1.55, 2.36, 0]), dial, mesh(disc(.4, .03, .01), skin, [-1.75, 2.62, 0]), ...marks);
 const well = mesh(new THREE.CircleGeometry(.75, 48), pit, [0, 0, .72]); well.castShadow = false; const cam3 = group(...parts, well), pose = group(cam3); cam3.position.y = -.45; G.scene.add(pose); G.floor.position.y = -2.12;
-const dye = (n, seen) => { const c = COLS[n]; skin.color.set(c[1]); hide.color.set(c[2]); G.floor.material.color.set(c[3] === '#f4f2ec' ? '#000' : c[3]); if (seen !== false) G.room(c[0], n === 'Soot' ? {wall:.35, top:8, side:6} : {wall:.62, top:7, side:4.5}); }; dye(col); ground(0);
-let spin = 0, hit = 0; $('#sws').onchange = e => { col = e.target.value; dye(col); $('#cname').textContent = col; spin += Math.PI*2; };
-$('#labels').innerHTML = parts.map((g, i) => `<div class="lab"><i></i><span>${g.name}</span></div>`).join(''); const labs = $$('.lab');
 
-// ---- pictures: a small render of the camera itself, printed warm onto the roll
-let shots = 0; const roll = $('#roll'), left = () => $('#left').textContent = `${72 - shots} left`; left();
-const snap = () => { if (shots >= 72) { $('#msg').textContent = 'That’s the roll. Reload the page to load another.'; return; } const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 240; c.height = 320; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Picture ${shots + 1}`);
-  const {r, scene, cam} = G, keep = [pose.rotation.clone(), pose.position.clone(), G.floor.visible], ph = shots*2.4, bgs = ['#d9a441','#8c3b2a','#365a4c','#c9b79a','#5b7f9e','#23252b'], b = bgs[shots%6]; parts.forEach(g => g.position.set(0, 0, 0)); pose.rotation.set(.25*Math.sin(ph*1.3), Math.sin(ph)*.9, shots%5 === 3 ? Math.PI/2 : .12*Math.sin(ph*2)); pose.position.set(0, 0, 0); G.floor.visible = false;
-  r.setPixelRatio(1); r.setSize(240, 320, false); r.w = 0; cam.clearViewOffset(); cam.aspect = .75; cam.position.set(Math.sin(ph*3)*1.5, .3, 13 + 5*Math.cos(ph*1.7)); cam.lookAt(Math.sin(ph*5)*.8, 0, 0); cam.updateProjectionMatrix(); scene.background = new THREE.Color(b); G.draw(); x.drawImage(r.domElement, 0, 0); scene.background = null;
-  x.globalCompositeOperation = 'soft-light'; x.fillStyle = '#ffb36b'; x.globalAlpha = .55; x.fillRect(0, 0, 240, 320); x.globalCompositeOperation = 'source-over'; const v = x.createRadialGradient(120, 160, 90, 120, 160, 210); v.addColorStop(0, '#0000'); v.addColorStop(1, '#1a0a04cc'); x.globalAlpha = 1; x.fillStyle = v; x.fillRect(0, 0, 240, 320); if (shots%7 === 0) { const l = x.createLinearGradient(0, 0, 90, 0); l.addColorStop(0, '#ff5a1fcc'); l.addColorStop(1, '#ff5a1f00'); x.fillStyle = l; x.fillRect(0, 0, 90, 320); }
-  for (let i = 0; i < 2600; i++) { x.fillStyle = Math.random() < .5 ? '#fff1' : '#0002'; x.fillRect(Math.random()*240, Math.random()*320, 1.4, 1.4); }
-  pose.rotation.copy(keep[0]); pose.position.copy(keep[1]); G.floor.visible = keep[2]; roll.append(c); shots++; left(); };
-$('#shoot').onclick = () => { hit = 1; snap(); roll.scrollTo({left:1e5, behavior:still ? 'auto' : 'smooth'}); if (shots < 72) $('#msg').textContent = ['Good one.', 'Bit blurry. Keep it.', 'That’s its best side.', 'Thumb in the corner.', 'Frame that.'][shots%5]; if (!still) $('#flash').animate([{opacity:.95}, {opacity:0}], {duration:420, easing:'cubic-bezier(.1,.6,.3,1)'}); };
+// through the lens you see the picture small and upside down, as in any real one
+const seen = $$('#six img').map(im => { const t = new THREE.Texture(im), m = new THREE.MeshBasicMaterial({map:t, color:'#c4c4c4'}); t.colorSpace = THREE.SRGBColorSpace; t.center.set(.5, .5); t.rotation = Math.PI; t.repeat.set(1, .75); const go = () => { t.needsUpdate = true; for (const v of views) v.key = ''; poke(); }; im.complete && im.naturalWidth ? setTimeout(go) : im.addEventListener('load', go); return m; });
+dye = n => { const c = COLS[n]; skin.color.set(c[1]); hide.color.set(c[2]); G.floor.material.color.set(c[3] === '#f4f2ec' ? '#000' : c[3]); G.room(c[0], n === 'Soot' ? {wall:.35, top:8, side:6} : {wall:.62, top:7, side:4.5}); for (const v of views) v.key = ''; };
 
-const follow = glide(through(tour), tour); let p, mx = 0, my = 0, ax = 0, ay = 0, primed = false, yaw = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
-const num = $('#num span'), numBox = $('#num'); let word = '72';
-loop((t, dt) => {
-  p = follow(through(tour), 7, dt); page(p); const m = rise(mir), c = rise(clr); if (spec.getBoundingClientRect().top < 0) return;
-  ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); yaw = damp(yaw, spin, 3.4, dt); hit = damp(hit, 0, 9, dt);
-  const [w, h] = G.size(), tall = w/h < .9, in2 = m > .001, in3 = c > .35;
-  // the scroll plan: [where on the scroll, value], with rests where there is something to read
-  const ry = keys(p, [[0, -.52], [.05, -.52], [.13, .2], [.25, .36], [.33, tall ? -.5 : -.98], [.56, tall ? -.42 : -.86], [.66, .42], [.8, .3], [.84, 0]]), come = 1 - slide(op(), 2.1), rx = keys(p, [[0, .2], [.05, .2], [.13, .06], [.25, .06], [.33, tall ? 1.0 : .2], [.56, tall ? 1.0 : .2], [.66, .1], [.8, .06], [.84, 0]]);
-  const ex = keys(p, [[.27, 0], [.38, 1], [.54, 1], [.63, 0]]) + (op() < 90 ? .85*(1 - slide(op() - .1, 1.7)) : 0), open = keys(p, [[0, .5], [.62, .5], [.665, .56], [.79, .07], [.83, .07], [.88, .56]]), base = tall ? Math.max(19, 13.6/(w/h)) : 17*Math.max(1, 1.6/(w/h));
-  let D = base*keys(p, [[0, 1], [.05, 1], [.13, 1.02], [.25, 1.02], [.35, tall ? 1.75 : 1.62], [.56, tall ? 1.75 : 1.62], [.66, tall ? .66 : .6], [.8, tall ? .62 : .57], [.84, .7]]), sh = keys(p, [[0, [0, .02]], [.05, [0, .02]], [.13, tall ? [0, .3] : [.38, 0]], [.25, tall ? [0, .3] : [.38, 0]], [.35, tall ? [.27, .06] : [.02, .02]], [.56, tall ? [.27, .06] : [.02, .02]], [.66, tall ? [0, .44] : [.46, .08]], [.8, tall ? [0, .44] : [.46, .08]], [.85, [0, 0]]]), Y = -.45, look = [0, keys(p, [[.62, .1], [.68, Y], [1, Y]]), 0];
-  const dive = smooth(.84, .935, p); D = lerp(D, 1.5, dive**.7); let shade = smooth(.875, .925, p); if (flash && op() > 1.95) { flash = false; hit = 1; } pose.rotation.set(rx, ry - come*2.6, 0); pose.position.set(0, 0, 0);
-  if (p > .95 || in2) { const e = smooth(.6, 1, m); D = base*(tall ? 1.4 : 1.5)*lerp(1.5, 1, e); look = [0, .1, 0]; sh = tall ? [0, .1] : [.04, .2]; pose.rotation.set(.1 + ay*.12, ax*.35, 0); shade = 1 - smooth(.35, .75, c); if (in3) { const k = smooth(.35, 1, c); pose.rotation.set(lerp(.1, .2, k), lerp(ax*.35, -.52, k) + yaw, 0); D = base*(tall ? 1.05 : 1.0); sh = tall ? [0, .06] : [0, .02]; } }
-  const vis = p > .95 || in2 ? smooth(.7, 1, m) : 1; ground(shade); G.r.domElement.style.opacity = vis; numBox.style.opacity = p < .5 ? smooth(.12, .075, p) : in3 ? smooth(.55, .9, c) : 0;
-  const nw = in3 ? col : '72'; if (nw !== word) { word = nw; num.textContent = nw; } num.style.transform = p < .5 ? `translateY(${(-p*260).toFixed(1)}px)` : ''; numBox.style.fontSize = in3 ? (tall ? '38vw' : 'min(33vw,74svh)') : ''; 
-  parts.forEach((g, i) => { const k = clamp(ex*1.35 - Math.abs(i - 5)*.05); g.position.copy(g.off).multiplyScalar(k*k*(3 - 2*k)); }); well.visible = ex < .02; glass.envMapIntensity = lerp(1.5, .6, smooth(.62, .68, p));
-  const near = p > .95 || in2 ? 1 : 1 - smooth(.62, .65, p); marks.forEach(k => k.material.opacity = near);   // no lettering behind the menu in the close-up
-  blades.forEach(b => b.b.position.y = open - .02 + hit*-.4); press.position.y = 2.36 - .1*Math.min(1, hit*1.4); dial.rotation.z = -(p*9 + shots*.5); G.floor.material.opacity = (in3 ? .34*smooth(.5, 1, c) : .34*(1 - smooth(.06, .12, p)))*(1 - shade); if (!still && p < .1) pose.rotation.y += ax*.1;
-  G.key.intensity = 2.3 + hit*3; G.aim([look[0], look[1] + (p < .1 || in3 ? D*.05 : 0), D], look, sh); pose.updateMatrixWorld(true);
-  G.draw();
-  if (in2 && !primed) { snap(); primed = shots >= 6; G.size(); G.aim([look[0], look[1], D], look, sh); G.draw(); }   // one a frame, so the roll fills without a stall
-  // names sit on two straight rows and drop a line to their part
-  const show = p > .385 && p < .54, box = labs[0].parentNode.getBoundingClientRect(); const low = tall && labs.map((_, i) => [i, G.at(parts[i], i === 8 ? [-2.7, 2.1, .7] : [-(i < 3 ? 1.1 : i === 6 ? 2.3 : i === 4 ? 1.35 : 2.6), 0, parts[i].name === 'Body' ? .5 : i > 5 ? -.7 : .8])]).sort((a, b) => a[1][1] - b[1][1]); let last = 0; const row = {}; if (low) for (const [i, [, y]] of low) row[i] = last = Math.max(y - 26, last + 25);
-  labs.forEach((e, i) => { const g = parts[i], up = i%2 === 0; e.classList.toggle('on', show); if (!show && !e.style.transform) return; const A = i === 8 ? [0, 2.6, 0] : [0, 0, g.name === 'Film' ? -.3 : g.name === 'Back door' ? -.8 : g.name === 'Body' ? -.4 : .7]; let edge = i === 8 ? A : tall ? [-(i < 3 ? 1.1 : 2.6), 0, A[2]] : [0, (up ? 1 : -1)*(i < 3 ? 1.0 : i === 4 ? 1.2 : 1.55), A[2]]; const [x, y] = G.at(g, edge);
-    if (tall) { e.className = `lab side${show ? ' on' : ''}`; const [X, Y] = low.find(l => l[0] === i)[1], dx = X - box.left - 92, dy = Y - row[i]; e.style.transform = `translate(0,${row[i].toFixed(1)}px)`; e.style.setProperty('--l', `${Math.hypot(dx, dy).toFixed(1)}px`); e.style.setProperty('--a', `${Math.atan2(dy, dx)}rad`); }
-    else { e.className = `lab ${up ? 'up' : 'dn'}${show ? ' on' : ''}`; const Y0 = up ? h*.15 : h*.86; e.style.transform = `translate(${(x - box.left).toFixed(1)}px,${(up ? Y0 : Y0 - 20).toFixed(1)}px)`; e.style.setProperty('--l', `${Math.max(8, up ? y - Y0 - 26 : Y0 - 6 - y).toFixed(1)}px`); } });
+// All three pictures come from one drawing surface as big as the largest of them, and are copied to where they're shown. Each is only drawn when something in it moved
+const dpr = Math.min(devicePixelRatio || 1, 2), views = ['#cam', '#lens', '#apart'].map(q => { const v = {cv:$(q), x:$(q).getContext('2d'), n:0, key:''}; new IntersectionObserver(e => { v.on = e.at(-1).isIntersecting; v.key = ''; poke(); }, {rootMargin:'12% 0%'}).observe(v.cv); return v; }), [front, close, apart] = views;
+let N = 0, fit = 1; const size = () => { fit = front.cv.clientWidth/$('#still').clientWidth; for (const v of views) { const n = clamp(Math.round(v.cv.clientWidth*dpr), 1, 1500); if (n !== v.n) { v.n = v.cv.width = v.cv.height = n; v.key = ''; } } const most = Math.max(...views.map(v => v.n)); if (most !== N) { N = most; G.r.setPixelRatio(1); G.r.setSize(N, N, false); for (const v of views) v.key = ''; } }; size(); add($('#shop'), () => {}, size);
+const shoot = (v, vals, D, at, set) => { const key = vals.map(q => q.toFixed(4)).join(); if (!v.on || key === v.key) return false; v.key = key; G.cam.zoom = 1; set(); G.cam.aspect = 1; G.cam.position.set(at[0], at[1] + D*.05*(v === front), D); G.cam.lookAt(...at); G.cam.updateProjectionMatrix(); G.scene.updateMatrixWorld(true); G.cam.updateMatrixWorld(); G.r.setViewport(0, 0, v.n, v.n); G.draw(); v.x.clearRect(0, 0, v.n, v.n); v.x.drawImage(G.r.domElement, 0, N - v.n, v.n, v.n, 0, 0, v.n, v.n); return true; };
+const build = (open, ex, near, lift) => { parts.forEach((g, i) => { g.position.copy(g.off).multiplyScalar(ex); g.position.y += lift ? lift[i]*1.15 : 0; }); well.visible = ex < .02; well.material = near === 'light' ? seen[stop] : pit; blades.forEach(b => b.b.position.y = open - .02 - hit*.4); press.position.y = 2.36 - .1*Math.min(1, hit*1.4); glass.envMapIntensity = near ? .6 : 1.5; marks.forEach(k => k.material.opacity = near ? 0 : 1); };
+const yaw = spring(-.52), tip = spring(.2), far = spring(17.3), gap = spring(.56), lifts = PARTS.map(() => spring(0)), nr = $('#nr'), box = $('#parts .pic'); nr.innerHTML = PARTS.map((_, i) => `<i>${i + 1}</i>`).join(''); let t0;
+dye(col);
+frames.push((t, dt) => {
+  t0 ??= t; hit = hit < .004 ? 0 : damp(hit, 0, 7, dt);
+  // it turns round once when it arrives, from the pose of the still picture back to the same pose
+  const once = still ? 0 : 2*Math.PI*(1 - slide(t - t0, 2.6)), [x, y, z] = FACE[face], k = held ? 26 : 7, ry = yaw(y + drag[0], k, dt) + once + .5*clamp(sy/vh), rx = tip(x + drag[1], k, dt), D = far(z, 6, dt);
+  shoot(front, [rx, ry, D, hit, fit], D, [0, lerp(-.45, -.1, smooth(9.6, 17.3, D)), 0], () => { G.floor.visible = true; G.floor.material.opacity = .34; pose.rotation.set(rx, ry, 0); build(.5, 0, D < 11); G.cam.zoom = lerp(1, 1/fit, smooth(9.6, 17.3, D)); }); if (!root.classList.contains('live') && front.key) root.classList.add('live');
+  const o = gap(.56*2.8/STOPS[stop][0], 9, dt); shoot(close, [o, stop], 6.5, [0, -.45, 0], () => { G.floor.visible = false; pose.rotation.set(0, 0, 0); build(o, 0, 'light'); });
+  const r = box.getBoundingClientRect(), ex = inOut(clamp((vh*.86 - r.top)/(vh*.7))*.86), up = lifts.map((s, i) => s(i === part ? 1 : 0, 9, dt));
+  const drawn = shoot(apart, [ex, ...up], 26.5, [-.7, .1, 0], () => { G.floor.visible = false; pose.rotation.set(.52, -.86, 0); build(.5, ex, false, up); });
+  if (drawn) { const w = apart.cv.clientWidth; [...nr.children].forEach((e, i) => { const p = V(...TAGS[i]).applyMatrix4(parts[i].matrixWorld).project(G.cam); e.style.transform = `translate(${((p.x + 1)/2*w).toFixed(1)}px,${((1 - p.y)/2*w).toFixed(1)}px)`; e.classList.toggle('on', i === part); e.style.opacity = smooth(.45, .8, ex); }); }
 });
-}
-}; start();
+}; addEventListener('load', () => model().catch(console.error));
+start();
 }
 </script>
 </body>

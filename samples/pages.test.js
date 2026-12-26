@@ -70,7 +70,7 @@ const visit = async (browser, origin, key, phone) => {
     // the menu on narrow phones
     if (!system) for (const w of [390, 360, 320]) {
       await p.setViewportSize({ width:w, height:700 }); await p.evaluate(() => scrollTo({ top:0, behavior:'instant' })); await p.waitForTimeout(260);
-      const r = await p.evaluate(() => { const L = [...document.querySelectorAll('nav a')].map(a => { const r = document.createRange(); r.selectNodeContents(a); const b = r.getBoundingClientRect(); return [a.textContent.trim(), b.left, b.right, b.width]; }).filter(a => a[3] > 2).sort((a, b) => a[1] - b[1]); return { n:L.length, hit:L.some((a, i) => a[1] < -1 || a[2] > innerWidth + 1 || i && a[1] < L[i - 1][2] + 5), side:document.documentElement.scrollWidth > innerWidth + 1 }; });
+      const r = await p.evaluate(() => { const L = [...document.querySelectorAll('nav :is(a,button)')].map(a => { const r = document.createRange(); r.selectNodeContents(a); const b = r.getBoundingClientRect(); return [a.textContent.trim(), b.left, b.right, b.width]; }).filter(a => a[3] > 2).sort((a, b) => a[1] - b[1]); return { n:L.length, hit:L.some((a, i) => a[1] < -1 || a[2] > innerWidth + 1 || i && a[1] < L[i - 1][2] + 5), side:document.documentElement.scrollWidth > innerWidth + 1 }; });
       if (r.n < 3) bad.push(`menu has ${r.n} links at ${w}`); if (r.hit) bad.push(`menu doesn’t fit at ${w}`); if (r.side) bad.push(`sideways scroll at ${w}`);
     }
   } else {

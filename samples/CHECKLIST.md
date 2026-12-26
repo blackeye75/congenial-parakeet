@@ -5,8 +5,8 @@ The 20 findings of the review, in order. A box is ticked only after the result w
 ## Must fix
 
 - [ ] **1. All the sites follow one recipe.** The 12 best are rebuilt, each with its own page structure.
-  - [ ] Seventy-two
-  - [ ] Verglas
+  - [x] Seventy-two
+  - [x] Verglas
   - [ ] PITH
   - [ ] wobble
   - [ ] relay_

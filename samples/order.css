@@ -23,4 +23,5 @@
 .order .send,.order .end button{width:100%;min-height:60px;margin-top:4px}
 .order small{font-size:15px;line-height:1.4;opacity:.85}
 .order .x{flex:none;min-height:44px;padding:0 2px;background:none;color:inherit;border:0;box-shadow:none;font:inherit;font-size:16px;font-weight:600;line-height:1;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px}
+.order dt .x{min-height:0;margin-left:14px;font-size:15px;font-weight:400;opacity:.8}
 @media(max-width:639px){.order{inset:auto 0 0;width:100%;height:auto;max-height:94dvh}.order .end{min-height:56dvh}}

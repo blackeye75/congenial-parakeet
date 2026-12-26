@@ -36,7 +36,7 @@ const glStart = (cv, opt = {}) => {
   // vertex array from [program, name, size, data, divisor]
   const vao = (q, list, index) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); const bufs = list.map(([n, size, data, div = 0, use = gl.STATIC_DRAW]) => { const b = gl.createBuffer(), l = gl.getAttribLocation(q.p, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, use); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(l, div); } return b; });
     if (index) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW); } gl.bindVertexArray(null); return {v, bufs}; };
-  const size = (max = 2) => { const d = Math.min(devicePixelRatio || 1, max), w = Math.round(innerWidth*d), h = Math.round(innerHeight*d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); return d; };
+  const size = (max = 2, wide = innerWidth, high = innerHeight) => { const d = Math.min(devicePixelRatio || 1, max), w = Math.round(wide*d), h = Math.round(high*d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); return d; };
   const none = gl.createVertexArray(), quad = () => { gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   return {gl, prog, vao, size, quad, none};
 };
