@@ -14,7 +14,7 @@ footer{position:relative;z-index:1;padding:28px var(--gut) 32px;display:flex;fle
 /* what delivery and returns cost: the answer in the middle size, the small print under it */
 .ship{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:26px clamp(24px,4vw,64px);margin:clamp(48px,6vw,96px) 0 0;padding:0}.ship div{border-top:2px solid;padding-top:16px}.ship dt{font-weight:600}.ship dd{margin:0}.ship dd b{display:block;font-weight:500;font-size:clamp(24px,2.3vw,36px);line-height:1.16;margin:6px 0 8px;text-wrap:balance}
 /* everything you can press reacts to the mouse: its own text colour, laid thinly over it */
-@media(hover:hover){button:not(:disabled):hover,.btn:hover{background-image:linear-gradient(color-mix(in srgb,currentColor 16%,#0000) 0 0)}}
+@media(hover:hover){button:not(:disabled):hover,.btn:hover{background-image:linear-gradient(color-mix(in srgb,currentColor 16%,#0000) 0 0)!important}}
 /* the line that belongs to the studio, not to the business */
 .hire{flex-basis:100%;border-top:1px solid;padding-top:18px;font-size:17px}.hire a{font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

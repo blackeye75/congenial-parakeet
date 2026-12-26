@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Sample website for a mechanical watch brand called Ordinal. A quiet, minimal page around one 3D steel watch that shows your real local time. Scrolling skims the dial, lifts the watch apart layer by layer and watches its gears and balance wheel run.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@200;300;400&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="ordinal.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="ordinal.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Ordinal</a></b><a href="#buy">Order</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Ordinal</a></b><a class="go" href="#buy">Order</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour" data-pace="32 65 100 143 191 225 246 271 298 334 386 443 483 505 520 535 550 569 601 641 675 699 715 732 749 772 811 863 907 939 970"><div>
-  <h1 class="say tl hero" data-r="0 .08">A watch that only tells the time</h1><p class="say time" data-r="0 .08"><span class="sr">Your local time is </span><span id="now"></span></p>
+  <div class="say tl hero on" data-r="0 .08"><h1>A watch that only tells the time</h1><p class="what">Steel, 38 mm, wound by hand. €3,900, and we finish one a day.</p><a class="btn" href="#buy">Join the queue</a></div><p class="say time on" data-r="0 .08"><span class="sr">Your local time is </span><span id="now"></span></p>
   <div class="say bl" data-r=".17 .29"><h2>Nothing on the dial you can’t read</h2><p>Twelve markers, three hands. We tried it with a date, and kept looking at the date.</p></div>
   <ul class="say parts" data-r=".41 .56"><li><span>Crystal</span><span>1.8 mm</span></li><li><span>Hands</span><span>0.2 mm</span></li><li><span>Dial</span><span>0.4 mm</span></li><li><span>Movement</span><span>2.9 mm</span></li><li><span>Case</span><span>8.6 mm, closed</span></li></ul>
   <div class="say br" data-r=".66 .8"><h2>Eight beats a second</h2><p>That swinging wheel is the whole secret. Everything else is there to keep it going until Tuesday.</p></div>
@@ -22,15 +22,15 @@
 </div></section>
 <section class="solid" id="buy"><h2 data-end="tick" style="max-width:12em">One size, one steel, one watch a day</h2>
 <div class="facts"><p><b>38 mm</b>across, without the crown</p><p><b>62 h</b>between windings</p><p><b>91</b>parts, all replaceable</p><p><b>10 years</b>before its first service</p></div>
-<div class="end"><p>We finish one watch each working day, so there is a queue. At the moment it is eleven weeks long. We write to you when yours is on the bench.</p><button id="q">Join the queue, €3,900</button></div><p id="ok" aria-live="polite" style="margin-top:20px;min-height:1.6em"></p></section>
+<dl class="ship"><div><dt>Delivery</dt><dd><b>Free, and insured</b>By courier, once it’s finished. You sign for it.</dd></div><div><dt>If it isn’t for you</dt><dd><b>30 days</b>Send it back unworn. We pay the courier.</dd></div><div><dt>Guarantee</dt><dd><b>5 years</b>For everything inside the case.</dd></div></dl><div class="end"><p>We finish one watch each working day, so there is a queue. At the moment it is eleven weeks long. We write to you when yours is on the bench.</p><button data-buy>Join the queue, €3,900</button></div></section>
 </main>
 <footer><span>bench@ordinal.example</span><small>Concept site. The watch, its maker and its price are made up for this sample. <a href="ordinal-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: the hands are being set. They come round to your time and slow down as they get there
-const op = opening(4, {text:[['h1.hero', {delay:1.7}], ['.say.time', {by:'all', z:1, from:() => 'none', delay:2.3}]]});
-$('#q').onclick = () => $('#ok').textContent = 'This is a sample, so there is no queue to join.';
+const op = opening(4, {text:[['.hero h1', {delay:1.7}], ['.hero .what,.hero .btn', {by:'all', z:1, from:k => `translateY(${k*14}px)`, delay:2.1}], ['.say.time', {by:'all', z:1, from:() => 'none', delay:2.3}]]});
+const buy = ({currentTarget:b}) => order({title:'Join the queue', lines:[['One watch, €3,900, paid when it’s on the bench']], ask:[['Strap', ['Black leather, 17 cm wrist', 'Black leather, 19 cm wrist', 'Steel']], ['Address']], go:'Join the queue', done:'You’d be number 56, which is about eleven weeks from now. We write to you when yours is on the bench, and you pay then.'}); $$('[data-buy],[data-p],#b').forEach(q => q.onclick = buy);
 const clock = () => { const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()]; }, two = n => String(n).padStart(2, '0'), tell = () => { const c = clock(); $('#now').textContent = `${two(c[0])}:${two(c[1])}:${two(c[2])}`; }; tell(); setInterval(tell, 1000);
 const G = studio($('#gl'), {fov:20, shadow:6}); if (!G) { document.body.classList.add('nogl'); story(); } else {
 const {scene, floor, key} = G; G.room('#c9ccce', {wall:.5, top:9, side:7, back:4}); key.intensity = 1.9; floor.rotation.x = 0; floor.position.z = -.95; floor.material.opacity = .26;
@@ -65,8 +65,8 @@ story((p, t, dt, tall) => { ax = damp(ax, mx, 2.5, dt); ay = damp(ay, my, 2.5, d
   gs.forEach(g => g.rotation.z = g.k*t*.22); const b = Math.sin(t*(still ? 0 : 1)*Math.PI*8); rim.rotation.z = b*2.1; spring.scale.setScalar(1 + b*.05); spring.rotation.z = b*.18;
   open = keys(p, [[.29, 0], [.41, 1], [.57, 1], [.66, .0], [.8, 0], [.81, 0]]); const bare = smooth(.57, .63, p)*(1 - smooth(.83, .9, p));
   for (const n in layers) layers[n].position.set(0, 0, layers[n].off*open*1.05); for (const n of ['crystal', 'hands', 'dial']) { layers[n].position.y += bare*7*(n === 'dial' ? .82 : n === 'hands' ? 1 : 1.2); layers[n].visible = bare < .97; } layers.movement.visible = open > .02 || bare > .01; floor.material.opacity = .28*(1 - open)*(1 - bare*.5); st.forEach(x => x.visible = open < .02 && !(tall && p > .13 && p < .86));
-  const W = tall ? lerp(2, 1.75, smooth(.08, .16, p)) : Math.max(1, 1.5/(innerWidth/innerHeight)), c = keys(p, [[0, [0, 0, .1, 24, .16, -.32, .0, .0]], [.08, [0, 0, .1, 24, .16, -.32, 0, 0]], [.18, [.3, .35, .2, 10.5, -.78, .55, .62, .06]], [.29, [-.1, .15, .2, 10.5, -.7, .2, .62, .06]], [.42, [0, 0, .4, 23, .22, -1.12, -.2, 0]], [.57, [0, 0, .4, 23, .22, -1.0, -.2, 0]], [.67, [-.2, -.3, 0, 12, -.42, -.36, -.5, 0]], [.8, [-.2, -.22, 0, 12, -.36, -.1, -.5, 0]], [.92, [0, 0, .1, 25, .12, .34, tall ? 0 : .22, .0]], [1, [0, 0, .1, 25, .1, .28, tall ? 0 : .22, 0]]]);
-  const az = c[5] + ax*.06, el = c[4] - ay*.05, d = c[3]*W*(1 - .42*(1 - slide(op(), 3.4))), look = [c[0], c[1], c[2]]; watch.rotation.z = keys(p, [[0, .12], [.1, .12], [.2, 0], [.85, 0], [.93, -.14]]); G.aim([look[0] + Math.sin(az)*Math.cos(el)*d, look[1] + Math.sin(el)*d, look[2] + Math.cos(az)*Math.cos(el)*d], look, tall ? [0, keys(p, [[.08, -.1], [.18, .3], [.82, .3], [.92, .16]])] : [c[6], c[7]]); G.draw(); });
+  const W = tall ? lerp(2.3, 1.75, smooth(.08, .16, p)) : Math.max(1, 1.5/(innerWidth/innerHeight)), c = keys(p, [[0, [0, 0, .1, 24, .16, -.32, .42, .0]], [.08, [0, 0, .1, 24, .16, -.32, .42, 0]], [.18, [.3, .35, .2, 10.5, -.78, .55, .62, .06]], [.29, [-.1, .15, .2, 10.5, -.7, .2, .62, .06]], [.42, [0, 0, .4, 23, .22, -1.12, -.2, 0]], [.57, [0, 0, .4, 23, .22, -1.0, -.2, 0]], [.67, [-.2, -.3, 0, 12, -.42, -.36, -.5, 0]], [.8, [-.2, -.22, 0, 12, -.36, -.1, -.5, 0]], [.92, [0, 0, .1, 25, .12, .34, tall ? 0 : .22, .0]], [1, [0, 0, .1, 25, .1, .28, tall ? 0 : .22, 0]]]);
+  const az = c[5] + ax*.06, el = c[4] - ay*.05, d = c[3]*W*(1 - .42*(1 - slide(op(), 3.4))), look = [c[0], c[1], c[2]]; watch.rotation.z = keys(p, [[0, .12], [.1, .12], [.2, 0], [.85, 0], [.93, -.14]]); G.aim([look[0] + Math.sin(az)*Math.cos(el)*d, look[1] + Math.sin(el)*d, look[2] + Math.cos(az)*Math.cos(el)*d], look, tall ? [0, keys(p, [[.08, -.4], [.18, .3], [.82, .3], [.92, .16]])] : [c[6], c[7]]); G.draw(); });
 }}
 </script>
 </body>

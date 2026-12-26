@@ -103,7 +103,7 @@ const start = () => { let puff = 0;
   Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(ready);
   let was = scrollY, nav = $('nav'); const follow = glide(scrollY); measure();
   addEventListener('resize', measure); addEventListener('load', measure); new ResizeObserver(() => { measure(); poke(); }).observe($('main'));
-  loop((t, dt) => { const now = scrollY; sy = follow(now, 7, dt); if (Math.abs(sy - now) < .05) sy = now; if (Math.abs(now - was) > 6 || now < 60) { nav?.classList.toggle('away', now > was && now > vh*.5); was = now; } nav?.classList.toggle('lid', now > vh*.5);
+  loop((t, dt) => { const now = scrollY; sy = follow(now, 7, dt); if (Math.abs(sy - now) < .05) sy = now; if (Math.abs(now - was) > 6 || now < 60) { nav?.classList.toggle('away', now > was && now > 60); was = now; } nav?.classList.toggle('lid', now > 60);
     if (rush !== puff) { puff = rush; for (const e of swell) e.style.scale = rush ? (1 + .045*Math.abs(rush)).toFixed(4) : ''; }
     for (const o of parts) { const near = sy > o.top - vh*1.6 && sy < o.top + o.height + vh*.6; if (o.last === sy && !o.always && !opening.live || !near && o.off) continue; o.off = !near; o.last = sy; o.draw(o, sy); } for (const f of frames) f(t, dt); });
 };

@@ -1,5 +1,5 @@
 /* Shared by the photograph-led samples, after base.css: frames, sideways rows, pins and reveals. Colours and type belong to each site. */
-img,canvas,svg{display:block;max-width:100%}h1,h2,h3{font-weight:inherit;text-wrap:balance}p{text-wrap:pretty}
+img,canvas,svg{display:block;max-width:100%}img{height:auto}h1,h2,h3{font-weight:inherit;text-wrap:balance}p{text-wrap:pretty}
 button,.btn{gap:.3em}nav.lid{background:var(--bg)}nav a{min-height:44px;display:inline-flex;align-items:center}
 .pic{position:relative;overflow:hidden}.pic>img,.pic>canvas{width:100%;height:100%;object-fit:cover}.stack>img,.stack>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stack>img+img{opacity:0}.stack.gl>img{visibility:hidden}
 :where(figure>.pic[data-par]){aspect-ratio:1.5}.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}.row{display:flex;width:max-content;height:100%}.full{padding:0!important}

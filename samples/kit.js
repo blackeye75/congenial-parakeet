@@ -58,7 +58,7 @@ const heave = (now, dt) => { const w = weight; if (w.at === now) return; w.at = 
 let poke = () => {};
 const loop = draw => { let last = performance.now(), queued = false;
   if (still) { poke = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(4, 1); }); } }; for (const e of ['scroll', 'resize', 'pointermove', 'click', 'input']) addEventListener(e, poke, {passive:true}); poke(); return; }
-  const f = now => { requestAnimationFrame(f); if (document.hidden) { last = now; return; } const dt = Math.min(.05, (now - last)/1000); last = now; heave(now, dt); draw(now/1000, dt); }; requestAnimationFrame(f); };
+  const f = now => { requestAnimationFrame(f); if (document.hidden) { last = now; return; } const dt = clamp((now - last)/1000, 0, .05); last = now; heave(now, dt); draw(now/1000, dt); }; requestAnimationFrame(f); };   // the first frame can carry a time from before last
 // value at p from [[p, value], …]. A monotone cubic (Fritsch and Carlson): it glides through points on the way instead of stopping at each, never overshoots, and two points with the same value make a rest
 const keys = (p, k) => { let i = k.findIndex(a => a[0] > p); if (i < 0) return k.at(-1)[1]; if (!i) return k[0][1];
   const one = c => { const y = j => c < 0 ? k[j][1] : k[j][1][c], gap = j => k[j + 1][0] - k[j][0], slope = j => gap(j) > 0 ? (y(j + 1) - y(j))/gap(j) : 0;
@@ -125,9 +125,9 @@ addEventListener('DOMContentLoaded', () => Promise.race([document.fonts.ready, n
 const opening = (sec, {need = [], text = []} = {}) => { let at = 0, was;
   if (still || scrollY > innerHeight*.3 || location.hash.length > 1) return () => 99;
   // the words only make an entrance when nobody has read them yet: never on a phone, and never once the page has been painted, because hiding them then is a blink
-  if (innerWidth < 820 || performance.getEntriesByType('paint').length) text = [];
+  opening.read = innerWidth < 820 || performance.getEntriesByType('paint').length > 0; if (opening.read) text = [];
   opening.live = true; const wait = ms => new Promise(r => setTimeout(r, ms));
   // a moment later, so the page's own script has finished building what's asked for here, but before anything's been drawn
-  queueMicrotask(() => { const heads = text.flatMap(([q, how]) => (typeof q === 'string' ? $$(q) : [q]).map(e => [e, how])), ims = need.flatMap(q => typeof q === 'string' ? $$(q) : q); for (const [e] of heads) e.style.visibility = 'hidden'; Promise.race([Promise.all([document.fonts.ready, ...ims.map(i => i.decode().catch(() => {}))]), wait(1600)]).then(() => { for (const [e, how] of heads) enter(e, how); const f = now => { at += Math.min(.05, (now - (was ?? now))/1000)*(scrollY > 40 ? 3 : 1); was = now; if (at < sec) requestAnimationFrame(f); else { at = 99; requestAnimationFrame(() => requestAnimationFrame(() => opening.live = false)); } }; requestAnimationFrame(f); }); });
+  queueMicrotask(() => { const heads = text.flatMap(([q, how]) => (typeof q === 'string' ? $$(q) : [q]).map(e => [e, how])), ims = need.flatMap(q => typeof q === 'string' ? $$(q) : q); for (const [e] of heads) e.style.visibility = 'hidden'; Promise.race([document.fonts.ready, wait(400)]).then(() => { for (const [e, how] of heads) enter(e, {...how, delay:Math.min(how.delay || 0, .3)}); }); Promise.race([Promise.all([document.fonts.ready, ...ims.map(i => i.decode().catch(() => {}))]), wait(1600)]).then(() => { const f = now => { at += Math.min(.05, (now - (was ?? now))/1000)*(scrollY > 40 ? 3 : 1); was = now; if (at < sec) requestAnimationFrame(f); else { at = 99; requestAnimationFrame(() => requestAnimationFrame(() => opening.live = false)); } }; requestAnimationFrame(f); }); });
   return () => at; };
-opening.live = false;
+opening.live = opening.read = false;

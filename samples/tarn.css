@@ -2,7 +2,7 @@
 body{font-size:18px;line-height:1.55}h1,h2,h3,.logo{font-family:'Rethink Sans',sans-serif;letter-spacing:-.035em;line-height:.98;font-weight:500}
 h1{font-size:clamp(48px,8.2vw,132px)}h2{font-size:clamp(36px,5.2vw,82px)}h3{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.02em;line-height:1.1}
 .logo{font-size:26px;font-weight:700}nav a{font-weight:500}
-#turn .row{align-items:stretch}#turn .row>*{flex:none;height:100%;position:relative}#turn .round{aspect-ratio:6400/1244}#turn .again{width:100vw;overflow:hidden;scroll-snap-align:none}#turn .step .btn{background:none!important;color:var(--ink)!important;border:2px solid}#turn img{height:100%;width:auto;max-width:none;aspect-ratio:6400/1244}
+#turn .row{align-items:stretch}#turn .row>*{flex:none;height:100%;position:relative}#turn .round{aspect-ratio:6400/1244}#turn .again{width:100vw;overflow:hidden;scroll-snap-align:none}#turn .step .btn{background:none!important;color:var(--ink)!important;border:2px solid var(--ink)}#turn .step .btn:hover{background:var(--ink)!important;color:var(--bg)!important}#turn img{height:100%;width:auto;max-width:none;aspect-ratio:6400/1244}
 .mark{position:absolute;top:calc(84px + 6vh);width:min(560px,82vw)}.mark p:not(.what){max-width:32ch;margin-top:18px;font-size:20px;line-height:1.4;font-weight:500}
 #turn .hi{position:absolute;left:var(--gut);bottom:clamp(18px,3vw,40px);background:var(--bg);padding:20px 24px 24px;max-width:calc(100vw - 2*var(--gut))}#deg{position:absolute;left:var(--gut);bottom:28px;font:500 clamp(30px,3.4vw,50px)/1 'Rethink Sans';letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .lead{padding-block:clamp(110px,17vw,260px)!important}.lead p{font:500 clamp(28px,4.1vw,64px)/1.16 'Rethink Sans';letter-spacing:-.03em;max-width:22em}

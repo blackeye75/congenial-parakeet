@@ -7,38 +7,38 @@
 <meta name="claude:search" content="Sample shop website for a chocolate maker called Long Way Round. Scrolling rolls one 3D hazelnut along a red track, through a roaster, down a spiral, under a pour of chocolate and through a tub of crumbs into a box. Then fill a box of nine yourself.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Shrikhand&display=swap">
-<link rel="stylesheet" href="longway.css">
+<link rel="stylesheet" href="longway.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#run">Long Way Round</a></b><a href="#fill">Fill a box</a><a href="#visit">Visit</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#run">Long Way Round</a></b><a class="go" href="#fill">Fill a box</a><a href="#visit">Visit</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="run" data-pace="23 65 115 156 177 194 213 247 294 328 348 366 384 417 467 514 539 561 583 613 673 726 751 770 788 810 846 885 921 957 983"><div>
-  <div class="say hero l t" data-r="0 .06"><h1>One nut takes the long way round</h1><p>Scroll to let it go. It ends up in a box of chocolates.</p></div>
-  <article class="say r t" data-r=".13 .24"><h2>Roasted till it smells like toast</h2><p>Eleven minutes, turning the whole time. We pull each batch by nose, not by the clock.</p></article>
+  <div class="say hero l t on" data-r="0 .065"><h1>One nut takes the long way round</h1><p class="what">Boxes of nine chocolates, made in the shop window. From €19.80, here or by post.</p><a class="btn" href="#fill">Fill a box</a></div>
+  <article class="say r t" data-r=".15 .245"><h2>Roasted till it smells like toast</h2><p>Eleven minutes, turning the whole time. We pull each batch by nose, not by the clock.</p></article>
   <article class="say l b" data-r=".3 .42"><h2>Then it needs to calm down</h2><p>Hot nuts make dull chocolate. Three slow turns bring this one back to room temperature.</p></article>
-  <article class="say l b" data-r=".5 .63"><h2>Goes in bare, comes out dressed</h2><p>Dark chocolate, 64 percent, poured from the height of a tall jug.</p></article>
+  <article class="say l b" data-r=".515 .63"><h2>Goes in bare, comes out dressed</h2><p>Dark chocolate, 64 percent, poured from the height of a tall jug.</p></article>
   <article class="say r t" data-r=".71 .82"><h2>And a roll in the crumbs</h2><p>Crushed wafer and a little salt. It sticks because the chocolate hasn’t made up its mind yet.</p></article>
 </div></section>
 <section id="fill"><div class="hold"><div><h2>Eight spaces left</h2><p id="tell" style="margin-top:16px;font-weight:500" aria-live="polite">Yours is already in the middle. Tap to add the rest.</p></div>
   <div><div class="pick" id="pick" role="group" aria-label="Add a chocolate"></div><div class="sum"><span><output id="price">€2.40</output></span><div><button class="alt" id="clear">Start again</button><button id="mix">Fill it for me</button></div></div></div></div></section>
-<section id="visit"><h2 data-end="roll">Come and watch the track run</h2><div class="three"><div><h3>The shop</h3><p>4 Cooper’s Row, behind the station. The track goes across the front window.</p></div><div><h3>Hours</h3><p>Wednesday to Sunday, 10 to 6. The pour runs until about 4, or until we run out of nuts.</p></div><div><h3>By post</h3><p>Boxes go out on Mondays, so nothing sits in a warm van over the weekend.</p></div></div></section>
+<section id="visit"><h2 data-end="roll">Come and watch the track run</h2><div class="three"><div><h3>The shop</h3><p>4 Cooper’s Row, behind the station. The track goes across the front window.</p></div><div><h3>Hours</h3><p>Wednesday to Sunday, 10 to 6. The pour runs until about 4, or until we run out of nuts.</p></div><div><h3>By post, €4.50</h3><p>Boxes go out on Mondays, so nothing sits in a warm van over the weekend. If one arrives broken, send us a photo and we’ll post you another.</p></div></div></section>
 </main>
 <footer><span>hello@longwayround.example</span><small>Concept site. The shop, its address and its prices are made up for this sample. <a href="longway-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: it's dropped down the hopper
-const op = opening(3, {text:[['.hero h1', {delay:1.1}], ['.hero p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.7}]]});
+const op = opening(3, {text:[['.hero h1', {delay:1.1}], ['.hero .what,.hero .btn', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.7}]]});
 const KINDS = [['Hazelnut crumb','#5a2a16',2.4],['Sea salt square','#2c1410',2.2],['Cherry dome','#c4182c',2.6],['White whirl','#ffeeda',2.2]], N = 9;
-let box = Array(N).fill(-1); box[4] = 0; let landed = Array(N).fill(1), order = [0, 2, 6, 8, 1, 3, 5, 7];
+let box = Array(N).fill(-1); box[4] = 0; let landed = Array(N).fill(1), seats = [0, 2, 6, 8, 1, 3, 5, 7];
 $('#pick').innerHTML = KINDS.map(([n, c, e], i) => `<button data-i="${i}"><i style="--c:${c}"></i>${n}<small>€${e.toFixed(2)}</small></button>`).join('');
 const WORDS = ['A full box','One space left','Two spaces left','Three spaces left','Four spaces left','Five spaces left','Six spaces left','Seven spaces left','Eight spaces left'];
 const show = () => { const free = box.filter(k => k < 0).length; $('#fill h2').textContent = WORDS[free]; $('#price').textContent = '€' + box.reduce((s, k) => s + (k < 0 ? 0 : KINDS[k][2]), 0).toFixed(2); $$('#pick button').forEach(b => b.disabled = !free); $('#mix').disabled = false; $('#mix').textContent = free ? 'Fill it for me' : 'Buy this box'; $('#tell').textContent = free === 8 ? 'Yours is already in the middle. Tap to add the rest.' : free ? 'Good choice. Keep going.' : 'That’s nine. It looks good.'; };
-const put = k => { const at = order.find(i => box[i] < 0); if (at === undefined) return; box[at] = k; landed[at] = still ? 1 : 0; show(); };
+const put = k => { const at = seats.find(i => box[i] < 0); if (at === undefined) return; box[at] = k; landed[at] = still ? 1 : 0; show(); };
 $('#pick').onclick = e => { const b = e.target.closest('button'); if (b) put(+b.dataset.i); };
 $('#clear').onclick = () => { box.fill(-1); box[4] = 0; show(); };
-$('#mix').onclick = () => { if (!box.includes(-1)) { $('#tell').textContent = 'This is a sample, so there’s no checkout.'; return; } let i = 0; const go = () => { if (box.includes(-1)) { put(1 + (i++ + (i > 4 ? 1 : 0))%3); still ? go() : setTimeout(go, 130); } }; go(); }; show();
+$('#mix').onclick = () => { if (!box.includes(-1)) { order({title:'Your box of nine', lines:KINDS.flatMap(([n,, e], k) => { const c = box.filter(b => b === k).length; return c ? [[`${c} × ${n}`, c*e]] : []; }), extra:[['By post', 4.5]], ask:[['Address']], go:'Order the box', done:'Your box would leave on Monday and be with you on Tuesday or Wednesday.'}); return; } let i = 0; const go = () => { if (box.includes(-1)) { put(1 + (i++ + (i > 4 ? 1 : 0))%3); still ? go() : setTimeout(go, 130); } }; go(); }; show();
 const run = $('#run'), fill = $('#fill'), visit = $('#visit'), says = $$('.say').map(e => [e, ...e.dataset.r.split(' ').map(Number)]);
 const page = p => { for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); $('nav').classList.toggle('away', visit.getBoundingClientRect().top < 70); };
 
@@ -95,7 +95,7 @@ const cells = Array.from({length:N}, (_, i) => { const g = new THREE.Group(); g.
 
 // ---- the ride. Where the nut is along the track, and where the camera waits, both by scroll
 const U = {oven:uAt(ox), pour:uAt(px), tub:uAt(cx)}, uSp = uAt(17), uSpEnd = uAt(23.8), roll = {v:0}, last = V(), face = new THREE.Quaternion(), tmp = V(), axis = V();
-const nutAt = p => keys(p, [[.03, .012], [.12, U.oven - .075], [.19, U.oven + .02], [.27, uSp - .01]]), along = p => p < .27 ? nutAt(p) : p < .44 ? lerp(uSp - .01, uSpEnd - .03, clamp((p - .27)/.17)) : keys(p, [[.44, uSpEnd - .03], [.52, U.pour - .055], [.61, U.pour + .055], [.7, U.tub - .05], [.8, U.tub + .045], [.88, 1]]);
+const nutAt = p => keys(p, [[.035, .012], [.14, U.oven - .075], [.19, U.oven + .02], [.27, uSp - .01]]), along = p => p < .27 ? nutAt(p) : p < .44 ? lerp(uSp - .01, uSpEnd - .03, clamp((p - .27)/.17)) : keys(p, [[.44, uSpEnd - .03], [.52, U.pour - .055], [.61, U.pour + .055], [.7, U.tub - .05], [.8, U.tub + .045], [.88, 1]]);
 const sq = curve.getPointAt(uSp), endP = curve.getPointAt(1), landing = V(BX, BY + .56, .5);
 const follow = glide(through(run), run); let p, prevU = -1, ax = 0, ay = 0, mx = 0, my = 0, turn = 0; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
 loop((t, dt) => {
@@ -110,7 +110,7 @@ loop((t, dt) => {
   for (let i = 0; i < HOP; i++) { const k = (turn*.9 + i/HOP)%1, on = Math.abs(u - U.tub) < .03, a = i*2.4; dust.position.set(cx + Math.cos(a)*(.5 + k*1.2), cq.y + .7 + Math.sin(k*Math.PI)*(1 + i%4*.25), Math.sin(a)*(.5 + k)); dust.rotation.set(i + turn*3, turn*2, i); dust.scale.setScalar(on ? 1 : .001); dust.updateMatrix(); spray.setMatrixAt(i, dust.matrix); } spray.instanceMatrix.needsUpdate = true;
   // camera: [look x, y, z], distance, height angle, side angle, picture shift
   const S = (x, y, z, d, el, az, sx, sy, tx = 0, ty = .28) => [x, y, z, d*(tall ? wide : wide), el, az, tall ? tx : sx, tall ? ty : sy];
-  const shots = [[.0, S(-.4, 3.0, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.4)], [.045, S(-.3, 2.9, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.4)], [.13, S(ox, oq.y + .1, 0, 11, .16, -.5, -.42, -.04)], [.23, S(ox + .3, oq.y, 0, 11, .16, -.38, -.42, -.04)], [.3, S(SP[0], -4.7, 0, 14.5, .26, .1, .42, .02)], [.42, S(SP[0], -4.9, 0, 14.5, .26, .3, .42, .02)], [.5, S(px, pq.y + .9, 0, 15, .13, .3, .42, .2)], [.62, S(px, pq.y + .9, 0, 15, .13, .12, .42, .2)], [.7, S(cx, cq.y + .3, 0, 11.5, .3, -.3, -.42, -.24)], [.81, S(cx + .4, cq.y + .2, 0, 11.5, .3, -.15, -.42, -.24)], [.87, S(BX - 2.6, BY + 3.0, 0, 15, .26, -.2, 0, 0, 0, .1)], [.955, S(BX, BY + .4, .5, tall ? 13 : 11.5, 1.05, 0, .4, 0, 0, .1)], [1, S(BX, BY + .3, .5, tall ? 13.6 : 11.5, 1.05, 0, .42, 0, 0, .13)]];
+  const shots = [[.0, S(-.4, 3.0, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.52)], [.075, S(-.3, 2.9, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.52)], [.15, S(ox, oq.y + .1, 0, 11, .16, -.5, -.42, -.04)], [.23, S(ox + .3, oq.y, 0, 11, .16, -.38, -.42, -.04)], [.3, S(SP[0], -4.7, 0, 14.5, .26, .1, .42, .02)], [.42, S(SP[0], -4.9, 0, 14.5, .26, .3, .42, .02)], [.5, S(px, pq.y + .9, 0, 15, .13, .3, .62, .2)], [.62, S(px, pq.y + .9, 0, 15, .13, .12, .62, .2)], [.7, S(cx, cq.y + .3, 0, 11.5, .3, -.3, -.42, -.24)], [.81, S(cx + .4, cq.y + .2, 0, 11.5, .3, -.15, -.42, -.24)], [.87, S(BX - 2.6, BY + 3.0, 0, 15, .26, -.2, 0, 0, 0, .1)], [.955, S(BX, BY + .4, .5, tall ? 13 : 11.5, 1.05, 0, .4, 0, 0, .1)], [1, S(BX, BY + .3, .5, tall ? 13.6 : 11.5, 1.05, 0, .42, 0, 0, .13)]];
   const c = keys(p, shots), az = c[5] + ax*.07, el = c[4] - ay*.04, look = [c[0], c[1], c[2]], eye = [c[0] + Math.sin(az)*Math.cos(el)*c[3], c[1] + Math.sin(el)*c[3], c[2] + Math.cos(az)*Math.cos(el)*c[3]];
   G.aim(eye, look, [c[6], c[7]]); key.target.position.set(...look); key.position.set(look[0] - 5, look[1] + 9, look[2] + 9); base.visible = table.visible = p > .8;
   G.draw();

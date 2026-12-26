@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Sample website for a film called The Last 4:12. Scrolling plays it as one continuous shot: a lit night train crosses a viaduct over the sea, the camera glides past its windows, goes into a tunnel and comes out at dawn. Subtitles, widescreen bars and a list of screenings.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Oswald:wght@500&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="nighttrain.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="nighttrain.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">The Last 4:12</a></b><a href="#see">Screenings</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">The Last 4:12</a></b><a class="go" href="#see">Screenings</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour" data-pace="8 11 16 22 28 34 40 46 52 59 68 78 87 95 104 112 121 131 143 156 170 184 197 208 219 229 239 252 267 287 318 355 389 412 423 428 433 440 452 480 525 568 591 603 611 621 636 671 718 750 769 782 792 800 807 813 819 824 831 838 846 856 868 881 894 905 914 923 932 940 949 957 964 970 976 982 987 991 993"><div><div class="bars"></div>
-  <div class="say t0" data-r="0 .09"><h1>The Last 4:12</h1><p>One train, one night, and nobody on it has bought a return.</p></div>
+  <div class="say t0 on" data-r="0 .09"><h1>The Last 4:12</h1><div><p class="what">One train, one night, no return tickets. A film in four cinemas from 14 January.</p><a class="btn" href="#see">See the dates</a></div></div>
   <p class="say sub" data-r=".15 .24">They’re closing the line in the morning.</p>
   <p class="say sub" data-r=".27 .36">So everyone who ever meant to leave came tonight.</p>
   <p class="say sub" data-r=".42 .49">He’s been on that page since the coast.</p>
@@ -22,15 +22,15 @@
   <div class="say card" data-r=".67 .74"><h2>Nobody waves at a night train</h2></div>
   <p class="say sub" data-r=".83 .96">Is this us?</p>
 </div></section>
-<section class="solid" id="see"><h2 data-end="glow">See it in the dark</h2><div class="g"><div><p>A feature film, 97 minutes, shot in one winter on a line that really was about to close. In the languages people actually speak on it, with subtitles.</p><p style="margin-top:20px">Best watched late, near the back.</p></div><ul class="sh"><li><b>14 Jan</b><span>Harbour Picture House</span><button>Get a seat</button></li><li><b>15 Jan</b><span>The Regal, screen two</span><button>Get a seat</button></li><li><b>17 Jan</b><span>Depot Cinema</span><button disabled>Full</button></li><li><b>22 Jan</b><span>Station waiting room, platform 3</span><button>Get a seat</button></li></ul></div><p id="say" aria-live="polite" style="margin-top:24px;min-height:1.5em"></p></section>
+<section class="solid" id="see"><h2 data-end="glow">See it in the dark</h2><div class="g"><div><p>A feature film, 97 minutes, shot in one winter on a line that really was about to close. In the five languages people speak on it, with subtitles.</p><p style="margin-top:20px">Seats are €9. The doors close when it starts.</p></div><ul class="sh"><li><b>14 Jan</b><span>Harbour Picture House, 21:10</span><button data-buy="Harbour Picture House, 14 January">Get a seat</button></li><li><b>15 Jan</b><span>The Regal, screen two, 20:45</span><button data-buy="The Regal, 15 January">Get a seat</button></li><li><b>17 Jan</b><span>Depot Cinema, 21:00</span><button disabled>Full</button></li><li><b>22 Jan</b><span>Station waiting room, platform 3, 22:12</span><button data-buy="The station waiting room, 22 January">Get a seat</button></li></ul></div></section>
 </main>
 <footer><span>post@thelast412.example</span><small>Concept site. The film, its cinemas and its dates are made up for this sample. <a href="nighttrain-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: it's coming in, and it's braking
-const op = opening(4.6, {text:[['#tour [data-r^="0 "] h1', {delay:2.1}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.60}]]});
-$('.sh').onclick = e => { if (e.target.matches('button')) $('#say').textContent = 'This is a sample, so no seat was booked.'; };
+const op = opening(4.6, {text:[['#tour [data-r^="0 "] h1', {delay:2.1}], ['#tour .what,#tour .btn', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.60}]]});
+const buy = ({currentTarget:b}) => order({title:b.dataset.buy, lines:[['Seat', 9]], many:6, start:2, ask:[['Where would you like to sit?', ['Near the back', 'In the middle', 'Near the front']]], go:'Book', done:(a, n) => `${n > 1 ? n + ' seats are' : 'Your seat is'} yours: ${b.dataset.buy}, ${a[0].toLowerCase()}. Show your name at the door.`}); $$('[data-buy],[data-p],#b').forEach(q => q.onclick = buy);
 const G = studio($('#gl'), {fov:32, shadow:60, max:1.75}); if (!G) { document.body.classList.add('nogl'); story(); } else {
 const {scene, cam, r, key, floor} = G; floor.visible = false; r.shadowMap.enabled = false; r.toneMapping = THREE.ACESFilmicToneMapping; key.position.set(-60, 26, -90); cam.near = 1; cam.far = 1600; const spill = new THREE.PointLight('#ffb060', 0, 14, 1.4); scene.add(spill); const amb = new THREE.HemisphereLight('#35506e', '#0a0d12', 1.2); scene.add(amb); scene.fog = new THREE.FogExp2('#0b1420', .0042);
 // night turns to morning by mixing these

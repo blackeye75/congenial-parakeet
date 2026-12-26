@@ -4,7 +4,8 @@ const euro = n => '€' + n.toLocaleString('en-GB', {minimumFractionDigits:n % 1
 const order = ({title, lines = [], many = 1, start = 1, extra = [], ask = [], go = 'Send', done}) => {
   const d = document.createElement('dialog'), all = [...ask, ['Name'], ...(ask.some(([, k]) => k === 'tel') ? [] : [['Email', 'email']])], sum = list => list.reduce((s, [, v]) => s + (v || 0), 0);
   const known = {Name:'name', Email:'email', Address:'street-address', Phone:'tel'};
-  const field = ([label, kind = 'text'], i) => `<label>${label}${Array.isArray(kind) ? `<select name="${i}">${kind.map(o => `<option>${o}</option>`).join('')}</select>` : `<input name="${i}" type="${kind}"${known[label] ? ` autocomplete="${known[label]}"` : ''} required>`}</label>`;
+  const free = label => label.startsWith('Anything');   // these may stay empty
+  const field = ([label, kind = 'text'], i) => `<label>${label}${free(label) ? ' (only if there is)' : ''}${Array.isArray(kind) ? `<select name="${i}">${kind.map(o => `<option>${o}</option>`).join('')}</select>` : `<input name="${i}" type="${kind}"${known[label] ? ` autocomplete="${known[label]}"` : ''}${free(label) ? '' : ' required'}>`}</label>`;
   const row = ([k, v]) => `<div><dt>${k}</dt><dd>${v ? euro(v) : v === 0 ? 'Free' : ''}</dd></div>`;
   let n = Math.min(start, many);
   d.className = 'order'; d.setAttribute('aria-labelledby', 'order-h');
