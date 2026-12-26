@@ -1,7 +1,7 @@
 :root{--bg:#e4e8dd;--ink:#1b2219;--font:'Zen Kaku Gothic New',sans-serif;--moss:#5a6b3d;--wood:#2a2019}
 body{font-size:18px;line-height:1.75}h1,h2,h3,.logo{font-family:'Shippori Mincho',serif;font-weight:400;letter-spacing:.01em;line-height:1.16}
 h1{font-size:clamp(44px,6.6vw,104px)}h2{font-size:clamp(34px,4.4vw,68px)}h3{font-size:clamp(23px,2vw,30px)}.logo{font-size:24px}
-#leaf{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;pointer-events:none;opacity:.4}#leaf2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply;opacity:.5;z-index:2}
+#leaf,#leaf2{filter:blur(.66vw)}#leaf{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;pointer-events:none;opacity:.4}#leaf2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply;opacity:.5;z-index:2}
 .v{writing-mode:vertical-rl;font-family:'Shippori Mincho',serif;letter-spacing:.2em}
 #in{height:620vh;background:var(--wood)}#in .deep{position:absolute;inset:0;overflow:hidden}#in .deep img{width:100%;height:100%;object-fit:cover}
 .pair{position:absolute;inset:0;display:flex}.pn{flex:1;height:100%;background:#eef0e4;position:relative;will-change:transform}.pn:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--wood) 0 3px,#0000 3px calc(100%/4)),repeating-linear-gradient(var(--wood) 0 3px,#0000 3px calc(100%/7));opacity:.9;z-index:1}.pn:after{content:'';position:absolute;inset:0;border:clamp(10px,1.4vw,22px) solid var(--wood)}.pair .shade{position:absolute;inset:0;pointer-events:none;box-shadow:0 0 90px 30px #0008}

@@ -121,6 +121,8 @@ addEventListener('DOMContentLoaded', () => Promise.race([document.fonts.ready, n
 // const o = opening(seconds, {need: pictures to wait for, text: [[heading, how it enters], …]}). o() is the time since it began, or 99 once it's over; it's over at once for reduced motion, or when the page is opened part way down. Scrolling hurries it along
 const opening = (sec, {need = [], text = []} = {}) => { let at = 0, was;
   if (still || scrollY > innerHeight*.3 || location.hash.length > 1) return () => 99;
+  // the words only make an entrance when nobody has read them yet: never on a phone, and never once the page has been painted, because hiding them then is a blink
+  if (innerWidth < 820 || performance.getEntriesByType('paint').length) text = [];
   opening.live = true; const wait = ms => new Promise(r => setTimeout(r, ms));
   // a moment later, so the page's own script has finished building what's asked for here, but before anything's been drawn
   queueMicrotask(() => { const heads = text.flatMap(([q, how]) => (typeof q === 'string' ? $$(q) : [q]).map(e => [e, how])), ims = need.flatMap(q => typeof q === 'string' ? $$(q) : q); for (const [e] of heads) e.style.visibility = 'hidden'; Promise.race([Promise.all([document.fonts.ready, ...ims.map(i => i.decode().catch(() => {}))]), wait(1600)]).then(() => { for (const [e, how] of heads) enter(e, how); const f = now => { at += Math.min(.05, (now - (was ?? now))/1000)*(scrollY > 40 ? 3 : 1); was = now; if (at < sec) requestAnimationFrame(f); else { at = 99; requestAnimationFrame(() => requestAnimationFrame(() => opening.live = false)); } }; requestAnimationFrame(f); }); });

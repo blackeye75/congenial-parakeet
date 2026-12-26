@@ -34,17 +34,44 @@ const lines = el => { const plain = el.innerHTML, all = words(el), rows = []; le
 // pictures drawn from one sheet of n frames in cols columns: a turntable
 const sheet = (cv, src, n, cols) => { const im = new Image, x = cv.getContext('2d'); let at = -1, want = 0, ok = 0; const go = i => { want = ((Math.round(i) % n) + n) % n; if (want === at || !ok) return; const w = im.naturalWidth/cols, h = im.naturalHeight/Math.ceil(n/cols); if (cv.width !== w) { cv.width = w; cv.height = h; } x.clearRect(0, 0, w, h); x.drawImage(im, want%cols*w, Math.floor(want/cols)*h, w, h, 0, 0, w, h); at = want; }; im.src = src; im.decode().then(() => { ok = 1; cv.parentNode.classList.add('live'); go(want); }, () => {}); return go; }; // drawn only once fully decoded: a big sheet drawn at onload can come out blank
 // The pictures in a box, blended by a shader. GLSL gets A(uv), B(uv), t 0..1 between them, asp, time and u (four numbers of your own), and returns a colour from vec3 look(vec2 uv).
+// The first picture is fetched and drawn by itself; each of the others (they can wait in data-src and data-srcset) is fetched when the story is one picture away from it.
 // Without WebGL, or where the browser won't hand pictures to it, the same pictures simply cross-fade.
-const mixer = (box, frag) => { const imgs = $$('img', box), cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); let g, tex = [], ok = false, w = 0, h = 0, last;
+const mixer = (box, frag) => {
+  const imgs = $$('img', box), cv = document.createElement('canvas'), tex = [], asked = [];
+  cv.setAttribute('aria-hidden', 'true');
+  let g, ok = false, w = 0, h = 0, last;
   const fade = i => imgs.forEach((im, k) => im.style.opacity = k === 0 ? 1 : clamp(i - k + 1));
-  const load = async () => { try { await Promise.all(imgs.map(im => { im.loading = 'eager'; return im.decode(); })); g = glStart(cv, {antialias:false, preserveDrawingBuffer:false}); if (!g) return; const {gl} = g;
+  const plain = () => { ok = false; cv.remove(); box.classList.remove('gl'); imgs.forEach((_, k) => ask(k)); fade(last?.[0] ?? 0); };
+  const upload = im => {
+    const {gl} = g, T = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, T);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return T;
+  };
+  const ask = k => {
+    const im = imgs[k]; if (!im || asked[k]) return; asked[k] = true;
+    im.loading = 'eager'; for (const a of ['srcset', 'src']) if (im.dataset[a]) im[a] = im.dataset[a];
+    im.decode().then(() => { if (!g) return; tex[k] = upload(im); if (k === 0) { box.append(cv); box.classList.add('gl'); ok = true; } if (last) draw(...last); }).catch(() => k === 0 && plain());
+  };
+  const load = () => {
+    try {
+      g = glStart(cv, {antialias:false, preserveDrawingBuffer:false}); if (!g) return plain();
       g.p = g.prog(QUAD, `in vec2 v; out vec4 o; uniform sampler2D a, b; uniform vec2 ca, cb; uniform float t, asp, time; uniform vec4 u; vec3 A(vec2 q){ return texture(a, (q - .5)*ca + .5).rgb; } vec3 B(vec2 q){ return texture(b, (q - .5)*cb + .5).rgb; } ${NOISE} ${frag} void main(){ o = vec4(look(vec2(v.x, 1. - v.y)), 1.); }`);
-      tex = imgs.map(im => { const T = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, T); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return T; });
-      cv.addEventListener('webglcontextlost', () => { ok = false; cv.remove(); box.classList.remove('gl'); fade(last?.[0] ?? 0); }); box.append(cv); box.classList.add('gl'); ok = true; if (last) draw(...last); } catch (e) { fade(last?.[0] ?? 0); } };
-  const draw = (i, u = [0, 0, 0, 0], time = 0) => { last = [i, u, time]; if (!ok) { fade(i); return; } const {gl} = g, d = Math.min(devicePixelRatio || 1, 1.75), W = Math.round(w*d), H = Math.round(h*d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H); const k = Math.min(Math.floor(clamp(i, 0, imgs.length - 1)), Math.max(0, imgs.length - 2)), n = Math.min(k + 1, imgs.length - 1);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[k]); g.p.use({ca:M.cover(w, h, imgs[k].naturalWidth, imgs[k].naturalHeight), cb:M.cover(w, h, imgs[n].naturalWidth, imgs[n].naturalHeight), t:clamp(i - k), asp:w/h, time, u}); g.p.int('b', 1); g.p.int('a', 0); g.quad(); };
+      cv.addEventListener('webglcontextlost', () => { g = null; plain(); }); ask(0);
+    } catch (e) { g = null; plain(); }
+  };
+  const have = k => { while (k > 0 && !tex[k]) k--; return k; };   // until a picture is here, the one before it stands in
+  const draw = (i, u = [0, 0, 0, 0], time = 0) => {
+    last = [i, u, time]; if (!ok) return fade(i);
+    for (let k = 1; k <= Math.ceil(i) + 1; k++) ask(k);
+    const {gl} = g, d = Math.min(devicePixelRatio || 1, 1.75), W = Math.round(w*d), H = Math.round(h*d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H);
+    const at = Math.min(Math.floor(clamp(i, 0, imgs.length - 1)), Math.max(0, imgs.length - 2)), k = have(at), n = have(Math.min(at + 1, imgs.length - 1));
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[k]);
+    g.p.use({ca:M.cover(w, h, imgs[k].naturalWidth, imgs[k].naturalHeight), cb:M.cover(w, h, imgs[n].naturalWidth, imgs[n].naturalHeight), t:clamp(i - at), asp:w/h, time, u}); g.p.int('b', 1); g.p.int('a', 0); g.quad();
+  };
   const size = () => { w = box.clientWidth || 1; h = box.clientHeight || 1; }; add(box, () => {}, size); size(); fade(0);
-  const near = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { near.disconnect(); load(); } }, {rootMargin:'150% 0%'}); near.observe(box); return draw; };
+  const near = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { near.disconnect(); load(); } }, {rootMargin:'150% 0%'}); near.observe(box); return draw;
+};
 // everything asked for in the markup
 const swell = [];   // pictures in frames come forward a touch with speed
 const start = () => { let puff = 0;
