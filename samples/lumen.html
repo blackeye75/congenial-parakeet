@@ -2578,9 +2578,12 @@ const pjArt = (cv, kind, k) => {
     for (let i = 0; i < 22; i++) { g.strokeStyle = `hsla(${160 + i*4},85%,${45 + i*1.5}%,.85)`; g.lineWidth = 3; g.beginPath();
       for (let x = 0; x <= w; x += 8) { const y = h*.15 + i*h*.035 + Math.sin(x/w*6 + i*.45)*h*.05; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
   } else if (kind === 'blobs') {
-    g.fillStyle = '#120a1f'; g.fillRect(0, 0, w, h); g.filter = 'blur(40px)';
-    for (const [c, x, y, r] of [['#9047ff', .3, .3, .35], ['#ff4fd8', .7, .45, .3], ['#3dd6ff', .4, .75, .32], ['#c6ff3d', .75, .8, .18]]) { g.fillStyle = c; g.beginPath(); g.arc(w*x, h*y, w*r, 0, 7); g.fill(); }
-    g.filter = 'none';
+    g.fillStyle = '#120a1f'; g.fillRect(0, 0, w, h);   // soft edges from gradients: Safari ignores a blur set on a canvas
+    for (const [c, x, y, r] of [['#9047ff', .3, .3, .35], ['#ff4fd8', .7, .45, .3], ['#3dd6ff', .4, .75, .32], ['#c6ff3d', .75, .8, .18]]) {
+      const e = w*r + 80, q = g.createRadialGradient(w*x, h*y, 0, w*x, h*y, e);
+      for (const [s, o] of [[-80, 'ff'], [-40, 'd7'], [0, '80'], [40, '28'], [80, '00']]) q.addColorStop((w*r + s)/e, c + o);
+      g.fillStyle = q; g.fillRect(0, 0, w, h);
+    }
   } else if (kind === 'bars') {
     g.fillStyle = lg(0, 0, 0, h, '#e9f1e2', '#c9dcc0'); g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9; i++) { const bh = h*(.2 + R()*.55); g.fillStyle = ['#2f5d3a', '#78a35a', '#e0b13c', '#d9673b'][i % 4]; g.beginPath(); g.roundRect(w*.08 + i*w*.095, h*.9 - bh, w*.07, bh, w*.035); g.fill(); }

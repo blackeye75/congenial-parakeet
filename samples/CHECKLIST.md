@@ -13,7 +13,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] Slate
   - [x] Halden
   - [x] hum
-  - [ ] Fifty-three stops
+  - [x] Fifty-three stops
   - [ ] Harrow & Pell
   - [ ] Vane
   - [ ] Varnish
