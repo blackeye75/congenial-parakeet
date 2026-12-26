@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lamplighter night walks</title>
+<meta name="claude:search" content="Sample website for guided night walks through old cities, called Lamplighter. The street is dark until you hold a lamp to it: move the pointer or drag a finger and the picture lights up. Scroll and the street lamps come on one by one while the sky goes from sunset to midnight.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Albert+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="lamplighter.css">
+<script>document.documentElement.className = 'js'</script>
+</head>
+<body>
+<nav aria-label="Main"><b><a class="logo" href="#held">Lamplighter</a></b><a href="#lamps">The walk</a><a href="#routes">Routes</a><a href="#go">Join us</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="held" class="full"><div class="stick"><div class="night"><img class="d" src="img/night-5.webp" alt="A cobbled street corner after dark"><img class="l" src="img/night-5.webp" alt=""></div><div class="txt"><h1>Hold the lamp up</h1><p id="tip">Move it around. There’s more street than you think.</p></div></div></section>
+<section class="lead"><p data-words>By day these streets belong to scooters and delivery vans. At about ten they give up and go home, and the old town comes back out. That’s when we start walking.</p></section>
+<section id="lamps" class="full"><div class="stick"><div class="night move"><img class="d" src="img/night-1.webp" alt="A harbour square with painted houses and wet paving, seen at night" loading="lazy"><img class="l" src="img/night-1.webp" alt="" loading="lazy"></div><div class="cap"><div><h3>Before the first lamp</h3><p>You’ll meet Ida by the benches. She’ll be the one with a pole.</p></div><div><h3>One, by the bakery</h3><p>It isn’t open. It smells as if it is, because the ovens go on at nine.</p></div><div><h3>Two, the painted house</h3><p>Fishermen, their wives, and one saint who can’t swim.</p></div><div><h3>Three, the green shutters</h3><p>Behind the top left one is somebody who’s been awake since 1974.</p></div><div><h3>All of them</h3><p>There. Now look at the floor.</p></div></div></div></section>
+<section id="time" class="full"><div class="stick"><div id="clk" aria-hidden="true">19:40</div><ol><li>Sun’s down. Everyone’s still eating.</li><li>We meet. Lamps are handed out, and so are plasters.</li><li>The last tour group goes back to its boat.</li><li>Cats.</li><li>Midnight, and soup at Beppe’s. He opens the side door if you knock twice.</li></ol></div></section>
+<section id="routes" class="full"><div class="stick"><div class="row"><div class="intro"><h2>Four walks</h2><p>Two hours each, mostly flat, never more than nine people. Bring shoes that don’t click.</p></div>
+<div class="rt"><div class="pic"><img src="img/night-2.webp" alt="Tall yellow houses round a square at night" loading="lazy"></div><div><h3>Harbour and up</h3><p>Two hundred steps, then a view that explains them.</p></div></div>
+<div class="rt"><div class="pic"><img src="img/night-3.webp" alt="A great lamp and an obelisk in a wide colonnaded square" loading="lazy"></div><div><h3>The empty square</h3><p>Forty thousand people at noon. At eleven, you and a man with a broom.</p></div></div>
+<div class="rt"><div class="pic"><img src="img/night-4.webp" alt="A single street lamp in a park under a deep blue sky" loading="lazy"></div><div><h3>Under the trees</h3><p>One lamp every sixty metres. We count them out loud.</p></div></div>
+<div class="rt"><div class="pic"><img src="img/night-7.webp" alt="A dark path by a pond at dusk" loading="lazy"></div><div><h3>The one without lamps</h3><p>For people who’ve done the other three.</p></div></div></div></div></section>
+<section class="rules"><h2 data-in="lines">A few things we ask</h2><dl><div data-in><dt>Speak low</dt><dd>People live here, and their windows are open.</dd></div><div data-in style="--i:1"><dt>No torches</dt><dd>It takes twenty minutes for your eyes to get good at this. One phone screen undoes it.</dd></div><div data-in style="--i:2"><dt>If it rains, come</dt><dd>Wet streets are twice as bright. We cancel for lightning and nothing else.</dd></div></dl></section>
+<section class="go" id="go"><h2 data-in="lines">Which night?</h2><div class="days" id="d"></div><button class="btn" id="b">Save me a lamp</button><output id="ok" aria-live="polite">€24 each. You can pay on the night, in coins if you like.</output></section>
+</main>
+<footer><span>ida@lamplighter.example</span><small>Concept site. The walks, Ida and Beppe are made up for this sample. Photographs by Poly Haven contributors, public domain. <a href="lamplighter-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="motion.js"></script>
+<script>
+{
+let day = 'Thursday'; for (const n of ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']) { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', n === day); b.onclick = () => { day = n; $$('#d button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#ok').textContent = n === 'Saturday' ? 'Saturday’s nearly full. It’s always nearly full.' : `${n}, ten o’clock, by the benches.`; }; $('#d').append(b); }
+$('#b').onclick = () => $('#ok').textContent = `This is a sample, so no lamp was saved for ${day}.`;
+// the held lamp follows the pointer on a spring; left alone it wanders along a slow figure of eight, so there's always something lit
+const held = $('#held'), lit = $('#held .l'), fx = spring(.62), fy = spring(.46), fr = spring(.9); let to = null, seen = 0, at = -9, hy = 0, now = 0; const hold = e => { const r = $('#held .stick').getBoundingClientRect(); to = [(e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height]; at = now; }; held.addEventListener('pointermove', hold, {passive:true}); held.addEventListener('pointerdown', hold, {passive:true});
+pin(held, (p, o) => { hy = p; seen = o.out < 1; }); frames.push((t, dt) => { now = t; if (!seen && t > 1) return; const idle = !to || t - at > 5, X = idle ? .64 + .2*Math.sin(t*.37) : to[0], Y = idle ? .44 + .13*Math.sin(t*.74) : to[1], flick = still ? 0 : .012*Math.sin(t*9.1) + .008*Math.sin(t*17.3); lit.style.setProperty('--x', fx(X, idle ? .8 : 5, dt)*100 + '%'); lit.style.setProperty('--y', fy(Y, idle ? .8 : 5, dt)*100 + '%'); lit.style.setProperty('--r', (fr(1 + inOut(hy)*3.4, 5, dt) + flick)*Math.min(vw, vh)*.56 + 'px'); });
+// street lamps: each one is a pool of light with its own place, size and moment. x and y are in the photograph, so they stay on the lamps at any screen shape
+const P = [[.075, .27, .5], [.52, .13, .46], [.82, .4, .5], [.35, .95, .8]], big = $('#lamps .l'), caps = $$('#lamps .cap>div'), ls = $('#lamps'), IW = 1700, IH = 1040; pin(ls, p => { const s = Math.max(vw/IW, vh/IH), ox = (vw - IW*s)/2, oy = (vh - IH*s)/2; const m = P.map(([x, y, r], i) => { const k = smooth(.12 + i*.19, .2 + i*.19, p), warm = k*(1 + .06*Math.sin(k*30)*(1 - k)), all = 1 + 2.4*smooth(.78, .94, p); return `radial-gradient(circle ${Math.max(1, r*IH*s*(.35 + .65*warm)*all).toFixed(0)}px at ${(ox + x*IW*s).toFixed(0)}px ${(oy + y*IH*s).toFixed(0)}px,rgb(0 0 0/${warm.toFixed(3)}),rgb(0 0 0/${(warm*.55).toFixed(3)}) 45%,#0000)`; }); big.style.setProperty('--m', m.join(',')); $('#lamps .move').style.transform = `scale(${1.14 - .14*p})`; const c = p < .13 ? 0 : p < .32 ? 1 : p < .51 ? 2 : p < .72 ? 3 : 4; caps.forEach((e, i) => e.classList.toggle('on', i === c)); });
+// the evening: clock, sky and words all read the same minute
+const sky = [[0, [255, 157, 138]], [.2, [214, 96, 128]], [.45, [106, 52, 122]], [.7, [44, 30, 82]], [1, [28, 20, 48]]], li = $$('#time li'), stop = [.04, .28, .5, .72, .94]; pin($('#time'), p => { const m = Math.round(keys(p, [[0, 1180], [.06, 1180], [.94, 1440], [1, 1440]])); $('#clk').textContent = `${String(Math.floor(m/60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; const c = keys(p, sky).map(Math.round), e = $('#time'); e.style.background = `rgb(${c})`; e.style.setProperty('--c', p < .3 ? '#2a1022' : '#f0e6ff'); li.forEach((x, i) => { const d = (p - stop[i])/.12, o = 1 - smooth(.72, 1, Math.abs(d)); x.style.opacity = o; x.style.transform = `translateY(${-d*26}px)`; }); });
+sideways($('#routes'));
+start();
+}
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 - `lumen-studio/`: the Lumen Studio landing page, a single self-contained HTML page (WebGL particle mark, flowmap text, night scene).
   Edit `src/tpl.html` (hero and scripts) or `src/sections.html` (lower sections), then run `./lumen-studio/build.sh` to regenerate `index.html`.
   Also published as a private claude.ai artifact: https://claude.ai/artifact/MLSmFvu2D1tkFigcvGtwtj
-- `samples/`: 32 sample websites for the freelance service. `index.html` is the main page: a wall of preview panels with a filter by kind.
+- `samples/`: 57 sample websites for the freelance service. `index.html` is the main page: a wall of preview panels with a filter by kind.
   Each concept site is `<key>.html` + `<key>.css` + a `<key>-system.html` design system page built from that stylesheet. Lumen comes in three colours.
   Generated, so don't edit by hand: `index.html` (from `mk_index.py`), `*-system.html` (from `mk_systems.py` and `systems_more.py`) and `lumen.html`. Run `./samples/build.sh` after changing any of these.
   Shared code: `kit.js` (WebGL2 helpers, and `story()` for scroll stories), `kit3d.js` + `three.js` (r169, bundled with esbuild; `studio()` sets up a lit 3D scene),
@@ -43,3 +43,5 @@ Known inconsistencies in the source spec (resolve these when applying it):
 - The hairline border uses `mute` (`#ff3b30`, red). That is probably an extraction error, so use `#aaaaaa`.
 
 Sample motion: `samples/kit.js` holds the maths (`keys` monotone cubic, `spring` exact critically damped follow, `through` with `data-pace`); check it with `node samples/kit.test.js`. After changing a scroll story's camera, captions or height, run `node samples/pace.js <key>` to spread its scroll again.
+
+Image-led samples (the newest 25) use `samples/motion.js` and `motion.css` on top of `kit.js`: `pin`, `sideways`, `mixer` (two pictures blended in a small shader), `sheet` (turntable), `data-par`, `data-in`, `data-words`; check it with `node samples/motion.test.js`. Pictures in `samples/img/` are public domain (CC0): Poly Haven and the Cleveland Museum of Art.

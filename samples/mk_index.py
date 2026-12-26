@@ -3,6 +3,31 @@ from html import escape
 from urllib.parse import quote
 KINDS = [('shop', 'Shops'), ('soft', 'Software'), ('place', 'Places to go'), ('serv', 'Services'), ('story', 'Stories and games')]
 S = [
+('planets','Small Planets','serv',1,'#1b2bb5','#fff',"600 48px Fredoka;letter-spacing:-.045em",'Photographers. Fall onto a tiny round world, look about, then leave for the next one.'),
+('aldous','Aldous','shop',0,'#b92a10','#fff',"800 46px Archivo;letter-spacing:-.06em",'One chair since 1964. Scroll to turn it, or spin it by hand.'),
+('pith','PITH','shop',0,'#d3e85c','#2a0d12',"400 40px 'Rubik Mono One';letter-spacing:-.08em",'A weekly fruit box. Eight colours flood in, and you can pack your own.'),
+('understorey','Understorey','shop',0,'#0e2a1c','#f6d9d0',"400 34px Chonburi;letter-spacing:-.05em",'Plants for dark flats. Leaves close over one and open on the next.'),
+('midgame','Midgame','serv',1,'#1c1e1f','#eceeed',"400 46px Literata;letter-spacing:-.05em",'Strategy advisers. A real chess game from 1858 plays out while they explain.'),
+('stillwater','Stillwater','serv',0,'#dfe1ea','#28304f',"400 44px Marcellus;letter-spacing:-.035em",'Therapy by a lake. The water settles when you stop scrolling.'),
+('lido','Lido Verde','place',0,'#1f6b52','#fff',"400 44px 'Bodoni Moda';letter-spacing:-.045em",'A hotel by the sea. Open the shutters, then stay until the stars come out.'),
+('selene','Selene','place',0,'#d6d7d8','#0f1012',"400 52px 'Antic Didone';letter-spacing:-.05em",'Moon rocks for schools. Travel the whole distance first, at the right scale.'),
+('tarn','Tarn','place',1,'#e9ede6','#141b10',"500 50px 'Rethink Sans';letter-spacing:-.055em",'Guided walks. Stand still and turn all the way round on a real hill.'),
+('manifest','Manifest','serv',0,'#c9a677','#1d1712',"900 62px 'Sofia Sans Extra Condensed';letter-spacing:-.03em",'House movers. A box closes on the old place and opens on the new one.'),
+('ninth','The Ninth Room','place',0,'#17402f','#f1dcd6',"400 32px 'Young Serif';letter-spacing:-.04em",'A reading club, told in a book whose pages you turn.'),
+('weft','Weft','shop',1,'#a01548','#fff',"700 52px Rufina;letter-spacing:-.04em",'Woven cloth. Two patterns pass over and under until one becomes the next.'),
+('fourth','Fourth Hour','shop',0,'#ffe59a','#3a1a0b',"400 40px Caprasimo;letter-spacing:-.04em",'A bakery from four in the morning to eight. The dough really rises.'),
+('varnish','Varnish','serv',0,'#5c1a1b','#f3f4f1',"400 46px Newsreader;letter-spacing:-.04em",'Painting restorers. Wipe off a hundred and fifty years of brown.'),
+('loyly','Löyly','place',1,'#ff5a2a','#1d0a03',"800 62px 'Darker Grotesque';letter-spacing:-.06em",'A lake sauna. Clear the steam, watch the heat climb, then jump through the ice.'),
+('vacant','Vacant','serv',0,'#f0b7a4','#40110f',"900 44px 'Schibsted Grotesk';letter-spacing:-.06em",'Empty buildings to borrow. Walk in through the door in the photograph.'),
+('smallhours','Small Hours','serv',0,'#d9b566','#13241f',"400 40px Gloock;letter-spacing:-.03em",'Clock menders. Midnight to five, with gears that turn at the right speeds.'),
+('undertone','Undertone','soft',1,'#fce6eb','#2b281f',"600 46px 'Radio Canada Big';letter-spacing:-.055em",'A colour tool. Pick a photo and the whole page takes its colours.'),
+('komorebi','Komorebi','place',0,'#e4e8dd','#1b2219',"400 40px 'Shippori Mincho';letter-spacing:-.02em",'An inn with a garden. Slide the paper screens open.'),
+('latten','Latten','shop',0,'#a6c8bd','#1c1411',"400 54px Italiana;letter-spacing:-.035em",'A brass foundry. Watch the metal heat, pour and cool.'),
+('vane','Vane','serv',1,'#0f2f2c','#eef2ee',"400 52px 'Libre Caslon Display';letter-spacing:-.03em",'Marine insurers. Sail through a storm made of moving paintings.'),
+('dovetail','Dovetail','shop',0,'#ff7a2f','#2a0f00',"800 44px Epilogue;letter-spacing:-.06em",'Joiners. Two halves of the name slide together and lock.'),
+('lamplighter','Lamplighter','place',0,'#1c1430','#f0e6ff',"400 38px Gloock;letter-spacing:-.03em",'Night walks. The street is dark and you’re holding the lamp.'),
+('filament','Filament','shop',0,'#ffb45e','#1c1008',"700 42px Syne;letter-spacing:-.05em",'Lamps. Scrolling is the dimmer switch.'),
+('stops','Fifty-three stops','place',0,'#274766','#f3efe6',"400 30px 'Hedvig Letters Serif';letter-spacing:-.03em",'A museum show of Hiroshige’s prints. Walk the road from Edo to Kyoto.'),
 ('inkstorm','Inkstorm','story',1,'#0b0a10','#fff',"400 46px 'Dela Gothic One';letter-spacing:-.04em",'A ninja manga. Choose fire, lightning or water, hold the button to charge it, then let go.'),
 ('steep','Steep','shop',0,'#e4ebe6','#13231c',"400 46px Gloock;letter-spacing:-.02em",'Tea. Stir the cup with your pointer while it brews.'),
 ('ordinal','Ordinal','shop',0,'#c9ccce','#0d0f11',"200 44px Geologica;letter-spacing:-.05em",'A steel watch that shows your real time, then comes apart.'),
@@ -36,9 +61,9 @@ S = [
 ('hut','halden','place',0,'#ff6a4d','#1c1147',"900 34px Anybody;font-stretch:150%;letter-spacing:-.045em",'A mountain hut. Walk up the valley from morning to stars.'),
 ('hum','hum','place',0,'#fff','#000',"900 60px 'Big Shoulders Display';letter-spacing:-.015em",'A sound festival. Sand draws the shape of every note.'),
 ]
-assert len(S) == 32 and sum(k[3] for k in S) == 8
-FONTS = "Dela+Gothic+One Gloock Geologica:wght@200 Rethink+Sans:wght@800 Krona+One Gabarito:wght@500 Jersey+15 Grenze+Gotisch:wght@600 Bricolage+Grotesque:wght@700 Bellefair Inter+Tight:wght@500 Yeseva+One Chango Atkinson+Hyperlegible+Next:wght@700 Funnel+Display:wght@500 Instrument+Serif Bodoni+Moda Oswald:wght@500 Martian+Mono:wght@500 Roboto+Flex:wdth,wght@140,900 Golos+Text:wght@600 Saira+Extra+Condensed:wght@900 Playfair+Display:ital@1 Libre+Caslon+Display Host+Grotesk:wght@800 Shrikhand Unica+One Unbounded:wght@800 Reddit+Sans:wght@800 Bagel+Fat+One Anybody:wdth,wght@150,900 Big+Shoulders+Display:wght@900".split()
-assert len(FONTS) == 32
+assert len(S) == 57 and (len(S) + sum(k[3] for k in S)) % 4 == 0
+FONTS = "Dela+Gothic+One Gloock Geologica:wght@200 Rethink+Sans:wght@500;800 Krona+One Gabarito:wght@500 Jersey+15 Grenze+Gotisch:wght@600 Bricolage+Grotesque:wght@700 Bellefair Inter+Tight:wght@500 Yeseva+One Chango Atkinson+Hyperlegible+Next:wght@700 Funnel+Display:wght@500 Instrument+Serif Bodoni+Moda Oswald:wght@500 Martian+Mono:wght@500 Roboto+Flex:wdth,wght@140,900 Golos+Text:wght@600 Saira+Extra+Condensed:wght@900 Playfair+Display:ital@1 Libre+Caslon+Display Host+Grotesk:wght@800 Shrikhand Unica+One Unbounded:wght@800 Reddit+Sans:wght@800 Bagel+Fat+One Anybody:wdth,wght@150,900 Big+Shoulders+Display:wght@900 Fredoka:wght@600 Archivo:wght@800 Rubik+Mono+One Chonburi Literata Marcellus Antic+Didone Sofia+Sans+Extra+Condensed:wght@900 Young+Serif Rufina:wght@700 Caprasimo Newsreader Darker+Grotesque:wght@800 Schibsted+Grotesk:wght@900 Radio+Canada+Big:wght@600 Shippori+Mincho Italiana Epilogue:wght@800 Syne:wght@700 Hedvig+Letters+Serif".split()
+assert all(k[6].split('px ')[1].split(';')[0].strip("'").replace(' ', '+') in [f.split(':')[0] for f in FONTS] for k in S)
 letters = quote(''.join(sorted(set(''.join(s[1] for s in S)))))
 def card(i, s):
     key, name, kind, wide, b, c, font, text = s
@@ -48,18 +73,17 @@ def card(i, s):
     fam, _, rest = font.partition(';')
     more = '<img src="media/lumen-lime.jpg" data-p="lime" alt="" loading="lazy"><img src="media/lumen-red.jpg" data-p="red" alt="" loading="lazy">' if key == 'lumen' else ''
     return f'''<article id="{key}" data-k="{kind}"{' class="w"' if wide else ''} style="--b:{b};--c:{c}"><div class="pic" data-v="{pic}"><img src="media/{pic}.jpg" alt=""{'' if i < 5 else ' loading="lazy"'}>{more}</div><div class="txt"><h2 style="font:{fam},system-ui;{rest}"><a href="{href}">{escape(name)}</a></h2><p>{escape(text)}</p><div class="go">{go}</div></div></article>'''
-chips = f'<button aria-pressed="true" data-k="">All 32</button>' + ''.join(f'<button aria-pressed="false" data-k="{k}">{n} <span>{sum(s[2] == k for s in S)}</span></button>' for k, n in KINDS)
+chips = f'<button aria-pressed="true" data-k="">All {len(S)}</button>' + ''.join(f'<button aria-pressed="false" data-k="{k}">{n} <span>{sum(s[2] == k for s in S)}</span></button>' for k, n in KINDS)
 open('index.html', 'w').write(f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sample websites</title>
-<meta name="claude:search" content="Main page for thirty-two sample websites a client can try, from a freelance web designer: {escape(', '.join(s[1] for s in S))}. Shops, software, places, services, stories and games. Each panel plays a moving preview and opens the site or its design system.">
+<meta name="claude:search" content="Main page for fifty-seven sample websites a client can try, from a freelance web designer. Shops, software, places to go, services, stories and games. Each panel plays a moving preview and opens the site or its design system. Newest: {escape(', '.join(s[1] for s in S[:25]))}.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{'&'.join('family=' + f for f in FONTS[:16])}&text={letters}&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{'&'.join('family=' + f for f in FONTS[16:])}&text={letters}&display=swap">
+{chr(10).join(f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{"&".join("family=" + f for f in FONTS[n::3])}&text={letters}&display=swap">' for n in range(3))}
 <style>
 :root{{color-scheme:light;--gut:clamp(16px,2.6vw,40px)}}
 *{{box-sizing:border-box;min-width:0;margin:0}}
@@ -84,13 +108,13 @@ footer{{background:#111;color:#fff;padding:clamp(44px,6vw,96px) var(--gut)}}foot
 </style>
 </head>
 <body>
-<header><h1>Thirty-two websites, and no two alike</h1><p>Open one, scroll it, push things around. Then tell me which feels closest to the site you want.</p></header>
+<header><h1>Fifty-seven websites, and no two alike</h1><p>Open one, scroll it, push things around. Then tell me which feels closest to the site you want.</p></header>
 <div class="pick" role="group" aria-label="Show by kind">{chips}</div>
 <p class="sr" aria-live="polite" id="n"></p>
 <main id="wall">
 {chr(10).join(card(i, s) for i, s in enumerate(S))}
 </main>
-<footer><p>Your site wouldn’t be a copy of any of these. It would start from your own colours, words and customers.</p><small>The businesses, people and prices in all thirty-two are made up for these samples.</small></footer>
+<footer><p>Your site wouldn’t be a copy of any of these. It would start from your own colours, words and customers.</p><small>The businesses, people and prices in all fifty-seven are made up for these samples.</small></footer>
 <script>
 {{
 const all = [...document.querySelectorAll('article')], chips = [...document.querySelectorAll('.pick button')];

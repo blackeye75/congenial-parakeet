@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Komorebi garden inn</title>
+<meta name="claude:search" content="Sample website for a Japanese-style inn called Komorebi: eleven rooms round one garden. Paper screens slide apart one pair after another as you scroll, leaf shadows move slowly across the page, and the stay is told from the gate to the bath to the last cup of tea.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="komorebi.css">
+<script>document.documentElement.className = 'js'</script>
+</head>
+<body>
+<canvas id="leaf" aria-hidden="true"></canvas>
+<nav aria-label="Main"><b><a class="logo" href="#in">Komorebi</a></b><a href="#stay">The garden</a><a href="#bath">The bath</a><a href="#rooms">Rooms</a><a class="all" href="index.html">All samples</a></nav>
+<main>
+<section id="in" class="full"><div class="stick"><div class="deep"><img src="img/gate-3.webp" alt="A pond with lily pads under a wooden pavilion, shrubs and rocks all round it"></div>
+<div class="pair p3"><div class="pn"><div class="paper"></div></div><div class="pn"><div class="paper"></div></div></div><div class="pair p2"><div class="pn"><div class="paper"></div></div><div class="pn"><div class="paper"></div></div></div><div class="pair p1"><div class="pn"><div class="paper"></div></div><div class="pn"><div class="paper"></div></div></div>
+<canvas id="leaf2" aria-hidden="true"></canvas><div class="said"><div><h1>Komorebi</h1><p>The Japanese word for sunlight that comes through leaves.</p></div><div><h2>Shoes off here</h2><p>There’s a step, and slippers in four sizes.</p></div><div><h2>Phones, if you like</h2><p>We’ve a cedar box for them. Nobody will make you.</p></div><div class="last"><h2>And here’s the garden</h2></div></div></div></section>
+<section class="lead"><p data-words>An inn with eleven rooms, all of them facing the same garden. It was planted in 1931 by someone who knew they wouldn’t live to see it finished. It’s just about ready now.</p><span class="v" lang="ja" data-in>木漏れ日</span></section>
+<section class="walk" id="stay">
+<figure class="f1"><div class="pic" data-par=".1" data-in="side"><img src="img/gate-1.webp" alt="Clipped shrubs behind a low bamboo fence under tall trees" loading="lazy"></div><figcaption data-in><h3>Swept at six, then left alone</h3><span>Hiro sweeps the path and shakes one branch, so it doesn’t look too tidy.</span></figcaption></figure>
+<figure class="f2"><div class="pic" data-par=".14" data-in="side"><img src="img/gate-7.webp" alt="A narrow waterfall falling into a dark pool" loading="lazy"></div><figcaption data-in><h3>The sound you’ll sleep to</h3><span>It carries to every room. Number four gets it loudest.</span></figcaption></figure>
+<figure class="f3"><div class="pic" data-par=".1" data-in="side"><img src="img/gate-5.webp" alt="Mossy boulders beside a small stream" loading="lazy"></div><figcaption data-in><h3>Forty kinds of moss</h3><span>You can walk on the stones. The moss has been growing since before your parents met.</span></figcaption></figure>
+<figure class="f4"><div class="pic" data-par=".14" data-in="side"><img src="img/gate-6.webp" alt="A woven bamboo fence and stepping stones leading up through trees" loading="lazy"></div><figcaption data-in><h3>The gate at the top</h3><span>It isn’t locked. It just looks as if it might be.</span></figcaption></figure>
+</section>
+<section id="bath" class="full"><div class="stick"><div class="stack"><img src="img/sau-2.webp" alt="A bare tree in deep snow" loading="lazy"><img src="img/sky-1.webp" alt="Pink light on perfectly still water" loading="lazy"></div><div class="steam"><h2>The bath is ready at four</h2><p>Forty-one degrees, open to the sky. When it snows we leave the lamps off.</p></div></div></section>
+<section class="tea"><div><h2 data-in="lines">Then there’s tea</h2><ol><li data-in>Two scoops, and water that has stopped boiling</li><li data-in style="--i:1">Ninety seconds. We don’t use a timer</li><li data-in style="--i:2">Turn the cup so the good side faces your guest</li><li data-in style="--i:3">Drink it. That’s all there is to it</li></ol></div><div class="pic" data-par=".08"><img src="img/tea-1.webp" alt="A porcelain tea set on a red ground" loading="lazy"></div></section>
+<section class="rooms" id="rooms"><h2 data-in="lines">Eleven rooms. Three are free on the full moon.</h2><div class="grid" id="g"></div><output id="ok" aria-live="polite">The striped ones are taken. Press an open one to read about it.</output><button class="ask" id="b" disabled>Choose a room first</button></section>
+</main>
+<footer><span>stay@komorebi.example</span><small>Concept site. The inn and its garden are made up for this sample. Photographs by Poly Haven contributors, public domain. <a href="komorebi-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<script src="kit.js"></script><script src="motion.js"></script>
+<script>
+{
+const R = [['Pine', 0], ['Crane', 'Two mats wider than the rest, and the morning sun. €290, dinner included.'], ['Moss', 0], ['Stream', 'Number four, the one with the waterfall. Light sleepers should pick another. €260, dinner included.'], ['Maple', 0], ['Stone', 0], ['Snow', 0], ['Heron', 'At the far end, with a door straight into the bath garden. €310, dinner included.'], ['Plum', 0], ['Lamp', 0], ['Moon', 0]];
+let pick; for (const [n, t] of R) { const b = document.createElement('button'); b.textContent = n; b.disabled = !t; if (!t) b.setAttribute('aria-label', n + ', taken'); b.setAttribute('aria-pressed', false); b.onclick = () => { pick = n; $$('#g button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#ok').textContent = t; $('#b').disabled = false; $('#b').textContent = `Ask for ${n}`; }; $('#g').append(b); }
+$('#b').onclick = () => $('#ok').textContent = `This is a sample, so ${pick} is still free, and always will be.`;
+// three pairs of screens. Each pair slides exactly its own half off the screen, starting when the pair in front is most of the way open; the garden behind moves in from 1.25 to 1 across all three
+const pairs = [$('.p1'), $('.p2'), $('.p3')], said = $$('.said>div'), img = $('#in .deep img'), T = [[.1, .28], [.36, .54], [.62, .82]], S = [[-1, .1], [.2, .36], [.46, .62], [.8, 2]];
+pin($('#in'), p => { pairs.forEach((e, i) => { const k = inOut(clamp((p - T[i][0])/(T[i][1] - T[i][0]))), [a, b] = $$('.pn', e); a.style.transform = `translateX(${-101*k}%)`; b.style.transform = `translateX(${101*k}%)`; e.style.visibility = k === 1 ? 'hidden' : ''; e.style.scale = 1.06 - .06*k; }); $('#leaf2').style.opacity = .5*(1 - smooth(.62, .76, p)); img.style.transform = `scale(${1.25 - .25*smooth(.1, .95, p)})`;
+  said.forEach((e, i) => { const [a, b] = S[i], o = smooth(a - .04, a + .02, p)*(1 - smooth(b, b + .045, p)); e.style.opacity = o; e.style.transform = `translateY(${(1 - o)*(p > b ? -24 : 24)}px)`; }); });
+// steam: thick at first, then it thins from the middle outward
+const bath = mixer($('#bath .stack'), 'vec3 look(vec2 p){ vec2 q = p*vec2(asp, 1.); float m = noise(q*2. + vec2(time*.05, time*.09))*.55 + noise(q*4.3 - vec2(time*.04, -time*.12))*.3 + noise(q*9. + time*.1)*.15, d = distance(p, vec2(.5, .6)), k = smoothstep(0., .5, t*1.5 - d*.8 + (m - .5)*.9); vec2 w = vec2(noise(p*vec2(30., 90.) + time*.4) - .5, 0.)*.004; vec3 c = mix(A(p), B(p + w*step(.52, p.y)), smoothstep(.1, .7, t)); return mix(mix(c, vec3(.9, .91, .89), .84), c, k)*mix(1., .74, k); }'); let bp = 0, bv = 0; pin($('#bath'), (p, o) => { bp = keys(p, [[0, 0], [.1, 0], [.8, 1], [1, 1]]); bv = o.in > 0 && o.out < 1; $('.steam').style.color = `rgb(${mix([27, 34, 25], [255, 255, 255], smooth(.3, .55, bp)).map(Math.round)})`; }); frames.push(t => bv && bath(bp, [0, 0, 0, 0], t));
+// leaf shadows on the paper: soft ellipses along nine thin branches, on a small canvas stretched large. Each branch swings like a slow pendulum and its leaves flutter a little on top
+const lf = $('#leaf'), x = lf.getContext('2d'); lf.width = 240; lf.height = 150; const rnd = i => { const v = Math.sin(i*127.1)*43758.5; return v - Math.floor(v); }, L = Array.from({length:9}, (_, b) => { const X = -14 + b*32 + rnd(b)*16, Y = -8 + rnd(b + 5)*26, dir = 1.05 + (rnd(b + 9) - .5)*1.5, len = 60 + rnd(b + 3)*62; return {h:rnd(b + 40)*6.3, l:Array.from({length:19}, (_, i) => { const d = i/19*len, side = i % 2 ? 1 : -1; return [X + Math.cos(dir)*d, Y + Math.sin(dir)*d, 4.2 + rnd(i + b*20)*3.6, dir + side*(.7 + rnd(i*3 + b)*.5), side, d/len]; })}; }), l2 = $('#leaf2'), x2 = l2.getContext('2d'); l2.width = 240; l2.height = 150; let lt = -1;
+frames.push(t => { if (t - lt < .05 && t >= lt) return; lt = t; x.clearRect(0, 0, 240, 150); x.filter = 'blur(1.6px)'; x.fillStyle = '#7d8a68'; for (const {h, l} of L) { const s = Math.sin(t*.42 + h)*.6 + Math.sin(t*.97 + h*2)*.25; for (const [a, b, r, q, side, d] of l) { const c = q + s*.12 + Math.sin(t*1.7 + a)*.05; x.beginPath(); x.ellipse(a + s*7*d + Math.cos(c)*r, b + s*2*d + Math.sin(c)*r, r, r*.4, c, 0, 7); x.fill(); } } x2.clearRect(0, 0, 240, 150); x2.drawImage(lf, 0, 0); });
+start();
+}
+</script>
+</body>
+</html>
