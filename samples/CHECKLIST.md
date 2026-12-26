@@ -14,7 +14,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] Halden
   - [x] hum
   - [x] Fifty-three stops
-  - [ ] Harrow & Pell
+  - [x] Harrow & Pell
   - [ ] Vane
   - [ ] Varnish
 - [ ] **2. Nobody can hire you from these pages.** Name, what you do, price and one contact button at the top and bottom of the main page. One line at the end of every sample.
