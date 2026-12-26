@@ -7,29 +7,29 @@
 <meta name="claude:search" content="Sample website for a planetarium called Horizon Dome. Scrolling flies you towards a black hole that bends the light of its own glowing disc and the stars behind it, while two clocks drift apart. Drag to orbit. At the end you fall in, then choose a show.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&family=Red+Hat+Text:wght@400;500&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="horizon.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="horizon.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Horizon Dome</a></b><a href="#shows">Tonight</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Horizon Dome</a></b><a class="go" href="#shows">Tonight</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour" data-pace="24 49 75 100 128 157 181 203 225 249 282 316 344 368 393 420 450 484 523 559 588 614 642 679 735 813 877 903 917 943 972"><div>
-  <div class="say a" data-r="0 .1"><h1>Come and stand near something that doesn’t let go</h1></div>
+  <div class="say a" data-r="0 .1"><h1>Come and stand near something that doesn’t let go</h1><p class="what">A planetarium with three shows tonight, from half past seven.</p><a class="btn" href="#shows">Book for tonight</a></div>
   <div class="say b" data-r=".18 .3"><h2>You can see behind it</h2><p>The arch over the top is the far side of the disc. Its light set off away from you and got bent back.</p></div>
   <div class="say c" data-r=".4 .52"><h2>One side is brighter</h2><p>The glowing gas moves at nearly half the speed of light. Where it comes towards you, it burns brighter.</p></div>
   <div class="say b" data-r=".62 .74"><h2>Your watch has slowed</h2><p>It doesn’t feel like it. Look at the two clocks at the bottom.</p></div>
   <div class="say m" data-r=".91 1.01"><h2>Mind the step</h2><p>Doors open at half past seven.</p></div>
   <div id="clocks" aria-hidden="true"><span>Clock at home</span><output id="far"></output><span>Clock on you</span><output id="near"></output></div>
 </div></section>
-<section class="solid" id="shows"><h2 data-end="orbit">Tonight under the dome</h2><div class="shows"><article><h3>Fall, slowly</h3><p>Forty minutes, from the car park to the edge of a black hole. Not for people who hate heights.</p><button>19:30, €14</button></article><article><h3>The sky over this town</h3><p>Exactly what is above the roof right now, with the street lights turned off.</p><button>20:45, €11</button></article><article><h3>Lie down with Saturn</h3><p>No talking, no story. A cushion, the rings, and an hour of cello.</p><button>22:00, €11</button></article></div><p id="ok" aria-live="polite" style="margin-top:22px;min-height:1.5em"></p></section>
+<section class="solid" id="shows"><h2 data-end="orbit">Tonight under the dome</h2><div class="shows"><article><h3>Fall, slowly</h3><p>Forty minutes, from the car park to the edge of a black hole. Not for people who hate heights.</p><button data-n="Fall, slowly" data-t="19:30" data-p="14">19:30, €14</button></article><article><h3>The sky over this town</h3><p>Exactly what is above the roof right now, with the street lights turned off.</p><button data-n="The sky over this town" data-t="20:45" data-p="11">20:45, €11</button></article><article><h3>Lie down with Saturn</h3><p>No talking, no story. A cushion, the rings, and an hour of cello.</p><button data-n="Lie down with Saturn" data-t="22:00" data-p="11">22:00, €11</button></article></div><p style="margin-top:36px">Doors open twenty minutes before each show. There are 84 seats, and step-free ones in every row.</p></section>
 </main>
 <footer><span>desk@horizondome.example</span><small>Concept site. The planetarium, its shows and its prices are made up for this sample. The bending of light is worked out for real, for a black hole that doesn’t spin. <a href="horizon-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script>
+<script src="kit.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: you fall towards it from a long way off, and stop yourself in time
 const op = opening(4, {text:[['#tour [data-r^="0 "] h1', {delay:1.7}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.20}]]});
-$('.shows').onclick = e => { if (e.target.matches('button')) $('#ok').textContent = 'This is a sample, so no seat was booked.'; };
+const buy = ({currentTarget:b}) => order({title:b.dataset.n, lines:[[`Tonight, ${b.dataset.t}`, +b.dataset.p]], many:8, ask:[['Seats', ['Near the middle', 'By the aisle', 'Step-free']]], go:'Book', done:(a, n) => `${n > 1 ? n + ' seats are' : 'Your seat is'} held for ${b.dataset.t}. Your ticket would come by email. Give your eyes five minutes to get used to the dark.`}); $$('[data-buy],[data-p]').forEach(q => q.onclick = buy);
 const FS = `in vec2 v; out vec4 o; uniform vec2 res, shift; uniform vec3 eye, r0, r1, r2; uniform float t, f, dim; ${NOISE}
 float fb(vec2 p){ float s = 0., a = .5; for(int i = 0; i < 4; i++){ s += a*noise(p); p = p*2.1 + 3.7; a *= .5; } return s; }
 vec3 heat(float k){ return mix(mix(vec3(.9, .16, .03), vec3(1., .55, .2), smoothstep(.1, .5, k)), vec3(1., .93, .84), smoothstep(.45, 1.1, k)); }

@@ -7,27 +7,27 @@
 <meta name="claude:search" content="Sample website for a bookkeeping app called Filed. Sixty paper receipts blow around the screen in a storm. As you scroll they calm down, sort themselves into six piles, and fold into one number that your accountant wants.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@500;700&family=Reddit+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="filed.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="filed.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Filed</a></b><a href="#how">How it works</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Filed</a></b><a class="go" href="#how">How it works</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour" data-pace="25 50 74 101 142 208 283 340 382 404 424 443 464 496 545 588 619 644 664 680 696 713 736 773 817 859 898 934 956 971 985"><div><div id="air" class="needs" aria-hidden="true"></div>
-  <div class="say l" data-r="0 .14"><h1>Where did January go?</h1><p>Glovebox, coat pocket, bottom of the bag.</p></div>
+  <div class="say l" data-r="0 .14"><h1>Where did January go?</h1><p class="what">Bookkeeping for people who work for themselves. Photograph a receipt and it’s filed.</p><button class="btn" data-buy>Try it for a month</button></div>
   <div class="say t" data-r=".25 .4"><h2>Take a photo. Then stop thinking about it</h2></div>
   <div class="say t2" data-r=".5 .68"><h2>They sort themselves</h2></div>
-  <div class="say t2" data-r=".82 1.01"><h2>And that’s the only number anyone asked you for</h2></div>
+  <div class="say t2" data-r=".82 1.01"><h2>And that’s the only number your accountant needs</h2></div>
   <p id="sum" aria-hidden="true"><b></b><span>spent on work this January, ready to send</span></p>
 </div></section>
-<section class="solid" id="how"><h2 data-end="joint" style="max-width:12em">Three steps, and you only do the first one</h2><div class="how"><ol><li><h3>Point your phone at it</h3><p>Crumpled is fine. Coffee on it is fine. Two in one picture is fine.</p></li><li><h3>We read it</h3><p>Shop, date, total and tax. If we aren’t sure, we ask you once and remember the answer.</p></li><li><h3>Your accountant gets one file</h3><p>On the first of the month, with every picture attached. They may send you a card.</p></li></ol><div class="rc bill"><b>FILED</b><span><i>1 person</i><i>€8.00</i></span><span><i>Unlimited receipts</i><i>€0.00</i></span><span><i>Shoebox</i><i>recycled</i></span><hr><span><i>PER MONTH</i><i>€8.00</i></span><button id="b">Try it for a month</button></div></div><p id="ok" aria-live="polite" style="margin-top:18px;min-height:1.5em"></p></section>
+<section class="solid" id="how"><h2 data-end="joint" style="max-width:12em">Three steps, and you only do the first one</h2><div class="how"><ol><li><h3>Point your phone at it</h3><p>Crumpled is fine. Coffee on it is fine. Two in one picture is fine.</p></li><li><h3>We read it</h3><p>Shop, date, total and tax. If we aren’t sure, we ask you once and remember the answer.</p></li><li><h3>Your accountant gets one file</h3><p>On the first of the month, with every picture attached. They’ll have what they need, in the order they like it.</p></li></ol><div class="rc bill"><b>FILED</b><span><i>1 person</i><i>€8.00</i></span><span><i>Unlimited receipts</i><i>€0.00</i></span><span><i>Shoebox</i><i>recycled</i></span><hr><span><i>PER MONTH</i><i>€8.00</i></span><button data-buy>Try it for a month</button></div></div><p id="ok" aria-live="polite" style="margin-top:18px;min-height:1.5em"></p></section>
 </main>
 <footer><span>shoebox@filed.example</span><small>Concept site. The app, its price and every receipt are made up for this sample. <a href="filed-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script>
+<script src="kit.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: the bag's been turned upside down
 const op = opening(3, {text:[['#tour [data-r^="0 "] h1', {delay:1.1}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.60}]]});
-$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so no account was made.';
+const buy = ({currentTarget:b}) => order({title:'Your first month', lines:[['First month', 0], ['After that, €8 a month. Stop whenever you like']], ask:[['Who’s it for?', ['Just me', 'Two to ten of us', 'More than ten']]], go:'Start the free month', done:'Your account is ready. Send your first photo from the phone in your pocket, and you’ll see it filed within a minute.'}); $$('[data-buy],[data-p]').forEach(q => q.onclick = buy);
 const K = [['Travel', ['NIGHT TAXI', 'RAIL TICKET', 'CITY BIKES', 'CAR PARK B'], ['Fare', 'Luggage', 'Night rate']], ['Food', ['CORNER CAFE', 'NOODLE BAR', 'THE LONG LUNCH', 'BAKERY NO. 4'], ['Flat white', 'Soup', 'Lunch x3', 'Bun']], ['Tools', ['HARDWARE & CO', 'PAINT SHOP', 'ROPE STORE'], ['Tape', 'Brushes', 'Hooks x12', 'Glue']], ['Paper', ['PRINT ROOM', 'STAMPS & POST'], ['A4 x500', 'Stamps', 'Envelopes']], ['Phone', ['TELECOM DESK', 'CABLE SHOP'], ['Data', 'Charger', 'Cable 2 m']], ['Books', ['SECOND SHELF', 'MAP SHOP'], ['Atlas', 'Paperback', 'Magazine']]]; let s = 11; const r = () => (s = (s*16807)%2147483647)/2147483647, small = innerWidth < 700, N = small ? 42 : 60; let total = 0; const cnt = Array(6).fill(0), sums = Array(6).fill(0);
 const RC = Array.from({length:N}, (_, i) => { const k = i%6, [, names, items] = K[k], n = 2 + Math.floor(r()*3), e = document.createElement('div'); e.className = 'rc'; let sum = 0, rows = ''; for (let j = 0; j < n; j++) { const v = Math.round(r()*2600 + 180); sum += v; rows += `<span><i>${items[(i + j)%items.length]}</i><i>${(v/100).toFixed(2)}</i></span>`; } total += sum; sums[k] += sum; e.innerHTML = `<b>${names[Math.floor(r()*names.length)]}</b><span><i>${String(1 + Math.floor(r()*30)).padStart(2, '0')}/01</i><i>${String(8 + Math.floor(r()*13)).padStart(2, '0')}:${String(Math.floor(r()*60)).padStart(2, '0')}</i></span><hr>${rows}<hr><span><i>TOTAL</i><i>${(sum/100).toFixed(2)}</i></span>`; $('#air').append(e); return {e, k, o:cnt[k]++, x:r(), y:r(), z:r(), a:r()*6.28, b:r()*6.28, v:.5 + r(), i}; });
 const LB = K.map(([n]) => { const e = document.createElement('div'); e.className = 'lab'; $('#air').append(e); return e; }), eur = v => '€' + (v/100).toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}); K.forEach(([n], k) => LB[k].innerHTML = `<span>${n}</span><span>${eur(sums[k])}</span>`);

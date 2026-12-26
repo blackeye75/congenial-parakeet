@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Sample website for an original ninja manga called Inkstorm. Scrolling plays it like an anime opening: a courier runs across rooftops under a huge moon, their eyes snap open, then you choose fire, lightning or water and hold a button to charge up and release the power across the page.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="inkstorm.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="inkstorm.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" class="fix" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Inkstorm</a></b><a href="#read">Chapters</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Inkstorm</a></b><a class="go" href="#read">Chapters</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour" data-pace="27 55 85 120 165 206 240 275 313 348 381 413 447 486 520 542 567 593 617 642 678 714 746 774 802 830 858 886 915 944 972"><div>
-  <div class="say title" data-r="0 .1"><h1>Ink<br>storm</h1><p>Every letter in Kurohama is delivered by hand. Tonight somebody wants one stopped.</p></div>
+  <div class="say title" data-r="0 .1"><h1>Ink<br>storm</h1><p class="what">A manga about a messenger who never stops running. The first three chapters are free.</p><button class="btn" id="open">Read chapter one</button></div>
   <div class="say cap c1" data-r=".17 .27"><p>Eleven districts. One parcel. Don’t look inside.</p></div>
   <div class="say cap c2" data-r=".3 .4"><p>Rule two: never let them see you stop.</p></div>
   <div class="say cap c3" data-r=".52 .62"><p>…so they had to learn what happens when Sumi stops.</p></div>
@@ -23,7 +23,7 @@
 <section class="solid" id="read"><h2 data-end="slash">Start at the beginning</h2><div class="panels"><a class="w" href="#read" style="--a:200deg"><h3>The parcel</h3><b>1</b><canvas></canvas></a><a href="#read" style="--a:120deg"><h3>Wet roofs</h3><b>2</b><canvas></canvas></a><a href="#read" style="--a:240deg"><h3>A door with no house</h3><b>3</b><canvas></canvas></a><a class="l" href="#read" style="--a:170deg"><h3>Sumi stops</h3><b>4</b><canvas></canvas></a></div><p style="margin-top:28px;max-width:52ch;font-weight:500">A new chapter comes out every second Friday. The first three are free, and no account is needed to read them.</p></section>
 </main>
 <footer><span>letters@inkstorm.example</span><small>Concept site. Inkstorm, its story and its characters are original and made up for this sample. <a href="inkstorm-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script>
+<script src="kit.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: he comes down out of the sky, and lands hard
@@ -86,8 +86,19 @@ const eyes = (k, open, w, h, t) => { const D = Math.min(devicePixelRatio || 1, 2
     x.beginPath(); x.moveTo(-.33, -.06 + .03*(1 - o)); x.quadraticCurveTo(-.05, -.17, .36, -.27); x.quadraticCurveTo(.02, -.24, -.31, -.12 + .03*(1 - o)); x.fill(); x.restore(); }
   for (const [a, b, l] of [[-.95,.16,.5],[-.62,.12,.42],[-.3,.1,.3],[-.04,.1,.36],[.2,.09,.28],[.5,.13,.44],[.86,.16,.5]]) { x.beginPath(); x.moveTo(a - b, -.7); x.lineTo(a + b, -.7); x.quadraticCurveTo(a + b*.4, -.5, a + b*.2 + .03, -.5 + l*.86); x.quadraticCurveTo(a - b*.3, -.45, a - b, -.7); x.fill(); } x.restore(); };
 // the chapter panels are drawn once with the same figure
-const art = () => { const D = Math.min(devicePixelRatio || 1, 2); $$('.panels a').forEach((e, i) => { const c = e.querySelector('canvas'), w = e.clientWidth, h = e.clientHeight; cv.width = c.width = w*D; cv.height = c.height = h*D; col = [...POW[0][0]]; hot = [...POW[0][1]]; const go = (n, ...a) => { for (let k = 0; k < n; k++) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); hero(...a); } };
-  if (i === 0) go(30, w*.52, h*1.06, h*.82, 0, 0, 0, .7, .016); if (i === 1) go(30, w*.56, h*.98, h*.8, 2.2, 1, 0, 3, .016); if (i === 2) { go(30, w*.3, h*.98, h*.5, 0, 0, 0, .7, .016); x.setTransform(D, 0, 0, D, 0, 0); x.strokeStyle = '#0b0a10'; x.lineWidth = 5; x.strokeRect(w*.52, h*.36, w*.22, h*.62); x.fillStyle = '#ff3b1f'; x.beginPath(); x.moveTo(w*.52, h*.36); x.lineTo(w*.6, h*.42); x.lineTo(w*.6, h*1.04); x.lineTo(w*.52, h*.98); x.fill(); } if (i === 3) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); eyes(1, 1, w, h, 0); } c.getContext('2d').drawImage(cv, 0, 0); }); cv.width = 0; }; art(); addEventListener('resize', () => { clearTimeout(art.t); art.t = setTimeout(art, 200); });
+const pic = (c, i, w, h) => { const D = Math.min(devicePixelRatio || 1, 2); cv.width = c.width = w*D; cv.height = c.height = h*D; col = [...POW[0][0]]; hot = [...POW[0][1]]; const go = (n, ...a) => { for (let k = 0; k < n; k++) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); hero(...a); } };
+  if (i === 0) go(30, w*.52, h*1.06, h*.82, 0, 0, 0, .7, .016); if (i === 1) go(30, w*.56, h*.98, h*.8, 2.2, 1, 0, 3, .016); if (i === 2) { go(30, w*.3, h*.98, h*.5, 0, 0, 0, .7, .016); x.setTransform(D, 0, 0, D, 0, 0); x.strokeStyle = '#0b0a10'; x.lineWidth = 5; x.strokeRect(w*.52, h*.36, w*.22, h*.62); x.fillStyle = '#ff3b1f'; x.beginPath(); x.moveTo(w*.52, h*.36); x.lineTo(w*.6, h*.42); x.lineTo(w*.6, h*1.04); x.lineTo(w*.52, h*.98); x.fill(); } if (i === 3) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); eyes(1, 1, w, h, 0); } c.getContext('2d').drawImage(cv, 0, 0); };
+const art = () => { $$('.panels a').forEach((e, i) => pic($('canvas', e), i, e.clientWidth, e.clientHeight)); cv.width = 0; };
+// a chapter opens like a comic: its picture, four boxes of story, and the way on
+const CH = [['The parcel', ['Eleven districts lie between the post house and the harbour. Sumi crosses them every night.', '“This one is different,” says the postmaster. “Don’t look inside. Don’t let anyone near it.”', 'The parcel is small, and warm, like something asleep.', 'At the first rooftop, every lamp in the street goes out.']],
+  ['Wet roofs', ['Rain makes the tiles slippery. It also makes footsteps easy to hear.', 'Three people behind. No, four. The fourth isn’t running. The fourth is already ahead.', 'Sumi jumps the canal where it’s widest.', 'Halfway across, the parcel starts to hum.']],
+  ['A door with no house', ['The address is a door in the middle of a field. There’s no house round it.', 'Sumi knocks. A messenger always knocks.', '“You’re early,” says a voice from the other side. “Did you stop on the way?”', '“I never stop,” says Sumi. And the door opens.']]];
+const soon = () => order({title:'Chapter 4, Sumi stops', go:'Tell me when it’s out', done:'It comes out on Friday. We’ll write to you that morning.'});
+const read = i => { const d = document.createElement('dialog'), [name, says] = CH[i]; d.className = 'reader'; d.setAttribute('aria-labelledby', 'ch');
+  d.innerHTML = `<div class="frame" style="--a:${[200, 120, 240][i]}deg"><canvas aria-hidden="true"></canvas></div><div class="tale"><h2 id="ch" tabindex="-1" autofocus>${name}</h2>${says.map(s => `<p class="cap">${s}</p>`).join('')}<div><button class="btn nx">${i < 2 ? `Read chapter ${['two', 'three'][i]}` : 'Ask for chapter four'}</button><button class="btn x">Close</button></div></div>`;
+  document.body.append(d); d.showModal(); const f = $('.frame', d); pic($('canvas', d), i, f.clientWidth, f.clientHeight); poke(); $('.x', d).onclick = () => d.close(); $('.nx', d).onclick = () => { d.close(); i < 2 ? read(i + 1) : soon(); }; d.onclose = () => d.parentNode.removeChild(d); };
+$$('.panels a').forEach((a, i) => a.onclick = e => { e.preventDefault(); i < 3 ? read(i) : soon(); }); $('#open').onclick = () => read(0);
+art(); addEventListener('resize', () => { clearTimeout(art.t); art.t = setTimeout(art, 200); });
 story((p, t, dt, tall) => { const w = innerWidth, h = innerHeight, D = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(w*D) || cv.height !== Math.round(h*D)) { cv.width = Math.round(w*D); cv.height = Math.round(h*D); } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
   col = col.map((v, i) => damp(v, POW[pw][0][i], 9, dt)); hot = hot.map((v, i) => damp(v, POW[pw][1][i], 9, dt));
   const k = keys(p, [[.1, 0], [.15, 1], [.6, 1], [.68, 0]]), fin = smooth(.66, .73, p); if (!still || holding) { charge = clamp(charge + (holding ? .62 : blast >= 0 ? -3 : -.7)*dt); } if (fin < .5) { holding = false; } if (blast >= 0 && !still) { blast += dt*1.15; if (blast > 1.15) blast = -1; } if (fell && op() > .15 + Math.sqrt(2*1.05/6.5)) { fell = false; shake = 1.6; blast = 0; } shake = damp(shake, 0, 5, dt);

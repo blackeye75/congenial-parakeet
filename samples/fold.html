@@ -7,30 +7,30 @@
 <meta name="claude:search" content="Sample online shop for a silk house called Ondine. One square of silk, simulated live, hangs, falls over a sphere and flies on the wind as you scroll. Push it with your pointer and change its dye.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Jost:wght@400&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="fold.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="fold.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Ondine</a></b><a href="#ways">Ways to wear it</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Ondine</a></b><a class="go" href="#ways">Ways to wear it</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour"><div>
-  <h1 class="say l" data-r="0 .13">One square of silk, and nothing else</h1>
+  <div class="say l" data-r="0 .13"><h1>One square of silk, and nothing else</h1><p class="what">A silk scarf, 90 by 90 centimetres, dyed and hemmed by hand.</p><button class="btn" data-buy>Buy the square, €240</button></div>
   <div class="say t" data-r=".24 .42"><h2>It remembers you</h2><p>Heavy silk takes the shape of whatever it lands on, and lets go of it slowly.</p></div>
   <div class="say r" data-r=".55 .7"><h2>Hung by a corner</h2><p>That’s how we test every one. If it doesn’t fall in a spiral, it goes back to the loom.</p></div>
-  <div class="say l" data-r=".84 1.01"><h2>Then somebody opens a window</h2></div>
+  <div class="say l" data-r=".84 1.01"><h2>Then we open a window</h2></div>
   <div id="dye" class="needs" role="group" aria-label="Dye"></div>
 </div></section>
 <section class="solid" id="ways"><h2 data-end="wave">Ninety centimetres each way, four ways out of the door</h2><div class="ways">
-<div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M10 28 50 78 90 28Z M10 28Q50 44 90 28 M50 78V40"/></svg><h3>At the neck</h3><p>Fold it corner to corner, and knot it where nobody can see.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M18 60Q18 16 50 16T82 60Q66 40 50 40T18 60Z M44 62 50 56 56 62 64 88 50 74 36 88Z"/></svg><h3>Over your hair</h3><p>For open cars, wet days and old films.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M30 26Q50 40 70 26L84 82Q50 94 16 82Z M30 26Q46 60 38 88 M70 26Q56 60 64 87"/></svg><h3>As a top</h3><p>One tie behind the neck, one at the back. Bring confidence.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M24 44H76L68 88H32Z M36 44Q36 18 50 18T64 44 M58 22 86 14 72 32 92 38 62 34"/></svg><h3>On a bag</h3><p>So yours is the one that comes round first.</p></div></div>
-<div class="buy"><button id="b">Buy the square, €240</button><p id="ok" aria-live="polite">Woven, dyed and hemmed by hand in one building.</p></div></section>
+<div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M10 28 50 78 90 28Z M10 28Q50 44 90 28 M50 78V40"/></svg><h3>At the neck</h3><p>Fold it corner to corner, and tuck the knot out of sight.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M18 60Q18 16 50 16T82 60Q66 40 50 40T18 60Z M44 62 50 56 56 62 64 88 50 74 36 88Z"/></svg><h3>Over your hair</h3><p>For open cars, wet days and old films.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M30 26Q50 40 70 26L84 82Q50 94 16 82Z M30 26Q46 60 38 88 M70 26Q56 60 64 87"/></svg><h3>As a top</h3><p>One tie behind the neck, one at the back. Bring confidence.</p></div><div><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><path d="M24 44H76L68 88H32Z M36 44Q36 18 50 18T64 44 M58 22 86 14 72 32 92 38 62 34"/></svg><h3>On a bag</h3><p>So yours is the one that comes round first.</p></div></div>
+<div class="buy"><button data-buy>Buy the square, €240</button><p id="ok" aria-live="polite">Woven, dyed and hemmed by hand in one building.</p></div><dl class="ship"><div><dt>Delivery</dt><dd><b>Free, by courier</b>Folded flat in tissue. Two days in Europe, five anywhere else.</dd></div><div><dt>Returns</dt><dd><b>30 days, unworn</b>Order it in two colours if you’re not sure, and send one back. The courier collects it.</dd></div><div><dt>Care</dt><dd><b>Cool water, by hand</b>If the hem ever comes loose, we sew it again. There’s no charge for that.</dd></div></dl></section>
 </main>
 <footer><span>loom@ondine.example</span><small>Concept site. The house, its silk and its price are made up for this sample. <a href="fold-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: the silk drops by itself; the words wait for it
 const op = opening(2.4, {text:[['#tour h1', {delay:1}]]});
-$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing was bought.';
+const buy = ({currentTarget:b}) => order({title:'Your square', lines:[[`Silk square, ${DYE[cur][0]}`, 240]], many:4, extra:[['Delivery', 0]], ask:[['Address'], ['Is it a present?', ['No', 'Yes, wrap it', 'Yes, with a card']]], go:'Place the order', done:a => `We’d fold it this afternoon, and the courier would come tomorrow.${a[1] === 'No' ? '' : ' The price stays out of the box.'}`}); $$('[data-buy],[data-p]').forEach(q => q.onclick = buy);
 const DYE = [['Iris', '#4a1fc4', '#ff8a5c', '#ded7f0'], ['Persimmon', '#e8391c', '#ffb1d6', '#f6d9cd'], ['Moss', '#1f5a3c', '#d8e85a', '#dbe3cf'], ['Oyster', '#e9ddd0', '#c39ad8', '#c4b6d6']]; let cur = 0;
 $('#dye').innerHTML = DYE.map((d, i) => `<button aria-label="${d[0]}" aria-pressed="${!i}" style="--c:${d[1]}"></button>`).join('');
 const G = studio($('#gl'), {fov:26, shadow:5, max:2}); if (!G) { document.body.classList.add('nogl'); story(); } else {

@@ -7,28 +7,28 @@
 <meta name="claude:search" content="Sample online shop for a skincare brand called Dewpoint that sells one serum. A single liquid drop fills the screen, wobbles away from your pointer, splits into its four ingredients, joins up again and lands.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Gabarito:wght@500&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="dew.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="dew.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Dewpoint</a></b><a href="#use">How to use it</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Dewpoint</a></b><a class="go" href="#use">How to use it</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour" data-pace="24 48 72 97 126 157 194 234 273 306 329 348 366 384 402 424 460 506 544 577 602 626 651 680 723 783 841 886 926 965 984"><div>
-  <div class="say l" data-r="0 .15"><h1>One drop. That’s the routine</h1></div>
+  <div class="say l" data-r="0 .15"><h1>One drop. That’s the routine</h1><p class="what">A face serum with four ingredients, for morning and night.</p><button class="btn" data-buy>Buy 30 ml, €34</button></div>
   <div class="say tags" data-r=".31 .5"><span>Water<small>From a birch, in March</small></span><span>Squalane<small>Pressed from olives</small></span><span>Oat<small>Calms things down</small></span><span>Vitamin C<small>Ten percent, no more</small></span></div>
   <div class="say lm" data-r=".6 .74"><h2>Four things, and we counted twice</h2><p>No perfume, no glitter, nothing you’d need to look up.</p></div>
   <div class="say r" data-r=".86 1.01"><h2>Then it’s gone</h2><p>It sinks in before you’ve found your other shoe.</p></div>
 </div></section>
 <section class="solid" id="use"><h2 data-end="drip" style="max-width:11em">How to do it, in the time it takes to read this</h2><div class="steps"><article style="--c:#f3b7a6;--r:60px 60px 200px 60px"><h3>Wet your face</h3><p>With water. Whatever comes out of the tap is fine.</p></article><article style="--c:#ffd98a;--r:200px 60px 60px 60px"><div></div><div><h3>One drop</h3><p>Warm it between your palms, then press. Don’t rub.</p></div></article><article style="--c:#c9d8a4;--r:60px 200px 60px 60px"><h3>Carry on</h3><p>Morning and night. A bottle lasts about ten weeks.</p></article></div>
-<p style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:clamp(40px,5vw,72px)"><button id="b">Buy 30 ml, €34</button><span id="ok" aria-live="polite">Glass bottle. Send it back empty and we’ll fill it again for €22.</span></p></section>
+<p style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:clamp(40px,5vw,72px)"><button data-buy>Buy 30 ml, €34</button><span id="ok" aria-live="polite">Delivery is free. Send the empty bottle back and we’ll refill it for €22.</span></p></section>
 </main>
 <footer><span>sink@dewpoint.example</span><small>Concept site. The brand, its serum and its prices are made up for this sample. <a href="dew-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script>
+<script src="kit.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: the drop falls in, and being a drop it squashes, bounces and wobbles before it's round again
 const op = opening(3.4, {text:[['#tour [data-r^="0 "] h1', {delay:1.2}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.70}]]});
-$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing was bought.';
+const buy = ({currentTarget:b}) => order({title:'Your serum', lines:[['Dewpoint serum, 30 ml', 34]], many:4, extra:[['Delivery', 0]], ask:[['Address'], ['Your skin', ['I’m not sure', 'Dry', 'Oily', 'Easily irritated']]], go:'Place the order', done:a => `Your bottle would leave us tomorrow. ${a[1] === 'Easily irritated' ? 'Try it on your wrist for two days first.' : 'Start with one drop at night, and give it three weeks.'}`}); $$('[data-buy],[data-p]').forEach(q => q.onclick = buy);
 const FS = `in vec2 v; out vec4 o; uniform vec2 res, sh; uniform vec4 b0, b1, b2, b3, b4, m; uniform vec3 bg0, bg1; uniform float t, k, split, land, z; ${NOISE}
 float smin(float a, float b, float q){ float h = max(q - abs(a - b), 0.)/q; return min(a, b) - h*h*h*q/6.; }
 float map(vec3 p){ float w = .035*sin(p.x*3.1 + t*1.3)*sin(p.y*2.7 - t*1.1)*sin(p.z*3.3 + t*.9); float d = length(p - b0.xyz) - b0.w; d = smin(d, length(p - b1.xyz) - b1.w, k); d = smin(d, length(p - b2.xyz) - b2.w, k); d = smin(d, length(p - b3.xyz) - b3.w, k); d = smin(d, length(p - b4.xyz) - b4.w, k*.8); if(land > .001){ vec3 q = p - vec3(0., -1.25, 0.); q.y *= mix(1., 3.4, land); float f = p.y + 1.5; d = min(d, 99.); d = smin(d, f + .02*sin(length(p.xz)*7. - t*5.)*exp(-length(p.xz)*.7)*land, .9*land + .01); } d += w - m.w*exp(-dot(p - m.xyz, p - m.xyz)*3.)*-.34; return d; }

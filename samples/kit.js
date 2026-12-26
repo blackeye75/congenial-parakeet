@@ -67,9 +67,12 @@ const keys = (p, k) => { let i = k.findIndex(a => a[0] > p); if (i < 0) return k
   return Array.isArray(k[0][1]) ? k[0][1].map((_, c) => one(c)) : one(-1); };
 // how far a section has come up the screen: 0 when its top is at the bottom edge, 1 when it reaches the top
 const rise = el => clamp(1 - el.getBoundingClientRect().top/innerHeight);
-// the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, hides the menu over the solid sections, then calls draw(p, t, dt, tall)
-const story = (draw, {tour = $('#tour'), end = $('.solid'), k = 6} = {}) => { const says = $$('[data-r]').map(e => [e, ...e.dataset.r.split(' ').map(Number)]); const follow = glide(through(tour), tour); let p;
-  loop((t, dt) => { p = follow(through(tour), k, dt); for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b && (Math.abs(follow.v) < 1.5 || e.classList.contains('on'))); const y = end ? end.getBoundingClientRect().top : 1e9; $('nav')?.classList.toggle('away', y < 70); if (y > 0) draw?.(p, t, dt, innerWidth/innerHeight < .9); }); };
+// the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, looks after the menu, then calls draw(p, t, dt, tall)
+const story = (draw, {tour = $('#tour'), end = $('.solid'), k = 6} = {}) => { const nav = $('nav'); let was = scrollY; const says = $$('[data-r]').map(e => [e, ...e.dataset.r.split(' ').map(Number)]); const follow = glide(through(tour), tour); let p;
+  loop((t, dt) => { p = follow(through(tour), k, dt); for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b && (Math.abs(follow.v) < 1.5 || e.classList.contains('on'))); const y = end ? end.getBoundingClientRect().top : 1e9, now = scrollY, off = y < innerHeight - 2;
+    // once the scene lets go, things pass behind the menu: it leaves on the way down, and comes back on solid ground on the way up
+    if (nav) { nav.classList.toggle('lid', off); if (!off) nav.classList.toggle('away', false); else if (Math.abs(now - was) > 6) nav.classList.toggle('away', now > was); } if (Math.abs(now - was) > 6) was = now;
+    if (y > 0) draw?.(p, t, dt, innerWidth/innerHeight < .9); }); };
 // ---- Openings: what a page does once, by itself, when it's first seen. The motions are solved exactly from the time, so they look the same at any frame rate.
 // 0 to 1, slowed by steady friction: the speed falls evenly and it stops dead at T. A thing sliding, or a wheel running down
 const slide = (t, T) => 1 - (1 - clamp(t/T))**2;

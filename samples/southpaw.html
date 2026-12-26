@@ -7,27 +7,27 @@
 <meta name="claude:search" content="Sample website for a boxing gym called Southpaw. A heavy 3D punch bag hangs in front of huge lettering. Click it and it swings with real weight, the letters jump and the page counts your punches. Scroll to go from round one to round three.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700&family=Saira+Extra+Condensed:wght@900&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="southpaw.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="southpaw.css"><link rel="stylesheet" href="order.css">
 </head>
 <body>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Southpaw</a></b><a href="#wk">Classes</a><a class="all" href="index.html">All samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#tour">Southpaw</a></b><a class="go" href="#wk">Classes</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="tour" data-pace="20 41 63 87 111 135 159 189 215 239 262 284 305 328 363 429 508 560 587 610 631 650 673 735 820 870 894 917 939 961 981"><div><h1 class="sr">Southpaw, a boxing gym. Hit it</h1><div class="bigw" id="bw" aria-hidden="true"><span class="on">Hit it</span><span>Again</span><span>Harder</span><span>Ding</span></div><canvas id="gl" aria-hidden="true" style="position:absolute;left:calc(-1*var(--gut));width:calc(100% + 2*var(--gut));height:100%"></canvas>
   <p id="cnt" aria-hidden="true"><span>0</span><small>punches so far</small></p>
-  <div class="say l" data-r="0 .2"><p>It won’t hit back. Click the bag, or tap it.</p></div>
-  <div class="say r" data-r=".27 .46"><p>Round one is all arms. Everybody’s is. We’ll show you where the rest of you goes.</p></div>
+  <div class="say l" data-r="0 .2"><p class="what">A boxing gym. Your first class is free. Click the bag, or tap it.</p><button class="btn" data-buy>Come to a free class</button></div>
+  <div class="say r" data-r=".27 .46"><p>Round one is all arms. We’ll show you what your legs are for.</p></div>
   <div class="say l" data-r=".53 .72"><p>From the hip now. Feel how far it went?</p></div>
-  <div class="say r" data-r=".8 1.01"><p>That’s three rounds. You’ve done more than most people do in January.</p></div>
+  <div class="say r" data-r=".8 1.01"><p>That’s three rounds. A class is forty minutes of this, with a better teacher.</p></div>
 </div></section>
-<section class="solid" id="wk"><h2 data-end="punch">Turn up. We’ve got spare gloves</h2><div class="wk"><div><h3>Mon, 18:30<br>First timers</h3><p>No sparring, no mirrors, no shouting.</p></div><div><h3>Tue, 06:15<br>Before work</h3><p>Forty minutes on the bags. The showers are hot.</p></div><div><h3>Thu, 19:00<br>Over fifties</h3><p>Our loudest class by some way.</p></div><div><h3>Sat, 10:00<br>Everybody</h3><p>Kids, parents, and one very patient dog.</p></div></div><p style="display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin-top:36px"><button id="b">Come to a free class</button><span id="ok" aria-live="polite">Then €45 a month, and you can stop whenever you like.</span></p></section>
+<section class="solid" id="wk"><h2 data-end="punch">Turn up. We’ve got spare gloves</h2><div class="wk"><div><h3>Mon, 18:30<br>First timers</h3><p>No sparring, no mirrors, no shouting.</p></div><div><h3>Tue, 06:15<br>Before work</h3><p>Forty minutes on the bags. The showers are hot.</p></div><div><h3>Thu, 19:00<br>Over fifties</h3><p>Our loudest class by some way.</p></div><div><h3>Sat, 10:00<br>The whole family</h3><p>Kids, parents, and one very patient dog.</p></div></div><p style="display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin-top:36px"><button data-buy>Come to a free class</button><span>Then €45 a month, and you can stop whenever you like.</span></p></section>
 </main>
 <footer><span>bell@southpaw.example</span><small>Concept site. The gym, its classes and its prices are made up for this sample. <a href="southpaw-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
+<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script><script src="order.js"></script>
 <script>
 {
 // opening: somebody got here before you
 const op = opening(3); let first = opening.live;
-$('#b').onclick = () => $('#ok').textContent = 'This is a sample, so no place was booked.';
+const buy = ({currentTarget:b}) => order({title:'Your free class', lines:[['First class', 0], ['After that, €45 a month. Stop whenever you like']], ask:[['Which one?', $$('.wk h3').map(h => h.innerHTML.replace('<br>', ', '))]], go:'Save my place', done:a => `We’ll see you on ${a[0].split(',')[0].replace('Mon', 'Monday').replace('Tue', 'Tuesday').replace('Thu', 'Thursday').replace('Sat', 'Saturday')}. Bring a towel and some water. We have the gloves.`}); $$('[data-buy],[data-p]').forEach(q => q.onclick = buy);
 const G = studio($('#gl'), {fov:24, shadow:5}); if (!G) { document.body.classList.add('nogl'); $('#cnt').style.display = 'none'; story(); } else {
 const {scene, cam, floor, key, r} = G; G.room('#ffffff', {wall:.5, top:6, side:7, back:3}); floor.rotation.x = 0; floor.position.z = -2.6; floor.material.opacity = .22; key.position.set(-5, 6, 10); key.intensity = 2.4; const S = o => new THREE.MeshPhysicalMaterial(o);
 const hide = paint(1024, 1024, (x, w) => { x.fillStyle = '#d8241b'; x.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '80,0,0' : '255,120,100'},${Math.random()*.10})`; x.beginPath(); x.arc(Math.random()*w, Math.random()*w, 1 + Math.random()*5, 0, 7); x.fill(); } x.fillStyle = '#fff'; x.fillRect(0, w*.60, w, w*.115); x.fillStyle = '#d8241b'; x.font = '900 74px "Saira Extra Condensed", Impact'; x.textAlign = 'center'; for (const c of [0, .5, 1]) x.fillText('SOUTHPAW', w*c, w*.683); x.strokeStyle = '#7d0d08'; x.lineWidth = 3; x.setLineDash([12, 8]); for (const y of [.035, .97]) { x.beginPath(); x.moveTo(0, w*y); x.lineTo(w, w*y); x.stroke(); } }), leather = S({map:hide, roughness:.42, clearcoat:.35, clearcoatRoughness:.4}), steel = S({color:'#c9cdd2', metalness:1, roughness:.25}), black = S({color:'#191614', roughness:.6}), red = S({color:'#e2261c', roughness:.35, clearcoat:.6});
@@ -44,7 +44,8 @@ story((p, t, dt, tall) => { pw = lerp(1.7, 3, p); for (const [a, k] of auto) if 
   if (Math.abs(dent) > .004) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = base[i*3], y = base[i*3 + 1], z = base[i*3 + 2], th = Math.atan2(x, z), d = Math.atan2(Math.sin(th - da), Math.cos(th - da)), q = Math.exp(-(d*d*2.6 + ((y - dy)**2)*2.4)), k = 1 - dent*(.34*q - .05*Math.exp(-((y - dy)**2)*1.1)); a.setXYZ(i, x*k, y, z*k); } a.needsUpdate = true; g.computeVertexNormals(); }
   hitT += dt; glove.visible = hitT < .34 && !still; if (glove.visible) { const k = hitT < .05 ? 1 : 1 - smooth(.07, .34, hitT), d = V(side*.55, -.25, 1).normalize(); glove.position.copy(hp).addScaledVector(d, .34 + (1 - k)*5); glove.lookAt(glove.position.clone().add(d)); }
   jolt = damp(jolt, 0, 6, dt); const j = still ? 0 : jolt, w = $('#bw'); w.style.transform = `translate(${(Math.sin(t*90)*j*16).toFixed(1)}px,${(Math.cos(t*77)*j*12).toFixed(1)}px) rotate(${(Math.sin(t*60)*j*1.6).toFixed(2)}deg) scale(${(1 + j*.05).toFixed(3)})`; const col = mix(rgb('#c9dcf2'), rgb('#ef9a90'), smooth(.46, .56, p)*(1 - smooth(.72, .8, p))); $('#tour').style.backgroundColor = $('#tour>div').style.backgroundColor = `rgb(${col.map(v => Math.round(v*255))})`;
-  const d = tall ? 15.5 : 11.6, a = keys(p, [[0, -.12], [.4, .2], [.7, -.22], [1, 0]]); G.aim([Math.sin(a)*d, .2, Math.cos(a)*d], [0, -.05, 0], [0, tall ? .1 : 0]); G.draw(); });
+  // the word stands beside the bag, or under it on a phone
+  const d = tall ? 19 : 11.6, a = keys(p, [[0, -.12], [.4, .2], [.7, -.22], [1, 0]]); G.aim([Math.sin(a)*d, .2, Math.cos(a)*d], [0, -.05, 0], tall ? [0, .32] : [.46, 0]); G.draw(); });
 }}
 </script>
 </body>

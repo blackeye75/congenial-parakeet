@@ -7,8 +7,8 @@ const M = {
   cross: (y, top, height, vh) => clamp((top + height/2 - y - vh/2)/((vh + height)/2), -1, 1),
   // picture inside a frame: it is taller by a at both ends and never moves further than that, so an edge can't show
   par: (c, a, height) => -c*a*height,
-  // sideways section: as tall as the row is long, so one pixel of scroll is one pixel of travel
-  row: (width, vw, vh) => Math.max(0, width - vw) + vh,
+  // a scene that isn't held (class flow): it plays while it passes, from when a fifth of it shows until a quarter of it has gone. The first one on a page plays as it leaves
+  flow: (y, top, vh) => top < .5*vh ? clamp((y - top)/vh) : clamp((y - top + .8*vh)/(1.05*vh)),
   // item i of n, each taking `len` items' worth of time: 0 to 1, the first starts at 0 and the last ends at 1
   turn: (p, i, n, len = 1) => clamp((p*(n - 1 + len) - i)/len),
   // background-size: cover, as [scale x, scale y] for texture coordinates around the middle
@@ -19,14 +19,33 @@ const parts = [], frames = []; let sy = scrollY, vw = innerWidth, vh = innerHeig
 const measure = () => { vw = document.documentElement.clientWidth; vh = innerHeight; for (const p of parts) p.size?.(); for (const p of parts) { const r = p.el.getBoundingClientRect(); p.top = r.top + scrollY; p.height = r.height; p.width = r.width; p.last = NaN; } };
 const add = (el, draw, size) => { const p = {el, draw, size}; parts.push(p); return p; };
 // calls fn(p, more) while the section is near: p 0..1 through the pin, more.in 0..1 as it rises, more.out 0..1 as it leaves
-const pin = (el, fn, size) => el && add(el, (o, y) => fn(paced(el, M.pin(y, o.top, o.height, vh)), {in:clamp(1 - (o.top - y)/vh), out:clamp((y - o.top - o.height + vh)/vh), y:y - o.top, part:o}), size);
+const pin = (el, fn, size) => el && add(el, (o, y) => fn(paced(el, el.classList.contains('flow') ? M.flow(y, o.top, vh) : M.pin(y, o.top, o.height, vh)), {in:clamp(1 - (o.top - y)/vh), out:clamp((y - o.top - o.height + vh)/vh), y:y - o.top, part:o}), size);
 // passing: calls fn(c) with c 1..-1 as the element crosses the screen
 const passing = (el, fn, size) => el && add(el, (o, y) => fn(M.cross(y, o.top, o.height, vh), o), size);
-// things hung in a row on slightly springy couplings: the gaps open with speed and close as it stops
-const hang = (row, x) => { if (rush === row.rush) return; row.rush = rush; const c = [...row.children]; row.mid ??= c.map(e => e.offsetLeft + e.offsetWidth/2); c.forEach((e, i) => e.style.translate = rush ? `${(clamp((row.mid[i] - x - vw/2)/vw, -1.2, 1.2)*Math.abs(rush)*46).toFixed(2)}px 0` : ''); };
-// sideways: <section><div class="stick"><div class="row">; fn(p, x) gets the travel too. Keyboard focus brings its item into view
-const sideways = (el, fn) => { const row = $('.row', el); let d = 0; const o = add(el, (o, y) => { const p = M.pin(y, o.top, o.height, vh); row.style.transform = `translate3d(${(-p*d).toFixed(2)}px,0,0)`; if (!still) hang(row, p*d); fn?.(p, p*d); }, () => { const h = M.row(row.scrollWidth, vw, vh); d = h - vh; row.mid = null; el.style.height = h + 'px'; });
-  row.addEventListener('focusin', e => { const r = e.target.getBoundingClientRect(), x = r.left - row.getBoundingClientRect().left; if (e.target.matches(':focus-visible')) { $('.stick', el).scrollLeft = 0; scrollTo({top:o.top + clamp(x - vw*.3, 0, d), behavior:'instant'}); } }); o.row = true; return o; };
+// A row to push along: the browser's own sideways scroll, and two buttons for people without a trackpad. fn(p, x) hears how far along it is, 0..1 and in pixels
+const sideways = (el, fn) => {
+  const box = $('.stick', el), row = $('.row', el), step = document.createElement('div');
+  const lead = row.firstElementChild, place = () => lead.matches('.in,.intro') && (vw <= 820 ? box.before(lead) : row.prepend(lead));   // on a phone the heading stands over the row, so the first card shows at once
+  const far = () => box.scrollWidth - box.clientWidth, arrow = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M12.500 5.500 19 12l-6.500 6.500"/></svg>';
+  el.classList.add('side'); step.className = 'step';
+  step.innerHTML = ['Back', 'Next'].map(n => `<button type="button" class="btn" aria-label="${n}">${arrow}</button>`).join('');
+  box.after(step);
+  const [back, next] = $$('button', step);
+  const tell = () => {
+    const x = box.scrollLeft, d = far();
+    step.hidden = d < 8; back.setAttribute('aria-disabled', x < 4); next.setAttribute('aria-disabled', x > d - 4);
+    fn?.(d > 0 ? x/d : 0, x);
+  };
+  const go = way => {
+    const x = box.scrollLeft, edge = box.getBoundingClientRect().left + (parseFloat(getComputedStyle(box).scrollPaddingLeft) || 0);
+    const stops = [...row.children].map(e => x + e.getBoundingClientRect().left - edge);
+    const to = way > 0 ? stops.find(s => s > x + 8) ?? far() : stops.findLast(s => s < x - 8) ?? 0;
+    box.scrollTo({left:to, behavior:still ? 'instant' : 'smooth'});
+  };
+  back.onclick = () => go(-1); next.onclick = () => go(1);
+  box.addEventListener('scroll', tell, {passive:true});
+  return add(el, () => {}, () => { place(); requestAnimationFrame(tell); });
+};
 // words or lines wrapped in spans. Lines are found from where the words really fall, and put back to plain text once shown
 const words = el => { if (!el.words) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t = []; while (w.nextNode()) t.push(w.currentNode); el.words = t.flatMap(n => { const f = document.createDocumentFragment(), s = n.data.split(/(\s+)/).map(x => { if (!x.trim()) { f.append(x && ' '); return; } const e = document.createElement('span'); e.className = 'w'; e.textContent = x; f.append(e); return e; }).filter(Boolean); n.replaceWith(f); return s; }); } return el.words; };
 const lines = el => { const plain = el.innerHTML, all = words(el), rows = []; let y = -1e9; for (const w of all) { if (Math.abs(w.offsetTop - y) > 4) { rows.push([]); y = w.offsetTop; } rows.at(-1).push(w.textContent); }
@@ -86,5 +105,5 @@ const start = () => { let puff = 0;
   addEventListener('resize', measure); addEventListener('load', measure); new ResizeObserver(() => { measure(); poke(); }).observe($('main'));
   loop((t, dt) => { const now = scrollY; sy = follow(now, 7, dt); if (Math.abs(sy - now) < .05) sy = now; if (Math.abs(now - was) > 6 || now < 60) { nav?.classList.toggle('away', now > was && now > vh*.5); was = now; } nav?.classList.toggle('lid', now > vh*.5);
     if (rush !== puff) { puff = rush; for (const e of swell) e.style.scale = rush ? (1 + .045*Math.abs(rush)).toFixed(4) : ''; }
-    for (const o of parts) { const near = sy > o.top - vh*1.6 && sy < o.top + o.height + vh*.6; if (o.last === sy && !o.always && !opening.live && !(rush && o.row) || !near && o.off) continue; o.off = !near; o.last = sy; o.draw(o, sy); } for (const f of frames) f(t, dt); });
+    for (const o of parts) { const near = sy > o.top - vh*1.6 && sy < o.top + o.height + vh*.6; if (o.last === sy && !o.always && !opening.live || !near && o.off) continue; o.off = !near; o.last = sy; o.draw(o, sy); } for (const f of frames) f(t, dt); });
 };

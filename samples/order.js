@@ -1,0 +1,43 @@
+// The last steps of buying, booking or asking: a sheet with what was chosen, a short form, and a clear end. Loads after kit.js.
+// order({title, lines:[[what, price]] or n => rows, many: up to how many of it, start: how many to begin with, extra:[[delivery, price]] or sum => rows, ask:[[label, type or [choices]]], go, done: text or (answers, n) => text}). It also asks for a name, and for an email if it hasn't asked for a phone number
+const euro = n => '€' + n.toLocaleString('en-GB', {minimumFractionDigits:n % 1 ? 2 : 0});
+const order = ({title, lines = [], many = 1, start = 1, extra = [], ask = [], go = 'Send', done}) => {
+  const d = document.createElement('dialog'), all = [...ask, ['Name'], ...(ask.some(([, k]) => k === 'tel') ? [] : [['Email', 'email']])], sum = list => list.reduce((s, [, v]) => s + (v || 0), 0);
+  const known = {Name:'name', Email:'email', Address:'street-address', Phone:'tel'};
+  const field = ([label, kind = 'text'], i) => `<label>${label}${Array.isArray(kind) ? `<select name="${i}">${kind.map(o => `<option>${o}</option>`).join('')}</select>` : `<input name="${i}" type="${kind}"${known[label] ? ` autocomplete="${known[label]}"` : ''} required>`}</label>`;
+  const row = ([k, v]) => `<div><dt>${k}</dt><dd>${v ? euro(v) : v === 0 ? 'Free' : ''}</dd></div>`;
+  let n = Math.min(start, many);
+  d.className = 'order'; d.setAttribute('aria-labelledby', 'order-h');
+  d.innerHTML = `<form>
+    <header><h2 id="order-h" tabindex="-1" autofocus>${title}</h2><button type="button" class="x">Close</button></header>
+    ${lines.length || extra.length ? '<dl></dl>' : ''}
+    ${many > 1 ? '<div class="many"><span>How many</span><button type="button" class="btn" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" class="btn" aria-label="One more">+</button></div>' : ''}
+    <div class="ask">${all.map(field).join('')}</div>
+    <button class="btn send"></button>
+    <small>This is a sample site. Nothing is sent, and nothing is charged.</small>
+  </form>`;
+  const form = $('form', d);
+  const say = () => {
+    const what = typeof lines === 'function' ? lines(n) : lines.map(([k, v]) => [n > 1 ? `${n} × ${k}` : k, v && v*n]), list = [...what, ...(typeof extra === 'function' ? extra(sum(what)) : extra)], total = sum(list);
+    if ($('dl', d)) $('dl', d).innerHTML = list.map(row).join('') + (list.length > 1 && total ? `<div class="sum"><dt>Total</dt><dd>${euro(total)}</dd></div>` : '');
+    $('.send', d).textContent = total ? `${go}, ${euro(total)}` : go;
+    if (many > 1) $('output', d).textContent = n;
+  };
+  if (many > 1) $$('.many button', d).forEach((b, i) => b.onclick = () => { n = clamp(n + (i ? 1 : -1), 1, many); say(); });
+  form.onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(form), a = all.map((_, i) => String(f.get(i)).trim()), end = document.createElement('div');
+    end.className = 'end';
+    end.innerHTML = `<h2 tabindex="-1"></h2><p></p>${$('dl', d)?.outerHTML || ''}<button class="btn">Back to the site</button><small>This is a sample site, so nothing was sent and nothing was charged.</small>`;
+    $('h2', end).textContent = `Thank you, ${a[ask.length].split(' ')[0]}`;
+    $('p', end).textContent = typeof done === 'function' ? done(a, n) : done;
+    $('button', end).onclick = () => d.close();
+    form.replaceWith(end); d.scrollTop = 0; $('h2', end).focus();
+  };
+  $('.x', d).onclick = () => d.close();
+  d.onclick = e => { if (e.target === d) d.close(); };
+  d.onclose = () => d.parentNode.removeChild(d);
+  d.addEventListener('wheel', e => { if (d.scrollHeight <= d.clientHeight) e.preventDefault(); }, {passive:false});   // the page behind stays where it is
+  say(); document.body.append(d); d.style.setProperty('--r', getComputedStyle($('.send', d)).borderRadius); d.showModal();
+  if (!still) { const way = innerWidth < 640 ? 'Y' : 'X'; d.animate({transform:Array.from({length:21}, (_, i) => `translate${way}(${((1 - settle(i/20*.7, 1.2, 1))*100).toFixed(2)}%)`)}, {duration:700}); }
+};
