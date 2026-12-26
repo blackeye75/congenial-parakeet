@@ -10,7 +10,7 @@
 .order dl{display:block;margin:0;border-top:1.5px solid}
 .order dl div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1.5px solid color-mix(in srgb,currentColor 22%,#0000)}
 .order dt,.order dd{margin:0;font:inherit;color:inherit}
-.order dd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.order dd{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .order .sum{font-size:22px;font-weight:600;border:0}
 .order .many{display:flex;align-items:center;gap:6px}
 .order .many span{margin-right:auto;font-weight:600}

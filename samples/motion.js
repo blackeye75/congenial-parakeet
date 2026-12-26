@@ -70,7 +70,7 @@ const mixer = (box, frag) => {
   const ask = k => {
     const im = imgs[k]; if (!im || asked[k]) return; asked[k] = true;
     im.loading = 'eager'; for (const a of ['srcset', 'src']) if (im.dataset[a]) im[a] = im.dataset[a];
-    im.decode().then(() => { if (!g) return; tex[k] = upload(im); if (k === 0) { box.append(cv); box.classList.add('gl'); ok = true; } if (last) draw(...last); }).catch(() => k === 0 && plain());
+    im.decode().then(() => { if (!g) return; tex[k] = upload(im); if (k === 0) { box.append(cv); box.classList.add('gl'); ok = true; } draw(...(last || [0])); }).catch(() => k === 0 && plain());
   };
   const load = () => {
     try {

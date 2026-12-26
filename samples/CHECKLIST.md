@@ -15,7 +15,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] hum
   - [x] Fifty-three stops
   - [x] Harrow & Pell
-  - [ ] Vane
+  - [x] Vane
   - [ ] Varnish
 - [ ] **2. Nobody can hire you from these pages.** Name, what you do, price and one contact button at the top and bottom of the main page. One line at the end of every sample.
 - [ ] **3. 57 samples are too many for one page.** 12 best plus Lumen on the main page, the rest on a second page. Phones play one clip at a time.
