@@ -9,8 +9,8 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // how far the page has moved through a tall section with a sticky child: 0 when it sticks, 1 when it lets go. tail 1: the last screen of it is spent under the next section sliding over
 // data-pace on the section spreads the scroll by how much the picture moves (made by pace.js): the scroll, in thousandths, at which each even step of the story is reached
-const through = (el, tail = 0) => { const r = el.getBoundingClientRect(), s = clamp(-r.top/Math.max(1, r.height - (1 + tail)*innerHeight)); if (!el.dataset.pace) return s;
-  el.pace ??= [0, ...el.dataset.pace.split(' ').map(v => v/1000), 1].map((v, i, a) => [v, i/(a.length - 1)]); return keys(s, el.pace); };
+const paced = (el, s) => { if (!el.dataset.pace) return s; el.pace ??= [0, ...el.dataset.pace.split(' ').map(v => v/1000), 1].map((v, i, a) => [v, i/(a.length - 1)]); return keys(s, el.pace); };
+const through = (el, tail = 0) => { const r = el.getBoundingClientRect(), s = clamp(-r.top/Math.max(1, r.height - (1 + tail)*innerHeight)); return paced(el, s); };
 // pinned sections that hand over in place (each starts a screen early, on top of the last): marks the one in view, and goes to one when something inside it gets keyboard focus
 const handover = els => { els.forEach(e => e.addEventListener('focusin', () => e.classList.contains('in') || scrollTo({top:e.offsetTop + 4, behavior:'instant'}))); return () => els.forEach((e, i) => e.classList.toggle('in', scrollY >= e.offsetTop - (i ? 1 : .15*innerHeight) && scrollY < e.offsetTop + e.offsetHeight - innerHeight - (i < els.length - 1 ? 1 : -innerHeight))); };
 const vsub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v*b[i], 0);
@@ -53,3 +53,25 @@ const rise = el => clamp(1 - el.getBoundingClientRect().top/innerHeight);
 // the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, hides the menu over the solid sections, then calls draw(p, t, dt, tall)
 const story = (draw, {tour = $('#tour'), end = $('.solid'), k = 6} = {}) => { const says = $$('[data-r]').map(e => [e, ...e.dataset.r.split(' ').map(Number)]); const follow = spring(through(tour)); let p;
   loop((t, dt) => { p = follow(through(tour), k, dt); for (const [e, a, b] of says) e.classList.toggle('on', p >= a && p <= b); const y = end ? end.getBoundingClientRect().top : 1e9; $('nav')?.classList.toggle('away', y < 70); if (y > 0) draw?.(p, t, dt, innerWidth/innerHeight < .9); }); };
+// ---- Openings: what a page does once, by itself, when it's first seen. The motions are solved exactly from the time, so they look the same at any frame rate.
+// 0 to 1, slowed by steady friction: the speed falls evenly and it stops dead at T. A thing sliding, or a wheel running down
+const slide = (t, T) => 1 - (1 - clamp(t/T))**2;
+// 0 to 1 on a spring that starts at rest: f swings a second, z how fast they die away (1: no overshoot)
+const settle = (t, f = 1.4, z = .4) => { if (t <= 0) return 0; const w = 2*Math.PI*f; if (z >= 1) return 1 - Math.exp(-w*t)*(1 + w*t); const d = w*Math.sqrt(1 - z*z); return 1 - Math.exp(-z*w*t)*(Math.cos(d*t) + z*w/d*Math.sin(d*t)); };
+// height above the floor, t seconds after being let go from h. g in the same unit per second squared; e is the share of its speed it keeps at each bounce
+const drop = (t, h, g, e = .4) => { if (t <= 0) return h; let T = Math.sqrt(2*h/g), v = g*T; if (t < T) return h - g*t*t/2; for (let i = 0; i < 12 && v > g*.01; i++) { t -= T; v *= e; T = 2*v/g; if (t < T) return v*t - g*t*t/2; } return 0; };
+// a heading arriving in words, letters or all at once, each part on its own spring. from(k) gives its transform, k running from 1 to 0
+const enter = (el, {by = 'words', from = k => `translateY(${k*70}%)`, f = 1.3, z = .62, gap = .06, delay = 0, order = i => i} = {}) => { const html = el.innerHTML, whole = by === 'all'; let parts = [el];
+  if (!whole) { const spot = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().left; }, texts = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) texts.push(w.currentNode); parts = [];
+    for (const n of texts) { const bits = n.data.split(/(\s+)/).filter(Boolean), f = document.createDocumentFragment(); let at = 0; for (const b of bits) { if (!b.trim()) { f.append(b); at += b.length; continue; } const word = document.createElement('span'); word.style.cssText = 'display:inline-block;white-space:nowrap'; if (by === 'words') { word.textContent = b; parts.push(word); } else for (const c of b) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at += c.length); const s = document.createElement('span'); s.style.display = 'inline-block'; s.textContent = c; s.x = r.getBoundingClientRect().left; word.append(s); parts.push(s); } if (by === 'words') at += b.length; f.append(word); } n.frag = f; }
+    for (const n of texts) n.replaceWith(n.frag); if (by !== 'words') for (const s of parts) { const d = s.x - spot(s); if (Math.abs(d) > .1 && Math.abs(d) < 40) s.style.marginLeft = d.toFixed(2) + 'px'; } }   // the font's own letter pairs are kept
+  const D = Math.min(2.4, 5.2/(z*2*Math.PI*f)), N = 28, K = Array.from({length:N + 1}, (_, i) => ({transform:i === N ? 'none' : from(1 - settle(i/N*D, f, z)), opacity:clamp(i/N*D*7)}));
+  el.style.visibility = ''; return Promise.all(parts.map((e, i) => e.animate(K, {duration:D*1000, delay:(delay + order(i, parts.length)*gap)*1000, fill:'backwards'}).finished)).then(() => { if (!whole) el.innerHTML = html; }, () => {}); };
+// const o = opening(seconds, {need: pictures to wait for, text: [[heading, how it enters], …]}). o() is the time since it began, or 99 once it's over; it's over at once for reduced motion, or when the page is opened part way down. Scrolling hurries it along
+const opening = (sec, {need = [], text = []} = {}) => { let at = 0, was;
+  if (still || scrollY > innerHeight*.3 || location.hash.length > 1) return () => 99;
+  opening.live = true; const wait = ms => new Promise(r => setTimeout(r, ms));
+  // a moment later, so the page's own script has finished building what's asked for here, but before anything's been drawn
+  queueMicrotask(() => { const heads = text.flatMap(([q, how]) => (typeof q === 'string' ? $$(q) : [q]).map(e => [e, how])), ims = need.flatMap(q => typeof q === 'string' ? $$(q) : q); for (const [e] of heads) e.style.visibility = 'hidden'; Promise.race([Promise.all([document.fonts.ready, ...ims.map(i => i.decode().catch(() => {}))]), wait(1600)]).then(() => { for (const [e, how] of heads) enter(e, how); const f = now => { at += Math.min(.05, (now - (was ?? now))/1000)*(scrollY > 40 ? 3 : 1); was = now; if (at < sec) requestAnimationFrame(f); else { at = 99; requestAnimationFrame(() => requestAnimationFrame(() => opening.live = false)); } }; requestAnimationFrame(f); }); });
+  return () => at; };
+opening.live = false;

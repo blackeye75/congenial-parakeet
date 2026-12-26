@@ -26,6 +26,8 @@
 <script src="kit.js"></script>
 <script>
 {
+// opening: the drop falls in, and being a drop it squashes, bounces and wobbles before it's round again
+const op = opening(3.4, {text:[['#tour [data-r^="0 "] h1', {delay:1.2}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.70}]]});
 $('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing was bought.';
 const FS = `in vec2 v; out vec4 o; uniform vec2 res, sh; uniform vec4 b0, b1, b2, b3, b4, m; uniform vec3 bg0, bg1; uniform float t, k, split, land, z; ${NOISE}
 float smin(float a, float b, float q){ float h = max(q - abs(a - b), 0.)/q; return min(a, b) - h*h*h*q/6.; }
@@ -40,10 +42,10 @@ void main(){ vec2 q = ((gl_FragCoord.xy*2. - res)/res.y - sh); vec3 ro = vec3(0.
   c += (hash(gl_FragCoord.xy + 3.) - .5)/130.; o = vec4(c, 1.); }`;
 const cv = $('#gl'), G = glStart(cv, {antialias:false}); if (!G) { document.body.classList.add('nogl'); story(); } else { const q = G.prog(QUAD, FS), tg = $$('.tags span'); let mx = 9, my = 9, vx = 0, vy = 0, f = 0, sc = 1.25, slow = .016; addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; f = 1; }, {passive:true});
 // each blob is a spring, so the drop arrives late and overshoots
-const B = Array.from({length:5}, () => ({p:[0, 0, 0, 1], v:[0, 0, 0, 0]}));
+const B = Array.from({length:5}, () => ({p:[0, opening.live ? 5 : 0, 0, 1], v:[0, 0, 0, 0]}));
 story((p, t, dt, tall) => { if (!still) { slow = lerp(slow, dt, .05); if (slow > .03 && sc > .55) { sc *= .85; slow = .016; } } G.size(sc); const sp = smooth(.2, .32, p)*(1 - smooth(.5, .6, p)), fall = smooth(.77, .88, p), asp = innerWidth/innerHeight, S = still ? 0 : 1, gone = smooth(.9, 1, p);
   const sep = tall ? [[-.42, .95], [.42, .95], [-.42, -.35], [.42, -.35]] : [[-1.72, .12], [-.58, .12], [.58, .12], [1.72, .12]], z = 6.4, A = Math.min(1, asp/1.55), rad = tall ? .4 : .47;
-  const to = B.map((_, i) => { const a = t*.5*S + i*1.57, s = i < 4 ? sep[i] : [0, 0], pk = [Math.cos(a)*.3, Math.sin(a*1.3)*.3, Math.sin(a)*.3]; return i < 4 ? [lerp(pk[0], s[0]*(tall ? 1 : A), sp), lerp(pk[1], s[1] + .05*Math.sin(t*1.3*S + i), sp) - fall*1.35, lerp(pk[2], 0, sp), lerp(.62, rad*(tall ? 1 : A), sp)*(1 - fall*.35)*(1 - gone*.75)] : [Math.cos(t*.7*S)*.95*(1 - sp), Math.sin(t*.9*S)*.75*(1 - sp) - fall*1.3, .2, lerp(.17, -.5, Math.max(sp, fall))]; });
+  const to = B.map((_, i) => { const a = t*.5*S + i*1.57, s = i < 4 ? sep[i] : [0, 0], pk = [Math.cos(a)*.3, Math.sin(a*1.3)*.3, Math.sin(a)*.3]; return i < 4 ? [lerp(pk[0], s[0]*(tall ? 1 : A), sp), lerp(pk[1], s[1] + .05*Math.sin(t*1.3*S + i), sp) - fall*1.35 + drop(op() - .1 - i*.035, 4.2, 30, .3), lerp(pk[2], 0, sp), lerp(.62, rad*(tall ? 1 : A), sp)*(1 - fall*.35)*(1 - gone*.75)] : [Math.cos(t*.7*S)*.95*(1 - sp), Math.sin(t*.9*S)*.75*(1 - sp) - fall*1.3 + drop(op() - .25, 5, 28, .3), .2, lerp(.17, -.5, Math.max(sp, fall))]; });
   B.forEach((b, i) => { for (let k = 0; k < 4; k++) { if (still) b.p[k] = to[i][k]; else { b.v[k] += ((to[i][k] - b.p[k])*46 - b.v[k]*7.5)*dt; b.p[k] += b.v[k]*dt; } } });
   const sh = tall ? [0, lerp(.34, .22, sp)] : keys(p, [[0, [.36*asp, .06]], [.14, [.36*asp, .06]], [.28, [0, .05]], [.5, [0, .05]], [.61, [.36*asp, 0]], [.74, [.36*asp, 0]], [.86, [-.3*asp, .12]]]);
   f = damp(f, 0, .9, dt); const X = ((mx/innerWidth*2 - 1)*asp - sh[0])/3.2*z*.86, Y = (1 - my/innerHeight*2 - sh[1])/3.2*z*.86; const zz = tall ? z*1.24 : z;

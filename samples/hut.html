@@ -44,6 +44,8 @@
 <script src="kit.js"></script>
 <script>
 {
+// opening: the mountain's put together the way the map's made, one sheet of paper on top of another
+const op = opening(3.6, {text:[['#title h1', {by:'letters', delay:1.5, f:1.1, z:.7}], ['#title p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.1}]]});
 // ---- the mountain: one height function used for the mesh, the route, the camera and the numbers on the page
 const fr = v => v - Math.floor(v), hs = (x, y) => { const s = Math.sin(x*127.1 + y*311.7)*43758.5453; return fr(s); };
 const ns = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a*a*(3 - 2*a), v = b*b*(3 - 2*b); return lerp(lerp(hs(i, j), hs(i + 1, j), u), lerp(hs(i, j + 1), hs(i + 1, j + 1), u), v); };
@@ -100,9 +102,9 @@ const {gl} = G;
 const sky = G.prog(QUAD, `in vec2 v; out vec4 o; uniform vec3 uA, uB; uniform vec2 uSun, uRes; uniform float uS; uniform vec3 uSunC; ${NOISE}
 void main(){ float b = v.y*7. + .25*sin(v.x*5. + v.y*3.); vec3 c = mix(uB, uA, (floor(b) + smoothstep(.96, 1., fract(b)))/7.); float d = length((v - uSun)*uRes/uRes.y); c = mix(c, uSunC, uS*.35*step(d, .2)); c = mix(c, uSunC, uS*step(d, .12)); o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.05, 1.); }`);
 const land = G.prog(`in vec4 p; in vec3 n; uniform mat4 uM; uniform float uLift; out vec3 vN, vW; out float vH; void main(){ vW = vec3(p.x, p.y*uLift, p.z); vH = p.w; vN = n; gl_Position = uM*vec4(vW, 1.); }`,
-`in vec3 vN, vW; in float vH; out vec4 o; uniform vec3 uC0, uC1, uC2, uC3, uLine, uFog, uEye, uSunD, uHut; uniform float uMap, uFar, uGlow; uniform vec3 uEdge; ${NOISE}
+`in vec3 vN, vW; in float vH; out vec4 o; uniform vec3 uC0, uC1, uC2, uC3, uLine, uFog, uEye, uSunD, uHut; uniform float uMap, uFar, uGlow, uRise; uniform vec3 uEdge; ${NOISE}
 vec3 ramp(float t){ return t < .33 ? mix(uC0, uC1, t/.33) : t < .66 ? mix(uC1, uC2, (t - .33)/.33) : mix(uC2, uC3, min(1., (t - .66)/.34)); }
-void main(){ float s = vH*7., w = max(fwidth(s), .0001), f = fract(s), b = floor(s), far = distance(uEye, vW), wob = .03*noise(vW.xz*9.);
+void main(){ if (vH > uRise) discard; float s = vH*7., w = max(fwidth(s), .0001), f = fract(s), b = floor(s), far = distance(uEye, vW), wob = .03*noise(vW.xz*9.);
   vec3 c = ramp(clamp((b + .5)/7./3.7, 0., 1.)); float lit = dot(normalize(vN), uSunD) + wob; c *= mix(1., mix(.80, 1., smoothstep(-.02, .04, lit - .28)), 1. - uMap*.6);   // two flat tones, like two inks
   c *= 1. - (.2 - .08*uMap)*smoothstep(.62, 1., f)*(1. - smoothstep(.5, 1.5, w));   // each sheet of paper shades the one below
   float ln = 1. - smoothstep(.8, 1.6, min(f, 1. - f)/w), fine = 1. - smoothstep(.4, 1.1, abs(fract(s*4. - .5) - .5)/(w*4.)); float th = 1. - smoothstep(.12, .5, w); c = mix(c, uLine, max(ln*th, fine*.38*uMap*th));
@@ -144,11 +146,11 @@ loop((t, dt) => {
   const C = hour(q), sun = norm([lerp(-.9, .9, clamp(q/.75)), .62, .45]), glow = smooth(.62, .74, q), stv = smooth(.76, .88, q), sp = project(M, [lerp(-14, 6, q), lerp(9, 1.5, smooth(.2, .74, q)), -30]);
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); sky.use({uA:C[0], uB:C[1], uSun:[sp[0]/W, 1 - sp[1]/HH], uRes:[W, HH], uS:tip*(1 - smooth(.7, .77, q)), uSunC:mix([1, .98, .9], [1, .42, .3], smooth(.45, .7, q))}); G.quad();
   if (stv > 0) { turn = q*2.2 + (still ? 0 : t*.006); gl.enable(gl.BLEND); gl.bindVertexArray(vSt.v); stars.use({uM:M, uEye:e3, uTurn:turn, uLen:lerp(.012, .62, smooth(.86, 1, q)), uK:stv}); gl.drawArrays(gl.LINES, 0, SN*SEG*2); gl.disable(gl.BLEND); }
-  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.bindVertexArray(vLand.v); land.use({uM:M, uEdge:tall ? (asp > .53 ? [-7, -8, 7] : [-20, -8, 20]) : [-7, -30, 20], uLift:lift, uC0:C[2], uC1:C[3], uC2:C[4], uC3:C[5], uLine:C[6], uFog:C[1], uEye:e3, uSunD:sun, uHut:HUT, uMap:flatN, uFar:lerp(17, 13, stay), uGlow:glow}); gl.drawElements(gl.TRIANGLES, IX.length, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
+  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.bindVertexArray(vLand.v); land.use({uM:M, uRise:op() > 90 ? 99 : (1 - (1 - clamp((op() - .1)/2.6))**2)*4.6 - .05, uEdge:tall ? (asp > .53 ? [-7, -8, 7] : [-20, -8, 20]) : [-7, -30, 20], uLift:lift, uC0:C[2], uC1:C[3], uC2:C[4], uC3:C[5], uLine:C[6], uFog:C[1], uEye:e3, uSunD:sun, uHut:HUT, uMap:flatN, uFar:lerp(17, 13, stay), uGlow:glow}); gl.drawElements(gl.TRIANGLES, IX.length, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
   const tint = mix([1, 1, 1], [.38, .3, .66], smooth(.64, .86, q));
   if (lift > .3) { gl.bindVertexArray(vTr.v); trees.use({uM:M, uLift:lift, uCol:mix(C[6], C[2], .35)}); gl.drawArraysInstanced(gl.TRIANGLES, 0, 15, TR.length/4); }
   gl.bindVertexArray(vHut.v); flat.use({uM:M, uLift:lift, uAt:HUT, uS:.17, uTint:tint, uGlow:glow}); gl.drawArrays(gl.TRIANGLES, 0, nHut); const b = at(.24); gl.bindVertexArray(vBr.v); flat.use({uAt:[b[0], b[1] + .02, b[2]], uS:.2}); gl.drawArrays(gl.TRIANGLES, 0, br.length/6);
-  gl.bindVertexArray(vDots.v); dots.use({uM:M, uLift:lift, uPx:HH*d*.055, uD:d, uNow:q < .19 ? 1 : s, uCol:q > .6 ? [1, .85, .66] : mix([1, .42, .3], [1, .97, .92], smooth(.2, .3, q)), uOff:mix(C[6], [1, 1, 1], .1)}); gl.drawArrays(gl.POINTS, 0, 260);
+  gl.bindVertexArray(vDots.v); dots.use({uM:M, uLift:lift, uPx:HH*d*.055*Math.max(.01, settle(op() - 2.1, 1.3, .4)), uD:d, uNow:q < .19 ? 1 : s, uCol:q > .6 ? [1, .85, .66] : mix([1, .42, .3], [1, .97, .92], smooth(.2, .3, q)), uOff:mix(C[6], [1, 1, 1], .1)}); gl.drawArrays(gl.POINTS, 0, 260);
   // labels follow their places while the map is still a map, then only the ones ahead
   $$('.pin').forEach((e, i) => { const p = PINS[i].p, [x, y, w] = project(M, [p[0], (p[1] + .02)*lift, p[2]]), on = q < .17 && w > 0 && x > 8 && x < W - 8; e.style.opacity = on ? 1 : 0; if (on) e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
 });

@@ -19,7 +19,7 @@ const parts = [], frames = []; let sy = scrollY, vw = innerWidth, vh = innerHeig
 const measure = () => { vw = document.documentElement.clientWidth; vh = innerHeight; for (const p of parts) p.size?.(); for (const p of parts) { const r = p.el.getBoundingClientRect(); p.top = r.top + scrollY; p.height = r.height; p.width = r.width; p.last = NaN; } };
 const add = (el, draw, size) => { const p = {el, draw, size}; parts.push(p); return p; };
 // calls fn(p, more) while the section is near: p 0..1 through the pin, more.in 0..1 as it rises, more.out 0..1 as it leaves
-const pin = (el, fn, size) => el && add(el, (o, y) => fn(M.pin(y, o.top, o.height, vh), {in:clamp(1 - (o.top - y)/vh), out:clamp((y - o.top - o.height + vh)/vh), y:y - o.top, part:o}), size);
+const pin = (el, fn, size) => el && add(el, (o, y) => fn(paced(el, M.pin(y, o.top, o.height, vh)), {in:clamp(1 - (o.top - y)/vh), out:clamp((y - o.top - o.height + vh)/vh), y:y - o.top, part:o}), size);
 // passing: calls fn(c) with c 1..-1 as the element crosses the screen
 const passing = (el, fn, size) => el && add(el, (o, y) => fn(M.cross(y, o.top, o.height, vh), o), size);
 // sideways: <section><div class="stick"><div class="row">; fn(p, x) gets the travel too. Keyboard focus brings its item into view
@@ -55,5 +55,5 @@ const start = () => {
   let was = scrollY, nav = $('nav'); const follow = spring(scrollY); measure();
   addEventListener('resize', measure); addEventListener('load', measure); new ResizeObserver(() => { measure(); poke(); }).observe($('main'));
   loop((t, dt) => { const now = scrollY; sy = follow(now, 7, dt); if (Math.abs(sy - now) < .05) sy = now; if (Math.abs(now - was) > 6 || now < 60) { nav?.classList.toggle('away', now > was && now > vh*.5); was = now; } nav?.classList.toggle('lid', now > vh*.5);
-    for (const o of parts) { const near = sy > o.top - vh*1.6 && sy < o.top + o.height + vh*.6; if (o.last === sy && !o.always || !near && o.off) continue; o.off = !near; o.last = sy; o.draw(o, sy); } for (const f of frames) f(t, dt); });
+    for (const o of parts) { const near = sy > o.top - vh*1.6 && sy < o.top + o.height + vh*.6; if (o.last === sy && !o.always && !opening.live || !near && o.off) continue; o.off = !near; o.last = sy; o.draw(o, sy); } for (const f of frames) f(t, dt); });
 };

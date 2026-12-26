@@ -13,7 +13,7 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 <nav aria-label="Main"><b><a class="logo" href="#tour">The Last 4:12</a></b><a href="#see">Screenings</a><a class="all" href="index.html">All samples</a></nav>
 <main>
-<section id="tour" data-pace="25 50 74 93 117 141 165 194 224 250 276 314 373 418 441 488 556 592 630 694 734 764 795 823 848 877 901 923 946 965 984"><div><div class="bars"></div>
+<section id="tour" data-pace="8 11 16 22 28 34 40 46 52 59 68 78 87 95 104 112 121 131 143 156 170 184 197 208 219 229 239 252 267 287 318 355 389 412 423 428 433 440 452 480 525 568 591 603 611 621 636 671 718 750 769 782 792 800 807 813 819 824 831 838 846 856 868 881 894 905 914 923 932 940 949 957 964 970 976 982 987 991 993"><div><div class="bars"></div>
   <div class="say t0" data-r="0 .09"><h1>The Last 4:12</h1><p>One train, one night, and nobody on it has bought a return.</p></div>
   <p class="say sub" data-r=".15 .24">They’re closing the line in the morning.</p>
   <p class="say sub" data-r=".27 .36">So everyone who ever meant to leave came tonight.</p>
@@ -28,6 +28,8 @@
 <script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
 <script>
 {
+// opening: it's coming in, and it's braking
+const op = opening(4.6, {text:[['#tour [data-r^="0 "] h1', {delay:2.1}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.60}]]});
 $('.sh').onclick = e => { if (e.target.matches('button')) $('#say').textContent = 'This is a sample, so no seat was booked.'; };
 const G = studio($('#gl'), {fov:32, shadow:60, max:1.75}); if (!G) { document.body.classList.add('nogl'); story(); } else {
 const {scene, cam, r, key, floor} = G; floor.visible = false; r.shadowMap.enabled = false; r.toneMapping = THREE.ACESFilmicToneMapping; key.position.set(-60, 26, -90); cam.near = 1; cam.far = 1600; const spill = new THREE.PointLight('#ffb060', 0, 14, 1.4); scene.add(spill); const amb = new THREE.HemisphereLight('#35506e', '#0a0d12', 1.2); scene.add(amb); scene.fog = new THREE.FogExp2('#0b1420', .0042);
@@ -56,7 +58,7 @@ const TX = 330, mount = new THREE.Mesh(new THREE.IcosahedronGeometry(120, 3), ma
 const st = new THREE.Group(); { const pl = new THREE.Mesh(new THREE.BoxGeometry(190, 1.4, 9), mats.stone); pl.position.set(0, .9, 7.4); const cn = new THREE.Mesh(new THREE.BoxGeometry(120, .4, 8), mats.roof); cn.position.set(0, 6.6, 7.6); st.add(pl, cn); for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 5.2, 12), mats.dark); c.position.set(-52 + i*13, 4, 9.4); st.add(c); } const m = mats.dark, one = (x, z, s) => { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CapsuleGeometry(.3, 1.0, 6, 14), m), h = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), m); b.position.y = .95; h.position.y = 1.86; const l = new THREE.Mesh(new THREE.CylinderGeometry(.42, .34, .8, 14), m); l.position.y = .55; g.add(b, h, l); g.position.set(x, 1.6, z); g.scale.setScalar(s); st.add(g); }; one(17, 6.3, 1); one(18.2, 6.9, .62); one(-14, 8, 1.02); } st.position.x = 660; scene.add(st);
 const fade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({transparent:true, depthTest:false, depthWrite:false, uniforms:{k:{value:0}, t:{value:0}}, vertexShader:'void main(){ gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader:'uniform float k, t; float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.2)) + t)*43758.5); } void main(){ float g = h(floor(gl_FragCoord.xy/1.5)); gl_FragColor = vec4(vec3(g*.06*(1. - k)), max(k, .05)); }'})); fade.frustumCulled = false; fade.renderOrder = 99; scene.add(fade);
 const cs = [SKY.n.map(C), SKY.d.map(C)], fogc = C('#000');
-story((p, t, dt, tall) => { const day = smooth(.76, .82, p), X = keys(p, [[0, -60], [.12, -20], [.38, 120], [.6, 215], [.7, 420]]), tx = p > .75 ? lerp(560, 672, 1 - (1 - smooth(.74, .93, p))**1.6) : X + (p < .1 && !still ? t*.6%1 : 0); train.position.set(tx, .15 + .015*Math.sin(t*9), 0);
+story((p, t, dt, tall) => { const day = smooth(.76, .82, p), X = keys(p, [[0, -60], [.12, -20], [.38, 120], [.6, 215], [.7, 420]]), tx = p > .75 ? lerp(560, 672, 1 - (1 - smooth(.74, .93, p))**1.6) : X + (p < .1 && !still ? t*.6%1 : 0); const late = 150*(1 - slide(op() - .1, 4.2)); train.position.set(tx - late, .15 + .015*Math.sin(t*9), 0);
   // each row: [scroll, eye from train (x, y, z), look from train (x, y, z), lens]
   const S = p > .75 ? keys(p, [[.76, [40, 5, 26, -6, 3, 2, 34]], [.9, [30, 3.6, 15.5, 8, 3.1, 3, 32]], [1, [29, 3.4, 13.8, 11, 3.1, 3, 32]]]) : keys(p, [[0, [46, 7, 62, -8, 7, 0, 34]], [.1, [38, 5, 52, -6, 5.5, 0, 34]], [.2, [36, -8, 30, -10, 1, 0, 38]], [.32, [-10, 34, 44, -28, 0, -6, 40]], [.4, [-34, 3.4, 8.2, -37.4, 3.05, 0, 30]], [.42, [-38.4, 3.1, 5.6, -38.6, 3.02, 0, 30]], [.49, [-38.4, 3.1, 5.4, -38.6, 3.02, 0, 30]], [.535, [-61.3, 3.1, 5.6, -61.5, 3.02, 0, 30]], [.59, [-61.3, 3.1, 5.3, -61.5, 3.02, 0, 30]], [.66, [4, 5, 13, 40, 3, 0, 46]]]);
   const base = p > .75 ? 672 : tx, wide = innerWidth/innerHeight; cam.fov = S[6]*(wide < 1 ? 1.75 : wide < 1.5 ? 1.25 : 1); const sway = still ? 0 : Math.sin(t*1.7)*.02; G.aim([base + S[0], S[1] + sway, S[2]], [base + S[3], S[4], S[5]]); cam.updateProjectionMatrix(); if (cam.view) cam.updateProjectionMatrix();

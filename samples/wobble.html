@@ -62,6 +62,8 @@
 <script src="kit.js"></script>
 <script>
 {
+// opening: a lump of clay's thrown down on the wheel, and pulled up into a pot
+const op = opening(4, {text:[['.hero h1', {delay:1.5}]]});
 // ---- colour worlds: page ground, ink on it, and the glaze that sits best there
 const WORLDS = {rose:['#f7b5c8','#3b0a1e','#1b3fe0'], butter:['#ffd23f','#3b0a1e','#f0421f'], cobalt:['#1b3fe0','#fff3ea','#ffd23f'], tomato:['#f0421f','#3b0a1e','#f7b5c8'], kiln:['#2a0410','#fff3ea','#1b3fe0'], milk:['#fff3ea','#3b0a1e','#1b3fe0'], ember:['#ffb08a','#3b0a1e','#1b3fe0']};
 const GLAZES = [['Deep end','rose','#1b3fe0'], ['Ketchup','butter','#f0421f'], ['Custard','cobalt','#ffd23f'], ['Bubblegum','tomato','#f7b5c8']];
@@ -86,7 +88,7 @@ const shelfAdd = (s, col, name) => { const h = s.h*100, w = Math.max(...s.r)*100
 shelfAdd(shape('jar'), '#f0421f', 'Moon jar'); shelfAdd(shape('cup'), '#1b3fe0', 'Desk cup'); shelfAdd(shape('vase'), '#ffd23f', 'Bud vase');
 
 // ---- state
-let mine = shape('start'), glaze = 0, kept = 0; const cur = copy(mine), wob = {x:0, v:0}, hop = {y:0, v:0}, jump = v => { if (!still) hop.v = v; }, cam = {x:0, y:0, s:1}, fire = {dry:0, bis:0, glz:1, heat:0};
+let mine = shape('start'), glaze = 0, kept = 0; const cur = copy(mine); if (opening.live) { cur.r = cur.r.map((r, i, a) => .78*Math.sqrt(Math.max(.02, 1 - (i/a.length)**3))); cur.h = .5; } const wob = {x:0, v:0}, hop = {y:opening.live ? 4.2 : 0, v:0}, jump = v => { if (!still) hop.v = v; }, cam = {x:0, y:0, s:1}, fire = {dry:0, bis:0, glz:1, heat:0};
 const show = handover($$('.pin')); let lastShape = -1;
 let world = 'rose', from = rgb(WORLDS.rose[0]), flood = 1, col = rgb(GLAZES[0][2]), spin = 0, rate = 3.2;
 const setWorld = w => { if (w === world) return; from = flood > .5 ? rgb(WORLDS[world][0]) : from; world = w; flood = still ? 1 : 0; const s = document.documentElement.style; s.setProperty('--ground', WORLDS[w][0]); s.setProperty('--ink', WORLDS[w][1]); };
@@ -160,7 +162,7 @@ loop((t, dt) => {
   if (inShop && si !== lastShape) { if (lastShape >= 0) jump(2.4); lastShape = si; } else if (!inShop) lastShape = -1;
   const target = inShop ? shape(SHOP[si][1]) : mine; let w = inShop ? SHOP[si][2] : inFire ? (pf < .345 ? 'milk' : pf < .49 ? 'ember' : pf < .667 ? 'milk' : pf < .84 ? 'kiln' : GLAZES[glaze][1]) : inGlz ? GLAZES[glaze][1] : GLAZES[glaze][1];
   setWorld(w); flood = Math.min(1, flood + dt*1.15);
-  for (let i = 0; i < K; i++) cur.r[i] = damp(cur.r[i], target.r[i], hold ? 30 : 7, dt); const oh = cur.h; cur.h = damp(cur.h, target.h, hold ? 30 : 7, dt); wob.v += (cur.h - oh)*1.2;
+  const hand = hold ? 30 : op() > 90 ? 7 : op() < 1.2 ? 0 : 2.6; for (let i = 0; i < K; i++) cur.r[i] = damp(cur.r[i], target.r[i], hand, dt); const oh = cur.h; cur.h = damp(cur.h, target.h, hand, dt); wob.v += (cur.h - oh)*1.2;
   wob.v += (-70*wob.x - 5*wob.v)*dt; wob.x = clamp(wob.x + wob.v*dt, -.5, .5); if (still) wob.x = wob.v = 0;
   hop.v -= 17*dt; hop.y += hop.v*dt; if (hop.y < 0) { hop.y = 0; if (hop.v < -.8) wob.v += .5; hop.v = hop.v < -.8 ? -hop.v*.34 : 0; } const lift = hop.y + (inFire ? .5*smooth(.505, .53, pf)*smooth(.65, .625, pf) : 0);   // lifted off the wheel for its dip
   const F = inFire ? {dry:smooth(.17, .3, pf), bis:smooth(.36, .46, pf), glz:smooth(.53, .61, pf), heat:Math.max(.75*smooth(.35, .4, pf)*smooth(.495, .45, pf), smooth(.675, .74, pf)*smooth(.88, .82, pf))} : {dry:1, bis:1, glz:1, heat:0};

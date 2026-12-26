@@ -22,6 +22,8 @@
 <script src="kit.js"></script>
 <script>
 {
+// opening: it's been picked up, shaken and put down in front of you: oil and water mixed, still turning
+const op = opening(4, {text:[['#scenes article:first-child h1', {by:'all', delay:.8, z:.7}], ['#scenes article:first-child p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.4}]]});
 // each world: ground, ink, the three liquids from top to bottom, how full, how the bottle is shaped (sphere, twisted slab, hexagon), and the words
 const W = [
   {w:'Verglas', bg:'#d5e0db', ink:'#0e2a26', c:['#cfe9f2','#7fd6c4','#1f8f7a'], full:.30, s:[1, 0, 0], h:'Perfume that won’t sit still', t:'Three scents in one bottle that changes shape for each. The layers inside drift apart, so you shake it before you wear it.', r:[0, .13]},
@@ -77,8 +79,8 @@ else (async () => {
   const {gl} = G, q = G.prog(QUAD, FS), c = document.createElement('canvas'), x = c.getContext('2d'), CW = 2048, CH = CW*.46; c.width = CW; c.height = CH*4; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
   W.forEach((s, i) => { x.font = '600 1000px "Grenze Gotisch",serif'; const m = x.measureText(s.w), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(CW*.98/w, CH*.7/h); x.save(); x.translate(CW/2, CH*(i + .5)); x.scale(k, k); x.fillText(s.w, m.actualBoundingBoxLeft - w/2, m.actualBoundingBoxAscent - h/2); x.restore(); });
   const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const follow = spring(through(tour)); let p, yaw = .5, spin = 0, held = null, tilt = [0, 0], tv = [0, 0], sep = 1, mist = -1, mx = 0, my = 0, ax = 0, ay = 0, fast = 1.5, slow = 0;
-  cv.onpointerdown = e => { held = e.clientX; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); }; cv.onpointermove = e => { if (held === null) return; const d = e.clientX - held; held = e.clientX; spin = clamp(spin*.6 + d*.09, -9, 9); if (still) { yaw += d*.01; sep = 0; } }; cv.onpointerup = cv.onpointercancel = () => { held = null; cv.classList.remove('held'); }; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
+  const follow = spring(through(tour)); let p, yaw = .5, spin = opening.live ? 13 : 0, held = null, when = 0, tilt = [0, 0], tv = [0, 0], sep = 1, mist = -1, mx = 0, my = 0, ax = 0, ay = 0, fast = 1.5, slow = 0;
+  cv.onpointerdown = e => { held = e.clientX; when = e.timeStamp; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); }; cv.onpointermove = e => { if (held === null) return; const d = e.clientX - held, s = Math.max(.008, (e.timeStamp - when)/1000); held = e.clientX; when = e.timeStamp; spin = clamp(lerp(spin, d/s*.005, .4), -9, 9); if (still) { yaw += d*.01; sep = 0; } }; cv.onpointerup = cv.onpointercancel = e => { held = null; if (e.timeStamp - when > 90) spin = 0; cv.classList.remove('held'); }; addEventListener('pointermove', e => { mx = e.clientX/innerWidth*2 - 1; my = e.clientY/innerHeight*2 - 1; }, {passive:true});
   $$('.spray').forEach(b => b.onclick = () => { mist = still ? .45 : 0; if (still) setTimeout(() => { mist = -1; poke(); }, 1200); });
   // where each world rests on the scroll, and the change between them
   const stops = f => keys(p, [[0, f(W[0], 0)], [.12, f(W[0], 0)], [.25, f(W[1], 1)], [.42, f(W[1], 1)], [.53, f(W[2], 2)], [.7, f(W[2], 2)], [.83, f(W[3], 3)], [1, f(W[3], 3)]]);

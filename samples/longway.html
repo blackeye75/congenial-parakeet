@@ -28,12 +28,14 @@
 <script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
 <script>
 {
+// opening: it's dropped down the hopper
+const op = opening(3, {text:[['.hero h1', {delay:1.1}], ['.hero p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.7}]]});
 const KINDS = [['Hazelnut crumb','#5a2a16',2.4],['Sea salt square','#2c1410',2.2],['Cherry dome','#c4182c',2.6],['White whirl','#ffeeda',2.2]], N = 9;
-let box = Array(N).fill(-1); box[4] = 0; let drop = Array(N).fill(1), order = [0, 2, 6, 8, 1, 3, 5, 7];
+let box = Array(N).fill(-1); box[4] = 0; let landed = Array(N).fill(1), order = [0, 2, 6, 8, 1, 3, 5, 7];
 $('#pick').innerHTML = KINDS.map(([n, c, e], i) => `<button data-i="${i}"><i style="--c:${c}"></i>${n}<small>€${e.toFixed(2)}</small></button>`).join('');
 const WORDS = ['A full box','One space left','Two spaces left','Three spaces left','Four spaces left','Five spaces left','Six spaces left','Seven spaces left','Eight spaces left'];
 const show = () => { const free = box.filter(k => k < 0).length; $('#fill h2').textContent = WORDS[free]; $('#price').textContent = '€' + box.reduce((s, k) => s + (k < 0 ? 0 : KINDS[k][2]), 0).toFixed(2); $$('#pick button').forEach(b => b.disabled = !free); $('#mix').disabled = false; $('#mix').textContent = free ? 'Fill it for me' : 'Buy this box'; $('#tell').textContent = free === 8 ? 'Yours is already in the middle. Tap to add the rest.' : free ? 'Good choice. Keep going.' : 'That’s nine. It looks good.'; };
-const put = k => { const at = order.find(i => box[i] < 0); if (at === undefined) return; box[at] = k; drop[at] = still ? 1 : 0; show(); };
+const put = k => { const at = order.find(i => box[i] < 0); if (at === undefined) return; box[at] = k; landed[at] = still ? 1 : 0; show(); };
 $('#pick').onclick = e => { const b = e.target.closest('button'); if (b) put(+b.dataset.i); };
 $('#clear').onclick = () => { box.fill(-1); box[4] = 0; show(); };
 $('#mix').onclick = () => { if (!box.includes(-1)) { $('#tell').textContent = 'This is a sample, so there’s no checkout.'; return; } let i = 0; const go = () => { if (box.includes(-1)) { put(1 + (i++ + (i > 4 ? 1 : 0))%3); still ? go() : setTimeout(go, 130); } }; go(); }; show();
@@ -100,9 +102,9 @@ loop((t, dt) => {
   p = follow(through(run), 6, dt); page(p); if (visit.getBoundingClientRect().top <= 0) return; const f = rise(fill); ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); turn += dt;
   const [w, h] = G.size(), tall = w/h < .95, wide = tall ? 1.55 : Math.max(1, 1.55/(w/h));
   // nut
-  const u = clamp(along(p), .001, 1), q = curve.getPointAt(u, tmp); q.y += .04; let fall = smooth(.885, .955, p); if (p > .88) { const k = clamp((p - .885)/.075); q.set(lerp(endP.x, landing.x, 1 - (1 - k)**1.5), endP.y + .04 + k*1.2 - (endP.y + 1.24 - landing.y)*k*k, lerp(endP.z, landing.z, k)); }
+  const u = clamp(along(p), .001, 1), q = curve.getPointAt(u, tmp); q.y += .04 + drop(op() - .35, 5.2, 17, .38); let fall = smooth(.885, .955, p); if (p > .88) { const k = clamp((p - .885)/.075); q.set(lerp(endP.x, landing.x, 1 - (1 - k)**1.5), endP.y + .04 + k*1.2 - (endP.y + 1.24 - landing.y)*k*k, lerp(endP.z, landing.z, k)); }
   const step = V().subVectors(q, last), dist = step.length(); if (prevU >= 0 && dist > 1e-4 && dist < 6) { axis.crossVectors(V(0, 1, 0), step).normalize(); if (axis.lengthSq() > .5) roller.quaternion.premultiply(face.setFromAxisAngle(axis, dist/.5)); } last.copy(q); prevU = u; roller.position.copy(q); nut.material = u < U.oven ? raw : brown; shell.visible = u > U.pour; nut.visible = !shell.visible; jacket.visible = u > U.tub;
-  roller.visible = p < .957; box.forEach((k, i) => { drop[i] = Math.min(1, drop[i] + dt*1.7); const g = cells[i], e = drop[i], b = e < .55 ? 1 - (e/.55)**2 : .16*Math.sin((e - .55)/.45*Math.PI)*(1 - e)*2.2; g.kinds.forEach((m, j) => { m.visible = j === k && !(i === 4 && p < .957); m.position.y = b*3.2; m.scale.setScalar(1); m.scale.y = 1 - .18*Math.sin(clamp((e - .5)/.2)*Math.PI); }); });
+  roller.visible = p < .957; box.forEach((k, i) => { landed[i] = Math.min(1, landed[i] + dt*1.7); const g = cells[i], e = landed[i], b = e < .55 ? 1 - (e/.55)**2 : .16*Math.sin((e - .55)/.45*Math.PI)*(1 - e)*2.2; g.kinds.forEach((m, j) => { m.visible = j === k && !(i === 4 && p < .957); m.position.y = b*3.2; m.scale.setScalar(1); m.scale.y = 1 - .18*Math.sin(clamp((e - .5)/.2)*Math.PI); }); });
   // things that keep moving
   drum.rotation.y = turn*.9; if (Math.abs(p - .56) < .16) flow(turn); hot.intensity = 24 + 3*Math.sin(turn*9);
   for (let i = 0; i < HOP; i++) { const k = (turn*.9 + i/HOP)%1, on = Math.abs(u - U.tub) < .03, a = i*2.4; dust.position.set(cx + Math.cos(a)*(.5 + k*1.2), cq.y + .7 + Math.sin(k*Math.PI)*(1 + i%4*.25), Math.sin(a)*(.5 + k)); dust.rotation.set(i + turn*3, turn*2, i); dust.scale.setScalar(on ? 1 : .001); dust.updateMatrix(); spray.setMatrixAt(i, dust.matrix); } spray.instanceMatrix.needsUpdate = true;

@@ -24,6 +24,8 @@
 <script src="kit.js"></script>
 <script>
 {
+// opening: Monday, eight in the morning: they all land on you at once
+const op = opening(3, {text:[['#tour [data-r^="0 "] h1', {delay:1.7}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.20}]]});
 $('#f').onsubmit = e => { e.preventDefault(); $('#ok').textContent = `“${new FormData(e.target).get('d')}” is a good answer. This is a sample, though, so your calendar is untouched.`; };
 // [day, start, length, name, and for Tuesday's: the day and hour it moves to]
 const M = [[0,9,1,'Stand-up'],[0,10.25,1.25,'Budget, again'],[0,13,1,'Lunch and learn'],[0,15,1.5,'Roadmap sync'],[1,9,.75,'Stand-up',0,12],[1,10,1.5,'Quarterly thing',2,13.25],[1,11.75,.75,'Quick chat',3,9],[1,12.75,1,'Call about the call',4,14],[1,14,1.25,'Alignment',2,15],[1,15.5,.75,'Coffee, virtual',3,12.5],[1,16.5,1,'Wrap-up',0,16.75],[2,9,.75,'Stand-up'],[2,10,2,'Workshop: ways of working'],[2,16.5,1,'Vendor demo'],[3,10,1,'Review'],[3,11.25,1,'Review of the review'],[3,13.5,2,'Steering group'],[3,16,1,'One-to-one'],[4,9,.75,'Stand-up'],[4,10,1.5,'Planning'],[4,11.75,2,'All hands'],[4,15.25,1.75,'Retro']], NM = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], wk = $('#wk'), hh = v => `${Math.floor(v)}:${String(Math.round(v%1*60)).padStart(2, '0')}`;
@@ -31,7 +33,7 @@ const day = NM.map((n, i) => { const e = document.createElement('div'); e.classN
 story((p, t, dt, tall) => { const w = innerWidth, H = wk.clientHeight, top = 44, hr = (H - top - 8)/9; const open = keys(p, [[.52, 0], [.74, 1]]), cw = w/5, tw = lerp(cw, w*1.0, open), tx = lerp(cw, 0, open), X = i => i === 1 ? tx : i === 0 ? lerp(0, -cw*1.05, open) : lerp(cw*i, w + cw*(i - 2) + 10, open);
   day.forEach((e, i) => { e.style.left = X(i) + 'px'; e.style.width = (i === 1 ? tw : cw) + 1 + 'px'; }); const grey = smooth(.36, .54, p); day[1].style.zIndex = open > 0 ? 2 : 0; day[1].style.backgroundColor = `rgb(${mix(rgb('#e6e7e9'), rgb('#9fdcf2'), grey).map(v => Math.round(v*255))})`; const sv = $('svg', day[1]); sv.style.opacity = smooth(.5, .6, p); sv.style.translate = `-50% ${lerp(40, 0, smooth(.5, .72, p))}%`; $('#tr').style.transform = still ? '' : `translate(${Math.sin(t*.8)*7}px,${Math.sin(t*1.1)*3}px)`; $('#su').style.transform = `translate(${lerp(-900, 0, smooth(.56, .95, p))}px,${lerp(300, -40, smooth(.56, .95, p))}px)`; day[1].style.borderLeft = grey < .5 ? '1px solid #15181c26' : '0'; let q = 0;
   M.forEach((m, i) => { let [d, s, l] = m, x = X(d), y = s, turn = 0, up = 0; if (d === 1) { const a = .15 + q++*.042, k = clamp((p - a)/.1), e = k*k*(3 - 2*k); x = lerp(cw, X(m[4]), e); y = lerp(s, m[5], e); up = Math.sin(k*Math.PI); turn = up*(m[4] > 1 ? 7 : -7); el[i].classList.toggle('mv', k < 1 && k > 0 || p < .02 && false); sm[i].textContent = hh(k > .5 ? m[5] : s); l = Math.min(l, 1.25); }
-    const Y = top + (y - 8.6)*hr; el[i].style.width = cw - 12 + 'px'; el[i].style.height = l*hr - 5 + 'px'; sm[i].hidden = l*hr < 52; el[i].style.transform = `translate(${(x + 6).toFixed(1)}px,${(Y - up*46).toFixed(1)}px) rotate(${turn.toFixed(2)}deg) scale(${1 + up*.06})`; }); });
+    const Y = top + (y - 8.6)*hr; el[i].style.width = cw - 12 + 'px'; el[i].style.height = l*hr - 5 + 'px'; sm[i].hidden = l*hr < 52; el[i].style.transform = `translate(${(x + 6).toFixed(1)}px,${(Y - up*46 - drop(op() - .1 - d*.11 - (17 - s)*.05, H + 160, 5200, .16)).toFixed(1)}px) rotate(${turn.toFixed(2)}deg) scale(${1 + up*.06})`; }); });
 }
 </script>
 </body>

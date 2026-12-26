@@ -28,6 +28,8 @@
 <script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
 <script>
 {
+// opening: the silk drops by itself; the words wait for it
+const op = opening(2.4, {text:[['#tour h1', {delay:1}]]});
 $('#b').onclick = () => $('#ok').textContent = 'This is a sample, so nothing was bought.';
 const DYE = [['Iris', '#4a1fc4', '#ff8a5c', '#ded7f0'], ['Persimmon', '#e8391c', '#ffb1d6', '#f6d9cd'], ['Moss', '#1f5a3c', '#d8e85a', '#dbe3cf'], ['Oyster', '#e9ddd0', '#c39ad8', '#c4b6d6']]; let cur = 0;
 $('#dye').innerHTML = DYE.map((d, i) => `<button aria-label="${d[0]}" aria-pressed="${!i}" style="--c:${d[1]}"></button>`).join('');

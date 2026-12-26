@@ -25,6 +25,8 @@
 <script src="kit.js"></script>
 <script>
 {
+// opening: the moth's already at it; the words come after
+const op = opening(2.4, {text:[['#tour [data-r^="0 "] h1', {delay:0.7}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.20}]]});
 $('#b').onclick = () => $('#ok').textContent = 'This is a sample, so there is no game to download. You did just play the first level, though.';
 // Old-game method: the town is stored as colour numbers, and every number has four shades from dark to lit
 const HH = 180, LW = 2300, SH = `0c1230 131c47 1d2b63 2f4a8a|0a0f28 0f1838 182650 223a6b|090d22 0d1a30 14403f 2f7d4d|090d22 122238 1f6048 74b04a|0a0c20 1b1a3c 4a2c4f 8a4a45|0a0c20 1d1c40 63344f c46a4a|0b0e26 20264f 5a5f8f d9c9b8|0b0e26 1a2046 3f4a7c a58f9a|080b1d 14122f 3a2036 6e3140|0a0f28 151c48 2c2f66 8c3f5c|0c1230 232a5c ffc94a fff3c4|090d22 10183a 26365f 6b6f8c|0a1030 10205a 1b4a8f 3fa3c4|0c1638 1a3474 3f8fc0 c4f0e4|0b0e26 262b58 a34a4a f0604a|c9cfe8 e6e4ea fff3c4 fffbe8`.split('|').map(r => r.split(' ').map(h => { const n = parseInt(h, 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; }));

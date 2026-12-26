@@ -13,7 +13,7 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 <nav aria-label="Main"><b><a class="logo" href="#tour">Northlight</a></b><a href="#work">Work</a><a class="all" href="index.html">All samples</a></nav>
 <main>
-<section id="tour" data-pace="20 43 68 90 111 132 151 169 188 207 231 256 278 297 317 361 435 509 571 602 627 651 680 745 813 865 901 924 944 963 982"><div>
+<section id="tour" data-pace="5 8 11 16 20 25 30 34 39 44 49 54 59 64 69 73 77 80 84 87 91 95 99 103 109 116 124 133 141 149 156 163 168 173 178 183 188 197 213 240 283 334 377 414 454 502 541 558 568 577 585 593 601 608 615 623 632 651 693 746 789 824 853 881 903 921 934 945 953 959 964 968 973 977 982 985 989 992 994"><div>
   <h1 class="say bl" data-r="0 .1">We draw the light first, and build the walls that let it in</h1>
   <div class="say tl" data-r=".17 .29"><h2>One long wall, turned to the east</h2><p>It keeps the wind off, and it’s the first thing the sun finds.</p></div>
   <div class="say bl" data-r=".36 .47"><h2>Noon belongs to the courtyard</h2><p>The tree was here before us. The house goes round it.</p></div>
@@ -29,6 +29,8 @@
 <script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
 <script>
 {
+// opening: first light to nine o'clock, in four seconds
+const op = opening(4.4, {text:[['#tour h1', {delay:1.9}]]});
 $('#w').onclick = () => $('#ok').textContent = 'This is a sample, so there is no studio to write to.';
 const G = studio($('#gl'), {fov:24, shadow:15, max:2}); if (!G) { document.body.classList.add('nogl'); $('#sun').style.display = 'none'; story(); } else {
 const {scene, cam, r, key, floor} = G; floor.visible = false; r.setClearColor(0, 0); key.shadow.radius = 3; key.shadow.camera.far = 90; key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.mapSize.set(4096, 4096); const hemi = new THREE.HemisphereLight('#fff', '#d8cfc0', 1); scene.add(hemi); r.toneMapping = THREE.ACESFilmicToneMapping;
@@ -52,10 +54,10 @@ const cord = box(.012, 1.35, .012, -4, 1.85, 1.9, dark), lamp = mesh(new THREE.S
 { const g = group(mesh(new THREE.CapsuleGeometry(.17, .62, 6, 14), dark, [0, 1.05, 0]), mesh(new THREE.SphereGeometry(.12, 16, 12), dark, [0, 1.68, 0]), mesh(new THREE.CapsuleGeometry(.07, .6, 4, 10), dark, [-.08, .4, 0]), mesh(new THREE.CapsuleGeometry(.07, .6, 4, 10), dark, [.09, .4, .08])); g.position.set(3.6, .16, 2.4); scene.add(g); }
 const C = h => new THREE.Color(h), SK = [[6, '#dcd3cd', '#ffb488', 2.2, .7], [8, '#e8e4dc', '#ffe2bd', 4, 1.1], [12, '#e8e4dc', '#fff6e6', 5, 1.35], [16, '#e8dfd0', '#ffdca8', 4.6, .95], [18.6, '#d9a98c', '#ff8a4a', 3, .55], [20, '#39404f', '#6f86b8', .5, .3], [21, '#1d222d', '#8aa0d0', .55, .22]].map(a => [a[0], [...C(a[1]).toArray(), ...C(a[2]).toArray(), a[3], a[4]]]), sun = $('#sun b'), wh = $('#sun span'), fog = C('#fff'); scene.fog = new THREE.Fog('#fff', 34, 62);
 let mx = 0, ax = 0; addEventListener('pointermove', e => mx = e.clientX/innerWidth*2 - 1, {passive:true});
-story((p, t, dt, tall) => { ax = damp(ax, mx, 2, dt); const H = keys(p, [[0, 6.6], [.14, 7.6], [.3, 10], [.4, 12.4], [.48, 13], [.56, 15.4], [.73, 17.4], [.86, 20.4], [1, 21]]), s = keys(H, SK), a = (H - 6)/12*Math.PI, el = Math.max(.16, Math.sin(Math.min(a, Math.PI))*1.02), night = H > 18.9;
+story((p, t, dt, tall) => { ax = damp(ax, mx, 2, dt); const rose = 1 - slide(op() - .2, 3.8), H = -2.75*rose + keys(p, [[0, 8.9], [.14, 9.3], [.3, 10.4], [.4, 12.4], [.48, 13], [.56, 15.4], [.73, 17.4], [.86, 20.4], [1, 21]]),  s = keys(H, SK), a = (H - 6)/12*Math.PI, el = Math.max(.16, Math.sin(Math.min(a, Math.PI))*1.02), night = H > 18.9;
   key.position.set(Math.cos(a)*26, Math.sin(el)*26 + 1, 12 + 7*Math.cos(a)*0); { const q = smooth(.55, .57, p)*(1 - smooth(.73, .75, p)), z = smooth(.57, .73, p); key.position.lerp(V(lerp(-5, -11, z), lerp(14, 8.5, z), 17), q); } if (night) key.position.set(-14, 17, 12); key.color.setRGB(s[3], s[4], s[5]); key.intensity = s[6]*(night ? 1 : smooth(18.95, 18.2, H) || 1); hemi.intensity = s[7] + 1.5*smooth(.55, .6, p)*(1 - smooth(.72, .77, p)); fog.setRGB(s[0], s[1], s[2]); scene.fog.color.copy(fog); scene.background = fog; hemi.color.setRGB(s[0], s[1], s[2]).lerp(C('#ffffff'), .4); lawn.color.copy(C('#d9d3c7')); const on = smooth(18.4, 20.2, H); bulb.emissiveIntensity = on*3.2; pl.forEach((l, i) => l.intensity = on*[26, 16, 12][i]);
   const c = orbit(p, [[0, [24.5, 8.4, 27, 0, 1.8, 0, .1, -.04]], [.1, [23.5, 8, 27, 0, 1.8, 0, .1, -.04]], [.2, [31, 3.6, 10, 1, 2.1, -1, .16, -.06]], [.3, [28, 3.4, 15, 1, 2.1, -1, .16, -.06]], [.4, [4, 32, 10, .6, 0, .2, .16, 0]], [.47, [1, 32, 11, .6, 0, .2, .16, 0]], [.54, [2.4, 4, -1, -3, 1.4, 1, 0, 0]], [.6, [-1.5, 1.7, -3.7, -4.5, 1.05, 2.2, 0, 0]], [.72, [-1.7, 1.7, -3.3, -4.5, 1.05, 2.2, 0, 0]], [.78, [-3, 9, 14, -3, 1.6, 0, 0, 0]], [.88, [-12, 6.5, 26, -.6, 1.9, 0, .14, 0]], [1, [-9, 6, 27, -.6, 1.9, 0, .14, 0]]]);
-  const ins = smooth(.55, .6, p)*(1 - smooth(.72, .77, p)), asp = innerWidth/innerHeight, wide = lerp(24, 58, ins); cam.fov = 2*Math.atan(Math.tan(wide*Math.PI/360)*(asp < 1.4 ? lerp(Math.min(2.6, 1.5/asp), 1.25, ins) : 1))*180/Math.PI; scene.fog.near = 40; scene.fog.far = 66; G.aim([c[0] + ax*(1 - ins*.85), c[1], c[2]], [c[3] - (tall ? 2.6*ins : 0), c[4], c[5]], tall ? [0, .14] : [c[6], c[7]]); cam.updateProjectionMatrix(); 
+  const ins = smooth(.55, .6, p)*(1 - smooth(.72, .77, p)), asp = innerWidth/innerHeight, wide = lerp(24, 58, ins); cam.fov = 2*Math.atan(Math.tan(wide*Math.PI/360)*(asp < 1.4 ? lerp(Math.min(2.6, 1.5/asp), 1.25, ins) : 1))*180/Math.PI; scene.fog.near = 40; scene.fog.far = 66; G.aim([c[0] + ax*(1 - ins*.85) + rose*9, c[1], c[2]], [c[3] - (tall ? 2.6*ins : 0), c[4], c[5]], tall ? [0, .14] : [c[6], c[7]]); cam.updateProjectionMatrix(); 
   const m = Math.floor(H*12)*5; sun.textContent = `${String(Math.floor(m/60)).padStart(2, '0')}:${String(m%60).padStart(2, '0')}`; wh.textContent = night ? 'Sun down' : `Sun ${Math.round(Math.max(0, Math.sin(a))*58)}° up`; const lt = H > 19.4 ; for (const e of [$('#tour>div'), $('nav')]) e.style.color = lt ? '#f4efe6' : ''; G.draw(); });
 }}
 </script>

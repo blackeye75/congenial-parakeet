@@ -74,6 +74,7 @@ def card(i, s):
     more = '<img src="media/lumen-lime.jpg" data-p="lime" alt="" loading="lazy"><img src="media/lumen-red.jpg" data-p="red" alt="" loading="lazy">' if key == 'lumen' else ''
     return f'''<article id="{key}" data-k="{kind}"{' class="w"' if wide else ''} style="--b:{b};--c:{c}"><div class="pic" data-v="{pic}"><img src="media/{pic}.jpg" alt=""{'' if i < 5 else ' loading="lazy"'}>{more}</div><div class="txt"><h2 style="font:{fam},system-ui;{rest}"><a href="{href}">{escape(name)}</a></h2><p>{escape(text)}</p><div class="go">{go}</div></div></article>'''
 chips = f'<button aria-pressed="true" data-k="">All {len(S)}</button>' + ''.join(f'<button aria-pressed="false" data-k="{k}">{n} <span>{sum(s[2] == k for s in S)}</span></button>' for k, n in KINDS)
+strips = ' '.join(s[4] for s in S)
 open('index.html', 'w').write(f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -99,6 +100,7 @@ article{{position:relative;display:flex;flex-direction:column;background:var(--b
 @media(hover:hover){{article:hover .pic>*{{scale:1.05}}}}
 .txt{{flex:1;padding:14px 20px 12px;display:flex;flex-direction:column}}h2{{line-height:1.05!important;height:64px;display:flex;align-items:flex-end;white-space:nowrap}}h2 a{{text-decoration:none}}h2 a::after{{content:"";position:absolute;inset:0;z-index:1}}h2 a:focus-visible{{outline:0}}h2 a:focus-visible::after{{outline:4px solid var(--c);outline-offset:-8px}}
 .txt p{{margin-top:8px;max-width:38ch}}.go{{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:0 18px;font-weight:600}}.go a{{position:relative;z-index:2;min-height:44px;display:inline-flex;align-items:center;gap:7px;text-underline-offset:5px}}.go i{{width:16px;height:16px;border-radius:50%;background:var(--d)}}.go a[aria-current]{{text-decoration-thickness:3px}}
+#drop{{position:fixed;inset:0;z-index:9;display:flex;overflow:hidden;pointer-events:none}}#drop i{{flex:1;margin-right:-1px}}
 footer{{background:#111;color:#fff;padding:clamp(44px,6vw,96px) var(--gut)}}footer p{{font-size:clamp(24px,3vw,46px);line-height:1.15;letter-spacing:-.03em;max-width:24em;text-wrap:balance}}footer small{{display:block;margin-top:32px;font-size:15px;color:#ffffffc7}}
 .sr{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:1180px){{#wall{{grid-template-columns:1fr 1fr}}.pic{{height:clamp(270px,40vw,460px)}}}}
@@ -108,6 +110,10 @@ footer{{background:#111;color:#fff;padding:clamp(44px,6vw,96px) var(--gut)}}foot
 </style>
 </head>
 <body>
+<script>
+// first visit only: a strip of every site's own colour, and then they drop. The curve is t squared, which is what falling is
+{{ let seen = 0; try {{ seen = sessionStorage.seen; sessionStorage.seen = 1; }} catch {{}} if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {{ const d = document.createElement('div'); d.id = 'drop'; d.setAttribute('aria-hidden', 'true'); document.body.prepend(d); '{strips}'.split(' ').forEach((c, i, a) => {{ const e = document.createElement('i'); e.style.background = c; d.append(e); e.animate([{{transform:'none'}}, {{transform:'translateY(101%)'}}], {{duration:620, delay:320 + (i*.618034 % 1)*650, easing:'cubic-bezier(.333,0,.667,.333)', fill:'both'}}); }}); setTimeout(() => d.remove(), 1700); }} }}
+</script>
 <header><h1>Fifty-seven websites, and no two alike</h1><p>Open one, scroll it, push things around. Then tell me which feels closest to the site you want.</p></header>
 <div class="pick" role="group" aria-label="Show by kind">{chips}</div>
 <p class="sr" aria-live="polite" id="n"></p>

@@ -38,6 +38,8 @@
 <script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
 <script>
 {
+// opening: every part of it comes in at once and stops where it belongs, and then it takes your picture
+const op = opening(3.2); let flash = opening.live;
 const COLS = {Pool:['#5ab2ec','#3f9fe2','#1f6fae','#06263f'], Fern:['#4aa564','#2f8f4e','#1c5c33','#03200d'], Bone:['#e6decd','#e9e1d0','#bfb196','#2a2318'], Soot:['#3b3e44','#2a2c31','#131416','#f4f2ec']};
 let col = 'Pool'; const root = document.documentElement, dark = '#0b0c0e';
 $('#sws').innerHTML = Object.entries(COLS).map(([n, c]) => `<label class="sw"><input type="radio" name="col" id="col${n}" value="${n}"${n === col ? ' checked' : ''}><i style="--c:${c[1]}"></i>${n}</label>`).join('');
@@ -98,10 +100,10 @@ loop((t, dt) => {
   ax = damp(ax, mx, 3, dt); ay = damp(ay, my, 3, dt); yaw = damp(yaw, spin, 3.4, dt); hit = damp(hit, 0, 9, dt);
   const [w, h] = G.size(), tall = w/h < .9, in2 = m > .001, in3 = c > .35;
   // the scroll plan: [where on the scroll, value], with rests where there is something to read
-  const ry = keys(p, [[0, -.52], [.05, -.52], [.13, .2], [.25, .36], [.33, tall ? -.5 : -.98], [.56, tall ? -.42 : -.86], [.66, .42], [.8, .3], [.84, 0]]), rx = keys(p, [[0, .2], [.05, .2], [.13, .06], [.25, .06], [.33, tall ? 1.0 : .2], [.56, tall ? 1.0 : .2], [.66, .1], [.8, .06], [.84, 0]]);
-  const ex = keys(p, [[.27, 0], [.38, 1], [.54, 1], [.63, 0]]), open = keys(p, [[0, .5], [.62, .5], [.665, .56], [.79, .07], [.83, .07], [.88, .56]]), base = tall ? Math.max(19, 13.6/(w/h)) : 17*Math.max(1, 1.6/(w/h));
+  const ry = keys(p, [[0, -.52], [.05, -.52], [.13, .2], [.25, .36], [.33, tall ? -.5 : -.98], [.56, tall ? -.42 : -.86], [.66, .42], [.8, .3], [.84, 0]]), come = 1 - slide(op(), 2.1), rx = keys(p, [[0, .2], [.05, .2], [.13, .06], [.25, .06], [.33, tall ? 1.0 : .2], [.56, tall ? 1.0 : .2], [.66, .1], [.8, .06], [.84, 0]]);
+  const ex = keys(p, [[.27, 0], [.38, 1], [.54, 1], [.63, 0]]) + (op() < 90 ? .85*(1 - slide(op() - .1, 1.7)) : 0), open = keys(p, [[0, .5], [.62, .5], [.665, .56], [.79, .07], [.83, .07], [.88, .56]]), base = tall ? Math.max(19, 13.6/(w/h)) : 17*Math.max(1, 1.6/(w/h));
   let D = base*keys(p, [[0, 1], [.05, 1], [.13, 1.02], [.25, 1.02], [.35, tall ? 1.75 : 1.62], [.56, tall ? 1.75 : 1.62], [.66, tall ? .66 : .6], [.8, tall ? .62 : .57], [.84, .7]]), sh = keys(p, [[0, [0, .02]], [.05, [0, .02]], [.13, tall ? [0, .3] : [.38, 0]], [.25, tall ? [0, .3] : [.38, 0]], [.35, tall ? [.27, .06] : [.02, .02]], [.56, tall ? [.27, .06] : [.02, .02]], [.66, tall ? [0, .44] : [.46, .08]], [.8, tall ? [0, .44] : [.46, .08]], [.85, [0, 0]]]), Y = -.45, look = [0, keys(p, [[.62, .1], [.68, Y], [1, Y]]), 0];
-  const dive = smooth(.84, .935, p); D = lerp(D, 1.5, dive**.7); let shade = smooth(.875, .925, p); pose.rotation.set(rx, ry, 0); pose.position.set(0, 0, 0);
+  const dive = smooth(.84, .935, p); D = lerp(D, 1.5, dive**.7); let shade = smooth(.875, .925, p); if (flash && op() > 1.95) { flash = false; hit = 1; } pose.rotation.set(rx, ry - come*2.6, 0); pose.position.set(0, 0, 0);
   if (p > .95 || in2) { const e = smooth(.6, 1, m); D = base*(tall ? 1.4 : 1.5)*lerp(1.5, 1, e); look = [0, .1, 0]; sh = tall ? [0, .1] : [.04, .2]; pose.rotation.set(.1 + ay*.12, ax*.35, 0); shade = 1 - smooth(.35, .75, c); if (in3) { const k = smooth(.35, 1, c); pose.rotation.set(lerp(.1, .2, k), lerp(ax*.35, -.52, k) + yaw, 0); D = base*(tall ? 1.05 : 1.0); sh = tall ? [0, .06] : [0, .02]; } }
   const vis = p > .95 || in2 ? smooth(.7, 1, m) : 1; ground(shade); G.r.domElement.style.opacity = vis; numBox.style.opacity = p < .5 ? smooth(.12, .075, p) : in3 ? smooth(.55, .9, c) : 0;
   const nw = in3 ? col : '72'; if (nw !== word) { word = nw; num.textContent = nw; } num.style.transform = p < .5 ? `translateY(${(-p*260).toFixed(1)}px)` : ''; numBox.style.fontSize = in3 ? (tall ? '38vw' : 'min(33vw,74svh)') : ''; 

@@ -12,7 +12,7 @@
 <body>
 <nav aria-label="Main"><b><a class="logo" href="#tour">Plain Sight</a></b><a href="#frames">Frames</a><a class="all" href="index.html">All samples</a></nav>
 <main>
-<section id="tour"><div><h1 class="sr">See what you’ve been missing all this time</h1>
+<section id="tour" data-pace="31 65 111 160 223 320 452 609 744 810 844 875 907 938 969"><div><h1 class="sr">See what you’ve been missing all this time</h1>
   <div class="view soft" aria-hidden="true"><div class="view"><p class="chart"><span>S</span><span>EE</span><span>WHAT</span><span>YOU’VE</span><span>BEEN MISSING</span><span>ALL THIS TIME</span></p></div></div>
   <div class="view sharp" aria-hidden="true"><p class="chart"><span>S</span><span>EE</span><span>WHAT</span><span>YOU’VE</span><span>BEEN MISSING</span><span>ALL THIS TIME</span></p></div>
   <svg id="frame" aria-hidden="true"><g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="round"></g></svg>
@@ -26,6 +26,8 @@
 <script src="kit.js"></script>
 <script>
 {
+// opening: you can't read any of it, and then somebody puts your glasses on for you
+const op = opening(2.6);
 // a lens is a list of points around its middle, about 100 wide; every frame, clip and picture comes from the same list
 const N = 64, sup = (a, b, n, f) => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2, c = Math.cos(t), s = Math.sin(t); let x = Math.sign(c)*Math.abs(c)**(2/n)*a, y = Math.sign(s)*Math.abs(s)**(2/n)*b; return f ? f(x, y) : [x, y]; });
 const poly = (n, r, sy, rot = 0) => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2 + rot, w = Math.PI*2/n, k = Math.cos(w/2)/Math.cos(((t%w) + w)%w - w/2); const R = r*lerp(k, 1, .22); return [Math.cos(i/N*Math.PI*2)*R, Math.sin(i/N*Math.PI*2)*R*sy]; });
@@ -38,8 +40,8 @@ $('#try').onclick = () => $('#ok').textContent = 'This is a sample, so nothing i
 const soft = $('.soft'), sharp = $('.sharp'), fr = $('#frame g'), set = () => { const v = +$('#pw').value; soft.style.setProperty('--b', (v*4.4).toFixed(1) + 'px'); $('#po').textContent = v ? '−' + v.toFixed(2) : 'Perfect'; }; $('#pw').oninput = set; set();
 addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; moved = true; }, {passive:true});
 story((p, t, dt, tall) => { const w = innerWidth, h = innerHeight, put = smooth(.22, .92, p); $('#dial').classList.toggle('off', p > .18); if (!moved && !still) { mx = w*(.5 + .2*Math.sin(t*.55)); my = h*(.42 + .2*Math.sin(t*.8 + 1)); }
-  x = damp(x, lerp(mx, w/2 - 62*0, put), 9, dt); y = damp(y, lerp(my, h/2, put), 9, dt); y = Math.max(y, tall ? 150 : 190*(1 - put)); const s = Math.min(w/300, h/210)*lerp(tall ? 1 : .72, 1, put)*Math.exp(put*3.3), cx = x + smooth(0, .4, put)*62*s, [l, r] = lens(FR[cur][2], s, cx, y);   // the left lens comes towards you until it is all you can see
-  sharp.style.setProperty('--clip', put > .97 ? 'none' : `path("M${l.join('L')}Z M${r.join('L')}Z")`); fr.innerHTML = body(FR[cur], s, cx, y); });
+  x = damp(x, lerp(mx, w/2 - 62*0, put), 9, dt); y = damp(y, lerp(my, h/2, put), 9, dt); y = Math.max(y, tall ? 150 : 190*(1 - put)); const on = 1 - settle(op() - .45, .75, .72), s = Math.min(w/300, h/210)*lerp(tall ? 1 : .72, 1, put)*Math.exp(put*3.3 + on*.9), yo = y - on*h*1.05, cx = x + smooth(0, .4, put)*62*s, [l, r] = lens(FR[cur][2], s, cx, yo);   // the left lens comes towards you until it is all you can see
+  sharp.style.setProperty('--clip', put > .97 ? 'none' : `path("M${l.join('L')}Z M${r.join('L')}Z")`); fr.innerHTML = body(FR[cur], s, cx, yo); });
 }
 </script>
 </body>

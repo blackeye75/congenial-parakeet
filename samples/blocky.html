@@ -24,6 +24,8 @@
 <script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script>
 <script>
 {
+// opening: the blocks fall in by themselves; the words wait for them
+const op = opening(3, {text:[['#tour [data-r^="0 "] h1', {delay:1.2}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.70}]]});
 $('.sets').onclick = e => { if (e.target.matches('button')) $('#ok').textContent = 'This is a sample, so nothing was bought.'; };
 const G = studio($('#gl'), {fov:20, shadow:9}); if (!G) { document.body.classList.add('nogl'); story(); } else {
 const {scene, cam, floor, key, r} = G; G.room('#ffffff', {wall:.55, top:5, side:4, back:3}); floor.rotation.x = 0; floor.position.z = -.62; floor.material.opacity = .2; key.position.set(-4, 9, 10); key.intensity = 2.5; const T = Math.PI*2;
