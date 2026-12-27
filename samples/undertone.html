@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&family=Fragment+Mono&display=swap">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="undertone.css"><link rel="stylesheet" href="order.css">
-<script>document.documentElement.className = 'js'</script>
+<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
 </head>
 <body>
 <nav aria-label="Main"><b><a class="logo" href="#see">Undertone</a></b><a href="#pick">Try it</a><a href="#con">Readable</a><a class="go" href="#pay">Prices</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>

@@ -7,3 +7,4 @@ button,.btn{font:500 16px/1 var(--font);background:var(--ink);color:#fff;border:
 @media(max-width:820px){.l,.r{left:0;right:0;max-width:none;top:auto;bottom:112px;translate:none}.say:not(.quiet){width:auto}#db{max-width:42%;bottom:16px}.spec{grid-template-columns:1fr}.solid{padding-bottom:72px}}
 .say .btn{background:var(--bg);color:var(--ink)}.say .btn:hover{background:#fff}
 @media(max-width:820px){#tour{height:380vh}}
+/* tablets held upright */@media(min-width:821px) and (max-aspect-ratio:19/20){.l,.r{left:0;right:auto;top:auto;bottom:128px;max-width:440px;translate:none}}

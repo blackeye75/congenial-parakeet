@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Gantari:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="latten.css"><link rel="stylesheet" href="order.css">
-<script>document.documentElement.className = 'js'</script>
+<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
 </head>
 <body>
 <nav aria-label="Main"><b><a class="logo" href="#all">Latten</a></b><a href="#melt">How it’s poured</a><a class="go" href="#shop">Everything</a><a href="#ask">Have one made</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>

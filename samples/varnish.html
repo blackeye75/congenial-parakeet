@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Geologica:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="varnish.css">
-<script>document.documentElement.className = 'js'</script>
+<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
 </head>
 <body>
 <nav aria-label="Main"><b><a class="logo" href="#top"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 9L16 29.5L25 9"/><ellipse cx="6" cy="7" rx="3.5" ry="5.8" transform="rotate(-24 6 7)"/><ellipse cx="26" cy="7" rx="3.5" ry="5.8" transform="rotate(24 26 7)" fill="#c08a3a"/></svg>Varnish</a></b><a href="#look">How we look</a><a href="#half">Half done</a><a class="go" href="#yours">Show us yours</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>

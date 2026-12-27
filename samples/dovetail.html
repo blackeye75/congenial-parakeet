@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="dovetail.css"><link rel="stylesheet" href="order.css">
-<script>document.documentElement.className = 'js'</script>
+<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
 </head>
 <body>
 <nav aria-label="Main"><b><a class="logo" href="#join">Dovetail</a></b><a href="#tree">From the tree</a><a class="go" href="#plan">Plan a table</a><a href="#done">Done</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>

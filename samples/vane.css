@@ -67,7 +67,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media(hover:hover){#cover thead button:hover{background:none!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em}}
 /* and most nights */
 #calm{min-height:100svh;padding-block:clamp(110px,16svh,190px) clamp(50px,8svh,96px);display:grid;align-content:end;justify-items:start;overflow:hidden}#calm>*{position:relative;z-index:1}#calm .mix{position:absolute;inset:0;z-index:0;background:#a5a58d}
-#calm h2{font-size:clamp(58px,12.4vw,230px);letter-spacing:-.05em;line-height:.9}#calm p{font-weight:500}#calm .btn{margin-top:26px}
+#calm h2{font-size:clamp(58px,12.4vw,230px);letter-spacing:-.05em;line-height:.9;padding-bottom:.19em}#calm p{font-weight:500}#calm .btn{margin-top:26px}
 footer{background:var(--ink);color:var(--bg)}
 @media(max-width:1100px) and (min-width:821px){.wat small{display:none}.set{grid-template-columns:1fr 1fr}.nm{grid-column:1/-1;display:flex;align-items:center;gap:16px}}
 @media(max-height:560px) and (min-width:821px){#top .what{margin-top:12px}.bill{position:sticky;bottom:0;background:var(--bg);z-index:3;padding-block:8px}.bill .btn{min-height:48px;padding-inline:20px}.eur{font-size:42px}.sea{position:sticky;top:0;height:100svh}}

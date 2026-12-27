@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;800&family=Mukta:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="loyly.css"><link rel="stylesheet" href="order.css">
-<script>document.documentElement.className = 'js'</script>
+<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
 </head>
 <body>
 <nav aria-label="Main"><b><a class="logo" href="#steam">Löyly</a></b><a href="#round">One round</a><a href="#rule">First time?</a><a class="go" href="#book">Book</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>

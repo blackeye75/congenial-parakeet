@@ -13,10 +13,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="understorey.css"><link rel="stylesheet" href="order.css">
-<script>document.documentElement.className = 'js'</script>
+<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
 </head>
 <body>
-<nav aria-label="Main"><b><a class="logo" href="#deep">Understorey</a></b><a href="#leaf">Six plants</a><a href="#lux">Your light</a><a class="go" href="#shop">Shop</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
+<nav aria-label="Main" style="--nc:#f7d4c9"><b><a class="logo" href="#deep">Understorey</a></b><a href="#leaf">Six plants</a><a href="#lux">Your light</a><a class="go" href="#shop">Shop</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="deep" class="full flow"><div class="stick"><img width="1600" height="1100" class="bg" src="img/wood-2.webp" alt="Sun coming through a thicket of thin green trees"><svg id="can" aria-hidden="true"></svg><div class="hi"><h1>Understorey</h1><p class="what">House plants that like it a bit dim. From €18, and we bring them round by bike.</p><a class="btn" href="#shop">See the six plants</a></div></div></section>
 <section class="lead"><p data-words>Plants don’t die because you’re bad at this. They die because someone sold you one that wanted a hillside in Mexico and you live on the second floor.</p></section>
