@@ -564,197 +564,200 @@
           const BR = Array.from({ length: 300 }, (_, i) => [Math.random(), Math.random(), Math.random()]);
           const day = $('#day'),
             root = document.documentElement;
-          story((p, t, dt, tall) => {
-            const T = still ? 1 : t,
-              up = smooth(0.245, 0.6, p),
-              str = smooth(0.6, 0.7, p),
-              open = smooth(0.655, 0.74, p) * 0.72 + smooth(0.72, 0.82, p) * 0.28,
-              fallen = smooth(0.82, 0.93, p),
-              age = smooth(0.84, 0.93, p);
-            roots.forEach(({ m, st, i }) => {
-              const k = smooth(i ? 0.1 + st * 0.03 : 0.075, i ? 0.165 + st * 0.035 : 0.2, p);
-              m.geometry.setDrawRange(0, Math.floor(k * 40) * 8 * 6);
-              m.visible = k > 0.02;
-            });
-            const sh = smooth(0.07, 0.12, p);
-            seed.rotation.z = sh * 0.5 + Math.sin(p * 180) * 0.05 * (p > 0.03 && p < 0.1 ? 1 : 0);
-            seed.scale.set(1.2 - sh * 0.1, 0.95 + sh * 0.12, 0.95);
-            const wind = still ? 0 : Math.sin(t * 1.1) * 0.05 + Math.sin(t * 2.3) * 0.02;
-            {
-              const f = drop(op() - 0.25, 5.4, 13, 0.2);
-              seed.position.y = SY + f;
-              seed.rotation.z += f * 1.6;
-            }
-            const L = lerp(0.01, 6.1, up),
-              dr =
-                lerp(2.75 * smooth(0.38, 0.5, p) + 2.2 * (1 - smooth(0.3, 0.42, p)), 0.1, str) *
-                lerp(1, 0.0, smooth(0.66, 0.74, p));
-            const pts = [[0, SY, 0.05]];
-            let A = 0,
-              hx = 0,
-              hy = SY;
-            for (let i = 1; i <= 70; i++) {
-              const s = i / 70,
-                w = Math.pow(clamp((s - lerp(0.45, 0.72, up)) / lerp(0.55, 0.28, up)), 1.2);
-              A = 0.16 * Math.sin(s * 5) - 0.1 * s + dr * w + wind * s * up * 2;
-              hx += (Math.sin(A) * L) / 70;
-              hy += (Math.cos(A) * L) / 70;
-              pts.push([hx, hy, 0.05 - s * 0.05]);
-            }
-            const P = (s) => {
-              const q = s * 70,
-                f = Math.min(69, Math.floor(q)),
-                a = pts[f],
-                b = pts[f + 1],
-                k = q - f;
-              return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
-            };
-            stemG.setP(P, (s) => lerp(0.075, 0.04, s) * Math.min(1, 0.35 + up * 1.2));
-            stem.visible = up > 0.005;
-            const at = (y) => {
-              let i = 0;
-              while (i < 69 && pts[i][1] < y) i++;
-              return pts[i];
-            };
-            leaves.forEach((o, i) => {
-              const y = 0.08 + (i < 6 ? i * 0.05 : (i - 5) * 0.62),
-                k = smooth(0.4 + i * 0.017, 0.52 + i * 0.02, p);
-              o.visible = k > 0.01;
-              const q = at(y);
-              o.position.set(q[0], y, q[2] - 0.02);
-              const c = k * (i < 6 ? 1.12 : 0.72 - (i - 6) * 0.09);
-              o.scale.setScalar(c);
-              o.rotation.z = lerp(1.1, i < 6 ? 0.0 : 0.28, k) - age * 0.25 + Math.sin(T * 1.3 + i) * 0.02;
-            });
-            {
-              const k = smooth(0.32, 0.39, p) * (1 - smooth(0.5, 0.58, p)),
-                y = Math.min(0.42, hy - 0.06),
-                q = at(y);
-              cot.forEach((o, i) => {
-                o.visible = k > 0.01 && hy > 0.03;
-                o.position.set(q[0], y, q[2]);
-                o.scale.setScalar(k);
-                o.rotation.z = (1 - k) * 1.2 + 0.15;
+          story(
+            (p, t, dt, tall) => {
+              const T = still ? 1 : t,
+                up = smooth(0.245, 0.6, p),
+                str = smooth(0.6, 0.7, p),
+                open = smooth(0.655, 0.74, p) * 0.72 + smooth(0.72, 0.82, p) * 0.28,
+                fallen = smooth(0.82, 0.93, p),
+                age = smooth(0.84, 0.93, p);
+              roots.forEach(({ m, st, i }) => {
+                const k = smooth(i ? 0.1 + st * 0.03 : 0.075, i ? 0.165 + st * 0.035 : 0.2, p);
+                m.geometry.setDrawRange(0, Math.floor(k * 40) * 8 * 6);
+                m.visible = k > 0.02;
               });
-            }
-            const bud = smooth(0.42, 0.56, p);
-            head.visible = bud > 0.01;
-            head.position.set(hx, hy, 0);
-            head.rotation.set(lerp(0, 0.42, open) * (1 - age * 0.8), 0, -A, 'ZXY');
-            head.scale.setScalar(bud * 1.12);
-            bend(open);
-            const so = smooth(0.645, 0.69, p),
-              sf = smooth(0.665, 0.705, p);
-            sep.forEach((o, i) => {
-              o.visible = sf < 0.99;
-              o.rotation.set(0, i * PI, 0);
-              o.children[0].rotation.x = so * 0.75;
-              o.children[0].position.set(0, 0.45 - sf * 5, so * 0.22 + sf * 0.5);
-            });
-            pets.forEach((o) => {
-              const { i, s } = o.userData,
-                k = smooth(0.02 + i * 0.12, 0.38 + i * 0.12, fallen);
-              o.visible = so > 0.02 && k < 0.995;
-              o.scale.setScalar(s);
-              o.position.set(Math.sin(k * 7 + i) * 0.8 * k, -k * k * 5.4, k * 0.9);
-              o.rotation.set(k * 1.2, (i * PI) / 3 + (i % 2) * 0.12 + k * 2, k * (i % 2 ? 1.1 : -1.1));
-            });
-            pod.scale.setScalar(lerp(0.62, 1.75, age));
-            podM.color.set('#9ab86a').lerp(new THREE.Color('#b08a5e'), age);
-            const sk = smooth(0.35, 0.9, open) * (1 - smooth(0.86, 0.91, p));
-            fil.visible = ant.visible = sk > 0.02;
-            if (sk > 0.02)
-              for (let i = 0; i < NS; i++) {
-                const a = i * 2.39996,
-                  tl = lerp(0.15, 0.5 + 0.75 * (i / NS), open),
-                  l = (0.36 + (0.12 * ((i * 7) % 5)) / 5) * sk;
-                _e.set(tl, a, 0);
-                _q.setFromEuler(_e);
-                const bx = Math.sin(a) * 0.06,
-                  bz = Math.cos(a) * 0.06;
-                _m.compose(V(bx, 0.04, bz), _q, V(1, l, 1));
-                fil.setMatrixAt(i, _m);
-                const d = V(0, l, 0).applyQuaternion(_q);
-                _m.compose(V(bx + d.x, 0.04 + d.y, bz + d.z), _q, V(sk, sk * 1.5, sk));
-                ant.setMatrixAt(i, _m);
+              const sh = smooth(0.07, 0.12, p);
+              seed.rotation.z = sh * 0.5 + Math.sin(p * 180) * 0.05 * (p > 0.03 && p < 0.1 ? 1 : 0);
+              seed.scale.set(1.2 - sh * 0.1, 0.95 + sh * 0.12, 0.95);
+              const wind = still ? 0 : Math.sin(t * 1.1) * 0.05 + Math.sin(t * 2.3) * 0.02;
+              {
+                const f = drop(op() - 0.25, 5.4, 13, 0.2);
+                seed.position.y = SY + f;
+                seed.rotation.z += f * 1.6;
               }
-            fil.instanceMatrix.needsUpdate = ant.instanceMatrix.needsUpdate = true;
-            const rn = smooth(0.89, 1, p);
-            bits.visible = rn > 0.001;
-            if (bits.visible)
-              BR.forEach(([a, b, c], i) => {
-                const k = still ? clamp(rn * 2.4 - a) : (t * 0.42 + a) % 1,
-                  on = rn > a * 0.5 ? 1 : 0,
-                  an = b * 6.28,
-                  y0 = hy + 0.75,
-                  X = hx + Math.sin(an) * (0.2 + k * (0.5 + c * 2.1)),
-                  Z = Math.cos(an) * (0.2 + k * (0.3 + c * 1.2)) - 0.1,
-                  land = i % 2 && rn > a;
-                const y = land ? 0.03 : y0 + k * 1.1 - k * k * (y0 + 1);
-                _m.compose(
-                  V(
-                    land ? hx + Math.sin(an) * (0.6 + c * 2.8) : X,
-                    land ? 0.035 : Math.max(0.035, y),
-                    land ? -0.35 - c * 1.8 : Z,
-                  ),
-                  _q.identity(),
-                  V(on, on * 0.85, on),
-                );
-                bits.setMatrixAt(i, _m);
+              const L = lerp(0.01, 6.1, up),
+                dr =
+                  lerp(2.75 * smooth(0.38, 0.5, p) + 2.2 * (1 - smooth(0.3, 0.42, p)), 0.1, str) *
+                  lerp(1, 0.0, smooth(0.66, 0.74, p));
+              const pts = [[0, SY, 0.05]];
+              let A = 0,
+                hx = 0,
+                hy = SY;
+              for (let i = 1; i <= 70; i++) {
+                const s = i / 70,
+                  w = Math.pow(clamp((s - lerp(0.45, 0.72, up)) / lerp(0.55, 0.28, up)), 1.2);
+                A = 0.16 * Math.sin(s * 5) - 0.1 * s + dr * w + wind * s * up * 2;
+                hx += (Math.sin(A) * L) / 70;
+                hy += (Math.cos(A) * L) / 70;
+                pts.push([hx, hy, 0.05 - s * 0.05]);
+              }
+              const P = (s) => {
+                const q = s * 70,
+                  f = Math.min(69, Math.floor(q)),
+                  a = pts[f],
+                  b = pts[f + 1],
+                  k = q - f;
+                return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+              };
+              stemG.setP(P, (s) => lerp(0.075, 0.04, s) * Math.min(1, 0.35 + up * 1.2));
+              stem.visible = up > 0.005;
+              const at = (y) => {
+                let i = 0;
+                while (i < 69 && pts[i][1] < y) i++;
+                return pts[i];
+              };
+              leaves.forEach((o, i) => {
+                const y = 0.08 + (i < 6 ? i * 0.05 : (i - 5) * 0.62),
+                  k = smooth(0.4 + i * 0.017, 0.52 + i * 0.02, p);
+                o.visible = k > 0.01;
+                const q = at(y);
+                o.position.set(q[0], y, q[2] - 0.02);
+                const c = k * (i < 6 ? 1.12 : 0.72 - (i - 6) * 0.09);
+                o.scale.setScalar(c);
+                o.rotation.z = lerp(1.1, i < 6 ? 0.0 : 0.28, k) - age * 0.25 + Math.sin(T * 1.3 + i) * 0.02;
               });
-            bits.instanceMatrix.needsUpdate = true;
-            // the summer goes past: the sun swings over, day after day
-            const DA = p * 46,
-              sw = Math.sin(DA) * 0.5 * smooth(0.26, 0.34, p);
-            key.position.set(-5 + sw * 7, 9 + Math.cos(DA) * 1, 7);
-            key.target.position.set(0, 2, 0);
-            key.target.updateMatrixWorld();
-            key.intensity = lerp(1.5, 2.7, smooth(0.26, 0.36, p));
-            const c = keys(p, [
-                [0, [0, SY, 5.2]],
-                [0.1, [0, SY - 0.1, 5.6]],
-                [0.2, [0, -2.3, 10.5]],
-                [0.28, [0, -2.2, 10.5]],
-                [0.3, [0, 0.5, 8]],
-                [0.37, [0, 1.4, 8]],
-                [0.47, [0, 1.9, 13.5]],
-                [0.56, [0.5, 3.7, 9.6]],
-                [0.63, [0.5, 3.9, 9.2]],
-                [0.72, [0, 4.9, 6.6]],
-                [0.8, [0, 4.95, 7.6]],
-                [0.9, [0, 3.4, 16]],
-                [1, [0, 2.9, 17]],
-              ]),
-              z = c[2] * (tall ? 1.55 : 1),
-              lift = smooth(0.62, 0.74, p) * (1 - smooth(0.82, 0.9, p));
-            G.aim(
-              [c[0] + Math.sin(p * 3) * 0.6, c[1] + 0.15 * z * smooth(0.28, 0.5, p) * 0.6 + lift * z * 0.36, z],
-              [c[0], c[1], 0],
-              tall ? [0, -0.14] : [0.2, 0],
-            );
-            const dn = p < 0.27;
-            if (dn !== root.dn) {
-              root.dn = dn;
-              root.style.setProperty('--tx', dn ? '#f6ecff' : '#1b2a16');
-            }
-            const sky = mix(rgb('#d9cdf6'), rgb('#ffd9b8'), Math.max(0, -Math.sin(DA)) * 0.35 * smooth(0.3, 0.4, p));
-            document.body.style.backgroundColor =
-              dn && tall ? '#2a1510' : `rgb(${sky.map((v) => Math.round(v * 255))})`;
-            day.textContent =
-              'Day ' +
-              Math.round(
-                keys(p, [
-                  [0, 1],
-                  [0.28, 14],
-                  [0.47, 48],
-                  [0.63, 71],
-                  [0.72, 74],
-                  [0.82, 80],
-                  [1, 112],
+              {
+                const k = smooth(0.32, 0.39, p) * (1 - smooth(0.5, 0.58, p)),
+                  y = Math.min(0.42, hy - 0.06),
+                  q = at(y);
+                cot.forEach((o, i) => {
+                  o.visible = k > 0.01 && hy > 0.03;
+                  o.position.set(q[0], y, q[2]);
+                  o.scale.setScalar(k);
+                  o.rotation.z = (1 - k) * 1.2 + 0.15;
+                });
+              }
+              const bud = smooth(0.42, 0.56, p);
+              head.visible = bud > 0.01;
+              head.position.set(hx, hy, 0);
+              head.rotation.set(lerp(0, 0.42, open) * (1 - age * 0.8), 0, -A, 'ZXY');
+              head.scale.setScalar(bud * 1.12);
+              bend(open);
+              const so = smooth(0.645, 0.69, p),
+                sf = smooth(0.665, 0.705, p);
+              sep.forEach((o, i) => {
+                o.visible = sf < 0.99;
+                o.rotation.set(0, i * PI, 0);
+                o.children[0].rotation.x = so * 0.75;
+                o.children[0].position.set(0, 0.45 - sf * 5, so * 0.22 + sf * 0.5);
+              });
+              pets.forEach((o) => {
+                const { i, s } = o.userData,
+                  k = smooth(0.02 + i * 0.12, 0.38 + i * 0.12, fallen);
+                o.visible = so > 0.02 && k < 0.995;
+                o.scale.setScalar(s);
+                o.position.set(Math.sin(k * 7 + i) * 0.8 * k, -k * k * 5.4, k * 0.9);
+                o.rotation.set(k * 1.2, (i * PI) / 3 + (i % 2) * 0.12 + k * 2, k * (i % 2 ? 1.1 : -1.1));
+              });
+              pod.scale.setScalar(lerp(0.62, 1.75, age));
+              podM.color.set('#9ab86a').lerp(new THREE.Color('#b08a5e'), age);
+              const sk = smooth(0.35, 0.9, open) * (1 - smooth(0.86, 0.91, p));
+              fil.visible = ant.visible = sk > 0.02;
+              if (sk > 0.02)
+                for (let i = 0; i < NS; i++) {
+                  const a = i * 2.39996,
+                    tl = lerp(0.15, 0.5 + 0.75 * (i / NS), open),
+                    l = (0.36 + (0.12 * ((i * 7) % 5)) / 5) * sk;
+                  _e.set(tl, a, 0);
+                  _q.setFromEuler(_e);
+                  const bx = Math.sin(a) * 0.06,
+                    bz = Math.cos(a) * 0.06;
+                  _m.compose(V(bx, 0.04, bz), _q, V(1, l, 1));
+                  fil.setMatrixAt(i, _m);
+                  const d = V(0, l, 0).applyQuaternion(_q);
+                  _m.compose(V(bx + d.x, 0.04 + d.y, bz + d.z), _q, V(sk, sk * 1.5, sk));
+                  ant.setMatrixAt(i, _m);
+                }
+              fil.instanceMatrix.needsUpdate = ant.instanceMatrix.needsUpdate = true;
+              const rn = smooth(0.89, 1, p);
+              bits.visible = rn > 0.001;
+              if (bits.visible)
+                BR.forEach(([a, b, c], i) => {
+                  const k = still ? clamp(rn * 2.4 - a) : (t * 0.42 + a) % 1,
+                    on = rn > a * 0.5 ? 1 : 0,
+                    an = b * 6.28,
+                    y0 = hy + 0.75,
+                    X = hx + Math.sin(an) * (0.2 + k * (0.5 + c * 2.1)),
+                    Z = Math.cos(an) * (0.2 + k * (0.3 + c * 1.2)) - 0.1,
+                    land = i % 2 && rn > a;
+                  const y = land ? 0.03 : y0 + k * 1.1 - k * k * (y0 + 1);
+                  _m.compose(
+                    V(
+                      land ? hx + Math.sin(an) * (0.6 + c * 2.8) : X,
+                      land ? 0.035 : Math.max(0.035, y),
+                      land ? -0.35 - c * 1.8 : Z,
+                    ),
+                    _q.identity(),
+                    V(on, on * 0.85, on),
+                  );
+                  bits.setMatrixAt(i, _m);
+                });
+              bits.instanceMatrix.needsUpdate = true;
+              // the summer goes past: the sun swings over, day after day
+              const DA = p * 46,
+                sw = Math.sin(DA) * 0.5 * smooth(0.26, 0.34, p);
+              key.position.set(-5 + sw * 7, 9 + Math.cos(DA) * 1, 7);
+              key.target.position.set(0, 2, 0);
+              key.target.updateMatrixWorld();
+              key.intensity = lerp(1.5, 2.7, smooth(0.26, 0.36, p));
+              const c = keys(p, [
+                  [0, [0, SY, 5.2]],
+                  [0.1, [0, SY - 0.1, 5.6]],
+                  [0.2, [0, -2.3, 10.5]],
+                  [0.28, [0, -2.2, 10.5]],
+                  [0.3, [0, 0.5, 8]],
+                  [0.37, [0, 1.4, 8]],
+                  [0.47, [0, 1.9, 13.5]],
+                  [0.56, [0.5, 3.7, 9.6]],
+                  [0.63, [0.5, 3.9, 9.2]],
+                  [0.72, [0, 4.9, 6.6]],
+                  [0.8, [0, 4.95, 7.6]],
+                  [0.9, [0, 3.4, 16]],
+                  [1, [0, 2.9, 17]],
                 ]),
+                z = c[2] * (tall ? 1.55 : 1),
+                lift = smooth(0.62, 0.74, p) * (1 - smooth(0.82, 0.9, p));
+              G.aim(
+                [c[0] + Math.sin(p * 3) * 0.6, c[1] + 0.15 * z * smooth(0.28, 0.5, p) * 0.6 + lift * z * 0.36, z],
+                [c[0], c[1], 0],
+                tall ? [0, -0.14] : [0.2, 0],
               );
-            G.draw();
-          });
+              const dn = p < 0.27;
+              if (dn !== root.dn) {
+                root.dn = dn;
+                root.style.setProperty('--tx', dn ? '#f6ecff' : '#1b2a16');
+              }
+              const sky = mix(rgb('#d9cdf6'), rgb('#ffd9b8'), Math.max(0, -Math.sin(DA)) * 0.35 * smooth(0.3, 0.4, p));
+              document.body.style.backgroundColor =
+                dn && tall ? '#2a1510' : `rgb(${sky.map((v) => Math.round(v * 255))})`;
+              day.textContent =
+                'Day ' +
+                Math.round(
+                  keys(p, [
+                    [0, 1],
+                    [0.28, 14],
+                    [0.47, 48],
+                    [0.63, 71],
+                    [0.72, 74],
+                    [0.82, 80],
+                    [1, 112],
+                  ]),
+                );
+              G.draw();
+            },
+            { rest: (p) => p < 0.24 },
+          );
         }
       }
     </script>

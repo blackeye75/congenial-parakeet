@@ -205,9 +205,10 @@ nav a {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 24px;
+  font-weight: 600;
+  font-size: clamp(20px, 1.9vw, 30px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .b li {
   border-top: 1px solid;

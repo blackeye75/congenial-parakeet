@@ -290,6 +290,13 @@ const loop = (draw) => {
   };
   requestAnimationFrame(f);
 }; // the first frame can carry a time from before last
+// true while somebody is busy with the page and for four seconds after. A scene where nothing moves by itself stops drawing when it's false
+const awake = (() => {
+  let to = performance.now() + 4000;
+  for (const e of 'load scroll resize pointermove pointerdown click input keydown visibilitychange'.split(' '))
+    addEventListener(e, () => (to = performance.now() + 4000), { passive: true });
+  return () => opening.live || performance.now() < to;
+})();
 // value at p from [[p, value], …]. A monotone cubic (Fritsch and Carlson): it glides through points on the way instead of stopping at each, never overshoots, and two points with the same value make a rest
 const keys = (p, k) => {
   let i = k.findIndex((a) => a[0] > p);
@@ -320,8 +327,8 @@ const keys = (p, k) => {
 };
 // how far a section has come up the screen: 0 when its top is at the bottom edge, 1 when it reaches the top
 const rise = (el) => clamp(1 - el.getBoundingClientRect().top / innerHeight);
-// the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, looks after the menu, then calls draw(p, t, dt, tall)
-const story = (draw, { tour = $('#tour'), end = $('.solid'), k = 6 } = {}) => {
+// the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, looks after the menu, then calls draw(p, t, dt, tall). rest(p) says where nothing moves by itself
+const story = (draw, { tour = $('#tour'), end = $('.solid'), k = 6, rest } = {}) => {
   const nav = $('nav');
   let was = scrollY;
   const says = $$('[data-r]').map((e) => [e, ...e.dataset.r.split(' ').map(Number)]);
@@ -341,7 +348,7 @@ const story = (draw, { tour = $('#tour'), end = $('.solid'), k = 6 } = {}) => {
       else if (Math.abs(now - was) > 6) nav.classList.toggle('away', now > was);
     }
     if (Math.abs(now - was) > 6) was = now;
-    if (y > 0) draw?.(p, t, dt, innerWidth / innerHeight < 0.9);
+    if (y > 0 && (!rest?.(p) || awake())) draw?.(p, t, dt, innerWidth / innerHeight < 0.9);
   });
 };
 // ---- Openings: what a page does once, by itself, when it's first seen. The motions are solved exactly from the time, so they look the same at any frame rate.

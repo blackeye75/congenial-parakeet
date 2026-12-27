@@ -179,12 +179,7 @@ section {
   font-size: clamp(18px, 1.5vw, 22px);
   line-height: 1.4;
 }
-#fill {
-  height: 200vh;
-}
 #fill .hold {
-  position: sticky;
-  top: 0;
   height: 100svh;
   min-height: 600px;
   display: flex;
@@ -302,8 +297,7 @@ footer small {
 .nogl #gl {
   display: none;
 }
-.nogl #run,
-.nogl #fill {
+.nogl #run {
   height: auto;
 }
 .nogl #run > div,

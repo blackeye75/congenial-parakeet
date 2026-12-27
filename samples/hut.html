@@ -969,7 +969,7 @@ void main(){ if (vH > uRise) discard; float s = vH*7., w = max(fwidth(s), .0001)
                 if (on) e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
               });
             },
-            { tour: walk, end: $('#beds'), k: 7 },
+            { tour: walk, end: $('#beds'), k: 7, rest: (q) => q < 0.75 }, // later on, the stars turn
           );
         }
       }

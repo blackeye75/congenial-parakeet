@@ -326,7 +326,15 @@
           tint();
           $('#all h1').style.transform = `translateY(${-o.out * 9}vh)`;
         });
-        frames.push((t) => ho && heat(0, [Math.max(hp, 1.25 * (1 + 2 * op()) ** -1.7), 0, 0, 0], t));
+        // under .05 you can't see the heat any more: one last cold picture, and then it rests
+        let cold = false;
+        addEventListener('resize', () => (cold = false));
+        frames.push((t) => {
+          const k = Math.max(hp, 1.25 * (1 + 2 * op()) ** -1.7);
+          if (!ho || (cold && k < 0.05)) return;
+          cold = k < 0.05;
+          heat(0, [cold ? 0 : k, 0, 0, 0], t);
+        });
         sideways($('#shop'));
         // colour of hot metal: black-body light at that temperature (a common fit to the real curve), dimmed below the point where you'd see it glow
         const hot = (c) => {

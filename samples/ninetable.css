@@ -58,11 +58,14 @@ nav b {
   gap: clamp(36px, 7vw, 120px);
   margin-top: clamp(40px, 6vw, 80px);
 }
-.ask p + p {
-  margin-top: 18px;
-}
 .ask p {
   max-width: 44ch;
+}
+.ask p:first-child {
+  font: 400 clamp(26px, 2.4vw, 36px) / 1.24 var(--big);
+  max-width: 24em;
+  margin-bottom: 24px;
+  text-wrap: pretty;
 }
 form {
   display: grid;

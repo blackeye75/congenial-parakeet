@@ -312,6 +312,18 @@ const visit = async (browser, origin, key, phone, looked) => {
       `jumps ${cls.toFixed(2)}: ${[...new Set(shifts.filter((s) => s[1] > 0.01).map((s) => s[2]))].slice(0, 4).join(', ')}`,
     );
   note.push(`${(await p.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toFixed(1)} screens`);
+  // a scene that holds the page still while you scroll: one at most
+  const held = await p.evaluate(
+    () =>
+      [...document.querySelectorAll('body *')].filter(
+        (e) =>
+          getComputedStyle(e).position === 'sticky' &&
+          e.offsetHeight > innerHeight * 0.6 &&
+          e.offsetWidth > innerWidth * 0.7 &&
+          e.parentElement.offsetHeight - e.offsetHeight > innerHeight * 0.25,
+      ).length,
+  );
+  if (held > 1 && !door) bad.push(`${held} scenes hold the page`);
   if (phone) {
     // the document itself
     bad.push(

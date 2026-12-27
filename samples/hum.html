@@ -713,6 +713,7 @@
               W = cv.clientWidth,
               H = cv.clientHeight;
             if (until && performance.now() > until) stop();
+            if (word && !until && !awake()) return; // the word lies still until somebody touches it
             kick = Math.max(until ? 0.35 : 0, kick - dt * 1.1);
             size = damp(size, word ? fat : 1, 5, dt);
             if (end < 0) {
