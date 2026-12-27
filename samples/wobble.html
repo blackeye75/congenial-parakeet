@@ -157,7 +157,7 @@ const nWheel = load(tex[1], [[0, -.24], [1.62, -.24], [1.7, -.2], [1.7, -.06], [
 gl.enable(gl.DEPTH_TEST);
 frames.push((t, dt) => {
   if (step === 2) { pf = Math.min(until, pf + dt/27); stage(Math.min(5, pf*6|0)); $('.deg span').textContent = Math.round(keys(pf, [[.345, 18], [.41, 1000], [.44, 1000], [.497, 18], [.675, 18], [.75, 1240], [.81, 1240], [.93, 18]])).toLocaleString('en'); }
-  menu(); const box = bench.getBoundingClientRect(); if (box.bottom < 0) return;   // nobody can see it
+  menu(); const box = pad.getBoundingClientRect(); if (box.bottom < 0) return;   // nobody can see it
   W = box.width; H = box.height; const tall = W/H < .9, inFire = step === 2;
   setWorld(inFire ? (pf < .345 ? 'milk' : pf < .49 ? 'ember' : pf < .667 ? 'milk' : pf < .84 ? 'kiln' : GLAZES[glaze][1]) : GLAZES[glaze][1]); flood = Math.min(1, flood + dt*1.15);
   const hand = hold ? 30 : op() > 90 ? 9 : op() < 1 ? 0 : 3; for (let i = 0; i < K; i++) cur.r[i] = damp(cur.r[i], mine.r[i], hand, dt); const oh = cur.h; cur.h = damp(cur.h, mine.h, hand, dt); wob.v += (cur.h - oh)*1.2;

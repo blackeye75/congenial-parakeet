@@ -35,6 +35,12 @@ const underMenu = () => {
   const links = [...nav.querySelectorAll('a')].filter(a => __shown(a, .5) && clear(a)).flatMap(lines);
   return [...document.querySelectorAll('main h1, main h2, main h3, main .what')].filter(h => __shown(h, .6) && ink(h).some(a => links.some(b => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 5 && b.top < a.bottom - 5))).map(h => h.textContent.trim().slice(0, 34));
 };
+// in the page: headline, line and button are all on the first screen, and none of them lies on another or behind the menu
+const fits = () => {
+  const see = q => [...document.querySelectorAll(q)].find(e => __shown(e)), box = e => { const b = e.getBoundingClientRect(); return [[b.left, b.right, b.top, b.bottom]]; }, rows = e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter(b => b.width > 3 && b.height > 3).map(b => [b.left, b.right, b.top + b.height*.16, b.bottom - b.height*.16]); };
+  const on = [['headline', 'main h1:not(.sr)'], ['line', 'main .what'], ['button', 'main .btn, main button']].flatMap(([k, q]) => { const e = see(q); return e ? [[k, k === 'button' ? box(e) : rows(e)]] : []; }), menu = [...document.querySelectorAll('nav, nav :is(a,button)')].filter(e => __shown(e, .5) && !/, 0\)$|transparent/.test(getComputedStyle(e).backgroundColor)).flatMap(box);
+  const all = [...on, ['menu', menu]]; return [...on.filter(([, r]) => r.some(b => b[3] > innerHeight + 2)).map(([k]) => k + ' below the edge'), ...all.flatMap(([k, r], i) => all.slice(i + 1).filter(([, s]) => r.some(a => s.some(b => a[0] < b[1] - 2 && b[0] < a[1] - 2 && a[2] < b[3] - 2 && b[2] < a[3] - 2))).map(([n]) => `${k} on the ${n}`)), ...on.some(([k]) => k === 'line') && !on.some(([k]) => k === 'button') ? ['no button'] : []];
+};
 // the largest group of layout jumps, counted the way browsers report it: gaps under 1 s, groups up to 5 s
 const jumps = list => { let best = 0, sum = 0, from = 0, last = -9e9; for (const [t, v] of list) { if (t - last > 1000 || t - from > 5000) { sum = 0; from = t; } sum += v; last = t; best = Math.max(best, sum); } return best; };
 
@@ -75,6 +81,11 @@ const visit = async (browser, origin, key, phone, looked) => {
       await p.setViewportSize({ width:w, height:700 }); await p.evaluate(() => scrollTo({ top:0, behavior:'instant' })); await p.waitForTimeout(260);
       const r = await p.evaluate(() => { const L = [...document.querySelectorAll('nav :is(a,button)')].map(a => { const r = document.createRange(); r.selectNodeContents(a); const b = r.getBoundingClientRect(); return [a.textContent.trim(), b.left, b.right, b.width]; }).filter(a => a[3] > 2).sort((a, b) => a[1] - b[1]); return { n:L.length, hit:L.some((a, i) => a[1] < -1 || a[2] > innerWidth + 1 || i && a[1] < L[i - 1][2] + 5), side:document.documentElement.scrollWidth > innerWidth + 1 }; });
       if (r.n < 3) bad.push(`menu has ${r.n} links at ${w}`); if (r.hit) bad.push(`menu doesn’t fit at ${w}`); if (r.side) bad.push(`sideways scroll at ${w}`);
+    }
+    // the phone turned on its side
+    if (!system && !door) {
+      await p.setViewportSize({ width:844, height:390 }); await p.evaluate(() => scrollTo({ top:0, behavior:'instant' })); await p.waitForTimeout(1200);
+      const r = [...await p.evaluate(fits), ...(await p.evaluate(underMenu)).map(h => 'under the menu: ' + h)]; if (r.length) bad.push(`on its side: ${r.join(', ')}`); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push('sideways scroll at 844');
     }
   } else {
     await p.setViewportSize({ width:2560, height:1300 }); await p.waitForTimeout(300); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push('sideways scroll at 2560');

@@ -13,3 +13,4 @@ main>.side:first-child:not(:has(>.step))::after{content:'';display:block;height:
 .js [data-in=""]:not(.seen){opacity:0;transform:translateY(28px)}.js [data-in=wipe]:not(.seen){clip-path:inset(99% 0 0 0)}.js [data-in=wipe].seen{clip-path:inset(0)}.js [data-in=side]:not(.seen){clip-path:inset(0 99% 0 0)}.js [data-in=side].seen{clip-path:inset(0)}
 .js [data-in=lines]:not(.seen){visibility:hidden}.js.ready [data-in=lines]:not(.seen){visibility:visible}.js [data-in=lines] .ln>span{transform:translateY(116%);transition:transform 1.15s cubic-bezier(.16,.84,.24,1)}.js [data-in=lines].seen .ln>span{transform:none}
 @media(prefers-reduced-motion:reduce){.js [data-in]:not(.seen){opacity:1!important;transform:none!important;clip-path:none!important;visibility:visible!important}.js [data-in=lines] .ln>span{transform:none}}
+/* a phone held sideways */@media(max-height:480px) and (orientation:landscape){main>.side:first-child>.stick{height:max(300px,100svh)}}

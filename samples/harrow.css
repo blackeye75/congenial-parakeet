@@ -31,10 +31,9 @@ mark{color:inherit;background:var(--pen) 0 70%/0% 100% no-repeat;transition:back
 #send{background:var(--hi);padding-block:clamp(90px,10vw,170px)}#send p{margin-bottom:clamp(28px,3vw,48px)}footer{background:var(--ink);color:#fff}
 
 @media(max-width:820px){
-#top{padding-top:70px;--s:min(20.6vw,9.9svh);--n:4}#wall{line-height:.95}#wall .s{margin:.137em 0 .123em}#wall .ph{display:block}#wall .dk{display:none}.ft{display:block;padding:14px 0 30px}#top .what{font-size:17.5px!important}#top .ft .btn{margin-top:16px}#top .pen{--w:calc(var(--s)*2.6)}
 #try{display:block;padding-block:76px 90px}#desk{margin:34px 0 0}#paper{height:625px;line-height:1.5}.dim:first-child{display:none}.cl{margin-top:0}.act{padding-top:42px}#say{min-height:9em}.act .btn{flex:1}
 #letter .hd,.b,#letter header{display:block}.mg{border:0;margin:0 0 10px;padding:0;max-width:none}#letter header b{display:block;margin-bottom:14px}.b{border-top:1.5px solid;padding-top:18px}#letter header{padding-bottom:26px}
-table,tbody,tr,tbody th,tbody td{display:block}tbody tr{position:relative;padding:16px 92px 16px 0}tbody th,tbody td{padding:0!important}tbody td:nth-child(2){width:auto;margin-top:4px}tbody td:last-child{position:absolute;right:0;top:18px}}
+table,tbody,tr,tbody th,tbody td{display:block}tbody tr{position:relative;padding:16px 92px 16px 0}tbody th,tbody td{padding:0!important}tbody td:nth-child(2){width:auto;margin-top:4px}tbody td:last-child{position:absolute;right:0;top:18px}}@media(max-width:820px) and (max-aspect-ratio:6/5){#top{padding-top:70px;--s:min(20.6vw,9.9svh);--n:4}#wall{line-height:.95}#wall .s{margin:.137em 0 .123em}#wall .ph{display:block}#wall .dk{display:none}.ft{display:block;padding:14px 0 30px}#top .what{font-size:17.5px!important}#top .ft .btn{margin-top:16px}#top .pen{--w:calc(var(--s)*2.6)}}
 @media(max-height:560px) and (min-width:560px){#top{padding-top:66px;--s:13.4svh;--n:3}.ft{display:flex;padding:10px 0}#top .what{font-size:16px!important;line-height:1.35}#top .btn{min-height:48px}}
 @media(max-width:480px){#top .what{min-height:5.68em}}
 @media(max-width:385px){#paper{height:705px}}@media(max-width:340px){#paper{height:800px}}@media(min-width:821px) and (max-width:1000px){#paper{height:690px}}

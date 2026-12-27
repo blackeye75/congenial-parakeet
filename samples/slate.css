@@ -33,4 +33,4 @@ footer{background:var(--deep);color:var(--cream);padding-block:clamp(48px,6vw,90
   #open{grid-template-columns:1fr}.nine span{max-width:none;padding:10px 0 0}.cols{grid-template-columns:1fr}.nx #next{flex:1}#next{min-width:0}
 }
 @media(min-width:821px) and (max-height:560px){#top{min-height:0;padding:70px var(--gut) 24px}.tx h1{font-size:46px}.tx .what{margin-top:12px}.tx .btn{margin-top:16px;min-height:52px}}
-@media(max-width:409px){.all span{display:none}}
+@media(max-width:374px){nav svg.mk{display:none}}@media(max-width:409px){.all span{display:none}}

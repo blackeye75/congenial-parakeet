@@ -10,3 +10,4 @@ body{font-size:19px;line-height:1.55}h1,h2,h3,.logo{font-family:'Chonburi',serif
 @media(max-width:820px){#leaf .c{bottom:24px;width:auto;right:var(--gut);padding:18px 20px}#leaf .stick>img{height:76%}.lux .m{grid-template-columns:1fr}.year .pic,.year>div:last-child{grid-column:1/13}.shop ul{grid-template-columns:1fr 1fr}.shop li>div:last-child{display:block}}
 .shop li .btn{margin-top:14px}
 @media(max-width:820px){#leaf{height:380vh}}
+/* a phone held sideways */@media(max-height:480px) and (orientation:landscape){#deep h1{font-size:min(10.6vw,17svh)}#deep .hi{padding-top:60px}#deep .what{margin-top:18px;padding:8px 18px 10px}}

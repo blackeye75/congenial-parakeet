@@ -42,3 +42,4 @@ footer{background:var(--ink);color:var(--bg);padding-block:clamp(48px,5vw,80px) 
   .deal,#refill .in,#ask{display:block}.deal p,#refill .in p{margin-top:18px}#refill ol{grid-template-columns:1fr;gap:0}#refill li{display:grid;grid-template-columns:104px 1fr;gap:20px;align-items:center;padding:12px 0}#refill li p{margin:0}#ask>div{margin-top:28px}
 }
 @media(max-width:359px){.lead .r a{display:none}}
+/* a phone held sideways */@media(max-height:480px) and (orientation:landscape){:root{--bar:52px}.view{height:100svh;min-height:0}#gl,.still img{left:auto;right:0;width:64%;object-fit:cover;mask:linear-gradient(90deg,#0000,#000 34%)}.lead{left:var(--gut);right:auto;width:44%;bottom:calc(var(--bar) + 14px)}h1{font-size:min(5.4vw,12svh)}.lead .what{margin-top:8px}.lead .r{margin-top:12px;flex-wrap:nowrap}.lead .btn{flex:none;padding:0 14px;font-size:16px}}

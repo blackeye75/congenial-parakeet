@@ -7,3 +7,4 @@ body{font-size:17px;line-height:1.5}h2{font-weight:700;font-stretch:80%;font-siz
 button,.btn{font:700 17px/1 var(--font);background:var(--ink);color:#fff;border:0;border-radius:4px;padding:0 26px;min-height:56px;font-stretch:100%;transition:font-stretch .35s cubic-bezier(.3,1.6,.5,1),background-color .2s}button:hover,.btn:hover{font-stretch:135%;background:#fff;color:var(--ink)}footer{background:var(--bg);border-top:4px solid}footer small{font-size:15px}
 @media(max-width:820px){.sl{grid-template-columns:1fr;gap:10px}#ax{grid-template-columns:1fr 1fr}#glyph{top:14svh;translate:-50% 0}}
 @media(max-width:820px){#one{height:240vh}}
+/* a phone held sideways */@media(max-height:480px) and (orientation:landscape){.pull{min-height:0;padding-block:58px 12px!important}#tour>.foot{flex-wrap:nowrap;padding-top:10px}.foot .btn{margin:0;flex:none}}
