@@ -16,6 +16,8 @@ const studio = (cv, {fov = 26, shadow = 9, max = 2} = {}) => {
   const at = (o, p = [0, 0, 0]) => { const v = V(...p).applyMatrix4(o.matrixWorld).project(cam); return [(v.x + 1)/2*r.w, (1 - v.y)/2*r.h]; };
   return {r, scene, cam, key, floor, room, aim, at, size, draw:() => r.render(scene, cam)};
 };
+// Phones: the shots were set up on a screen 844 px high. On a shorter one the first picture steps back until it fits beside the first words, and returns once the tour is under way. Gives [distance ×, shift +]
+const stepBack = p => { const h = innerHeight; if (p > .2 || h >= 844) return [1, 0]; const s = document.querySelector('.say'), a = s.offsetTop, b = a + s.offsetHeight, low = h - b < a - 64, H = low ? h - a : b - 64, room = h => Math.max(60, h - 64 - H), mid = h => (low ? 64 + room(h)/2 : h - room(h)/2)/h, k = 1 - smooth(.08, .2, p); return [lerp(1, Math.max(1, room(844)*h/(844*(room(h) - 12))), k), 2*(mid(844) - mid(h))*k]; };
 const mesh = (g, m, p = [0, 0, 0], rot = [0, 0, 0]) => { const o = new THREE.Mesh(g, m); o.position.set(...p); o.rotation.set(...rot); o.castShadow = o.receiveShadow = true; return o; };
 const group = (...kids) => { const g = new THREE.Group(); g.add(...kids); return g; };
 const lathe = (pts, seg = 96) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), seg);

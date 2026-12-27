@@ -116,7 +116,7 @@ loop((t, dt) => {
   // camera: [look x, y, z], distance, height angle, side angle, picture shift
   const S = (x, y, z, d, el, az, sx, sy, tx = 0, ty = .28) => [x, y, z, d*(tall ? wide : wide), el, az, tall ? tx : sx, tall ? ty : sy];
   const shots = [[.0, S(-.4, 3.0, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.52)], [.075, S(-.3, 2.9, 0, tall ? 15.5 : 13.6, .1, -.12, .4, -.06, tall ? .1 : 0, -.52)], [.15, S(ox, oq.y + .1, 0, 11, .16, -.5, -.42, -.04)], [.23, S(ox + .3, oq.y, 0, 11, .16, -.38, -.42, -.04)], [.3, S(SP[0], -4.7, 0, 14.5, .26, .1, .42, .02)], [.42, S(SP[0], -4.9, 0, 14.5, .26, .3, .42, .02)], [.5, S(px, pq.y + .9, 0, 15, .13, .3, .62, .2)], [.62, S(px, pq.y + .9, 0, 15, .13, .12, .62, .2)], [.7, S(cx, cq.y + .3, 0, 11.5, .3, -.3, -.42, -.24)], [.81, S(cx + .4, cq.y + .2, 0, 11.5, .3, -.15, -.42, -.24)], [.87, S(BX - 2.6, BY + 3.0, 0, 15, .26, -.2, 0, 0, 0, .1)], [.955, S(BX, BY + .4, .5, tall ? 13 : 11.5, 1.05, 0, .4, 0, 0, .1)], [1, S(BX, BY + .3, .5, tall ? 13.6 : 11.5, 1.05, 0, .42, 0, 0, .13)]];
-  const c = keys(p, shots), az = c[5] + ax*.07, el = c[4] - ay*.04, look = [c[0], c[1], c[2]], eye = [c[0] + Math.sin(az)*Math.cos(el)*c[3], c[1] + Math.sin(el)*c[3], c[2] + Math.cos(az)*Math.cos(el)*c[3]];
+  const [far, up] = tall ? stepBack(p) : [1, 0], c = keys(p, shots); c[3] *= far; c[7] += up; const az = c[5] + ax*.07, el = c[4] - ay*.04, look = [c[0], c[1], c[2]], eye = [c[0] + Math.sin(az)*Math.cos(el)*c[3], c[1] + Math.sin(el)*c[3], c[2] + Math.cos(az)*Math.cos(el)*c[3]];
   G.aim(eye, look, [c[6], c[7]]); key.target.position.set(...look); key.position.set(look[0] - 5, look[1] + 9, look[2] + 9); base.visible = table.visible = p > .8;
   G.draw();
 });

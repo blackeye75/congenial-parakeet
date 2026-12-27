@@ -6,3 +6,4 @@ button,.btn{font:700 17px/1 var(--font);background:var(--red);color:#fff;border:
 .solid{background:#fff;padding-block:clamp(72px,9vw,150px)}.wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:clamp(36px,5vw,72px)}.wk>div{background:var(--bg);padding:22px 22px 28px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between}.wk>div:nth-child(even){background:var(--red);color:#fff}footer{background:#fff;border-top:4px solid}footer small{font-size:15px}
 .nogl .bigw{display:none}.nogl #tour>div{padding-top:120px}@media(max-width:820px){.l,.r{left:0;right:0;max-width:none}.wk{grid-template-columns:1fr 1fr}.bigw{font-size:42vw;place-content:end start;padding-bottom:228px}}
 @media(max-width:820px){#tour{height:340vh}}
+#tour,#tour>div,nav{background:var(--sky,#c9dcf2)}/* the chain hangs from under the menu, never behind its words */
