@@ -15,7 +15,7 @@ SITES = {
   parts=[('<div style="background:var(--paper);clip-path:polygon(0 0,calc(100% - 58px) 0,100% 50%,calc(100% - 58px) 100%,0 100%);padding:28px 84px 30px 28px;max-width:480px"><h3>The zigzags</h3><p style="margin-top:12px">Twenty-two corners. Go slower than you want to.</p></div>','Trail sign. Each stop on the walk gets one, and it always points up the path.'),('<button style="background-color:var(--coral);color:var(--ink)">Hold these bunks</button><button>See the way up</button>','Buttons are signposts: 58 px tall, 4 px corners. Coral books something, ink takes you further.'),('<div id="nights" style="grid-template-columns:repeat(3,92px);background:var(--night);color:var(--paper);padding:14px"><button aria-pressed="false"><i>Sat</i><b>3</b><small>3 free</small></button><button aria-pressed="true"><i>Sun</i><b>4</b><small>9 free</small></button><button disabled><i>Wed</i><b>7</b><small>Full</small></button></div>','Night picker. Free, chosen and full differ in fill and in words, not only in colour.'),('<div style="position:relative;width:200px;height:50px"><div class="pin" style="left:20px;top:25px"><span>Last trees<br>1,890 m</span></div></div>','Place marks. A coral dot, the name, the height. Only on the flat map.'),('<span class="isle a" style="width:240px;margin:30px"><i></i><i></i><img src="img/hut-stove.webp" width="800" height="672" alt=""></span>','Photographs are cut along a contour line, with two more lines round them, so they belong to the map.'),('<svg viewBox="0 0 300 76" width="300" aria-hidden="true"><path d="M0 76V70L90 62L170 40L230 30L300 6V76z" fill="currentColor" opacity=".18"/><path d="M0 76V70L90 62L170 40V76z" fill="currentColor"/></svg>','Height profile. It shows where you are, and you can drag along it to jump up the path.')],
   space=[4,14,28,58,136], do=['Give every hour its own light','Keep shadows flat, one step darker','Let the landscape run to the edges','Say how far, how high, how long'], dont=['Put a photograph in a square box','Smooth the land into gradients','Shrink the title to fit more in','Promise a view the weather decides']),
 'hum': dict(name='Hum', home='hum.html', theme='background:#fff;color:#000', b='background:#000;color:#fff;--bg:#000', c='background:#ff3d9a;color:#000', d='background:#fff;color:#000',
-  big='h2', h3='font-size:clamp(34px,3.2vw,60px);', word='hum', idea='The picture is made by the sound. Sand on a plate settles where the plate is still, so every note draws its own figure, and the festival never needs another illustration.',
+  big='h1', bigcss='font-size:clamp(58px,7.4vw,142px);', h3='font-size:clamp(34px,3.2vw,60px);', word='hum', idea='The picture is made by the sound. Sand on a plate settles where the plate is still, so every note draws its own figure, and the festival never needs another illustration.',
   colours=[('Plate','#ffffff','#000000','Day screens, tickets'),('Sand','#000000','#ffffff','Text, grains, the plate you play'),('Moving','#ff3d9a','#000000','What sounds, what you chose, and the box office')],
   colour_note='Black and white do everything. Pink means a note is sounding or a thing is yours. The ticket section is the one place it fills the screen.',
   types=[('h2','Big Shoulders Display Black','58 to 142 px, line height 0.88. The last word fills the screen.','Pick what you want to hear'),('h3 style="font-size:clamp(34px,3.2vw,60px)"','Big Shoulders Display Black, small','28 to 60 px. Days, names and hertz. On a ticket up to 96.','Mother of Pylons'),('p','Schibsted Grotesk','18 to 24 px, line height 1.35 to 1.45. Labels are 14 to 16.','Nine fridges, tuned by hand until they agree.')],
@@ -61,11 +61,19 @@ def check(key, s, site):
     bad += [p for h, _ in s['parts'] for p in re.findall(r'img/([\w-]+)\.webp', h) if p not in site and p.rsplit('-', 1)[0] + '-' not in site]
     pale = [n for n, h, t, _ in s['colours'] if con(h, t) < 4.5]; assert not pale, f'{key}: words on {pale} are hard to read'
     assert not bad, f'{key}-system.html shows what is not on {key}.html: {bad}'
+def size(f):   # width and height of a .webp
+    b = open(f, 'rb').read(30); n = lambda i, j: int.from_bytes(b[i:j], 'little')
+    if b[12:16] == b'VP8X': return n(24, 27) + 1, n(27, 30) + 1
+    if b[12:16] == b'VP8L': return (n(21, 25) & 0x3fff) + 1, (n(21, 25) >> 14 & 0x3fff) + 1
+    return n(26, 28) & 0x3fff, n(28, 30) & 0x3fff
+# titles that are not the name, or break at the same place in every font, so nothing moves when the real one arrives
+TITLES = {'hum':'The rules of hum', 'fourth':'Fourth<br>Hour', 'ninth':'The Ninth<br>Room', 'longway':'Long Way<br>Round'}
 for key, s in (SITES | MORE).items():
     site = open(s['home']).read(); check(key, s, site)
     chips = ''.join(f'<div class="chip" style="background:{h};color:{t}"><b>{n}</b>{h}<span>{u}</span></div>' for n, h, t, u in s['colours'])
     types = ''.join(f'<div class="type"><{e}>{x}</{e.split()[0]}><p><b>{n}</b><br>{d}</p></div>' for e, n, d, x in s['types'])
     parts = ''.join(f'<div><div class="demo">{h}</div><p>{t}</p></div>' for h, t in s['parts'])
+    parts = re.sub(r'<img (?=src="(img/[^"]+\.webp)")(?![^>]* width=)', lambda m: '<img width="%d" height="%d" ' % size(m[1]), parts)
     space = ''.join(f'<div><i style="width:{v}px;height:{v}px"></i>{v}</div>' for v in s['space'])
     li = lambda a: ''.join(f'<li>{x}</li>' for x in a)
     last = f' style="background:{s["last"]}"' if s.get('last') else ''
@@ -86,7 +94,7 @@ for key, s in (SITES | MORE).items():
 <body class="sys">
 <main>
 <section style="{s['theme']};padding-top:0"><nav aria-label="Main" style="padding-inline:0"><b><a href="{s['home']}">{s['word']}</a></b><a class="all" href="{s['home']}">See the site</a><a class="all" href="index.html">All samples</a></nav>
-<{s['big']} style="{s.get('bigcss','')}margin-top:clamp(40px,8vw,120px)">{'The rules of hum' if key == 'hum' else s['word']}</{s['big']}><p class="idea" style="font-size:21px;line-height:1.4">{s['idea']}</p></section>
+<{s['big']} style="{s.get('bigcss','')}margin-top:clamp(40px,8vw,120px)">{TITLES.get(key, s['word'])}</{s['big']}><p class="idea" style="font-size:21px;line-height:1.4">{s['idea']}</p></section>
 <section style="{s['b']};padding-bottom:0"><h2>Colour</h2><p>{s['colour_note']}</p><div class="sw-row">{chips}</div></section>
 <section style="{s['c']}"><h2>Type</h2>{types}</section>
 <section style="{s['d']}"><h2>Parts</h2><div class="pts">{parts}</div></section>

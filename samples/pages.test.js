@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const LATE = 2500, SHIFT = 0.1;
 const args = process.argv.slice(2), part = args.find(a => /^\d+\/\d+$/.test(a)), named = args.filter(a => a !== part);
-let pages = named.length ? named : fs.readdirSync(__dirname).filter(f => /\.html$/.test(f) && !/-system\.html$/.test(f)).map(f => f.slice(0, -5));
+let pages = named.length ? named : fs.readdirSync(__dirname).filter(f => /\.html$/.test(f)).map(f => f.slice(0, -5));
 if (part) { const [i, n] = part.split('/').map(Number); pages = pages.filter((_, k) => k % n === i - 1); }
 
 // the files as a normal host sends them: text compressed, pictures as they are
@@ -41,7 +41,7 @@ const underMenu = () => {
 const fits = () => {
   const see = q => [...document.querySelectorAll(q)].find(e => __shown(e)), box = e => { const b = e.getBoundingClientRect(); return [[b.left, b.right, b.top, b.bottom]]; }, rows = e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter(b => b.width > 3 && b.height > 3).map(b => [b.left, b.right, b.top + b.height*.16, b.bottom - b.height*.16]); };
   const on = [['headline', 'main h1:not(.sr)'], ['line', 'main .what'], ['button', 'main .btn, main button']].flatMap(([k, q]) => { const e = see(q); return e ? [[k, k === 'button' ? box(e) : rows(e)]] : []; }), menu = [...document.querySelectorAll('nav, nav :is(a,button)')].filter(e => __shown(e, .5) && !/, 0\)$|transparent/.test(getComputedStyle(e).backgroundColor)).flatMap(box);
-  const all = [...on, ['menu', menu]]; return [...on.filter(([, r]) => r.some(b => b[3] > innerHeight + 2)).map(([k]) => k + ' below the edge'), ...all.flatMap(([k, r], i) => all.slice(i + 1).filter(([, s]) => r.some(a => s.some(b => a[0] < b[1] - 2 && b[0] < a[1] - 2 && a[2] < b[3] - 2 && b[2] < a[3] - 2))).map(([n]) => `${k} on the ${n}`)), ...on.some(([k]) => k === 'line') && !on.some(([k]) => k === 'button') ? ['no button'] : []];
+  const all = [...on, ['menu', menu]]; return [...on.filter(([, r]) => r.some(b => b[3] > innerHeight + 2)).map(([k]) => k + ' below the edge'), ...on.filter(([, r]) => r.some(b => b[1] > innerWidth + 2 || b[0] < -2)).map(([k]) => k + ' cut at the side'), ...all.flatMap(([k, r], i) => all.slice(i + 1).filter(([, s]) => r.some(a => s.some(b => a[0] < b[1] - 2 && b[0] < a[1] - 2 && a[2] < b[3] - 2 && b[2] < a[3] - 2))).map(([n]) => `${k} on the ${n}`)), ...on.some(([k]) => k === 'line') && !on.some(([k]) => k === 'button') ? ['no button'] : []];
 };
 // the largest group of layout jumps, counted the way browsers report it: gaps under 1 s, groups up to 5 s
 const jumps = list => { let best = 0, sum = 0, from = 0, last = -9e9; for (const [t, v] of list) { if (t - last > 1000 || t - from > 5000) { sum = 0; from = t; } sum += v; last = t; best = Math.max(best, sum); } return best; };
@@ -56,7 +56,7 @@ const visit = async (browser, origin, key, phone, looked) => {
     for (const k of ['headline', 'line', 'button']) if (!m.seen[k]) { if (k !== 'headline' || !await p.$('main h1.sr')) bad.push(`no ${k} on the first screen`); } else if (phone && m.seen[k] > LATE) bad.push(`${k} after ${(m.seen[k]/1000).toFixed(1)} s`);
     if (m.gone.length) bad.push(`blinks: ${m.gone.join(', ')}`);
     if (phone) note.push(`${(Math.max(0, ...Object.values(m.seen))/1000).toFixed(1)} s`);
-  }
+  } else if (await p.evaluate(() => document.querySelector('nav').getBoundingClientRect().bottom > document.querySelector('h1, h2').getBoundingClientRect().top + 1)) bad.push('menu on the title');
   const door = await p.$('#noSound'); if (door) { await door.click(); await p.waitForTimeout(1500); }   // Lumen lets you in first
   // down the page
   const under = new Set(); let end = false;
