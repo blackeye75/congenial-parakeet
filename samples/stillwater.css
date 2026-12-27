@@ -180,14 +180,6 @@ nav.lid {
   position: absolute;
   inset: 0;
 }
-.far h2 {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 18%;
-  text-align: center;
-  color: #fff;
-}
 .ask {
   padding-block: clamp(72px, 10vw, 150px) !important;
   text-align: center;

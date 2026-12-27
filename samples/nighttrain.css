@@ -149,6 +149,14 @@ footer {
     --bar: 19svh;
   }
 }
+@media (max-width: 820px) and (orientation: portrait) {
+  :root {
+    --bar: max(19svh, 166px);
+  }
+  .t0 {
+    bottom: 22px;
+  }
+}
 @media (max-width: 820px) {
   .t0 {
     display: block;

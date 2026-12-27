@@ -34,7 +34,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
 - [x] **13. The buttons lead nowhere.** Every main button leads to a clear last step. Every shop says what delivery and returns cost.
 - [x] **14. Things jump while you read.** Every page scores under 0.1, and every picture has a width and a height.
 - [x] **15. iPhones lose two effects.** No page draws with a canvas filter, which Safari ignores.
-- [ ] **16. Half of every screen is empty.** A middle text size, real details in the gaps, and shorter empty stretches on Selene, Manifest, Small Hours and Latten.
+- [x] **16. Half of every screen is empty.** A middle text size, real details in the gaps, and shorter empty stretches on Selene, Manifest, Small Hours and Latten.
 - [x] **17. Headlines slide under the menu.** The menu gets a solid ground, or leaves, before anything passes behind it.
 - [x] **18. Nothing for Google, nothing to share, no logo.** Description, icon and share picture on every page. Drawn logos for the 12 best.
 - [x] **19. No test opens a page.** One test opens every page on a slow line. The code is formatted once.

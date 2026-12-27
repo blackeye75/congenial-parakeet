@@ -141,7 +141,7 @@ footer {
   .end {
     display: block;
   }
-  .end .btn {
+  .end button {
     margin-top: 24px;
   }
 }

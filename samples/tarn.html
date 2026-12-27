@@ -68,7 +68,7 @@
                 src="img/tarn-turn.webp"
                 alt="The view all the way round from a rocky summit at sunrise: moorland, a long dark mountain, the sun coming through cloud over the sea, and a ridge with cloud pouring off it."
               />
-              <div class="mark" style="left: var(--gut); width: min(860px, 90vw)">
+              <div class="mark" data-stop style="left: var(--gut); width: min(860px, 90vw)">
                 <h1>Stand still and turn&nbsp;round</h1>
               </div>
               <div class="hi">
@@ -77,15 +77,15 @@
                 </p>
                 <a class="btn" href="#go">Pick a Saturday</a>
               </div>
-              <div class="mark" style="left: 33%">
+              <div class="mark" data-stop style="left: 33%">
                 <h2>That’s Long Back</h2>
                 <p>Four hours up, two down. We go up the shady side because the other side is mostly loose stones.</p>
               </div>
-              <div class="mark" style="left: 56%">
+              <div class="mark" data-stop style="left: 56%">
                 <h2>Here’s the sun</h2>
                 <p>It clears the water at ten to six. You’ll want to have your boots on by then.</p>
               </div>
-              <div class="mark" style="left: 78%">
+              <div class="mark" data-stop style="left: 78%">
                 <h2>And there’s the weather</h2>
                 <p>Cloud coming over that ridge means we’ve got about forty minutes to have lunch.</p>
               </div>
@@ -360,18 +360,20 @@
           [mark, ...marks] = $$('#turn .mark'),
           hi = $('#turn .hi');
         let way = 0,
+          gone = 0,
           stood = false;
         const turn = () => {
           const a = opening.read ? 0 : 1 - jerk((op() - 0.1) / 2.4),
             x = a * vw * 0.9;
           rnd.style.transform = a ? `translate3d(${-x}px,0,0)` : '';
+          // the first words keep their place while the hills turn, and the others show once they are on the screen from end to end
           for (const e of [mark, hi]) e.style.transform = a ? `translate3d(${x}px,0,0)` : '';
-          /* the first words keep their place while the hills turn */ for (const e of marks)
-            e.style.opacity = a ? 1 - clamp(a * 8) : '';
+          for (const e of marks) e.classList.toggle('on', !a && e.offsetLeft + e.offsetWidth < gone + vw + 40);
           deg.textContent = Math.round(way * 360 + a * 62) + '°';
         };
-        sideways($('#turn'), (p) => {
+        sideways($('#turn'), (p, x) => {
           way = p;
+          gone = x;
           turn();
         });
         frames.push(() => {

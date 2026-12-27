@@ -478,7 +478,7 @@ footer .word {
   max-width: none;
   font: 400 30vw/0.78 var(--display);
   letter-spacing: -0.03em;
-  margin: 3vw 0 1vw -0.03em;
+  margin: 3vw 0 max(1.8vw, 14px) -0.03em;
   white-space: nowrap;
 }
 

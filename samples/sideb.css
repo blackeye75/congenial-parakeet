@@ -126,12 +126,17 @@ button:hover,
   position: absolute;
   left: 50%;
   top: 60%;
-  width: min(54svh, 74vw);
+  width: min(48svh, 74vw);
   aspect-ratio: 1;
-  margin: calc(min(54svh, 74vw) * -0.5) 0 0 calc(min(54svh, 74vw) * -0.5);
+  margin: calc(min(48svh, 74vw) * -0.5) 0 0 calc(min(48svh, 74vw) * -0.5);
   transform-origin: 50% 100%;
   will-change: transform;
   box-shadow: 0 0 0 1px #0002;
+}
+@media (min-width: 821px) {
+  #bin i {
+    top: 63%;
+  }
 }
 #bin canvas {
   display: block;

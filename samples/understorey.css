@@ -243,13 +243,6 @@ nav.lid {
 .shop .pic {
   aspect-ratio: 4/5;
 }
-.shop li > div:last-child {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 14px;
-  align-items: baseline;
-}
 .ask {
   padding-block: clamp(72px, 9vw, 135px) !important;
 }
@@ -286,9 +279,6 @@ button,
   }
   .shop ul {
     grid-template-columns: 1fr 1fr;
-  }
-  .shop li > div:last-child {
-    display: block;
   }
 }
 .shop li .btn {

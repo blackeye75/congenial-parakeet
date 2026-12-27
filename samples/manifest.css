@@ -169,6 +169,23 @@ nav a {
   position: relative;
   min-height: 0;
 }
+#cg ul {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid: repeat(5, 1.45em) / auto-flow 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  rotate: -2deg;
+  font:
+    400 clamp(23px, 3.6vw, 34px)/1.45 'Permanent Marker',
+    cursive;
+  color: #2a1f17e6;
+}
+#cg ul[hidden] {
+  display: none;
+}
 #cg .v {
   position: absolute;
   border: 8px solid var(--ink);

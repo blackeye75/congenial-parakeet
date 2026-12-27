@@ -334,7 +334,7 @@ const visit = async (browser, origin, key, phone, looked) => {
           .filter((e) => !e.closest('[aria-hidden=true],dialog'))
           .map((e) => +(e.getAttribute('aria-level') || e.tagName[1]));
         if (h.filter((n) => n === 1).length !== 1) o.push(`${h.filter((n) => n === 1).length} h1`);
-        if (!system && h.some((n, i) => n - (h[i - 1] ?? 1) > 1)) o.push(`skips a heading level: ${h.join('')}`);
+        if (h.some((n, i) => n - (h[i - 1] ?? 0) > 1)) o.push(`skips a heading level: ${h.join('')}`);
         return o;
       }, system)),
     );
@@ -375,6 +375,37 @@ const visit = async (browser, origin, key, phone, looked) => {
         bad.push('sideways scroll at 844');
     }
   } else {
+    // rows that go sideways: the Next button brings every word past once
+    for (const row of await p.$$('.side')) {
+      const missed = await row.evaluate(async (row) => {
+        const box = row.querySelector('.stick'),
+          next = row.querySelector('.step button:last-child'),
+          words = [...box.querySelectorAll('h2,h3,p')].filter(
+            (e) => e.textContent.trim() && !e.closest('[aria-hidden=true]'),
+          ),
+          seen = new Set(),
+          wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        row.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await wait(1500);
+        for (let i = 0; i < 20; i++) {
+          const b = box.getBoundingClientRect();
+          for (const e of words) {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            const { left, right, width } = r.getBoundingClientRect();
+            if (width && left > b.left - 3 && right < b.right + 3 && e.checkVisibility({ opacityProperty: true }))
+              seen.add(e);
+          }
+          if (!next || next.getAttribute('aria-disabled') === 'true') break;
+          const there = new Promise((r) => box.addEventListener('scrollend', r, { once: true }));
+          next.click();
+          await Promise.race([there, wait(1500)]);
+          await wait(120);
+        }
+        return words.filter((e) => !seen.has(e)).map((e) => e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30));
+      });
+      if (missed.length) bad.push(`Next skips: ${missed.slice(0, 4).join(' / ')}`);
+    }
     await p.setViewportSize({ width: 2560, height: 1300 });
     await p.waitForTimeout(300);
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))

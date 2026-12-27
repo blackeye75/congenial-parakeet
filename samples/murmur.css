@@ -58,16 +58,6 @@ body:not(.nogl) #tour > div {
   display: grid;
   justify-items: center;
 }
-#say {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(28px, 8svh, 84px);
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  text-align: center;
-}
 button,
 .btn {
   font: 600 17px/1 var(--font);

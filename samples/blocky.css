@@ -71,11 +71,6 @@ main button {
 .r p {
   margin-left: auto;
 }
-#again {
-  position: absolute;
-  right: 0;
-  top: clamp(96px, 15svh, 150px);
-}
 button,
 .btn {
   font: 500 17px/1 var(--font);
@@ -149,10 +144,6 @@ footer small {
   }
   .r p {
     margin-left: 0;
-  }
-  #again {
-    top: auto;
-    bottom: 22px;
   }
 }
 @media (max-width: 820px) {

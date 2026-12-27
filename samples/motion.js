@@ -58,10 +58,12 @@ const pin = (el, fn, size) =>
   );
 // passing: calls fn(c) with c 1..-1 as the element crosses the screen
 const passing = (el, fn, size) => el && add(el, (o, y) => fn(M.cross(y, o.top, o.height, vh), o), size);
-// A row to push along: the browser's own sideways scroll, and two buttons for people without a trackpad. fn(p, x) hears how far along it is, 0..1 and in pixels
+// A row to push along: the browser's own sideways scroll, and two buttons for people without a trackpad. fn(p, x) hears how far along it is, 0..1 and in pixels.
+// The buttons stop at each child of the row, or at each [data-stop] when the row is one long picture
 const sideways = (el, fn) => {
   const box = $('.stick', el),
     row = $('.row', el),
+    halts = $$('[data-stop]', row),
     step = document.createElement('div');
   const lead = row.firstElementChild,
     place = () => lead.matches('.in,.intro') && (vw <= 820 ? box.before(lead) : row.prepend(lead)); // on a phone the heading stands over the row, so the first card shows at once
@@ -86,8 +88,9 @@ const sideways = (el, fn) => {
   const go = (way) => {
     const x = box.scrollLeft,
       edge = box.getBoundingClientRect().left + (parseFloat(getComputedStyle(box).scrollPaddingLeft) || 0);
-    const stops = [...row.children].map((e) => x + e.getBoundingClientRect().left - edge);
-    const to = way > 0 ? (stops.find((s) => s > x + 8) ?? far()) : (stops.findLast((s) => s < x - 8) ?? 0);
+    const stops = (halts.length ? halts : [...row.children]).map((e) => x + e.getBoundingClientRect().left - edge),
+      least = box.clientWidth * 0.15; // a shorter move doesn't feel like a step
+    const to = way > 0 ? (stops.find((s) => s > x + least) ?? far()) : (stops.findLast((s) => s < x - least) ?? 0);
     box.scrollTo({ left: to, behavior: still ? 'instant' : 'smooth' });
   };
   back.onclick = () => go(-1);

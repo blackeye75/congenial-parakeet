@@ -51,7 +51,7 @@
     </script>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Permanent+Marker&text=%20%2C.BHKNOSacdefhiklmnoprstvy&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Permanent+Marker&text=%20%2C.234BHKNOSabcdefhiklmnoprstuvwxy&display=swap"
     />
   </head>
   <body>
@@ -91,6 +91,7 @@
             alt="A white room with a view of a harbour, and the same sofa, pictures and lamp in it"
             loading="lazy"
           />
+          <h1>Manifest</h1>
           <div class="t">
             <h3 aria-level="2">Leave it exactly like that</h3>
             <p>Cups on the table, books on the floor. We’d rather you didn’t tidy up.</p>
@@ -129,7 +130,6 @@
             </svg>
           </div>
           <div id="tp" aria-hidden="true"><span></span></div>
-          <h1>Manifest</h1>
         </div>
       </section>
       <section class="lead">
@@ -287,29 +287,32 @@
         });
         // The load. The van is a grid 8 wide and 5 high; the pieces below tile it exactly, listed in an order where each one always has something under it. They fall under gravity, heavier ones land with a shorter bounce
         const PK = [
-            ['img/load-10.webp', 0, 0, 3, 2, 0.62],
-            ['img/load-5.webp', 3, 0, 2, 1, 0.2],
-            ['img/load-7.webp', 5, 0, 3, 2, 0.5],
-            ['img/load-3.webp', 3, 1, 2, 1, 0.12],
-            ['img/load-1.webp', 0, 2, 4, 1, 1.35],
-            ['img/load-8.webp', 4, 2, 2, 2, 0.7],
-            ['img/load-4.webp', 6, 2, 2, 1, 0.22],
-            ['img/load-3.webp', 0, 3, 2, 1, 0.12],
-            ['img/load-4.webp', 2, 3, 2, 1, 0.22],
-            ['img/load-5.webp', 6, 3, 2, 1, 0.2],
-            ['img/load-6.webp', 0, 4, 1, 1, 0.05],
-            ['img/load-4.webp', 1, 4, 2, 1, 0.22],
-            ['img/load-11.webp', 3, 4, 1, 1, 0.06],
-            ['img/load-3.webp', 4, 4, 2, 1, 0.12],
-            ['img/load-2.webp', 6, 4, 1, 1, 0.1],
-            ['img/load-4.webp', 7, 4, 1, 1, 0.11],
+            ['img/load-10.webp', 0, 0, 3, 2, 0.62, 'drawers'],
+            ['img/load-5.webp', 3, 0, 2, 1, 0.2, 'trunk'],
+            ['img/load-7.webp', 5, 0, 3, 2, 0.5, 'table'],
+            ['img/load-3.webp', 3, 1, 2, 1, 0.12, 'suitcase'],
+            ['img/load-1.webp', 0, 2, 4, 1, 1.35, 'sofa'],
+            ['img/load-8.webp', 4, 2, 2, 2, 0.7, 'armchair'],
+            ['img/load-4.webp', 6, 2, 2, 1, 0.22, 'box'],
+            ['img/load-3.webp', 0, 3, 2, 1, 0.12, 'suitcase'],
+            ['img/load-4.webp', 2, 3, 2, 1, 0.22, 'box'],
+            ['img/load-5.webp', 6, 3, 2, 1, 0.2, 'trunk'],
+            ['img/load-6.webp', 0, 4, 1, 1, 0.05, 'ukulele'],
+            ['img/load-4.webp', 1, 4, 2, 1, 0.22, 'box'],
+            ['img/load-11.webp', 3, 4, 1, 1, 0.06, 'lamp'],
+            ['img/load-3.webp', 4, 4, 2, 1, 0.12, 'suitcase'],
+            ['img/load-2.webp', 6, 4, 1, 1, 0.1, 'plant'],
+            ['img/load-4.webp', 7, 4, 1, 1, 0.11, 'box'],
           ],
           cg = $('#cg');
         cg.innerHTML =
-          '<div class="v"></div>' +
+          '<ul></ul><div class="v"></div>' +
           PK.map((k) => `<div class="k"><img width="600" height="530" src="${k[0]}" alt=""></div>`).join('');
         const kv = $$('.k', cg),
-          van = $('.v', cg);
+          van = $('.v', cg),
+          list = $('ul', cg),
+          note = new Map(PK.map((k) => [k[6], null]));
+        for (const w of note.keys()) note.set(w, list.appendChild(document.createElement('li')));
         let U = 1,
           X0 = 0,
           Y0 = 0;
@@ -325,15 +328,20 @@
           $('#van'),
           (p) => {
             const v = clamp((p - 0.04) / 0.86) * (PK.length + 1.6);
+            const n = {};
             let m = 0;
             kv.forEach((e, i) => {
               const q = clamp((v - i) / 1.6),
-                [, x, y, w, h, c] = PK[i];
+                [, x, y, w, h, c, name] = PK[i];
+              if (q > 0.62) n[name] = (n[name] || 0) + 1;
               e.style.visibility = q ? 'visible' : 'hidden';
               m += c * smooth(0.5, 0.62, q);
               e.style.transform = `translate(${X0 + x * U}px,${Y0 - (y + h) * U - fall(q) * (Y0 + 80)}px) rotate(${(1 - clamp(q * 1.62)) * ((i % 3) - 1) * 9}deg)`;
             });
             $('#vl').textContent = m.toFixed(1) + ' m³';
+            // what has landed is written on the list
+            for (const [w, li] of note)
+              li.textContent = n[w] > 1 ? `${n[w]} ${w}${w === 'box' ? 'es' : 's'}` : n[w] ? w : '';
           },
           () => {
             const W = cg.clientWidth,
@@ -341,6 +349,8 @@
             U = Math.floor(Math.min((W - 16) / 8, (H - 10) / 5));
             X0 = (W - U * 8) / 2;
             Y0 = H;
+            list.hidden = false;
+            list.hidden = list.offsetHeight + 40 > Y0 - U * 5; // only where there's room over the van
             van.style.cssText = `left:${X0 - 8}px;top:${Y0 - U * 5 - 8}px;width:${U * 8 + 16}px;height:${U * 5 + 8}px`;
             kv.forEach((e, i) => {
               e.style.width = PK[i][3] * U + 'px';

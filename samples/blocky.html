@@ -624,8 +624,8 @@
                 acc -= 1 / 90;
               }
             }
-            for (const b of B) {
-              b.m.position.set(b.x, b.y, 0);
+            for (const [i, b] of B.entries()) {
+              b.m.position.set(b.x, b.y, i * 0.004); // a hair apart, so two that press together never flicker
               b.m.rotation.z = b.a;
               if (!isFinite(b.x) || Math.abs(b.x) > W + 4 || b.y < -H - 4) {
                 b.x = 0;

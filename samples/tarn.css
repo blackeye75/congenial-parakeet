@@ -43,6 +43,7 @@ nav a {
   flex: none;
   height: 100%;
   position: relative;
+  scroll-snap-align: none; /* you turn freely: snapping would pull you back before the circle is closed */
 }
 /* a tiny copy of the view stands there until the sharp one has arrived */
 #turn .round {
@@ -52,7 +53,6 @@ nav a {
 #turn .again {
   width: 100vw;
   overflow: hidden;
-  scroll-snap-align: none;
 }
 #turn .step .btn {
   background: none !important;
@@ -73,6 +73,12 @@ nav a {
   position: absolute;
   top: calc(84px + 6vh);
   width: min(560px, 82vw);
+}
+#turn .hi ~ .mark {
+  transition: opacity 0.4s;
+}
+.js #turn .hi ~ .mark:not(.on) {
+  opacity: 0;
 }
 .mark p:not(.what) {
   max-width: 32ch;

@@ -166,10 +166,6 @@ nav a {
   min-height: 0;
   overflow: visible;
 }
-#line text {
-  font: 500 17px 'Libre Franklin';
-  fill: #eef4f2;
-}
 .said {
   padding-block: clamp(88px, 12vw, 185px) !important;
 }

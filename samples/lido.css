@@ -62,14 +62,13 @@ nav a {
   place-items: center;
   background: #f4d9c4;
 }
-/* the closed window, with the same measures the script uses, so it stands there from the first frame and nothing moves when the script takes over */
+/* the picture fills the screen, and the window is the part of it you see: --w0 by --h0 when it's closed, all of it when --open is 1 */
 #win {
   position: absolute;
-  width: var(--w0);
-  height: var(--h0);
-  left: calc(50% - var(--w0) / 2);
-  top: calc(50% - var(--h0) / 2);
-  overflow: hidden;
+  inset: 0;
+  clip-path: inset(
+    calc((50% - var(--h0) / 2) * (1 - var(--open, 0))) calc((50% - var(--w0) / 2) * (1 - var(--open, 0)))
+  );
   background: #0a2a22;
 }
 #win img {
@@ -78,20 +77,21 @@ nav a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.16);
 }
 .sh {
   position: absolute;
-  top: 0;
-  height: 100%;
-  width: 50%;
+  top: calc(50% - var(--h0) / 2);
+  height: var(--h0);
+  width: calc(var(--w0) / 2);
   transform-style: preserve-3d;
 }
 .sh.l {
-  left: 0;
+  left: calc(50% - var(--w0) / 2);
   transform-origin: 0 50%;
 }
 .sh.r {
-  right: 0;
+  right: calc(50% - var(--w0) / 2);
   transform-origin: 100% 50%;
 }
 .sh > div {
@@ -118,15 +118,20 @@ nav a {
   inset: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: var(--gap, var(--w0));
+  column-gap: var(--w0);
   align-items: center;
   color: #0f6b4a;
   font: italic 400 clamp(72px, 10.5vw, 200px)/1 'Bodoni Moda';
   letter-spacing: -0.04em;
 }
+/* the growing window pushes both words out */
 #nm b {
   font-weight: 400;
   text-align: center;
+  transform: translateX(calc((50vw - var(--w0) / 2) * var(--open, 0) * var(--way, -1)));
+}
+#nm b:last-child {
+  --way: 1;
 }
 @media (max-width: 820px) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 1/1) {
   #nm {
@@ -136,6 +141,9 @@ nav a {
     align-items: start;
     font-size: 14vw;
     padding-top: max(66px, 5vh);
+  }
+  #nm b {
+    transform: none;
   }
 }
 #sill {

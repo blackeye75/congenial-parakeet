@@ -304,6 +304,7 @@
         $$('[data-buy],[data-p],#b').forEach((q) => (q.onclick = buy));
         // the shutters. 18 slats a side tilt first and let light in, then both leaves swing, then the window grows to the edges of the screen
         const leaf = $$('.sh'),
+          open = $('#open'),
           win = $('#win'),
           pic = $('#win img'),
           sill = $('#sill'),
@@ -315,7 +316,7 @@
           l.firstChild.innerHTML = '<i></i>'.repeat(N);
         });
         const slats = $$('.sh i');
-        const sea = pin($('#open'), (p) => {
+        const sea = pin(open, (p) => {
           const tilt = keys(p, [
               [0, 0],
               [0.02, 0],
@@ -330,17 +331,11 @@
             ]),
             swing = sw + (1 - sw) * gust(),
             grow = inOut(clamp((p - 0.4) / 0.36));
-          const h0 = Math.min(
-              vh * 0.72,
-              vw * 1.05,
-              vw < 821 && vw < vh * 1.2 ? Math.max(140, vh - 385) : vw < vh ? vh - 480 : vh,
-            ),
-            w0 = h0 * 0.78,
-            w = lerp(w0, vw, grow),
-            h = lerp(h0, vh, grow);
-          win.style.cssText = `width:${w}px;height:${h}px;left:${(vw - w) / 2}px;top:${(vh - h) / 2}px;--sh:${smooth(0.62, 0.8, p)}`;
+          // how far the window has grown. Its measures are in the style sheet, so nothing is laid out again while you scroll
+          open.style.setProperty('--open', grow);
+          win.style.setProperty('--sh', smooth(0.62, 0.8, p));
           // the picture is always the size of the screen and only moves in a little, so the window really does open on to it
-          pic.style.cssText = `inset:auto;width:${vw}px;height:${vh}px;left:${(w - vw) / 2}px;top:${(h - vh) / 2}px;transform:scale(${lerp(1.16, 1, inOut(clamp((p - 0.1) / 0.66)))});max-width:none`;
+          pic.style.transform = `scale(${lerp(1.16, 1, inOut(clamp((p - 0.1) / 0.66)))})`;
           slats.forEach((s, i) => {
             const k = clamp(tilt * 1.5 - ((i % N) / N) * 0.5);
             s.style.transform = `scaleY(${(1 - 0.72 * k).toFixed(3)})`;
@@ -348,7 +343,7 @@
           leaf[0].style.transform = `rotateY(${-swing * 112}deg)`;
           leaf[1].style.transform = `rotateY(${swing * 112}deg)`;
           for (const l of leaf) l.style.visibility = swing > 0.98 ? 'hidden' : '';
-          sill.style.cssText = `width:${w0 * 1.12}px;left:${(vw - w0 * 1.12) / 2}px;top:${(vh + h0) / 2}px;opacity:${1 - smooth(0, 0.25, grow)}`;
+          sill.style.opacity = 1 - smooth(0, 0.25, grow);
           const t = smooth(0.72, 0.86, p);
           hi.style.opacity = t;
           hi.style.transform = `translateY(${(1 - t) * 40}px)`;
@@ -356,7 +351,6 @@
           $('#knock').style.visibility = p > 0.12 ? 'hidden' : '';
           nm.style.opacity = 1 - smooth(0.3, 0.6, grow);
           $('.logo').style.opacity = (vw < 821 && vw < vh * 1.2) || vw < vh ? smooth(0.3, 0.6, grow) : '';
-          nm.style.setProperty('--gap', w + 'px');
           sea.always = p < 0.5;
         });
         sideways($('#rooms'));
