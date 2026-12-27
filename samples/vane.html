@@ -28,7 +28,7 @@
       <label class="wat"><input type="radio" name="w" value="2"><span>Open sea</span><small>Any ocean</small><i>Force 12</i></label>
     </fieldset>
     <div class="set">
-      <label class="rng"><span>Length</span><output>9 metres</output><input type="range" id="len" min="4" max="24" value="9"></label>
+      <label class="rng"><span>Length</span><output>9 m</output><input type="range" id="len" min="4" max="24" value="9"></label>
       <label class="rng"><span>Built</span><output>2014</output><input type="range" id="year" min="1966" max="2026" value="2014"></label>
       <label class="nm"><span>Name</span><input id="name" maxlength="10" value="Tern" autocomplete="off" spellcheck="false"></label>
     </div>
@@ -115,7 +115,7 @@ year.max = now.getFullYear();
 const boat = () => name.value.trim() || 'your boat', water = () => +$('[name=w]:checked').value;
 const price = w => Math.round((90 + len.value**1.75*4.1 + (year.max - year.value)*2.6)*WATER[w].x);
 const tell = () => {
-  const w = water(); len.previousElementSibling.textContent = `${len.value} metres`; year.previousElementSibling.textContent = year.value;
+  const w = water(); len.previousElementSibling.textContent = `${len.value} m`; year.previousElementSibling.textContent = year.value;
   $('.eur').textContent = euro(price(w)); table.dataset.w = w; $$('thead button').forEach((b, i) => b.setAttribute('aria-pressed', i === w));
   $$('.yr b').forEach((b, i) => b.textContent = euro(price(i))); $('#calm button').textContent = `Insure ${boat()}, ${euro(price(w))} a year`; $('figcaption').textContent = WATER[w].by;
 };

@@ -19,7 +19,7 @@ fieldset{border:0;padding:0;margin:auto 0 0}
 .wat{grid-template-columns:auto auto minmax(0,1fr) auto}.wat:has(:checked){background:var(--sea)}
 .wat:has(:focus-visible){outline:2px solid;outline-offset:2px}.wat input:focus-visible{outline:0}
 .set{display:grid;grid-template-columns:1fr 1fr 7.4em;gap:0 clamp(18px,2vw,34px);margin:clamp(12px,2.2svh,26px) 0 auto}
-.rng,.nm{display:grid;grid-template-columns:1fr auto;font-weight:600}.rng output{font-weight:400}
+.rng,.nm{display:grid;grid-template-columns:1fr auto;font-weight:600}.rng output{font-weight:400;white-space:nowrap}
 input[type=range]{grid-column:1/-1;appearance:none;width:100%;height:44px;background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat;margin:0;cursor:grab;color:inherit}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:var(--flag);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--flag);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
