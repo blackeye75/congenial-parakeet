@@ -4,7 +4,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
 
 ## Must fix
 
-- [ ] **1. All the sites follow one recipe.** The 12 best are rebuilt, each with its own page structure.
+- [x] **1. All the sites follow one recipe.** The 12 best are rebuilt, each with its own page structure.
   - [x] Seventy-two
   - [x] Verglas
   - [x] PITH
@@ -16,7 +16,7 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] Fifty-three stops
   - [x] Harrow & Pell
   - [x] Vane
-  - [ ] Varnish
+  - [x] Varnish
 - [ ] **2. Nobody can hire you from these pages.** Name, what you do, price and one contact button at the top and bottom of the main page. One line at the end of every sample.
 - [ ] **3. 57 samples are too many for one page.** 12 best plus Lumen on the main page, the rest on a second page. Phones play one clip at a time.
 - [ ] **4. The first screen doesn't say what the business is.** One clear line and one button on every first screen, on phones too.

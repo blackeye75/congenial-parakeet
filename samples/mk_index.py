@@ -16,7 +16,7 @@ S = [
 ('ninth','The Ninth Room','place',0,'#17402f','#f1dcd6',"400 32px 'Young Serif';letter-spacing:-.04em",'A reading club, told in a book whose pages you turn.'),
 ('weft','Weft','shop',1,'#a01548','#fff',"700 52px Rufina;letter-spacing:-.04em",'Woven cloth. Two patterns pass over and under until one becomes the next.'),
 ('fourth','Fourth Hour','shop',0,'#ffe59a','#3a1a0b',"400 40px Caprasimo;letter-spacing:-.04em",'A bakery from four in the morning to eight. The dough really rises.'),
-('varnish','Varnish','serv',0,'#5c1a1b','#f3f4f1',"400 46px Newsreader;letter-spacing:-.04em",'Painting restorers. Wipe off a hundred and fifty years of brown.'),
+('varnish','Varnish','serv',0,'#5c1a1b','#f3f4f1',"400 46px Newsreader;letter-spacing:-.04em",'Painting conservators. Clean her portrait yourself, one cotton swab at a time.'),
 ('loyly','Löyly','place',1,'#ff5a2a','#1d0a03',"800 62px 'Darker Grotesque';letter-spacing:-.06em",'A lake sauna. Clear the steam, watch the heat climb, then jump through the ice.'),
 ('vacant','Vacant','serv',0,'#f0b7a4','#40110f',"900 44px 'Schibsted Grotesk';letter-spacing:-.06em",'Empty buildings to borrow. Walk in through the door in the photograph.'),
 ('smallhours','Small Hours','serv',0,'#d9b566','#13241f',"400 40px Gloock;letter-spacing:-.03em",'Clock menders. Midnight to five, with gears that turn at the right speeds.'),
