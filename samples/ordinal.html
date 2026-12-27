@@ -28,6 +28,17 @@
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
+      // a script of the page didn't arrive: ask once more, and after that show every word without it
+      addEventListener(
+        'error',
+        ({ target }) => {
+          if (target.tagName !== 'SCRIPT' || document.readyState === 'complete') return;
+          if (performance.getEntriesByType('navigation')[0].type !== 'reload') return location.reload();
+          document.documentElement.className = 'plain';
+          document.body.classList.add('nogl');
+        },
+        true,
+      );
     </script>
     <!-- /mk_tags.py -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -94,7 +105,7 @@
             <dd><b>5 years</b>For everything inside the case.</dd>
           </div>
         </dl>
-        <div class="end">
+        <div class="join">
           <p>
             We finish one watch each working day, so there is a queue. At the moment it is eleven weeks long. We write
             to you when yours is on the bench.

@@ -132,7 +132,7 @@ nav #bag {
 .tx h2 {
   font-size: clamp(56px, min(9.4vw, 17.5svh), 190px);
   line-height: 0.84;
-  padding-bottom: 0.1em;
+  padding-bottom: 0.18em; /* room for the tails of p and g */
   outline: 0;
   max-width: 5.2em;
 }

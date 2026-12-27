@@ -18,8 +18,8 @@ html .sys nav {
   max-width: 56ch;
   margin-top: max(22px, 1em);
 }
-.sys section > h2 {
-  padding-bottom: 0.08em;
+.sys section > :is(h1, h2) {
+  padding-bottom: max(0.08em, 1.06em - 1.16lh); /* the closer the lines, the further a tail hangs out of them */
 }
 .sys .sw-row {
   display: grid;

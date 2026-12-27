@@ -451,6 +451,20 @@ const visit = async (browser, origin, key, phone, looked) => {
       });
       if (missed.length) bad.push(`Next skips: ${missed.slice(0, 4).join(' / ')}`);
     }
+    // the lettering every word asks for has arrived
+    const plain = await p.evaluate(() => {
+      const name = (f) => f.split(',')[0].replace(/["']/g, '').trim(),
+        here = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => name(f.family))),
+        miss = new Set(),
+        w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) {
+        const e = w.currentNode.parentElement,
+          f = name(getComputedStyle(e).fontFamily);
+        if (w.currentNode.data.trim() && e.checkVisibility() && !here.has(f)) miss.add(f);
+      }
+      return [...miss];
+    });
+    if (plain.length) bad.push(`lettering that didn’t come: ${plain.join(', ')}`);
     await p.setViewportSize({ width: 2560, height: 1300 });
     await p.waitForTimeout(300);
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
@@ -485,6 +499,31 @@ const visit = async (browser, origin, key, phone, looked) => {
       if (a[1] === b[1]) dull.add(a[0]);
     }
     if (dull.size) bad.push(`no reaction to the mouse: ${[...dull].slice(0, 5).join(' / ')}`);
+    // its own script never arrives: the page asks once more, then shows every word (what waits behind a button may stay shut)
+    if (await p.$('script[src="kit.js"]')) {
+      const q = await c.newPage();
+      let asked = 0;
+      await q.route('**/kit.js', (r) => (asked++, r.abort()));
+      await q.goto(`${origin}/${key}.html`).catch(() => {}); // it's cut short by the second try
+      await q.waitForFunction(() => document.documentElement.className === 'plain').catch(() => {});
+      await q.waitForTimeout(400);
+      const [all, hid] = await q.evaluate(() => {
+        const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT),
+          n = [0, 0];
+        while (w.nextNode()) {
+          const words = w.currentNode.data.trim().split(/\s+/).filter(Boolean).length;
+          let e = w.currentNode.parentElement;
+          if (!words || e.closest('script, style, dialog, [hidden], [aria-hidden=true], .sr')) continue;
+          n[0] += words;
+          let o = e.checkVisibility({ visibilityProperty: true }) ? 1 : 0;
+          for (; e; e = e.parentElement) o *= getComputedStyle(e).opacity;
+          if (o < 0.3) n[1] += words;
+        }
+        return n;
+      });
+      if (asked !== 2) bad.push(`a script that didn’t arrive is asked for ${asked} times`);
+      if (hid > all * 0.15) bad.push(`without its script ${hid} of ${all} words stay hidden`);
+    }
   }
   await c.close();
   return { bad, note };

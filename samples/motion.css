@@ -68,6 +68,29 @@ nav a {
 html:not(.js) nav {
   position: absolute;
 }
+/* a script didn't arrive, twice (see mk_tags.py): held scenes let go, and all their words stand in a column on the picture */
+.plain .full {
+  height: auto !important;
+}
+.plain .stick {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 28px;
+  padding: 40svh var(--gut) 48px;
+}
+.plain .stick :is(div, p, h1, h2, h3):not(:has(img, canvas, svg, video)) {
+  display: block !important;
+  position: static !important;
+  height: auto !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  translate: none !important;
+}
 .full {
   padding: 0 !important;
 }

@@ -6,6 +6,20 @@ from sites import S
 ME = json.load(open('me.json')); NAME, KIND = {s[0]: s[1] for s in S}, {s[0]: s[6].split('. ')[0] for s in S}
 OPEN, SHUT = '<!-- mk_tags.py -->', '<!-- /mk_tags.py -->'
 HIRE = '<p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>'
+HEAD = '''<script>
+  requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
+  // a script of the page didn't arrive: ask once more, and after that show every word without it
+  addEventListener(
+    'error',
+    ({ target }) => {
+      if (target.tagName !== 'SCRIPT' || document.readyState === 'complete') return;
+      if (performance.getEntriesByType('navigation')[0].type !== 'reload') return location.reload();
+      document.documentElement.className = 'plain';
+      document.body.classList.add('nogl');
+    },
+    true,
+  );
+</script>'''
 OWN = {  # pages that aren't a sample
     'index': f'{ME["name"]} designs and builds websites for small companies. Thirteen samples to open and play with, from a perfume shop to a law firm.',
     'more': f'Forty-four more sample websites by {ME["name"]}: shops, services, places to go, software, stories and games. Open one and try it.',
@@ -31,7 +45,7 @@ if __name__ == '__main__':
         head = re.search(r'( *)<title>(.*?)</title>\n(\s*<meta\s+name="claude:search"[^>]*>\n)?', page); pad, title, at = head[1], head[2], head.end()
         about_, icon_ = f'content="{escape(d)}"', f'href="icon/{icon}.png"'
         page = page[:at] + '\n'.join([pad + OPEN, tag(pad, 'meta', 'name="description"', about_), tag(pad, 'link', 'rel="icon"', icon_), tag(pad, 'link', 'rel="apple-touch-icon"', icon_), tag(pad, 'meta', 'property="og:type"', 'content="website"'), tag(pad, 'meta', 'property="og:title"', f'content="{title}"'),
-            tag(pad, 'meta', 'property="og:description"', about_), tag(pad, 'meta', 'property="og:image"', f'content="{ME["site"]}media/{pic}.jpg"'), tag(pad, 'meta', 'name="twitter:card"', 'content="summary_large_image"'), *([pad + '<script>', pad + '  requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden', pad + '</script>'] if 'kit.js' in page else []), pad + SHUT, '']) + page[at:]
+            tag(pad, 'meta', 'property="og:description"', about_), tag(pad, 'meta', 'property="og:image"', f'content="{ME["site"]}media/{pic}.jpg"'), tag(pad, 'meta', 'name="twitter:card"', 'content="summary_large_image"'), *([pad + l for l in HEAD.split('\n')] if 'kit.js' in page else []), pad + SHUT, '']) + page[at:]
         if key in NAME and key not in OWN:  # the last line of the footer
             page = re.sub(r'\n *<p class="hire">.*?</p>', '', page, flags=re.S); at = page.rindex('\n', 0, page.rindex('</footer>')); pad = re.match(r'\n( *)', page[at:])[1]
             page = page[:at] + f'\n{pad}  {HIRE}' + page[at:]

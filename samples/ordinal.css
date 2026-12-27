@@ -118,14 +118,14 @@ button:hover,
   line-height: 1.1;
   margin-bottom: 8px;
 }
-.end {
+.join {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 32px;
   margin-top: clamp(72px, 10vw, 170px);
 }
-.end p {
+.join p {
   max-width: 40ch;
 }
 footer {
@@ -138,10 +138,10 @@ footer {
   .facts {
     grid-template-columns: 1fr 1fr;
   }
-  .end {
+  .join {
     display: block;
   }
-  .end button {
+  .join button {
     margin-top: 24px;
   }
 }

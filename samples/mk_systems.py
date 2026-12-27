@@ -100,7 +100,7 @@ for key, s in (SITES | MORE).items():
 <title>{s['name']} design system</title>
 <meta name="claude:search" content="Design system for the sample website {s['name']}: its colours with hex values, type sizes, spacing, buttons and other parts, and a short list of do and don't.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{''.join(re.findall('<link rel="stylesheet"[^>]*>', site))}
+{''.join(re.sub(r'\s+', ' ', m) for m in re.findall(r'<link\s+rel="stylesheet"[^>]*>', site))}
 <link rel="stylesheet" href="system.css">
 </head>
 <body class="sys">
