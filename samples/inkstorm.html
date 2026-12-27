@@ -1,42 +1,168 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inkstorm manga</title>
-<meta name="claude:search" content="Sample website for an original ninja manga called Inkstorm. Scrolling plays it like an anime opening: a courier runs across rooftops under a huge moon, their eyes snap open, then you choose fire, lightning or water and hold a button to charge up and release the power across the page.">
-<!-- mk_tags.py -->
-<meta name="description" content="Inkstorm. A manga about a messenger who never stops running. The first three chapters are free. A sample website by Lumen Studio.">
-<link rel="icon" href="icon/inkstorm.png"><link rel="apple-touch-icon" href="icon/inkstorm.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Inkstorm manga"><meta property="og:description" content="Inkstorm. A manga about a messenger who never stops running. The first three chapters are free. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/inkstorm.jpg"><meta name="twitter:card" content="summary_large_image">
-<!-- /mk_tags.py -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="inkstorm.css"><link rel="stylesheet" href="order.css">
-</head>
-<body>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Inkstorm</a></b><a class="go" href="#read">Chapters</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
-<main>
-<section id="tour" data-pace="27 55 85 120 165 206 240 275 313 348 381 413 447 486 520 542 567 593 617 642 678 714 746 774 802 830 858 886 915 944 972"><div><canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" class="fix" aria-hidden="true"></canvas>
-  <div class="say title on" data-r="0 .1"><h1>Ink<br>storm</h1><p class="what">A manga about a messenger who never stops running. The first three chapters are free.</p><button class="btn" id="open">Read chapter one</button></div>
-  <div class="say cap c1" data-r=".17 .27"><p>Eleven districts. One parcel. Don’t look inside.</p></div>
-  <div class="say cap c2" data-r=".3 .4"><p>Rule two: never let them see you stop.</p></div>
-  <div class="say cap c3" data-r=".52 .62"><p>…so they had to learn what happens when Sumi stops.</p></div>
-  <div class="say pow" data-r=".72 1.01"><div><h2>Pick a power. Then let go.</h2><div class="set" role="group" aria-label="Power" id="pows"><button aria-pressed="true" data-p="0">Ember</button><button aria-pressed="false" data-p="1">Volt</button><button aria-pressed="false" data-p="2">Tide</button></div></div><button id="hold" class="needs">Hold to charge</button></div>
-</div></section>
-<section class="solid" id="read"><h2 data-end="slash">Start at the beginning</h2><div class="panels"><a class="w" href="#read" style="--a:200deg"><h3>The parcel</h3><b>1</b><canvas></canvas></a><a href="#read" style="--a:120deg"><h3>Wet roofs</h3><b>2</b><canvas></canvas></a><a href="#read" style="--a:240deg"><h3>A door with no house</h3><b>3</b><canvas></canvas></a><a class="l" href="#read" style="--a:170deg"><h3>Sumi stops</h3><b>4</b><canvas></canvas></a></div><p style="margin-top:28px;max-width:52ch;font-weight:500">A new chapter comes out every second Friday. The first three are free, and no account is needed to read them.</p></section>
-</main>
-<footer><span>hello@inkstorm.example</span><small>Concept site. Inkstorm, its story and its characters are original and made up for this sample. <a href="inkstorm-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
-<script src="kit.js"></script><script src="order.js"></script>
-<script>
-{
-// opening: he comes down out of the sky, and lands hard
-const op = opening(3, {text:[['#tour [data-r^="0 "] h1', {delay:0.72, f:2.2, z:.5, from:k => `scale(${1 + k*.7})`}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:1.22}]]}); let fell = opening.live;
-const POW = [['#ff3b1f','#ffd23a'],['#2fd8ff','#ffffff'],['#3d6bff','#9ff3ff']].map(c => c.map(rgb)); let pw = 0, col = [...POW[0][0]], hot = [...POW[0][1]], charge = 0, holding = false, blast = -1, shake = 0;
-$('#pows').onclick = e => { const b = e.target.closest('button'); if (!b) return; pw = +b.dataset.p; $$('#pows button').forEach(x => x.setAttribute('aria-pressed', x === b)); document.documentElement.style.setProperty('--pow', ['#ff3b1f','#2fd8ff','#5f86ff'][pw]); };
-const H = $('#hold'), down = () => { holding = true; H.textContent = 'Let go'; if (still) charge = .8; }, up = () => { if (!holding) return; holding = false; H.textContent = 'Hold to charge'; blast = still ? .35 : 0; shake = charge; if (still) setTimeout(() => { blast = -1; charge = 0; poke(); }, 900); };
-H.onpointerdown = e => { H.setPointerCapture(e.pointerId); down(); }; H.onpointerup = H.onpointercancel = H.onblur = up; H.onkeydown = e => { if (/^( |Enter)$/.test(e.key) && !e.repeat) { e.preventDefault(); down(); } }; H.onkeyup = up; H.oncontextmenu = e => e.preventDefault();
-const FS = `in vec2 v; out vec4 o; uniform vec2 res, who; uniform vec3 col, hot; uniform float t, run, moon, eyes, charge, blast, speed, kind, wide, lift; ${NOISE}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inkstorm manga</title>
+    <meta
+      name="claude:search"
+      content="Sample website for an original ninja manga called Inkstorm. Scrolling plays it like an anime opening: a courier runs across rooftops under a huge moon, their eyes snap open, then you choose fire, lightning or water and hold a button to charge up and release the power across the page."
+    />
+    <!-- mk_tags.py -->
+    <meta
+      name="description"
+      content="Inkstorm. A manga about a messenger who never stops running. The first three chapters are free. A sample website by Lumen Studio."
+    />
+    <link rel="icon" href="icon/inkstorm.png" />
+    <link rel="apple-touch-icon" href="icon/inkstorm.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Inkstorm manga" />
+    <meta
+      property="og:description"
+      content="Inkstorm. A manga about a messenger who never stops running. The first three chapters are free. A sample website by Lumen Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/inkstorm.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /mk_tags.py -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="inkstorm.css" />
+    <link rel="stylesheet" href="order.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <b><a class="logo" href="#tour">Inkstorm</a></b
+      ><a class="go" href="#read">Chapters</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
+    </nav>
+    <main>
+      <section
+        id="tour"
+        data-pace="27 55 85 120 165 206 240 275 313 348 381 413 447 486 520 542 567 593 617 642 678 714 746 774 802 830 858 886 915 944 972"
+      >
+        <div>
+          <canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" class="fix" aria-hidden="true"></canvas>
+          <div class="say title on" data-r="0 .1">
+            <h1>Ink<br />storm</h1>
+            <p class="what">A manga about a messenger who never stops running. The first three chapters are free.</p>
+            <button class="btn" id="open">Read chapter one</button>
+          </div>
+          <div class="say cap c1" data-r=".17 .27"><p>Eleven districts. One parcel. Don’t look inside.</p></div>
+          <div class="say cap c2" data-r=".3 .4"><p>Rule two: never let them see you stop.</p></div>
+          <div class="say cap c3" data-r=".52 .62"><p>…so they had to learn what happens when Sumi stops.</p></div>
+          <div class="say pow" data-r=".72 1.01">
+            <div>
+              <h2>Pick a power. Then let go.</h2>
+              <div class="set" role="group" aria-label="Power" id="pows">
+                <button aria-pressed="true" data-p="0">Ember</button
+                ><button aria-pressed="false" data-p="1">Volt</button
+                ><button aria-pressed="false" data-p="2">Tide</button>
+              </div>
+            </div>
+            <button id="hold" class="needs">Hold to charge</button>
+          </div>
+        </div>
+      </section>
+      <section class="solid" id="read">
+        <h2 data-end="slash">Start at the beginning</h2>
+        <div class="panels">
+          <a class="w" href="#read" style="--a: 200deg"
+            ><h3>The parcel</h3>
+            <b>1</b><canvas></canvas></a
+          ><a href="#read" style="--a: 120deg"
+            ><h3>Wet roofs</h3>
+            <b>2</b><canvas></canvas></a
+          ><a href="#read" style="--a: 240deg"
+            ><h3>A door with no house</h3>
+            <b>3</b><canvas></canvas></a
+          ><a class="l" href="#read" style="--a: 170deg"
+            ><h3>Sumi stops</h3>
+            <b>4</b><canvas></canvas
+          ></a>
+        </div>
+        <p style="margin-top: 28px; max-width: 52ch; font-weight: 500">
+          A new chapter comes out every second Friday. The first three are free, and no account is needed to read them.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>hello@inkstorm.example</span
+      ><small
+        >Concept site. Inkstorm, its story and its characters are original and made up for this sample.
+        <a href="inkstorm-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small
+      >
+      <p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>
+    </footer>
+    <script src="kit.js"></script>
+    <script src="order.js"></script>
+    <script>
+      {
+        // opening: he comes down out of the sky, and lands hard
+        const op = opening(3, {
+          text: [
+            ['#tour [data-r^="0 "] h1', { delay: 0.72, f: 2.2, z: 0.5, from: (k) => `scale(${1 + k * 0.7})` }],
+            ['#tour [data-r^="0 "] p', { by: 'all', z: 1, from: (k) => `translateY(${k * 16}px)`, delay: 1.22 }],
+          ],
+        });
+        let fell = opening.live;
+        const POW = [
+          ['#ff3b1f', '#ffd23a'],
+          ['#2fd8ff', '#ffffff'],
+          ['#3d6bff', '#9ff3ff'],
+        ].map((c) => c.map(rgb));
+        let pw = 0,
+          col = [...POW[0][0]],
+          hot = [...POW[0][1]],
+          charge = 0,
+          holding = false,
+          blast = -1,
+          shake = 0;
+        $('#pows').onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          pw = +b.dataset.p;
+          $$('#pows button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+          document.documentElement.style.setProperty('--pow', ['#ff3b1f', '#2fd8ff', '#5f86ff'][pw]);
+        };
+        const H = $('#hold'),
+          down = () => {
+            holding = true;
+            H.textContent = 'Let go';
+            if (still) charge = 0.8;
+          },
+          up = () => {
+            if (!holding) return;
+            holding = false;
+            H.textContent = 'Hold to charge';
+            blast = still ? 0.35 : 0;
+            shake = charge;
+            if (still)
+              setTimeout(() => {
+                blast = -1;
+                charge = 0;
+                poke();
+              }, 900);
+          };
+        H.onpointerdown = (e) => {
+          H.setPointerCapture(e.pointerId);
+          down();
+        };
+        H.onpointerup = H.onpointercancel = H.onblur = up;
+        H.onkeydown = (e) => {
+          if (/^( |Enter)$/.test(e.key) && !e.repeat) {
+            e.preventDefault();
+            down();
+          }
+        };
+        H.onkeyup = up;
+        H.oncontextmenu = (e) => e.preventDefault();
+        const FS = `in vec2 v; out vec4 o; uniform vec2 res, who; uniform vec3 col, hot; uniform float t, run, moon, eyes, charge, blast, speed, kind, wide, lift; ${NOISE}
 float fbm(vec2 p){ float s = 0., a = .5; for(int i = 0; i < 4; i++){ s += a*noise(p); p = p*2.03 + 7.1; a *= .5; } return s; }
 float dots(vec2 q, float k){ q = mat2(.7071, .7071, -.7071, .7071)*q*70.; vec2 f = fract(q) - .5; return smoothstep(.04, -.04, length(f) - sqrt(clamp(k, 0., 1.))*.72); }
 // a row of tiled houses, one or two storeys: curved eaves with lifted corners over narrower walls
@@ -57,61 +183,538 @@ void main(){ vec2 q = (gl_FragCoord.xy - .5*res)/res.y; q.y -= lift; vec3 K = ve
   float sl = step(1. - speed*.34, noise(vec2(th*46., floor(t*16.)*7.))) * smoothstep(.24, .62, length(q*vec2(.7, 1.)) + .1*noise(vec2(th*60., 2.))); c = mix(c, vec3(1), sl);
   if(blast >= 0.){ float w = blast*2.6, z = abs(r - w); c = mix(c, mix(col, hot, step(.5, dots(q, 1. - (w - r)*1.4))), step(r, w)*smoothstep(1.15, .5, blast)); c = mix(c, vec3(1), smoothstep(.13*(1.2 - blast) + .01, 0., z - .02)); float ray = step(.62, noise(vec2(th*14., 3.))); c = mix(c, vec3(1), ray*step(r, w)*smoothstep(.5, .0, blast)); }
   float bar = eyes; c = mix(c, K, step(.001, bar)*step(0., -1.)); o = vec4(c, 1); }`;
-const G = glStart($('#gl'), {antialias:false}); if (!G) document.body.classList.add('nogl');
-const cv = $('#ink'), x = cv.getContext('2d'), sc = [0, 1].map(k => Array.from({length:15}, (_, i) => ({x:-i*.02, y:0, a:-i*.02, b:0})));
-// ---- Sumi: a silhouette drawn from joints, then lit on one edge
-const limb = (g, pts, w) => { g.lineCap = g.lineJoin = 'round'; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], [r, s] = [w[i - 1], w[i]], n = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI/2, c = Math.cos(n), d = Math.sin(n); g.beginPath(); g.moveTo(a[0] + c*r, a[1] + d*r); g.lineTo(b[0] + c*s, b[1] + d*s); g.lineTo(b[0] - c*s, b[1] - d*s); g.lineTo(a[0] - c*r, a[1] - d*r); g.fill(); g.beginPath(); g.arc(...a, r, 0, 7); g.arc(...b, s, 0, 7); g.fill(); } };
-const pol = (o, l, a) => [o[0] + Math.sin(a)*l, o[1] + Math.cos(a)*l];
-const pose = (ph, k, pw) => { // k: 0 stands, 1 runs; pw: 0..1 charging stance
-  const s = Math.sin, bob = k*.028*Math.abs(s(ph)), hip = [0, -.41 - bob + .05*k + .07*pw], lean = .08 + k*.72 + pw*.1, neck = [hip[0] + s(lean)*.27, hip[1] - Math.cos(lean)*.27], head = [neck[0] + .045 + k*.05, neck[1] - .1 + k*.03];
-  const leg = o => { const a = k*1.05*s(ph + o), b = Math.max(0, k*1.5*Math.cos(ph + o)) + k*.25, st = (o ? -1 : 1)*(.13 + pw*.36)*(1 - k), kn = pol(hip, .215, a + st + pw*(o ? -.18 : .18)), an = pol(kn, .215, a - b + st*(pw ? .1 : .6)); return [hip, kn, an, [an[0] + .06, an[1] + .012 - k*.02]]; };
-  const arm = o => { if (pw > .5) { const e = pol(neck, .15, o ? -1.1 : 1.0), h = pol(e, .15, o ? .25 : 2.4); return [neck, e, h]; } const a = -k*1.25 - .12 + (o ? .16 : -.02) + .12*k*s(ph*2 + o), e = pol(neck, .15, a + (o ? -.1 : .22)*(1 - k)), h = pol(e, .16, a - k*.15 + .15*(1 - k)); return [neck, e, h]; }; return {hip, neck, head, legs:[leg(Math.PI), leg(0)], arms:[arm(1), arm(0)], lean}; };
-const body = (g, P) => { limb(g, P.legs[0], [.052, .038, .024, .02]); limb(g, P.arms[0], [.036, .027, .022]); limb(g, [P.hip, P.neck], [.062, .078]); limb(g, P.legs[1], [.056, .04, .025, .021]);
-  g.save(); g.translate(...P.neck); g.rotate(P.lean); g.beginPath(); g.roundRect(-.165, .0, .1, .2, .02); g.fill(); g.beginPath(); g.moveTo(-.05, .2); g.lineTo(-.12, .36); g.lineTo(.02, .31); g.lineTo(.09, .35); g.lineTo(.065, .2); g.fill(); g.restore();   // the parcel, and the coat's hem
-  limb(g, P.arms[1], [.038, .028, .023]); const [hx, hy] = P.head; g.beginPath(); g.ellipse(hx, hy, .07, .08, .1, 0, 7); g.fill();
-  g.beginPath(); g.moveTo(hx + .07, hy - .03); for (const [a, b] of [[.085,-.085],[.045,-.075],[.04,-.15],[-.005,-.1],[-.04,-.165],[-.055,-.095],[-.12,-.13],[-.09,-.06],[-.17,-.055],[-.095,-.015],[-.15,.03],[-.075,.035],[-.05,.07]]) g.lineTo(hx + a, hy + b); g.fill(); };
-const tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
-const css = (c, a = 1) => `rgba(${c.map(v => Math.round(v*255))},${a})`;
-const hero = (X, Y, S, ph, k, pw, wind, dt) => { const P = pose(ph, k, pw), D = Math.min(devicePixelRatio || 1, 2), r = 1.25*S*D; tmp.width = tmp.height = Math.ceil(r*2);
-  // scarf: two ribbons of points dragged by the wind
-  sc.forEach((c, j) => { c[0].x = P.neck[0] - .015; c[0].y = P.neck[1] - .025 + j*.02; for (let s = 0; s < 2; s++) c.forEach((n, i) => { if (!i) return; const vx = (n.x - n.a)*.9, vy = (n.y - n.b)*.9; n.a = n.x; n.b = n.y; const q = performance.now()/1000; n.x += vx - wind*.0042*(1 + .5*Math.sin(q*5 + i*.5 + j)); n.y += vy + .0011 + .0036*Math.sin(q*7 + i*.75 + j*2) - pw*.0055; }); for (let it = 0; it < 6; it++) for (let i = 1; i < c.length; i++) { const a = c[i - 1], b = c[i], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1e-4, e = (l - .047)/l; if (i > 1) { a.x += dx*e*.5; a.y += dy*e*.5; b.x -= dx*e*.5; b.y -= dy*e*.5; } else { b.x -= dx*e; b.y -= dy*e; } } });
-  const ribbon = g => sc.forEach((c, j) => { g.beginPath(); const w = i => (.034 - j*.006)*(1 - i/16) + .006; c.forEach((n, i) => { const m = c[Math.min(i + 1, 14)], o = c[Math.max(i - 1, 0)], l = Math.hypot(m.x - o.x, m.y - o.y) || 1, nx = -(m.y - o.y)/l, ny = (m.x - o.x)/l; n.p = [n.x + nx*w(i), n.y + ny*w(i)]; n.q = [n.x - nx*w(i), n.y - ny*w(i)]; g[i ? 'lineTo' : 'moveTo'](...n.p); }); [...c].reverse().forEach(n => g.lineTo(...n.q)); g.fill(); });
-  const put = (fill, ox, oy, scarf) => { tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, tmp.width, tmp.width); tg.setTransform(S*D, 0, 0, S*D, r, r*1.45); tg.fillStyle = fill; body(tg, P); x.drawImage(tmp, X*D - r + ox*D, Y*D - r*1.45 + oy*D); };
-  x.save(); x.setTransform(D*S, 0, 0, D*S, X*D, Y*D); x.fillStyle = css(mix(col, [0, 0, 0], .25)); ribbon(x); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0);
-  const e = Math.max(1.5, S*.011); put(css(mix(hot, col, .35)), e, -e, 0); put('#0b0a10', 0, 0, 0);
-  x.setTransform(D*S, 0, 0, D*S, X*D, Y*D); x.fillStyle = css(col); x.beginPath(); limb(x, [[P.neck[0] - .045, P.neck[1] - .015], [P.neck[0] + .055, P.neck[1] - .035]], [.036, .034]); x.strokeStyle = '#fff'; x.lineWidth = .013; x.lineCap = 'round'; x.beginPath(); x.moveTo(P.head[0] + .028, P.head[1] - .006); x.lineTo(P.head[0] + .064, P.head[1] + .003); x.stroke(); x.setTransform(1, 0, 0, 1, 0, 0); return P; };
-// ---- the eyes, drawn as one wide manga panel that opens
-const eyes = (k, open, w, h, t) => { const D = Math.min(devicePixelRatio || 1, 2), ph = Math.min(h*.52, w*.5)*k, cy = h*.47; if (ph < 2) return; x.save(); x.scale(D, D); x.translate(w/2, cy); x.beginPath(); x.moveTo(-w, -ph/2 + w*.03); x.lineTo(w, -ph/2 - w*.03); x.lineTo(w, ph/2 - w*.02); x.lineTo(-w, ph/2 + w*.02); x.closePath(); x.lineWidth = 16; x.strokeStyle = '#0b0a10'; x.stroke(); x.clip(); x.fillStyle = '#fff'; x.fillRect(-w, -h, w*2, h*2);
-  const u = Math.min(w*.5, h*.95); x.scale(u, u); x.fillStyle = css(col, 1); x.beginPath(); x.moveTo(-2, .16); x.quadraticCurveTo(0, .1, 2, .16); x.lineTo(2, 1); x.lineTo(-2, 1); x.fill(); x.fillStyle = '#0b0a10'; for (let i = 0; i < 26; i++) { x.beginPath(); x.moveTo(-1 + i*.08, .145 + .02*Math.cos(i)); x.lineTo(-.985 + i*.08, .145); x.lineTo(-.99 + i*.08, .26 + .05*Math.sin(i*3)); x.fill(); }
-  for (const s of [-1, 1]) { x.save(); x.scale(s, 1); x.translate(.42, -.03); const o = open, lid = lerp(.035, -.105, o);
-    x.save(); x.beginPath(); x.moveTo(-.24, .045); x.quadraticCurveTo(-.05, lid - .02, .25, lerp(.03, -.075, o)); x.quadraticCurveTo(.2, .075, .02, .085); x.quadraticCurveTo(-.14, .085, -.24, .045); x.clip(); x.fillStyle = '#fff'; x.fillRect(-1, -1, 2, 2); const ix = -.005 + .012*Math.sin(t*1.3)*s; x.fillStyle = '#0b0a10'; x.beginPath(); x.ellipse(ix, -.008, .096, .108, 0, 0, 7); x.fill(); x.fillStyle = css(col); x.beginPath(); x.ellipse(ix, -.004, .082, .094, 0, 0, 7); x.fill(); x.fillStyle = css(hot); x.beginPath(); x.ellipse(ix, .03, .062, .055, 0, 0, 7); x.fill();
-    x.fillStyle = '#0b0a10'; x.save(); x.translate(ix, -.004); x.rotate(t*.5*s); x.strokeStyle = '#0b0a10'; x.lineWidth = .013; x.lineJoin = 'miter'; x.strokeRect(-.036, -.036, .072, .072); x.fillRect(-.016, -.016, .032, .032); for (let i = 0; i < 4; i++) { x.rotate(Math.PI/2); x.fillRect(.05, -.006, .022, .012); } x.restore(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ix - .034*s, -.05, .02, .024, .3, 0, 7); x.fill(); x.fillStyle = '#0b0a1055'; x.fillRect(-1, -1, 2, 1 + lid + .025); x.restore();
-    x.fillStyle = '#0b0a10'; x.beginPath(); x.moveTo(-.27, .05); x.quadraticCurveTo(-.06, lid - .055, .31, lerp(.02, -.13, o)); x.lineTo(.25, lerp(.045, -.06, o)); x.quadraticCurveTo(-.04, lid + .005, -.25, .055); x.fill(); x.beginPath(); x.moveTo(-.1, .092); x.quadraticCurveTo(.08, .108, .2, .052); x.quadraticCurveTo(.09, .096, -.1, .092); x.fill();
-    x.beginPath(); x.moveTo(-.33, -.06 + .03*(1 - o)); x.quadraticCurveTo(-.05, -.17, .36, -.27); x.quadraticCurveTo(.02, -.24, -.31, -.12 + .03*(1 - o)); x.fill(); x.restore(); }
-  for (const [a, b, l] of [[-.95,.16,.5],[-.62,.12,.42],[-.3,.1,.3],[-.04,.1,.36],[.2,.09,.28],[.5,.13,.44],[.86,.16,.5]]) { x.beginPath(); x.moveTo(a - b, -.7); x.lineTo(a + b, -.7); x.quadraticCurveTo(a + b*.4, -.5, a + b*.2 + .03, -.5 + l*.86); x.quadraticCurveTo(a - b*.3, -.45, a - b, -.7); x.fill(); } x.restore(); };
-// the chapter panels are drawn once with the same figure
-const pic = (c, i, w, h) => { const D = Math.min(devicePixelRatio || 1, 2); cv.width = c.width = w*D; cv.height = c.height = h*D; col = [...POW[0][0]]; hot = [...POW[0][1]]; const go = (n, ...a) => { for (let k = 0; k < n; k++) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); hero(...a); } };
-  if (i === 0) go(30, w*.52, h*1.06, h*.82, 0, 0, 0, .7, .016); if (i === 1) go(30, w*.56, h*.98, h*.8, 2.2, 1, 0, 3, .016); if (i === 2) { go(30, w*.3, h*.98, h*.5, 0, 0, 0, .7, .016); x.setTransform(D, 0, 0, D, 0, 0); x.strokeStyle = '#0b0a10'; x.lineWidth = 5; x.strokeRect(w*.52, h*.36, w*.22, h*.62); x.fillStyle = '#ff3b1f'; x.beginPath(); x.moveTo(w*.52, h*.36); x.lineTo(w*.6, h*.42); x.lineTo(w*.6, h*1.04); x.lineTo(w*.52, h*.98); x.fill(); } if (i === 3) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); eyes(1, 1, w, h, 0); } c.getContext('2d').drawImage(cv, 0, 0); };
-const art = () => { $$('.panels a').forEach((e, i) => pic($('canvas', e), i, e.clientWidth, e.clientHeight)); cv.width = 0; };
-// a chapter opens like a comic: its picture, four boxes of story, and the way on
-const CH = [['The parcel', ['Eleven districts lie between the post house and the harbour. Sumi crosses them every night.', '“This one is different,” says the postmaster. “Don’t look inside. Don’t let anyone near it.”', 'The parcel is small, and warm, like something asleep.', 'At the first rooftop, every lamp in the street goes out.']],
-  ['Wet roofs', ['Rain makes the tiles slippery. It also makes footsteps easy to hear.', 'Three people behind. No, four. The fourth isn’t running. The fourth is already ahead.', 'Sumi jumps the canal where it’s widest.', 'Halfway across, the parcel starts to hum.']],
-  ['A door with no house', ['The address is a door in the middle of a field. There’s no house round it.', 'Sumi knocks. A messenger always knocks.', '“You’re early,” says a voice from the other side. “Did you stop on the way?”', '“I never stop,” says Sumi. And the door opens.']]];
-const soon = () => order({title:'Chapter 4, Sumi stops', go:'Tell me when it’s out', done:'It comes out on Friday. We’ll write to you that morning.'});
-const read = i => { const d = document.createElement('dialog'), [name, says] = CH[i]; d.className = 'reader'; d.setAttribute('aria-labelledby', 'ch');
-  d.innerHTML = `<div class="frame" style="--a:${[200, 120, 240][i]}deg"><canvas aria-hidden="true"></canvas></div><div class="tale"><h2 id="ch" tabindex="-1" autofocus>${name}</h2>${says.map(s => `<p class="cap">${s}</p>`).join('')}<div><button class="btn nx">${i < 2 ? `Read chapter ${['two', 'three'][i]}` : 'Ask for chapter four'}</button><button class="btn x">Close</button></div></div>`;
-  document.body.append(d); d.showModal(); const f = $('.frame', d); pic($('canvas', d), i, f.clientWidth, f.clientHeight); poke(); $('.x', d).onclick = () => d.close(); $('.nx', d).onclick = () => { d.close(); i < 2 ? read(i + 1) : soon(); }; d.onclose = () => d.parentNode.removeChild(d); };
-$$('.panels a').forEach((a, i) => a.onclick = e => { e.preventDefault(); i < 3 ? read(i) : soon(); }); $('#open').onclick = () => read(0);
-art(); addEventListener('resize', () => { clearTimeout(art.t); art.t = setTimeout(art, 200); });
-story((p, t, dt, tall) => { const w = innerWidth, h = innerHeight, D = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(w*D) || cv.height !== Math.round(h*D)) { cv.width = Math.round(w*D); cv.height = Math.round(h*D); } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
-  col = col.map((v, i) => damp(v, POW[pw][0][i], 9, dt)); hot = hot.map((v, i) => damp(v, POW[pw][1][i], 9, dt));
-  const k = keys(p, [[.1, 0], [.15, 1], [.6, 1], [.68, 0]]), fin = smooth(.66, .73, p); if (!still || holding) { charge = clamp(charge + (holding ? .62 : blast >= 0 ? -3 : -.7)*dt); } if (fin < .5) { holding = false; } if (blast >= 0 && !still) { blast += dt*1.15; if (blast > 1.15) blast = -1; } if (fell && op() > .15 + Math.sqrt(2*1.05/6.5)) { fell = false; shake = 1.6; blast = 0; } shake = damp(shake, 0, 5, dt);
-  const S = h*(tall ? .34 : keys(p, [[0, .4], [.1, .4], [.18, .5], [.34, .62], [.42, .5], [.68, .42]])), jit = still ? 0 : (charge*3 + shake*16), jx = (Math.random() - .5)*jit, jy = (Math.random() - .5)*jit - drop(op() - .15, h*1.05, h*6.5, 0), lift = tall ? .1 + .06*fin : keys(p, [[.64, 0], [.72, .09]]), X = w*(tall ? keys(p, [[0, .56], [.1, .56], [.2, .42], [.6, .5]]) : keys(p, [[0, .67], [.1, .67], [.2, .36], [.34, .58], [.45, .5], [.72, .56]])) + jx, Y = h*(1 - (.17 + lift)) + jy, run = p*150 + (k > .5 ? t*2.2*k : 0), aura = fin*Math.max(.16, charge);
-  if (G) { G.size(1.5); G.q ??= G.prog(QUAD, FS); G.q.use({res:[$('#gl').width, $('#gl').height], who:[(X - w/2)/h, .5 - (Y - S*.45)/h - lift], col, hot, t, run, moon:fin, eyes:0, charge:aura, blast, speed:Math.max(k*.55*(1 - smooth(.44, .48, p)*(1 - smooth(.5, .56, p))), charge*.6), kind:pw, wide:tall ? .1 : 1, lift}); G.quad(); }
-  hero(X, Y, S, p*150 + t*9*k, k, fin*(charge > .02 || holding ? 1 : .0), .5 + k*2.4 + charge, dt);
-  const ek = smooth(.42, .46, p)*(1 - smooth(.63, .66, p)); eyes(ek, smooth(.49, .53, p), w, h, t);
-});
-}
-</script>
-</body>
+        const G = glStart($('#gl'), { antialias: false });
+        if (!G) document.body.classList.add('nogl');
+        const cv = $('#ink'),
+          x = cv.getContext('2d'),
+          sc = [0, 1].map((k) => Array.from({ length: 15 }, (_, i) => ({ x: -i * 0.02, y: 0, a: -i * 0.02, b: 0 })));
+        // ---- Sumi: a silhouette drawn from joints, then lit on one edge
+        const limb = (g, pts, w) => {
+          g.lineCap = g.lineJoin = 'round';
+          for (let i = 1; i < pts.length; i++) {
+            const [a, b] = [pts[i - 1], pts[i]],
+              [r, s] = [w[i - 1], w[i]],
+              n = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2,
+              c = Math.cos(n),
+              d = Math.sin(n);
+            g.beginPath();
+            g.moveTo(a[0] + c * r, a[1] + d * r);
+            g.lineTo(b[0] + c * s, b[1] + d * s);
+            g.lineTo(b[0] - c * s, b[1] - d * s);
+            g.lineTo(a[0] - c * r, a[1] - d * r);
+            g.fill();
+            g.beginPath();
+            g.arc(...a, r, 0, 7);
+            g.arc(...b, s, 0, 7);
+            g.fill();
+          }
+        };
+        const pol = (o, l, a) => [o[0] + Math.sin(a) * l, o[1] + Math.cos(a) * l];
+        const pose = (ph, k, pw) => {
+          // k: 0 stands, 1 runs; pw: 0..1 charging stance
+          const s = Math.sin,
+            bob = k * 0.028 * Math.abs(s(ph)),
+            hip = [0, -0.41 - bob + 0.05 * k + 0.07 * pw],
+            lean = 0.08 + k * 0.72 + pw * 0.1,
+            neck = [hip[0] + s(lean) * 0.27, hip[1] - Math.cos(lean) * 0.27],
+            head = [neck[0] + 0.045 + k * 0.05, neck[1] - 0.1 + k * 0.03];
+          const leg = (o) => {
+            const a = k * 1.05 * s(ph + o),
+              b = Math.max(0, k * 1.5 * Math.cos(ph + o)) + k * 0.25,
+              st = (o ? -1 : 1) * (0.13 + pw * 0.36) * (1 - k),
+              kn = pol(hip, 0.215, a + st + pw * (o ? -0.18 : 0.18)),
+              an = pol(kn, 0.215, a - b + st * (pw ? 0.1 : 0.6));
+            return [hip, kn, an, [an[0] + 0.06, an[1] + 0.012 - k * 0.02]];
+          };
+          const arm = (o) => {
+            if (pw > 0.5) {
+              const e = pol(neck, 0.15, o ? -1.1 : 1.0),
+                h = pol(e, 0.15, o ? 0.25 : 2.4);
+              return [neck, e, h];
+            }
+            const a = -k * 1.25 - 0.12 + (o ? 0.16 : -0.02) + 0.12 * k * s(ph * 2 + o),
+              e = pol(neck, 0.15, a + (o ? -0.1 : 0.22) * (1 - k)),
+              h = pol(e, 0.16, a - k * 0.15 + 0.15 * (1 - k));
+            return [neck, e, h];
+          };
+          return { hip, neck, head, legs: [leg(Math.PI), leg(0)], arms: [arm(1), arm(0)], lean };
+        };
+        const body = (g, P) => {
+          limb(g, P.legs[0], [0.052, 0.038, 0.024, 0.02]);
+          limb(g, P.arms[0], [0.036, 0.027, 0.022]);
+          limb(g, [P.hip, P.neck], [0.062, 0.078]);
+          limb(g, P.legs[1], [0.056, 0.04, 0.025, 0.021]);
+          g.save();
+          g.translate(...P.neck);
+          g.rotate(P.lean);
+          g.beginPath();
+          g.roundRect(-0.165, 0.0, 0.1, 0.2, 0.02);
+          g.fill();
+          g.beginPath();
+          g.moveTo(-0.05, 0.2);
+          g.lineTo(-0.12, 0.36);
+          g.lineTo(0.02, 0.31);
+          g.lineTo(0.09, 0.35);
+          g.lineTo(0.065, 0.2);
+          g.fill();
+          g.restore(); // the parcel, and the coat's hem
+          limb(g, P.arms[1], [0.038, 0.028, 0.023]);
+          const [hx, hy] = P.head;
+          g.beginPath();
+          g.ellipse(hx, hy, 0.07, 0.08, 0.1, 0, 7);
+          g.fill();
+          g.beginPath();
+          g.moveTo(hx + 0.07, hy - 0.03);
+          for (const [a, b] of [
+            [0.085, -0.085],
+            [0.045, -0.075],
+            [0.04, -0.15],
+            [-0.005, -0.1],
+            [-0.04, -0.165],
+            [-0.055, -0.095],
+            [-0.12, -0.13],
+            [-0.09, -0.06],
+            [-0.17, -0.055],
+            [-0.095, -0.015],
+            [-0.15, 0.03],
+            [-0.075, 0.035],
+            [-0.05, 0.07],
+          ])
+            g.lineTo(hx + a, hy + b);
+          g.fill();
+        };
+        const tmp = document.createElement('canvas'),
+          tg = tmp.getContext('2d');
+        const css = (c, a = 1) => `rgba(${c.map((v) => Math.round(v * 255))},${a})`;
+        const hero = (X, Y, S, ph, k, pw, wind, dt) => {
+          const P = pose(ph, k, pw),
+            D = Math.min(devicePixelRatio || 1, 2),
+            r = 1.25 * S * D;
+          tmp.width = tmp.height = Math.ceil(r * 2);
+          // scarf: two ribbons of points dragged by the wind
+          sc.forEach((c, j) => {
+            c[0].x = P.neck[0] - 0.015;
+            c[0].y = P.neck[1] - 0.025 + j * 0.02;
+            for (let s = 0; s < 2; s++)
+              c.forEach((n, i) => {
+                if (!i) return;
+                const vx = (n.x - n.a) * 0.9,
+                  vy = (n.y - n.b) * 0.9;
+                n.a = n.x;
+                n.b = n.y;
+                const q = performance.now() / 1000;
+                n.x += vx - wind * 0.0042 * (1 + 0.5 * Math.sin(q * 5 + i * 0.5 + j));
+                n.y += vy + 0.0011 + 0.0036 * Math.sin(q * 7 + i * 0.75 + j * 2) - pw * 0.0055;
+              });
+            for (let it = 0; it < 6; it++)
+              for (let i = 1; i < c.length; i++) {
+                const a = c[i - 1],
+                  b = c[i],
+                  dx = b.x - a.x,
+                  dy = b.y - a.y,
+                  l = Math.hypot(dx, dy) || 1e-4,
+                  e = (l - 0.047) / l;
+                if (i > 1) {
+                  a.x += dx * e * 0.5;
+                  a.y += dy * e * 0.5;
+                  b.x -= dx * e * 0.5;
+                  b.y -= dy * e * 0.5;
+                } else {
+                  b.x -= dx * e;
+                  b.y -= dy * e;
+                }
+              }
+          });
+          const ribbon = (g) =>
+            sc.forEach((c, j) => {
+              g.beginPath();
+              const w = (i) => (0.034 - j * 0.006) * (1 - i / 16) + 0.006;
+              c.forEach((n, i) => {
+                const m = c[Math.min(i + 1, 14)],
+                  o = c[Math.max(i - 1, 0)],
+                  l = Math.hypot(m.x - o.x, m.y - o.y) || 1,
+                  nx = -(m.y - o.y) / l,
+                  ny = (m.x - o.x) / l;
+                n.p = [n.x + nx * w(i), n.y + ny * w(i)];
+                n.q = [n.x - nx * w(i), n.y - ny * w(i)];
+                g[i ? 'lineTo' : 'moveTo'](...n.p);
+              });
+              [...c].reverse().forEach((n) => g.lineTo(...n.q));
+              g.fill();
+            });
+          const put = (fill, ox, oy, scarf) => {
+            tg.setTransform(1, 0, 0, 1, 0, 0);
+            tg.clearRect(0, 0, tmp.width, tmp.width);
+            tg.setTransform(S * D, 0, 0, S * D, r, r * 1.45);
+            tg.fillStyle = fill;
+            body(tg, P);
+            x.drawImage(tmp, X * D - r + ox * D, Y * D - r * 1.45 + oy * D);
+          };
+          x.save();
+          x.setTransform(D * S, 0, 0, D * S, X * D, Y * D);
+          x.fillStyle = css(mix(col, [0, 0, 0], 0.25));
+          ribbon(x);
+          x.restore();
+          x.setTransform(1, 0, 0, 1, 0, 0);
+          const e = Math.max(1.5, S * 0.011);
+          put(css(mix(hot, col, 0.35)), e, -e, 0);
+          put('#0b0a10', 0, 0, 0);
+          x.setTransform(D * S, 0, 0, D * S, X * D, Y * D);
+          x.fillStyle = css(col);
+          x.beginPath();
+          limb(
+            x,
+            [
+              [P.neck[0] - 0.045, P.neck[1] - 0.015],
+              [P.neck[0] + 0.055, P.neck[1] - 0.035],
+            ],
+            [0.036, 0.034],
+          );
+          x.strokeStyle = '#fff';
+          x.lineWidth = 0.013;
+          x.lineCap = 'round';
+          x.beginPath();
+          x.moveTo(P.head[0] + 0.028, P.head[1] - 0.006);
+          x.lineTo(P.head[0] + 0.064, P.head[1] + 0.003);
+          x.stroke();
+          x.setTransform(1, 0, 0, 1, 0, 0);
+          return P;
+        };
+        // ---- the eyes, drawn as one wide manga panel that opens
+        const eyes = (k, open, w, h, t) => {
+          const D = Math.min(devicePixelRatio || 1, 2),
+            ph = Math.min(h * 0.52, w * 0.5) * k,
+            cy = h * 0.47;
+          if (ph < 2) return;
+          x.save();
+          x.scale(D, D);
+          x.translate(w / 2, cy);
+          x.beginPath();
+          x.moveTo(-w, -ph / 2 + w * 0.03);
+          x.lineTo(w, -ph / 2 - w * 0.03);
+          x.lineTo(w, ph / 2 - w * 0.02);
+          x.lineTo(-w, ph / 2 + w * 0.02);
+          x.closePath();
+          x.lineWidth = 16;
+          x.strokeStyle = '#0b0a10';
+          x.stroke();
+          x.clip();
+          x.fillStyle = '#fff';
+          x.fillRect(-w, -h, w * 2, h * 2);
+          const u = Math.min(w * 0.5, h * 0.95);
+          x.scale(u, u);
+          x.fillStyle = css(col, 1);
+          x.beginPath();
+          x.moveTo(-2, 0.16);
+          x.quadraticCurveTo(0, 0.1, 2, 0.16);
+          x.lineTo(2, 1);
+          x.lineTo(-2, 1);
+          x.fill();
+          x.fillStyle = '#0b0a10';
+          for (let i = 0; i < 26; i++) {
+            x.beginPath();
+            x.moveTo(-1 + i * 0.08, 0.145 + 0.02 * Math.cos(i));
+            x.lineTo(-0.985 + i * 0.08, 0.145);
+            x.lineTo(-0.99 + i * 0.08, 0.26 + 0.05 * Math.sin(i * 3));
+            x.fill();
+          }
+          for (const s of [-1, 1]) {
+            x.save();
+            x.scale(s, 1);
+            x.translate(0.42, -0.03);
+            const o = open,
+              lid = lerp(0.035, -0.105, o);
+            x.save();
+            x.beginPath();
+            x.moveTo(-0.24, 0.045);
+            x.quadraticCurveTo(-0.05, lid - 0.02, 0.25, lerp(0.03, -0.075, o));
+            x.quadraticCurveTo(0.2, 0.075, 0.02, 0.085);
+            x.quadraticCurveTo(-0.14, 0.085, -0.24, 0.045);
+            x.clip();
+            x.fillStyle = '#fff';
+            x.fillRect(-1, -1, 2, 2);
+            const ix = -0.005 + 0.012 * Math.sin(t * 1.3) * s;
+            x.fillStyle = '#0b0a10';
+            x.beginPath();
+            x.ellipse(ix, -0.008, 0.096, 0.108, 0, 0, 7);
+            x.fill();
+            x.fillStyle = css(col);
+            x.beginPath();
+            x.ellipse(ix, -0.004, 0.082, 0.094, 0, 0, 7);
+            x.fill();
+            x.fillStyle = css(hot);
+            x.beginPath();
+            x.ellipse(ix, 0.03, 0.062, 0.055, 0, 0, 7);
+            x.fill();
+            x.fillStyle = '#0b0a10';
+            x.save();
+            x.translate(ix, -0.004);
+            x.rotate(t * 0.5 * s);
+            x.strokeStyle = '#0b0a10';
+            x.lineWidth = 0.013;
+            x.lineJoin = 'miter';
+            x.strokeRect(-0.036, -0.036, 0.072, 0.072);
+            x.fillRect(-0.016, -0.016, 0.032, 0.032);
+            for (let i = 0; i < 4; i++) {
+              x.rotate(Math.PI / 2);
+              x.fillRect(0.05, -0.006, 0.022, 0.012);
+            }
+            x.restore();
+            x.fillStyle = '#fff';
+            x.beginPath();
+            x.ellipse(ix - 0.034 * s, -0.05, 0.02, 0.024, 0.3, 0, 7);
+            x.fill();
+            x.fillStyle = '#0b0a1055';
+            x.fillRect(-1, -1, 2, 1 + lid + 0.025);
+            x.restore();
+            x.fillStyle = '#0b0a10';
+            x.beginPath();
+            x.moveTo(-0.27, 0.05);
+            x.quadraticCurveTo(-0.06, lid - 0.055, 0.31, lerp(0.02, -0.13, o));
+            x.lineTo(0.25, lerp(0.045, -0.06, o));
+            x.quadraticCurveTo(-0.04, lid + 0.005, -0.25, 0.055);
+            x.fill();
+            x.beginPath();
+            x.moveTo(-0.1, 0.092);
+            x.quadraticCurveTo(0.08, 0.108, 0.2, 0.052);
+            x.quadraticCurveTo(0.09, 0.096, -0.1, 0.092);
+            x.fill();
+            x.beginPath();
+            x.moveTo(-0.33, -0.06 + 0.03 * (1 - o));
+            x.quadraticCurveTo(-0.05, -0.17, 0.36, -0.27);
+            x.quadraticCurveTo(0.02, -0.24, -0.31, -0.12 + 0.03 * (1 - o));
+            x.fill();
+            x.restore();
+          }
+          for (const [a, b, l] of [
+            [-0.95, 0.16, 0.5],
+            [-0.62, 0.12, 0.42],
+            [-0.3, 0.1, 0.3],
+            [-0.04, 0.1, 0.36],
+            [0.2, 0.09, 0.28],
+            [0.5, 0.13, 0.44],
+            [0.86, 0.16, 0.5],
+          ]) {
+            x.beginPath();
+            x.moveTo(a - b, -0.7);
+            x.lineTo(a + b, -0.7);
+            x.quadraticCurveTo(a + b * 0.4, -0.5, a + b * 0.2 + 0.03, -0.5 + l * 0.86);
+            x.quadraticCurveTo(a - b * 0.3, -0.45, a - b, -0.7);
+            x.fill();
+          }
+          x.restore();
+        };
+        // the chapter panels are drawn once with the same figure
+        const pic = (c, i, w, h) => {
+          const D = Math.min(devicePixelRatio || 1, 2);
+          cv.width = c.width = w * D;
+          cv.height = c.height = h * D;
+          col = [...POW[0][0]];
+          hot = [...POW[0][1]];
+          const go = (n, ...a) => {
+            for (let k = 0; k < n; k++) {
+              x.setTransform(1, 0, 0, 1, 0, 0);
+              x.clearRect(0, 0, cv.width, cv.height);
+              hero(...a);
+            }
+          };
+          if (i === 0) go(30, w * 0.52, h * 1.06, h * 0.82, 0, 0, 0, 0.7, 0.016);
+          if (i === 1) go(30, w * 0.56, h * 0.98, h * 0.8, 2.2, 1, 0, 3, 0.016);
+          if (i === 2) {
+            go(30, w * 0.3, h * 0.98, h * 0.5, 0, 0, 0, 0.7, 0.016);
+            x.setTransform(D, 0, 0, D, 0, 0);
+            x.strokeStyle = '#0b0a10';
+            x.lineWidth = 5;
+            x.strokeRect(w * 0.52, h * 0.36, w * 0.22, h * 0.62);
+            x.fillStyle = '#ff3b1f';
+            x.beginPath();
+            x.moveTo(w * 0.52, h * 0.36);
+            x.lineTo(w * 0.6, h * 0.42);
+            x.lineTo(w * 0.6, h * 1.04);
+            x.lineTo(w * 0.52, h * 0.98);
+            x.fill();
+          }
+          if (i === 3) {
+            x.setTransform(1, 0, 0, 1, 0, 0);
+            x.clearRect(0, 0, cv.width, cv.height);
+            eyes(1, 1, w, h, 0);
+          }
+          c.getContext('2d').drawImage(cv, 0, 0);
+        };
+        const art = () => {
+          $$('.panels a').forEach((e, i) => pic($('canvas', e), i, e.clientWidth, e.clientHeight));
+          cv.width = 0;
+        };
+        // a chapter opens like a comic: its picture, four boxes of story, and the way on
+        const CH = [
+          [
+            'The parcel',
+            [
+              'Eleven districts lie between the post house and the harbour. Sumi crosses them every night.',
+              '“This one is different,” says the postmaster. “Don’t look inside. Don’t let anyone near it.”',
+              'The parcel is small, and warm, like something asleep.',
+              'At the first rooftop, every lamp in the street goes out.',
+            ],
+          ],
+          [
+            'Wet roofs',
+            [
+              'Rain makes the tiles slippery. It also makes footsteps easy to hear.',
+              'Three people behind. No, four. The fourth isn’t running. The fourth is already ahead.',
+              'Sumi jumps the canal where it’s widest.',
+              'Halfway across, the parcel starts to hum.',
+            ],
+          ],
+          [
+            'A door with no house',
+            [
+              'The address is a door in the middle of a field. There’s no house round it.',
+              'Sumi knocks. A messenger always knocks.',
+              '“You’re early,” says a voice from the other side. “Did you stop on the way?”',
+              '“I never stop,” says Sumi. And the door opens.',
+            ],
+          ],
+        ];
+        const soon = () =>
+          order({
+            title: 'Chapter 4, Sumi stops',
+            go: 'Tell me when it’s out',
+            done: 'It comes out on Friday. We’ll write to you that morning.',
+          });
+        const read = (i) => {
+          const d = document.createElement('dialog'),
+            [name, says] = CH[i];
+          d.className = 'reader';
+          d.setAttribute('aria-labelledby', 'ch');
+          d.innerHTML = `<div class="frame" style="--a:${[200, 120, 240][i]}deg"><canvas aria-hidden="true"></canvas></div><div class="tale"><h2 id="ch" tabindex="-1" autofocus>${name}</h2>${says.map((s) => `<p class="cap">${s}</p>`).join('')}<div><button class="btn nx">${i < 2 ? `Read chapter ${['two', 'three'][i]}` : 'Ask for chapter four'}</button><button class="btn x">Close</button></div></div>`;
+          document.body.append(d);
+          d.showModal();
+          const f = $('.frame', d);
+          pic($('canvas', d), i, f.clientWidth, f.clientHeight);
+          poke();
+          $('.x', d).onclick = () => d.close();
+          $('.nx', d).onclick = () => {
+            d.close();
+            i < 2 ? read(i + 1) : soon();
+          };
+          d.onclose = () => d.parentNode.removeChild(d);
+        };
+        $$('.panels a').forEach(
+          (a, i) =>
+            (a.onclick = (e) => {
+              e.preventDefault();
+              i < 3 ? read(i) : soon();
+            }),
+        );
+        $('#open').onclick = () => read(0);
+        art();
+        addEventListener('resize', () => {
+          clearTimeout(art.t);
+          art.t = setTimeout(art, 200);
+        });
+        story((p, t, dt, tall) => {
+          const w = innerWidth,
+            h = innerHeight,
+            D = Math.min(devicePixelRatio || 1, 2);
+          if (cv.width !== Math.round(w * D) || cv.height !== Math.round(h * D)) {
+            cv.width = Math.round(w * D);
+            cv.height = Math.round(h * D);
+          }
+          x.setTransform(1, 0, 0, 1, 0, 0);
+          x.clearRect(0, 0, cv.width, cv.height);
+          col = col.map((v, i) => damp(v, POW[pw][0][i], 9, dt));
+          hot = hot.map((v, i) => damp(v, POW[pw][1][i], 9, dt));
+          const k = keys(p, [
+              [0.1, 0],
+              [0.15, 1],
+              [0.6, 1],
+              [0.68, 0],
+            ]),
+            fin = smooth(0.66, 0.73, p);
+          if (!still || holding) {
+            charge = clamp(charge + (holding ? 0.62 : blast >= 0 ? -3 : -0.7) * dt);
+          }
+          if (fin < 0.5) {
+            holding = false;
+          }
+          if (blast >= 0 && !still) {
+            blast += dt * 1.15;
+            if (blast > 1.15) blast = -1;
+          }
+          if (fell && op() > 0.15 + Math.sqrt((2 * 1.05) / 6.5)) {
+            fell = false;
+            shake = 1.6;
+            blast = 0;
+          }
+          shake = damp(shake, 0, 5, dt);
+          const S =
+              h *
+              (tall
+                ? 0.34
+                : keys(p, [
+                    [0, 0.4],
+                    [0.1, 0.4],
+                    [0.18, 0.5],
+                    [0.34, 0.62],
+                    [0.42, 0.5],
+                    [0.68, 0.42],
+                  ])),
+            jit = still ? 0 : charge * 3 + shake * 16,
+            jx = (Math.random() - 0.5) * jit,
+            jy = (Math.random() - 0.5) * jit - drop(op() - 0.15, h * 1.05, h * 6.5, 0),
+            lift = tall
+              ? 0.1 + 0.06 * fin
+              : keys(p, [
+                  [0.64, 0],
+                  [0.72, 0.09],
+                ]),
+            X =
+              w *
+                (tall
+                  ? keys(p, [
+                      [0, 0.56],
+                      [0.1, 0.56],
+                      [0.2, 0.42],
+                      [0.6, 0.5],
+                    ])
+                  : keys(p, [
+                      [0, 0.67],
+                      [0.1, 0.67],
+                      [0.2, 0.36],
+                      [0.34, 0.58],
+                      [0.45, 0.5],
+                      [0.72, 0.56],
+                    ])) +
+              jx,
+            Y = h * (1 - (0.17 + lift)) + jy,
+            run = p * 150 + (k > 0.5 ? t * 2.2 * k : 0),
+            aura = fin * Math.max(0.16, charge);
+          if (G) {
+            G.size(1.5);
+            G.q ??= G.prog(QUAD, FS);
+            G.q.use({
+              res: [$('#gl').width, $('#gl').height],
+              who: [(X - w / 2) / h, 0.5 - (Y - S * 0.45) / h - lift],
+              col,
+              hot,
+              t,
+              run,
+              moon: fin,
+              eyes: 0,
+              charge: aura,
+              blast,
+              speed: Math.max(k * 0.55 * (1 - smooth(0.44, 0.48, p) * (1 - smooth(0.5, 0.56, p))), charge * 0.6),
+              kind: pw,
+              wide: tall ? 0.1 : 1,
+              lift,
+            });
+            G.quad();
+          }
+          hero(X, Y, S, p * 150 + t * 9 * k, k, fin * (charge > 0.02 || holding ? 1 : 0.0), 0.5 + k * 2.4 + charge, dt);
+          const ek = smooth(0.42, 0.46, p) * (1 - smooth(0.63, 0.66, p));
+          eyes(ek, smooth(0.49, 0.53, p), w, h, t);
+        });
+      }
+    </script>
+  </body>
 </html>

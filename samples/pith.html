@@ -1,100 +1,571 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pith fruit boxes</title>
-<meta name="claude:search" content="Sample web shop for Pith, a weekly fruit box. The first screen is the shop: tap a fruit and it falls into a cardboard tray, where it bounces, rolls and piles up like the real thing. Choose twelve pieces, a delivery day and how often, and order. Below: a calendar of what is in season today, how a box is packed from Monday to Wednesday, and questions. Bright flat colours that change with each fruit.">
-<!-- mk_tags.py -->
-<meta name="description" content="PITH. Weekly fruit box. Pick twelve pieces and a day. We bring them to your door. A sample website by Lumen Studio.">
-<link rel="icon" href="icon/pith.png"><link rel="apple-touch-icon" href="icon/pith.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Pith fruit boxes"><meta property="og:description" content="PITH. Weekly fruit box. Pick twelve pieces and a day. We bring them to your door. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/pith.jpg"><meta name="twitter:card" content="summary_large_image">
-<!-- /mk_tags.py -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="pith.css">
-</head>
-<body>
-<nav aria-label="Main"><b><a class="logo" href="#box"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path transform="rotate(-16 16 16)" d="M1 8.6A15 15 0 0 0 31 8.6H28.3A12.3 12.3 0 0 1 3.6999999999999993 8.6ZM17.13 8.60L26.50 8.60A10.5 10.5 0 0 1 23.97 15.44ZM16.80 10.53L22.84 16.57A10.5 10.5 0 0 1 16.80 19.07ZM15.20 10.53L15.20 19.07A10.5 10.5 0 0 1 9.16 16.57ZM14.87 8.60L8.03 15.44A10.5 10.5 0 0 1 5.50 8.60Z"/></svg>Pith</a></b><a href="#year">In season</a><a href="#how">How it works</a><a href="#ask">Questions</a><a class="go" href="#when">Order</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
-<main>
-<section id="box">
-  <div class="wipe" aria-hidden="true"></div>
-  <div class="tx"><h1>A box of good fruit, every week</h1><p class="what">Pick twelve pieces and a day. We bring them to your door.</p></div>
-  <div class="bar"><button class="btn" id="fill" type="button">Fill it for me</button><p><b id="n">0 of 12</b><span id="eur">€6.00</span></p></div>
-  <p id="say" aria-live="polite">Or tap the fruit you like.</p>
-  <div class="tray"><div class="back"></div><div class="heap" role="img" aria-label="Your fruit box"></div><div class="front" aria-hidden="true"><b>Pith</b><span>12 pieces<br>Keep cool</span></div></div>
-  <div class="shelf" role="group" aria-label="The fruit"></div>
-  <form class="when" id="when">
-    <h2>When should it come?</h2>
-    <fieldset id="days"><legend>First box</legend></fieldset>
-    <fieldset id="often"><legend>After that</legend></fieldset>
-    <dl><div><dt>Fruit</dt><dd id="sum">€0.00</dd></div><div><dt>Box and delivery</dt><dd>€6.00</dd></div></dl>
-    <button class="btn" id="go" type="submit">Order this box</button>
-  </form>
-</section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pith fruit boxes</title>
+    <meta
+      name="claude:search"
+      content="Sample web shop for Pith, a weekly fruit box. The first screen is the shop: tap a fruit and it falls into a cardboard tray, where it bounces, rolls and piles up like the real thing. Choose twelve pieces, a delivery day and how often, and order. Below: a calendar of what is in season today, how a box is packed from Monday to Wednesday, and questions. Bright flat colours that change with each fruit."
+    />
+    <!-- mk_tags.py -->
+    <meta
+      name="description"
+      content="PITH. Weekly fruit box. Pick twelve pieces and a day. We bring them to your door. A sample website by Lumen Studio."
+    />
+    <link rel="icon" href="icon/pith.png" />
+    <link rel="apple-touch-icon" href="icon/pith.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pith fruit boxes" />
+    <meta
+      property="og:description"
+      content="PITH. Weekly fruit box. Pick twelve pieces and a day. We bring them to your door. A sample website by Lumen Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/pith.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /mk_tags.py -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@400;500;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <link rel="stylesheet" href="order.css" />
+    <link rel="stylesheet" href="pith.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <b
+        ><a class="logo" href="#box"
+          ><svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              transform="rotate(-16 16 16)"
+              d="M1 8.6A15 15 0 0 0 31 8.6H28.3A12.3 12.3 0 0 1 3.6999999999999993 8.6ZM17.13 8.60L26.50 8.60A10.5 10.5 0 0 1 23.97 15.44ZM16.80 10.53L22.84 16.57A10.5 10.5 0 0 1 16.80 19.07ZM15.20 10.53L15.20 19.07A10.5 10.5 0 0 1 9.16 16.57ZM14.87 8.60L8.03 15.44A10.5 10.5 0 0 1 5.50 8.60Z"
+            /></svg
+          >Pith</a
+        ></b
+      ><a href="#year">In season</a><a href="#how">How it works</a><a href="#ask">Questions</a
+      ><a class="go" href="#when">Order</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
+    </nav>
+    <main>
+      <section id="box">
+        <div class="wipe" aria-hidden="true"></div>
+        <div class="tx">
+          <h1>A box of good fruit, every week</h1>
+          <p class="what">Pick twelve pieces and a day. We bring them to your door.</p>
+        </div>
+        <div class="bar">
+          <button class="btn" id="fill" type="button">Fill it for me</button>
+          <p><b id="n">0 of 12</b><span id="eur">€6.00</span></p>
+        </div>
+        <p id="say" aria-live="polite">Or tap the fruit you like.</p>
+        <div class="tray">
+          <div class="back"></div>
+          <div class="heap" role="img" aria-label="Your fruit box"></div>
+          <div class="front" aria-hidden="true">
+            <b>Pith</b><span>12 pieces<br />Keep cool</span>
+          </div>
+        </div>
+        <div class="shelf" role="group" aria-label="The fruit"></div>
+        <form class="when" id="when">
+          <h2>When should it come?</h2>
+          <fieldset id="days"><legend>First box</legend></fieldset>
+          <fieldset id="often"><legend>After that</legend></fieldset>
+          <dl>
+            <div>
+              <dt>Fruit</dt>
+              <dd id="sum">€0.00</dd>
+            </div>
+            <div>
+              <dt>Box and delivery</dt>
+              <dd>€6.00</dd>
+            </div>
+          </dl>
+          <button class="btn" id="go" type="submit">Order this box</button>
+        </form>
+      </section>
 
-<section class="ugly"><img width="1700" height="1040" src="img/fruit-pile.webp" alt="Apples, limes, a lemon, an avocado, lychees and bananas in a row on orange" loading="lazy"><div><h2>Ugly ones taste the same</h2><p>A bent banana or a scarred apple goes in your box, not in the bin. It’s one reason a box costs less than the same fruit in a shop.</p></div></section>
+      <section class="ugly">
+        <img
+          width="1700"
+          height="1040"
+          src="img/fruit-pile.webp"
+          alt="Apples, limes, a lemon, an avocado, lychees and bananas in a row on orange"
+          loading="lazy"
+        />
+        <div>
+          <h2>Ugly ones taste the same</h2>
+          <p>
+            A bent banana or a scarred apple goes in your box, not in the bin. It’s one reason a box costs less than the
+            same fruit in a shop.
+          </p>
+        </div>
+      </section>
 
-<section class="year" id="year"><div class="hd"><h2>What’s good when</h2><p id="ys"></p></div><div class="t" id="yt"></div></section>
+      <section class="year" id="year">
+        <div class="hd">
+          <h2>What’s good when</h2>
+          <p id="ys"></p>
+        </div>
+        <div class="t" id="yt"></div>
+      </section>
 
-<section class="how" id="how"><h2>Picked on Monday, with you on Wednesday</h2><ol><li><b>Mon</b><h3>Picked</h3><p>Forty-one growers pick what’s ripe that morning. We pay them the same price all season.</p></li><li><b>Tue</b><h3>Tasted</h3><p>We open one of every crate. If it isn’t sweet yet, it stays behind and you get something else.</p></li><li><b>Wed</b><h3>At your door</h3><p>Before nine, in cardboard. Leave last week’s box out and we take it back.</p></li></ol></section>
+      <section class="how" id="how">
+        <h2>Picked on Monday, with you on Wednesday</h2>
+        <ol>
+          <li>
+            <b>Mon</b>
+            <h3>Picked</h3>
+            <p>Forty-one growers pick what’s ripe that morning. We pay them the same price all season.</p>
+          </li>
+          <li>
+            <b>Tue</b>
+            <h3>Tasted</h3>
+            <p>We open one of every crate. If it isn’t sweet yet, it stays behind and you get something else.</p>
+          </li>
+          <li>
+            <b>Wed</b>
+            <h3>At your door</h3>
+            <p>Before nine, in cardboard. Leave last week’s box out and we take it back.</p>
+          </li>
+        </ol>
+      </section>
 
-<section class="faq" id="ask"><h2>Questions</h2><div>
-  <details><summary>Can I change the fruit each week?</summary><p>Yes, until Sunday evening. If you don’t, we send the same mix again, and swap anything that’s gone out of season.</p></details>
-  <details><summary>What if I’m away?</summary><p>Tell us by Sunday and we skip a week. There’s no charge, and you can stop altogether the same way.</p></details>
-  <details><summary>What if something arrives bruised?</summary><p>Send a photo and we take it off your next bill.</p></details>
-  <details><summary>Where do you deliver?</summary><p>Everywhere our own bikes and vans go: the city, and the villages within forty kilometres. Type your address when you order and we’ll tell you.</p></details></div></section>
-</main>
-<footer><b class="logo">Pith</b><div><span>hello@pith.example</span><span>Arch 14, Old Market Yard</span><span>Shop open Thursday to Saturday, eight to two</span></div><small>Concept site. The boxes, growers and prices are made up for this sample. Fruit models by Poly Haven, public domain (CC0), photographed in our own scene. <a href="pith-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
-<script src="kit.js"></script><script src="pile.js"></script><script src="order.js"></script><script src="motion.js"></script>
-<script>
-{
-// each fruit: name, its own ground, colour of its bar, what to know, first and last month, price, size in the box (radius, in box widths), and where the fruit sits in its picture (its radius, middle across and down, as shares of the picture's width)
-const F = [['Apple', '#ffd4dc', '#e0301e', 'Crisp and a little sharp. It keeps for two weeks.', 9, 2, .9, .098, .346, .529, .478, 642/718], ['Avocado', '#d3e85c', '#2f4a17', 'It comes hard, with a date on it. Eat it that day.', 11, 5, 1.6, .088, .31, .538, .486, 647/711], ['Kiwi', '#ffb08a', '#6d3a16', 'You can eat the skin. Rub it with a towel first.', 11, 4, .5, .074, .325, .53, .469, 632/715], ['Lime', '#ff9dc6', '#2d6b1f', 'The heavy ones have the most juice.', 6, 10, .4, .07, .326, .537, .473, 643/715], ['Lychee', '#bdf0d9', '#b8284f', 'Peel it like an egg, and mind the stone.', 6, 8, .6, .058, .317, .533, .483, 642/715], ['Plums', '#f9c74a', '#5d6d12', 'The small green kind, sweeter than they look.', 8, 9, .7, .074, .235, .556, .49, 569/695], ['Lemon', '#9fd0ff', '#b98700', 'Unwaxed, so you can use the peel.', 12, 5, .4, .076, .311, .54, .465, 626/713], ['Bananas', '#ff8a63', '#5b1c06', 'They come by boat, a little green. Ripe by Friday.', 1, 12, 1.2, .112, .285, .55, .5, 590/701], ['Pomegranate', '#f6d9b5', '#a3172a', 'Break it open under water and the seeds let go.', 10, 1, 1.8, .11, .357, .521, .487, 654/718]]; F.forEach(f => f[7] *= 1.14);
-const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], BOX = 12, today = new Date, month = today.getMonth(), ripe = f => { const a = f[4] - 1, b = f[5]; return b > a ? month >= a && month < b : month >= a || month < b; }, pic = i => `img/fruit-${i + 1}.webp`, eur = v => `€${v.toFixed(2)}`;
-const box = $('#box'), heap = $('.heap'), wipe = $('.wipe'), P = pile(), inBox = []; let W = 0, wait = 0;
+      <section class="faq" id="ask">
+        <h2>Questions</h2>
+        <div>
+          <details>
+            <summary>Can I change the fruit each week?</summary>
+            <p>
+              Yes, until Sunday evening. If you don’t, we send the same mix again, and swap anything that’s gone out of
+              season.
+            </p>
+          </details>
+          <details>
+            <summary>What if I’m away?</summary>
+            <p>Tell us by Sunday and we skip a week. There’s no charge, and you can stop altogether the same way.</p>
+          </details>
+          <details>
+            <summary>What if something arrives bruised?</summary>
+            <p>Send a photo and we take it off your next bill.</p>
+          </details>
+          <details>
+            <summary>Where do you deliver?</summary>
+            <p>
+              Everywhere our own bikes and vans go: the city, and the villages within forty kilometres. Type your
+              address when you order and we’ll tell you.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <b class="logo">Pith</b>
+      <div>
+        <span>hello@pith.example</span><span>Arch 14, Old Market Yard</span
+        ><span>Shop open Thursday to Saturday, eight to two</span>
+      </div>
+      <small
+        >Concept site. The boxes, growers and prices are made up for this sample. Fruit models by Poly Haven, public
+        domain (CC0), photographed in our own scene. <a href="pith-system.html">See its design system</a> or
+        <a href="index.html">all samples</a>.</small
+      >
+      <p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>
+    </footer>
+    <script src="kit.js"></script>
+    <script src="pile.js"></script>
+    <script src="order.js"></script>
+    <script src="motion.js"></script>
+    <script>
+      {
+        // each fruit: name, its own ground, colour of its bar, what to know, first and last month, price, size in the box (radius, in box widths), and where the fruit sits in its picture (its radius, middle across and down, as shares of the picture's width)
+        const F = [
+          [
+            'Apple',
+            '#ffd4dc',
+            '#e0301e',
+            'Crisp and a little sharp. It keeps for two weeks.',
+            9,
+            2,
+            0.9,
+            0.098,
+            0.346,
+            0.529,
+            0.478,
+            642 / 718,
+          ],
+          [
+            'Avocado',
+            '#d3e85c',
+            '#2f4a17',
+            'It comes hard, with a date on it. Eat it that day.',
+            11,
+            5,
+            1.6,
+            0.088,
+            0.31,
+            0.538,
+            0.486,
+            647 / 711,
+          ],
+          [
+            'Kiwi',
+            '#ffb08a',
+            '#6d3a16',
+            'You can eat the skin. Rub it with a towel first.',
+            11,
+            4,
+            0.5,
+            0.074,
+            0.325,
+            0.53,
+            0.469,
+            632 / 715,
+          ],
+          [
+            'Lime',
+            '#ff9dc6',
+            '#2d6b1f',
+            'The heavy ones have the most juice.',
+            6,
+            10,
+            0.4,
+            0.07,
+            0.326,
+            0.537,
+            0.473,
+            643 / 715,
+          ],
+          [
+            'Lychee',
+            '#bdf0d9',
+            '#b8284f',
+            'Peel it like an egg, and mind the stone.',
+            6,
+            8,
+            0.6,
+            0.058,
+            0.317,
+            0.533,
+            0.483,
+            642 / 715,
+          ],
+          [
+            'Plums',
+            '#f9c74a',
+            '#5d6d12',
+            'The small green kind, sweeter than they look.',
+            8,
+            9,
+            0.7,
+            0.074,
+            0.235,
+            0.556,
+            0.49,
+            569 / 695,
+          ],
+          [
+            'Lemon',
+            '#9fd0ff',
+            '#b98700',
+            'Unwaxed, so you can use the peel.',
+            12,
+            5,
+            0.4,
+            0.076,
+            0.311,
+            0.54,
+            0.465,
+            626 / 713,
+          ],
+          [
+            'Bananas',
+            '#ff8a63',
+            '#5b1c06',
+            'They come by boat, a little green. Ripe by Friday.',
+            1,
+            12,
+            1.2,
+            0.112,
+            0.285,
+            0.55,
+            0.5,
+            590 / 701,
+          ],
+          [
+            'Pomegranate',
+            '#f6d9b5',
+            '#a3172a',
+            'Break it open under water and the seeds let go.',
+            10,
+            1,
+            1.8,
+            0.11,
+            0.357,
+            0.521,
+            0.487,
+            654 / 718,
+          ],
+        ];
+        F.forEach((f) => (f[7] *= 1.14));
+        const MN = [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December',
+          ],
+          BOX = 12,
+          today = new Date(),
+          month = today.getMonth(),
+          ripe = (f) => {
+            const a = f[4] - 1,
+              b = f[5];
+            return b > a ? month >= a && month < b : month >= a || month < b;
+          },
+          pic = (i) => `img/fruit-${i + 1}.webp`,
+          eur = (v) => `€${v.toFixed(2)}`;
+        const box = $('#box'),
+          heap = $('.heap'),
+          wipe = $('.wipe'),
+          P = pile(),
+          inBox = [];
+        let W = 0,
+          wait = 0;
 
-$('.shelf').innerHTML = F.map((f, i) => `<div class="it" style="--g:${f[1]}"><button type="button" class="in"><img src="${pic(i)}" width="700" height="${Math.round(700*f[11])}" alt=""><b>${f[0]}</b><span>${eur(f[6])}</span></button><button type="button" class="out" aria-label="Take out one: ${f[0].toLowerCase()}" hidden>&minus;</button><output hidden></output></div>`).join('');
-const count = i => inBox.filter(q => q.i === i).length, sum = () => inBox.reduce((s, q) => s + F[q.i][6], 0);
-const tell = () => { const n = inBox.length, full = n === BOX;
-  $$('.it').forEach((e, i) => { const c = count(i); $('output', e).textContent = c; $('output', e).hidden = $('.out', e).hidden = !c; $('.in', e).setAttribute('aria-label', `Add ${F[i][0].toLowerCase()}, ${eur(F[i][6])}${c ? `, ${c} in the box` : ''}`); });
-  $('#n').textContent = `${n} of ${BOX}`; $('#sum').textContent = eur(sum()); $('#eur').textContent = eur(6 + sum()); $('#fill').textContent = full ? 'Order this box' : n ? 'Fill the rest for me' : 'Fill it for me'; };
-// the colour of the fruit you took spreads from where you took it
-const paint = (i, from) => { const g = F[i][1]; if (still || !from) return box.style.setProperty('--g', g); const b = box.getBoundingClientRect(), r = from.getBoundingClientRect(), at = `${r.left + r.width/2 - b.left}px ${r.top - b.top}px`; wipe.style.backgroundColor = g; const a = wipe.animate([{clipPath:`circle(0 at ${at})`}, {clipPath:`circle(130% at ${at})`}], {duration:700, easing:'cubic-bezier(.3,.6,.3,1)', fill:'forwards'}); a.onfinish = () => { box.style.setProperty('--g', g); a.cancel(); }; };
-const put = (i, x = .24 + Math.random()*.52) => { const f = F[i], im = new Image, w = f[7]/f[8]; im.src = `img/pith-${i + 1}.webp`; im.alt = ''; im.width = 380; im.height = Math.round(380*f[11]); im.style.cssText = `width:${w*100}%;transform-origin:${f[9]*100}% ${f[10]/f[11]*100}%`; heap.append(im);
-  const q = {i, im, b:P.add({r:f[7], x:clamp(x, f[7], 1 - f[7]), y:Math.max(1.15, ...P.all.map(a => a.y + a.r + .12)), w:(Math.random() - .5)*7, vx:(Math.random() - .5)*.4})}; inBox.push(q); tell(); poke(); return q; };
-const drop1 = (i, from) => { if (inBox.length >= BOX) return $('#say').textContent = 'That’s twelve, so the box is full. Take one out to swap it.'; put(i); paint(i, from); $('#say').textContent = `${F[i][0]}. ${F[i][3]}`; };
-$$('.it .in').forEach((b, i) => b.onclick = () => drop1(i, b));
-$$('.it .out').forEach((b, i) => b.onclick = () => { const q = inBox.findLast(q => q.i === i); inBox.splice(inBox.indexOf(q), 1); P.take(q.b); q.im.replaceWith(); tell(); poke(); if (b.hidden) b.previousElementSibling.focus(); });
-// what's in season, a few of each, one after the other
-const good = F.map((f, i) => i).filter(i => ripe(F[i]) && i !== 7), rest = () => { let k = 0; const more = () => { if (inBox.length >= BOX) { wait = 0; $('#say').textContent = 'Twelve pieces, all in season. Change what you like.'; return; } const i = good.toSorted((a, b) => count(a) - count(b))[0]; put(i); if (!k++) paint(i, $('#fill')); wait = setTimeout(more, still ? 0 : 190); }; more(); };
-$('#fill').onclick = () => { if (inBox.length === BOX) ask(); else if (!wait) rest(); };
-heap.parentNode.onclick = () => inBox.length < BOX && drop1(good[inBox.length % good.length], heap);
+        $('.shelf').innerHTML = F.map(
+          (f, i) =>
+            `<div class="it" style="--g:${f[1]}"><button type="button" class="in"><img src="${pic(i)}" width="700" height="${Math.round(700 * f[11])}" alt=""><b>${f[0]}</b><span>${eur(f[6])}</span></button><button type="button" class="out" aria-label="Take out one: ${f[0].toLowerCase()}" hidden>&minus;</button><output hidden></output></div>`,
+        ).join('');
+        const count = (i) => inBox.filter((q) => q.i === i).length,
+          sum = () => inBox.reduce((s, q) => s + F[q.i][6], 0);
+        const tell = () => {
+          const n = inBox.length,
+            full = n === BOX;
+          $$('.it').forEach((e, i) => {
+            const c = count(i);
+            $('output', e).textContent = c;
+            $('output', e).hidden = $('.out', e).hidden = !c;
+            $('.in', e).setAttribute(
+              'aria-label',
+              `Add ${F[i][0].toLowerCase()}, ${eur(F[i][6])}${c ? `, ${c} in the box` : ''}`,
+            );
+          });
+          $('#n').textContent = `${n} of ${BOX}`;
+          $('#sum').textContent = eur(sum());
+          $('#eur').textContent = eur(6 + sum());
+          $('#fill').textContent = full ? 'Order this box' : n ? 'Fill the rest for me' : 'Fill it for me';
+        };
+        // the colour of the fruit you took spreads from where you took it
+        const paint = (i, from) => {
+          const g = F[i][1];
+          if (still || !from) return box.style.setProperty('--g', g);
+          const b = box.getBoundingClientRect(),
+            r = from.getBoundingClientRect(),
+            at = `${r.left + r.width / 2 - b.left}px ${r.top - b.top}px`;
+          wipe.style.backgroundColor = g;
+          const a = wipe.animate([{ clipPath: `circle(0 at ${at})` }, { clipPath: `circle(130% at ${at})` }], {
+            duration: 700,
+            easing: 'cubic-bezier(.3,.6,.3,1)',
+            fill: 'forwards',
+          });
+          a.onfinish = () => {
+            box.style.setProperty('--g', g);
+            a.cancel();
+          };
+        };
+        const put = (i, x = 0.24 + Math.random() * 0.52) => {
+          const f = F[i],
+            im = new Image(),
+            w = f[7] / f[8];
+          im.src = `img/pith-${i + 1}.webp`;
+          im.alt = '';
+          im.width = 380;
+          im.height = Math.round(380 * f[11]);
+          im.style.cssText = `width:${w * 100}%;transform-origin:${f[9] * 100}% ${(f[10] / f[11]) * 100}%`;
+          heap.append(im);
+          const q = {
+            i,
+            im,
+            b: P.add({
+              r: f[7],
+              x: clamp(x, f[7], 1 - f[7]),
+              y: Math.max(1.15, ...P.all.map((a) => a.y + a.r + 0.12)),
+              w: (Math.random() - 0.5) * 7,
+              vx: (Math.random() - 0.5) * 0.4,
+            }),
+          };
+          inBox.push(q);
+          tell();
+          poke();
+          return q;
+        };
+        const drop1 = (i, from) => {
+          if (inBox.length >= BOX)
+            return ($('#say').textContent = 'That’s twelve, so the box is full. Take one out to swap it.');
+          put(i);
+          paint(i, from);
+          $('#say').textContent = `${F[i][0]}. ${F[i][3]}`;
+        };
+        $$('.it .in').forEach((b, i) => (b.onclick = () => drop1(i, b)));
+        $$('.it .out').forEach(
+          (b, i) =>
+            (b.onclick = () => {
+              const q = inBox.findLast((q) => q.i === i);
+              inBox.splice(inBox.indexOf(q), 1);
+              P.take(q.b);
+              q.im.replaceWith();
+              tell();
+              poke();
+              if (b.hidden) b.previousElementSibling.focus();
+            }),
+        );
+        // what's in season, a few of each, one after the other
+        const good = F.map((f, i) => i).filter((i) => ripe(F[i]) && i !== 7),
+          rest = () => {
+            let k = 0;
+            const more = () => {
+              if (inBox.length >= BOX) {
+                wait = 0;
+                $('#say').textContent = 'Twelve pieces, all in season. Change what you like.';
+                return;
+              }
+              const i = good.toSorted((a, b) => count(a) - count(b))[0];
+              put(i);
+              if (!k++) paint(i, $('#fill'));
+              wait = setTimeout(more, still ? 0 : 190);
+            };
+            more();
+          };
+        $('#fill').onclick = () => {
+          if (inBox.length === BOX) ask();
+          else if (!wait) rest();
+        };
+        heap.parentNode.onclick = () => inBox.length < BOX && drop1(good[inBox.length % good.length], heap);
 
-// ---- the day. We drive on Wednesdays and Saturdays, and need two days' notice
-const days = []; for (let d = 2; days.length < 4; d++) { const x = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d); if ([3, 6].includes(x.getDay())) days.push(x); }
-const long = x => x.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
-$('#days').insertAdjacentHTML('beforeend', days.map((x, i) => `<label><input type="radio" name="day" value="${i}"${i ? '' : ' checked'}><span><b>${x.toLocaleDateString('en-GB', {weekday:'short'})}</b>${x.getDate()} ${MN[x.getMonth()].slice(0, 3)}</span></label>`).join(''));
-$('#often').insertAdjacentHTML('beforeend', ['Every week', 'Every two weeks', 'Just once'].map((t, i) => `<label><input type="radio" name="often" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`).join(''));
-const ask = () => { const f = new FormData($('#when')), day = long(days[f.get('day')]), often = f.get('often'); order({title:'Your fruit box', lines:[[`${inBox.length} pieces of fruit`, +sum().toFixed(2)], ['Box and delivery', 6]], ask:[['Address']], go:'Order the box', done:`Your first box comes on ${day}, before nine. ${often === 'Just once' ? 'It’s a single box, so nothing repeats.' : `Then ${often.toLowerCase()}. You can change it or stop until the Sunday before.`}`}); };
-$('#when').onsubmit = e => { e.preventDefault(); if (inBox.length < BOX) { $('#say').textContent = `There’s room for ${BOX - inBox.length} more.`; rest(); return; } ask(); };
+        // ---- the day. We drive on Wednesdays and Saturdays, and need two days' notice
+        const days = [];
+        for (let d = 2; days.length < 4; d++) {
+          const x = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+          if ([3, 6].includes(x.getDay())) days.push(x);
+        }
+        const long = (x) => x.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        $('#days').insertAdjacentHTML(
+          'beforeend',
+          days
+            .map(
+              (x, i) =>
+                `<label><input type="radio" name="day" value="${i}"${i ? '' : ' checked'}><span><b>${x.toLocaleDateString('en-GB', { weekday: 'short' })}</b>${x.getDate()} ${MN[x.getMonth()].slice(0, 3)}</span></label>`,
+            )
+            .join(''),
+        );
+        $('#often').insertAdjacentHTML(
+          'beforeend',
+          ['Every week', 'Every two weeks', 'Just once']
+            .map(
+              (t, i) =>
+                `<label><input type="radio" name="often" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`,
+            )
+            .join(''),
+        );
+        const ask = () => {
+          const f = new FormData($('#when')),
+            day = long(days[f.get('day')]),
+            often = f.get('often');
+          order({
+            title: 'Your fruit box',
+            lines: [
+              [`${inBox.length} pieces of fruit`, +sum().toFixed(2)],
+              ['Box and delivery', 6],
+            ],
+            ask: [['Address']],
+            go: 'Order the box',
+            done: `Your first box comes on ${day}, before nine. ${often === 'Just once' ? 'It’s a single box, so nothing repeats.' : `Then ${often.toLowerCase()}. You can change it or stop until the Sunday before.`}`,
+          });
+        };
+        $('#when').onsubmit = (e) => {
+          e.preventDefault();
+          if (inBox.length < BOX) {
+            $('#say').textContent = `There’s room for ${BOX - inBox.length} more.`;
+            rest();
+            return;
+          }
+          ask();
+        };
 
-// ---- the calendar. A month is a twelfth of the width; a season that runs past December comes back in at January
-const yt = $('#yt'), on = F.filter(ripe); yt.innerHTML = '<div class="yr mo"><span></span><div>' + MN.map(m => `<span>${m[0]}<i>${m.slice(1, 3)}</i></span>`).join('') + '</div></div>' + F.map(f => { const a = f[4] - 1, b = f[5], bar = (s, e) => `<i style="left:${s/12*100}%;width:${(e - s)/12*100}%;background:${f[2]}"></i>`; return `<div class="yr"><span>${f[0]}</span><div>${b > a ? bar(a, b) : bar(a, 12) + bar(0, b)}</div></div>`; }).join('') + `<div id="now" style="--m:${(month + today.getDate()/31)/12}"></div>`;
-$('#ys').textContent = `The line is today. In ${MN[month]} that’s ${on.map(f => f[0].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
-const bars = $$('.yr:not(.mo) i'); add(yt, (c, o) => { const p = still ? 1 : clamp((vh*.95 - (o.top - sy))/(vh*.6)); bars.forEach((b, i) => b.style.transform = `scaleX(${out(clamp(p*1.7 - i*.055))})`); });
+        // ---- the calendar. A month is a twelfth of the width; a season that runs past December comes back in at January
+        const yt = $('#yt'),
+          on = F.filter(ripe);
+        yt.innerHTML =
+          '<div class="yr mo"><span></span><div>' +
+          MN.map((m) => `<span>${m[0]}<i>${m.slice(1, 3)}</i></span>`).join('') +
+          '</div></div>' +
+          F.map((f) => {
+            const a = f[4] - 1,
+              b = f[5],
+              bar = (s, e) =>
+                `<i style="left:${(s / 12) * 100}%;width:${((e - s) / 12) * 100}%;background:${f[2]}"></i>`;
+            return `<div class="yr"><span>${f[0]}</span><div>${b > a ? bar(a, b) : bar(a, 12) + bar(0, b)}</div></div>`;
+          }).join('') +
+          `<div id="now" style="--m:${(month + today.getDate() / 31) / 12}"></div>`;
+        $('#ys').textContent = `The line is today. In ${MN[month]} that’s ${on
+          .map((f) => f[0].toLowerCase())
+          .join(', ')
+          .replace(/, ([^,]*)$/, ' and $1')}.`;
+        const bars = $$('.yr:not(.mo) i');
+        add(yt, (c, o) => {
+          const p = still ? 1 : clamp((vh * 0.95 - (o.top - sy)) / (vh * 0.6));
+          bars.forEach((b, i) => (b.style.transform = `scaleX(${out(clamp(p * 1.7 - i * 0.055))})`));
+        });
 
-// on a phone the button and the price stay at the bottom edge for as long as the shop is on the screen
-new IntersectionObserver(([e]) => $('.bar').classList.toggle('gone', !e.isIntersecting), {rootMargin:'0px 0px -30% 0px'}).observe(box);
+        // on a phone the button and the price stay at the bottom edge for as long as the shop is on the screen
+        new IntersectionObserver(([e]) => $('.bar').classList.toggle('gone', !e.isIntersecting), {
+          rootMargin: '0px 0px -30% 0px',
+        }).observe(box);
 
-// ---- the box itself
-add(box, () => {}, () => { W = heap.clientWidth; draw(); });
-const draw = () => { for (const {i, im, b} of inBox) { const f = F[i], w = f[7]/f[8]; im.style.transform = `translate(${((b.x - f[9]*w)*W).toFixed(1)}px,${(-(b.y + (f[11] - f[10])*w)*W + f[11]*w*W).toFixed(1)}px) rotate(${(-b.a).toFixed(3)}rad)`; } };
-frames.push((t, dt) => { if (still) { while (P.run(.05)); draw(); } else if (P.run(dt)) draw(); });
-start();
-// it isn't empty when you arrive: five are on their way down
-const first = [0, 6, 2, 8, 1]; tell(); addEventListener('load', () => first.forEach((i, k) => setTimeout(() => inBox.length < BOX && put(i, [.3, .66, .46, .74, .2][k]), still ? 0 : 150 + k*230)));
-}
-</script>
-</body>
+        // ---- the box itself
+        add(
+          box,
+          () => {},
+          () => {
+            W = heap.clientWidth;
+            draw();
+          },
+        );
+        const draw = () => {
+          for (const { i, im, b } of inBox) {
+            const f = F[i],
+              w = f[7] / f[8];
+            im.style.transform = `translate(${((b.x - f[9] * w) * W).toFixed(1)}px,${(-(b.y + (f[11] - f[10]) * w) * W + f[11] * w * W).toFixed(1)}px) rotate(${(-b.a).toFixed(3)}rad)`;
+          }
+        };
+        frames.push((t, dt) => {
+          if (still) {
+            while (P.run(0.05));
+            draw();
+          } else if (P.run(dt)) draw();
+        });
+        start();
+        // it isn't empty when you arrive: five are on their way down
+        const first = [0, 6, 2, 8, 1];
+        tell();
+        addEventListener('load', () =>
+          first.forEach((i, k) =>
+            setTimeout(() => inBox.length < BOX && put(i, [0.3, 0.66, 0.46, 0.74, 0.2][k]), still ? 0 : 150 + k * 230),
+          ),
+        );
+      }
+    </script>
+  </body>
 </html>

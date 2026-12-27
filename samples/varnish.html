@@ -1,148 +1,739 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Varnish painting conservators</title>
-<meta name="claude:search" content="Sample website for a studio that cleans and mends old paintings, called Varnish. Two portraits of a couple hang side by side: one is clean, the other still brown, and you clean it yourself with cotton swabs that line up beside it as they get dirty. Then one painting under four lamps you move by hand, six paintings stopped halfway at their true sizes, and a tool that reads the whites in a photo of your own painting.">
-<!-- mk_tags.py -->
-<meta name="description" content="We clean and mend old paintings. The left one is done. The right one still has two hundred years of varnish on it. A sample website by Lumen Studio.">
-<link rel="icon" href="icon/varnish.png"><link rel="apple-touch-icon" href="icon/varnish.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Varnish painting conservators"><meta property="og:description" content="We clean and mend old paintings. The left one is done. The right one still has two hundred years of varnish on it. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/varnish.jpg"><meta name="twitter:card" content="summary_large_image">
-<!-- /mk_tags.py -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Geologica:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="varnish.css">
-<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
-</head>
-<body>
-<nav aria-label="Main"><b><a class="logo" href="#top"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 9L16 29.5L25 9"/><ellipse cx="6" cy="7" rx="3.5" ry="5.8" transform="rotate(-24 6 7)"/><ellipse cx="26" cy="7" rx="3.5" ry="5.8" transform="rotate(24 26 7)" fill="#c08a3a"/></svg>Varnish</a></b><a href="#look">How we look</a><a href="#half">Half done</a><a class="go" href="#yours">Show us yours</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
-<main>
-<section id="top">
-  <h1>It was never meant to be this brown</h1>
-  <figure class="him"><img width="1160" height="1490" src="img/varn-him.webp" srcset="img/varn-him-s.webp 580w, img/varn-him.webp 1160w" sizes="(max-width:820px) 46vw, 36vw" alt="An officer of 1813 with a red sash, painted in clear, cool colours"><figcaption><span>Jean Terford David, 1813</span><b>Clean</b></figcaption></figure>
-  <figure class="her"><div class="bed"><img width="1160" height="1490" src="img/varn-her-old.webp" srcset="img/varn-her-old-s.webp 580w, img/varn-her-old.webp 1160w" sizes="(max-width:820px) 46vw, 36vw" alt="His wife, painted the same year, under brown varnish that comes away where you rub" fetchpriority="high"></div><figcaption><span>Mary Sicard David, 1813</span><output>Not yet</output></figcaption></figure>
-  <div class="by">
-    <div>
-      <p class="what">We clean and mend old paintings. The left one is done. The right one still has two hundred years of varnish on it.</p>
-      <p class="do"><a class="btn" href="#yours">Show us yours</a><button type="button" class="line" id="auto">Clean it for me</button></p>
-    </div>
-    <div class="used"><div id="tray" aria-hidden="true"></div><p id="note" aria-live="polite">Rub the brown one. Used swabs end up here.</p></div>
-  </div>
-</section>
-<section id="look">
-  <div class="lit"><img width="1500" height="1495" data-src="img/varn-adeline.webp" data-small="img/varn-adeline-s.webp" alt="A girl in profile in a green dress, painted in thick strokes"></div>
-  <div class="how">
-    <h2>First, we only look</h2>
-    <div class="lamps" role="group" aria-label="Which lamp"></div>
-    <p id="saw">How you see it at home. It’s kind, and it hides a lot.</p>
-    <small>Adeline Ravoux by Vincent van Gogh, 1890. This page works the lamps out from one photograph. We use real ones.</small>
-  </div>
-</section>
-<section id="half">
-  <header><h2>Half done, on purpose</h2><p>We stop in the middle once, for a photograph. Slide the line to see either side. <span class="scale">Everything hangs here at one scale.<i>10 cm</i></span></p></header>
-  <div class="wall">
-    <div class="c1">
-      <figure style="--w:61"><div class="hf"><img width="940" height="1356" loading="lazy" src="img/varn-seaside.webp" srcset="img/varn-seaside-s.webp 720w, img/varn-seaside.webp 940w" sizes="(max-width:999px) 92vw, 34vw" alt="A woman in a white dress resting by a window over the sea"></div><figcaption><h3>Seaside</h3><p>Sun through a blind. Under the varnish it was an indoor picture.</p><p class="fact">38 hours, €2,900</p><small>James Tissot, 1878. 88 by 61 cm</small></figcaption></figure>
-    </div>
-    <div class="c2">
-      <figure style="--w:71.8"><div class="hf"><img width="1100" height="701" loading="lazy" src="img/varn-reading.webp" srcset="img/varn-reading-s.webp 720w, img/varn-reading.webp 1100w" sizes="(max-width:999px) 92vw, 40vw" alt="A woman in white reading on the grass"></div><figcaption><h3>Reading</h3><p>The grass had gone the colour of tea.</p><p class="fact">29 hours, €2,200</p><small>Berthe Morisot, 1873. 46 by 72 cm</small></figcaption></figure>
-      <figure style="--w:46.2"><div class="hf"><img width="720" height="598" loading="lazy" src="img/varn-plums.webp" alt="A basket of plums, two cakes and a glass of water"></div><figcaption><h3>Basket of plums</h3><p>The glass of water had vanished. It was there the whole time.</p><p class="fact">24 hours, €1,800</p><small>Anne Vallayer-Coster, 1769. 38 by 46 cm</small></figcaption></figure>
-    </div>
-    <div class="c3">
-      <figure style="--w:29.3"><div class="hf"><img width="560" height="673" loading="lazy" src="img/varn-flowers.webp" alt="Tulips, roses and an iris in a glass"></div><figcaption><h3>Flowers in a glass</h3><p>On copper, which doesn’t stretch, so there isn’t one crack.</p><p class="fact">17 hours, €1,300</p><small>Ambrosius Bosschaert, 1606. 36 by 29 cm</small></figcaption></figure>
-      <figure style="--w:31"><div class="hf"><img width="560" height="453" loading="lazy" src="img/varn-trees.webp" alt="Sunlit trees in a park"></div><figcaption><h3>Prater landscape</h3><p>On wood. The room stays at one dampness while it’s here.</p><p class="fact">15 hours, €1,150</p><small>Ferdinand Georg Waldmüller, about 1831. 25 by 31 cm</small></figcaption></figure>
-    </div>
-    <figure class="big" style="--w:162.6"><div class="hf"><img width="1840" height="1136" loading="lazy" src="img/varn-twilight.webp" srcset="img/varn-twilight-s.webp 820w, img/varn-twilight.webp 1840w" sizes="92vw" alt="A red evening sky over a dark lake and hills"></div><figcaption><h3>Twilight in the wilderness</h3><p>Soot first, thickest at the top, where the warm air goes. Then the varnish.</p><p class="fact">96 hours, €7,300</p><small>Frederic Edwin Church, 1860. 102 by 163 cm</small></figcaption></figure>
-  </div>
-</section>
-<section id="vow"><p data-words>Whatever we put on comes off again. It won’t look new, because it isn’t. And where a piece is missing, we don’t guess.</p></section>
-<section id="yours">
-  <div class="ask1">
-    <h2>Show us yours</h2>
-    <p>Take a photo of the painting by a window. This page finds the whites in it and reads how brown they’ve gone. The photo never leaves your phone or computer.</p>
-    <p class="do"><input type="file" id="pick" accept="image/*" class="sr"><label class="btn" for="pick">Choose a photo</label><button type="button" class="line" id="ours">Try one of ours</button></p>
-    <form id="guess"><label>What’s wrong with it?<select id="w"><option>It’s brown all over</option><option>Paint is coming off</option><option>There’s a hole in it</option><option>I don’t know, I inherited it</option></select></label><label>How big is it?<select id="z"><option>A tea tray</option><option>A door, sideways</option><option>Bigger than me</option></select></label></form>
-    <p id="say2" aria-live="polite">About four weeks, and €1,100 to €1,600.</p>
-    <p>We start with a test: one hour, a cleaned square the size of a stamp, and a page of what we found.</p>
-    <button type="button" class="btn" id="book">Book the test, €60</button>
-  </div>
-  <div class="easel"><div class="bed2"><img width="1000" height="712" loading="lazy" src="img/varn-fish-old.webp" alt="A dark brown painting of a fish, bread and oranges"></div><p id="read" aria-live="polite"></p></div>
-</section>
-</main>
-<footer><p>Varnish, painting conservators<br>12 North Lane</p><p>hello@varnish.example<br>555 0188, by appointment</p><small>Concept site. The studio, its hours and its prices are made up, and the old varnish is painted on by this page. The paintings are real: Thomas Sully made the two portraits, and all of them are open access pictures (CC0) from the Cleveland Museum of Art, which has no part in this. <a href="varnish-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
-<script src="kit.js"></script><script src="motion.js"></script><script src="order.js"></script>
-<script>
-{
-const small = vw <= 820; for (const e of $$('[data-small]')) if (small) e.dataset.src = e.dataset.small;
-const load = src => new Promise((ok, no) => { const im = new Image; im.onload = () => ok(im); im.onerror = no; im.src = src; });
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Varnish painting conservators</title>
+    <meta
+      name="claude:search"
+      content="Sample website for a studio that cleans and mends old paintings, called Varnish. Two portraits of a couple hang side by side: one is clean, the other still brown, and you clean it yourself with cotton swabs that line up beside it as they get dirty. Then one painting under four lamps you move by hand, six paintings stopped halfway at their true sizes, and a tool that reads the whites in a photo of your own painting."
+    />
+    <!-- mk_tags.py -->
+    <meta
+      name="description"
+      content="We clean and mend old paintings. The left one is done. The right one still has two hundred years of varnish on it. A sample website by Lumen Studio."
+    />
+    <link rel="icon" href="icon/varnish.png" />
+    <link rel="apple-touch-icon" href="icon/varnish.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Varnish painting conservators" />
+    <meta
+      property="og:description"
+      content="We clean and mend old paintings. The left one is done. The right one still has two hundred years of varnish on it. A sample website by Lumen Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/varnish.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /mk_tags.py -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Geologica:wght@300;400;500&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <link rel="stylesheet" href="order.css" />
+    <link rel="stylesheet" href="varnish.css" />
+    <script>
+      document.documentElement.className = 'js';
+      addEventListener(
+        'error',
+        (e) => {
+          if (e.target.tagName === 'SCRIPT') document.documentElement.className = '';
+        },
+        true,
+      );
+    </script>
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <b
+        ><a class="logo" href="#top"
+          ><svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 9L16 29.5L25 9" />
+            <ellipse cx="6" cy="7" rx="3.5" ry="5.8" transform="rotate(-24 6 7)" />
+            <ellipse cx="26" cy="7" rx="3.5" ry="5.8" transform="rotate(24 26 7)" fill="#c08a3a" /></svg
+          >Varnish</a
+        ></b
+      ><a href="#look">How we look</a><a href="#half">Half done</a><a class="go" href="#yours">Show us yours</a
+      ><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
+    </nav>
+    <main>
+      <section id="top">
+        <h1>It was never meant to be this brown</h1>
+        <figure class="him">
+          <img
+            width="1160"
+            height="1490"
+            src="img/varn-him.webp"
+            srcset="img/varn-him-s.webp 580w, img/varn-him.webp 1160w"
+            sizes="(max-width:820px) 46vw, 36vw"
+            alt="An officer of 1813 with a red sash, painted in clear, cool colours"
+          />
+          <figcaption><span>Jean Terford David, 1813</span><b>Clean</b></figcaption>
+        </figure>
+        <figure class="her">
+          <div class="bed">
+            <img
+              width="1160"
+              height="1490"
+              src="img/varn-her-old.webp"
+              srcset="img/varn-her-old-s.webp 580w, img/varn-her-old.webp 1160w"
+              sizes="(max-width:820px) 46vw, 36vw"
+              alt="His wife, painted the same year, under brown varnish that comes away where you rub"
+              fetchpriority="high"
+            />
+          </div>
+          <figcaption><span>Mary Sicard David, 1813</span><output>Not yet</output></figcaption>
+        </figure>
+        <div class="by">
+          <div>
+            <p class="what">
+              We clean and mend old paintings. The left one is done. The right one still has two hundred years of
+              varnish on it.
+            </p>
+            <p class="do">
+              <a class="btn" href="#yours">Show us yours</a
+              ><button type="button" class="line" id="auto">Clean it for me</button>
+            </p>
+          </div>
+          <div class="used">
+            <div id="tray" aria-hidden="true"></div>
+            <p id="note" aria-live="polite">Rub the brown one. Used swabs end up here.</p>
+          </div>
+        </div>
+      </section>
+      <section id="look">
+        <div class="lit">
+          <img
+            width="1500"
+            height="1495"
+            data-src="img/varn-adeline.webp"
+            data-small="img/varn-adeline-s.webp"
+            alt="A girl in profile in a green dress, painted in thick strokes"
+          />
+        </div>
+        <div class="how">
+          <h2>First, we only look</h2>
+          <div class="lamps" role="group" aria-label="Which lamp"></div>
+          <p id="saw">How you see it at home. It’s kind, and it hides a lot.</p>
+          <small
+            >Adeline Ravoux by Vincent van Gogh, 1890. This page works the lamps out from one photograph. We use real
+            ones.</small
+          >
+        </div>
+      </section>
+      <section id="half">
+        <header>
+          <h2>Half done, on purpose</h2>
+          <p>
+            We stop in the middle once, for a photograph. Slide the line to see either side.
+            <span class="scale">Everything hangs here at one scale.<i>10 cm</i></span>
+          </p>
+        </header>
+        <div class="wall">
+          <div class="c1">
+            <figure style="--w: 61">
+              <div class="hf">
+                <img
+                  width="940"
+                  height="1356"
+                  loading="lazy"
+                  src="img/varn-seaside.webp"
+                  srcset="img/varn-seaside-s.webp 720w, img/varn-seaside.webp 940w"
+                  sizes="(max-width:999px) 92vw, 34vw"
+                  alt="A woman in a white dress resting by a window over the sea"
+                />
+              </div>
+              <figcaption>
+                <h3>Seaside</h3>
+                <p>Sun through a blind. Under the varnish it was an indoor picture.</p>
+                <p class="fact">38 hours, €2,900</p>
+                <small>James Tissot, 1878. 88 by 61 cm</small>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="c2">
+            <figure style="--w: 71.8">
+              <div class="hf">
+                <img
+                  width="1100"
+                  height="701"
+                  loading="lazy"
+                  src="img/varn-reading.webp"
+                  srcset="img/varn-reading-s.webp 720w, img/varn-reading.webp 1100w"
+                  sizes="(max-width:999px) 92vw, 40vw"
+                  alt="A woman in white reading on the grass"
+                />
+              </div>
+              <figcaption>
+                <h3>Reading</h3>
+                <p>The grass had gone the colour of tea.</p>
+                <p class="fact">29 hours, €2,200</p>
+                <small>Berthe Morisot, 1873. 46 by 72 cm</small>
+              </figcaption>
+            </figure>
+            <figure style="--w: 46.2">
+              <div class="hf">
+                <img
+                  width="720"
+                  height="598"
+                  loading="lazy"
+                  src="img/varn-plums.webp"
+                  alt="A basket of plums, two cakes and a glass of water"
+                />
+              </div>
+              <figcaption>
+                <h3>Basket of plums</h3>
+                <p>The glass of water had vanished. It was there the whole time.</p>
+                <p class="fact">24 hours, €1,800</p>
+                <small>Anne Vallayer-Coster, 1769. 38 by 46 cm</small>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="c3">
+            <figure style="--w: 29.3">
+              <div class="hf">
+                <img
+                  width="560"
+                  height="673"
+                  loading="lazy"
+                  src="img/varn-flowers.webp"
+                  alt="Tulips, roses and an iris in a glass"
+                />
+              </div>
+              <figcaption>
+                <h3>Flowers in a glass</h3>
+                <p>On copper, which doesn’t stretch, so there isn’t one crack.</p>
+                <p class="fact">17 hours, €1,300</p>
+                <small>Ambrosius Bosschaert, 1606. 36 by 29 cm</small>
+              </figcaption>
+            </figure>
+            <figure style="--w: 31">
+              <div class="hf">
+                <img width="560" height="453" loading="lazy" src="img/varn-trees.webp" alt="Sunlit trees in a park" />
+              </div>
+              <figcaption>
+                <h3>Prater landscape</h3>
+                <p>On wood. The room stays at one dampness while it’s here.</p>
+                <p class="fact">15 hours, €1,150</p>
+                <small>Ferdinand Georg Waldmüller, about 1831. 25 by 31 cm</small>
+              </figcaption>
+            </figure>
+          </div>
+          <figure class="big" style="--w: 162.6">
+            <div class="hf">
+              <img
+                width="1840"
+                height="1136"
+                loading="lazy"
+                src="img/varn-twilight.webp"
+                srcset="img/varn-twilight-s.webp 820w, img/varn-twilight.webp 1840w"
+                sizes="92vw"
+                alt="A red evening sky over a dark lake and hills"
+              />
+            </div>
+            <figcaption>
+              <h3>Twilight in the wilderness</h3>
+              <p>Soot first, thickest at the top, where the warm air goes. Then the varnish.</p>
+              <p class="fact">96 hours, €7,300</p>
+              <small>Frederic Edwin Church, 1860. 102 by 163 cm</small>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="vow">
+        <p data-words>
+          Whatever we put on comes off again. It won’t look new, because it isn’t. And where a piece is missing, we
+          don’t guess.
+        </p>
+      </section>
+      <section id="yours">
+        <div class="ask1">
+          <h2>Show us yours</h2>
+          <p>
+            Take a photo of the painting by a window. This page finds the whites in it and reads how brown they’ve gone.
+            The photo never leaves your phone or computer.
+          </p>
+          <p class="do">
+            <input type="file" id="pick" accept="image/*" class="sr" /><label class="btn" for="pick"
+              >Choose a photo</label
+            ><button type="button" class="line" id="ours">Try one of ours</button>
+          </p>
+          <form id="guess">
+            <label
+              >What’s wrong with it?<select id="w">
+                <option>It’s brown all over</option>
+                <option>Paint is coming off</option>
+                <option>There’s a hole in it</option>
+                <option>I don’t know, I inherited it</option>
+              </select></label
+            ><label
+              >How big is it?<select id="z">
+                <option>A tea tray</option>
+                <option>A door, sideways</option>
+                <option>Bigger than me</option>
+              </select></label
+            >
+          </form>
+          <p id="say2" aria-live="polite">About four weeks, and €1,100 to €1,600.</p>
+          <p>We start with a test: one hour, a cleaned square the size of a stamp, and a page of what we found.</p>
+          <button type="button" class="btn" id="book">Book the test, €60</button>
+        </div>
+        <div class="easel">
+          <div class="bed2">
+            <img
+              width="1000"
+              height="712"
+              loading="lazy"
+              src="img/varn-fish-old.webp"
+              alt="A dark brown painting of a fish, bread and oranges"
+            />
+          </div>
+          <p id="read" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Varnish, painting conservators<br />12 North Lane</p>
+      <p>hello@varnish.example<br />555 0188, by appointment</p>
+      <small
+        >Concept site. The studio, its hours and its prices are made up, and the old varnish is painted on by this page.
+        The paintings are real: Thomas Sully made the two portraits, and all of them are open access pictures (CC0) from
+        the Cleveland Museum of Art, which has no part in this.
+        <a href="varnish-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small
+      >
+      <p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>
+    </footer>
+    <script src="kit.js"></script>
+    <script src="motion.js"></script>
+    <script src="order.js"></script>
+    <script>
+      {
+        const small = vw <= 820;
+        for (const e of $$('[data-small]')) if (small) e.dataset.src = e.dataset.small;
+        const load = (src) =>
+          new Promise((ok, no) => {
+            const im = new Image();
+            im.onload = () => ok(im);
+            im.onerror = no;
+            im.src = src;
+          });
 
-// ---- Old varnish. Light goes through it and back, and loses its blue first. So the picture you see is the clean one times brown glass, and with d of the varnish left it's clean^(1-d) times dirty^d. A small second picture remembers d, and how wet each part still is
-const wipe = (box, clean, dirty) => {
-  const cv = document.createElement('canvas'), iw = clean.naturalWidth || clean.width, ih = clean.naturalHeight || clean.height, asp = iw/ih, R = .062; let g; cv.setAttribute('aria-hidden', 'true');
-  try { g = glStart(cv, {antialias:false}); } catch (e) { g = null; } if (!g) return null;
-  const {gl} = g, mw = 360, mh = Math.round(mw/asp), nx = 36, ny = Math.round(nx/asp), left = new Float32Array(nx*ny).fill(1);
-  const tex = src => { const T = gl.createTexture(), S = !!src; gl.bindTexture(gl.TEXTURE_2D, T); if (S) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(mw*mh*4).map((_, i) => i % 4 ? 0 : 255)); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, S ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return T; };
-  const A = tex(clean), B = tex(dirty), M2 = [0, 1].map(() => { const T = tex(), F = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, F); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T, 0); return {T, F}; });
-  const rubbing = g.prog(QUAD, `in vec2 v; out vec4 o; uniform sampler2D m; uniform vec4 s; uniform float r, asp, force, dry; ${NOISE} void main(){ vec4 c = texture(m, v); vec2 k = vec2(asp, 1.), p = v*k, a = s.xy*k, b = s.zw*k, e = b - a; float l = length(e), h = l > 1e-5 ? clamp(dot(p - a, e)/(l*l), 0., 1.) : 0., d = length(p - a - e*h); vec2 u = l > 1e-5 ? e/l : vec2(1., 0.); float f = min(.97, smoothstep(r, r*.4, d)*force*(.6 + .6*noise(vec2(dot(p, vec2(-u.y, u.x))*95., dot(p, u)*13.)))); o = vec4(c.r*(1. - f) - f*.015, max(c.g - dry, smoothstep(r*1.05, r*.7, d)*min(force*4., 1.)), 0., 1.); }`);
-  const showing = g.prog(QUAD, `in vec2 v; out vec4 o; uniform sampler2D a, b, m; uniform vec2 px; uniform float asp, end; ${NOISE} void main(){ vec2 p = vec2(v.x, 1. - v.y), q = p*vec2(asp, 1.); vec3 A = texture(a, p).rgb, B = texture(b, p).rgb; vec2 M = texture(m, p).rg; float d = M.r*(1. - end), hi = dot(A - textureLod(a, p, 4.).rgb, vec3(.333)), n = noise(q*150.)*.6 + noise(q*44.)*.4;
+        // ---- Old varnish. Light goes through it and back, and loses its blue first. So the picture you see is the clean one times brown glass, and with d of the varnish left it's clean^(1-d) times dirty^d. A small second picture remembers d, and how wet each part still is
+        const wipe = (box, clean, dirty) => {
+          const cv = document.createElement('canvas'),
+            iw = clean.naturalWidth || clean.width,
+            ih = clean.naturalHeight || clean.height,
+            asp = iw / ih,
+            R = 0.062;
+          let g;
+          cv.setAttribute('aria-hidden', 'true');
+          try {
+            g = glStart(cv, { antialias: false });
+          } catch (e) {
+            g = null;
+          }
+          if (!g) return null;
+          const { gl } = g,
+            mw = 360,
+            mh = Math.round(mw / asp),
+            nx = 36,
+            ny = Math.round(nx / asp),
+            left = new Float32Array(nx * ny).fill(1);
+          const tex = (src) => {
+            const T = gl.createTexture(),
+              S = !!src;
+            gl.bindTexture(gl.TEXTURE_2D, T);
+            if (S) {
+              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+              gl.generateMipmap(gl.TEXTURE_2D);
+            } else
+              gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA8,
+                mw,
+                mh,
+                0,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                new Uint8Array(mw * mh * 4).map((_, i) => (i % 4 ? 0 : 255)),
+              );
+            for (const [k, v] of [
+              [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+              [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+              [gl.TEXTURE_MIN_FILTER, S ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR],
+              [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+            ])
+              gl.texParameteri(gl.TEXTURE_2D, k, v);
+            return T;
+          };
+          const A = tex(clean),
+            B = tex(dirty),
+            M2 = [0, 1].map(() => {
+              const T = tex(),
+                F = gl.createFramebuffer();
+              gl.bindFramebuffer(gl.FRAMEBUFFER, F);
+              gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T, 0);
+              return { T, F };
+            });
+          const rubbing = g.prog(
+            QUAD,
+            `in vec2 v; out vec4 o; uniform sampler2D m; uniform vec4 s; uniform float r, asp, force, dry; ${NOISE} void main(){ vec4 c = texture(m, v); vec2 k = vec2(asp, 1.), p = v*k, a = s.xy*k, b = s.zw*k, e = b - a; float l = length(e), h = l > 1e-5 ? clamp(dot(p - a, e)/(l*l), 0., 1.) : 0., d = length(p - a - e*h); vec2 u = l > 1e-5 ? e/l : vec2(1., 0.); float f = min(.97, smoothstep(r, r*.4, d)*force*(.6 + .6*noise(vec2(dot(p, vec2(-u.y, u.x))*95., dot(p, u)*13.)))); o = vec4(c.r*(1. - f) - f*.015, max(c.g - dry, smoothstep(r*1.05, r*.7, d)*min(force*4., 1.)), 0., 1.); }`,
+          );
+          const showing = g.prog(
+            QUAD,
+            `in vec2 v; out vec4 o; uniform sampler2D a, b, m; uniform vec2 px; uniform float asp, end; ${NOISE} void main(){ vec2 p = vec2(v.x, 1. - v.y), q = p*vec2(asp, 1.); vec3 A = texture(a, p).rgb, B = texture(b, p).rgb; vec2 M = texture(m, p).rg; float d = M.r*(1. - end), hi = dot(A - textureLod(a, p, 4.).rgb, vec3(.333)), n = noise(q*150.)*.6 + noise(q*44.)*.4;
     d = smoothstep(.05, .95, d + ((n - .5)*.5 - hi*.8)*(1. - abs(2.*d - 1.))); vec3 c = exp(mix(log(A + .015), log(B + .015), d)) - .015;
-    vec2 s = vec2(texture(m, p + vec2(px.x, 0.)).g - texture(m, p - vec2(px.x, 0.)).g, texture(m, p + vec2(0., px.y)).g - texture(m, p - vec2(0., px.y)).g); float w = M.g, e = pow(max(dot(normalize(vec3(-s*1.5 - vec2(hi)*.7, 1.)), normalize(vec3(-.5, -.62, .62))), 0.), 13.); o = vec4(c*(1. - .05*w) + w*e*.42, 1.); }`);
-  let wet = 0, end = 0, now = 0; const jobs = [];
-  const bind = (P, list) => list.forEach(([n, T], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T); P.int(n, i); });
-  const me = {box, asp, R, cv, done:false, share:() => 1 - left.reduce((s, v) => s + v, 0)/left.length,
-    // rubs from a to b (parts of the picture) and says how much came off, as a part of the whole coat
-    rub:(a, b, r = R) => { const ax = a[0]*asp, ay = a[1], ex = b[0]*asp - ax, ey = b[1] - ay, l2 = ex*ex + ey*ey, force = 1 - Math.exp(-1.25*Math.sqrt(l2)/r); if (l2 < 1e-9) return 0; let off = 0; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = (i + .5)/nx*asp - ax, y = (j + .5)/ny - ay, h = clamp((x*ex + y*ey)/l2), d = Math.hypot(x - ex*h, y - ey*h), f = Math.min(.97, smooth(r, r*.4, d)*force*.9), k = i + j*nx; off += left[k]*f; left[k] *= 1 - f; } jobs.push([[...a, ...b], force, r]); wet = 2.4; return off/left.length; },
-    finish:() => { me.done = true; left.fill(0); }, busy:() => wet > 0 || jobs.length || (me.done && end < 1),
-    draw:dt => { g.size(1.75, box.clientWidth, box.clientHeight); if (me.done) end = still ? 1 : Math.min(1, end + dt/1.1); if (!jobs.length && wet > 0) jobs.push([[0, 0, 0, 0], 0, R]);
-      jobs.splice(0).forEach(([s, force, r], i) => { const to = M2[1 - now]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.F); gl.viewport(0, 0, mw, mh); rubbing.use({s, r, asp, force, dry:i ? 0 : dt/2.2}); bind(rubbing, [['m', M2[now].T]]); g.quad(); now = 1 - now; }); wet -= dt;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); showing.use({asp, px:[1.5/mw, 1.5/mh], end:inOut(end)}); bind(showing, [['a', A], ['b', B], ['m', M2[now].T]]); g.quad(); }};
-  cv.addEventListener('webglcontextlost', () => { me.lost = true; }); return me;
-};
+    vec2 s = vec2(texture(m, p + vec2(px.x, 0.)).g - texture(m, p - vec2(px.x, 0.)).g, texture(m, p + vec2(0., px.y)).g - texture(m, p - vec2(0., px.y)).g); float w = M.g, e = pow(max(dot(normalize(vec3(-s*1.5 - vec2(hi)*.7, 1.)), normalize(vec3(-.5, -.62, .62))), 0.), 13.); o = vec4(c*(1. - .05*w) + w*e*.42, 1.); }`,
+          );
+          let wet = 0,
+            end = 0,
+            now = 0;
+          const jobs = [];
+          const bind = (P, list) =>
+            list.forEach(([n, T], i) => {
+              gl.activeTexture(gl.TEXTURE0 + i);
+              gl.bindTexture(gl.TEXTURE_2D, T);
+              P.int(n, i);
+            });
+          const me = {
+            box,
+            asp,
+            R,
+            cv,
+            done: false,
+            share: () => 1 - left.reduce((s, v) => s + v, 0) / left.length,
+            // rubs from a to b (parts of the picture) and says how much came off, as a part of the whole coat
+            rub: (a, b, r = R) => {
+              const ax = a[0] * asp,
+                ay = a[1],
+                ex = b[0] * asp - ax,
+                ey = b[1] - ay,
+                l2 = ex * ex + ey * ey,
+                force = 1 - Math.exp((-1.25 * Math.sqrt(l2)) / r);
+              if (l2 < 1e-9) return 0;
+              let off = 0;
+              for (let j = 0; j < ny; j++)
+                for (let i = 0; i < nx; i++) {
+                  const x = ((i + 0.5) / nx) * asp - ax,
+                    y = (j + 0.5) / ny - ay,
+                    h = clamp((x * ex + y * ey) / l2),
+                    d = Math.hypot(x - ex * h, y - ey * h),
+                    f = Math.min(0.97, smooth(r, r * 0.4, d) * force * 0.9),
+                    k = i + j * nx;
+                  off += left[k] * f;
+                  left[k] *= 1 - f;
+                }
+              jobs.push([[...a, ...b], force, r]);
+              wet = 2.4;
+              return off / left.length;
+            },
+            finish: () => {
+              me.done = true;
+              left.fill(0);
+            },
+            busy: () => wet > 0 || jobs.length || (me.done && end < 1),
+            draw: (dt) => {
+              g.size(1.75, box.clientWidth, box.clientHeight);
+              if (me.done) end = still ? 1 : Math.min(1, end + dt / 1.1);
+              if (!jobs.length && wet > 0) jobs.push([[0, 0, 0, 0], 0, R]);
+              jobs.splice(0).forEach(([s, force, r], i) => {
+                const to = M2[1 - now];
+                gl.bindFramebuffer(gl.FRAMEBUFFER, to.F);
+                gl.viewport(0, 0, mw, mh);
+                rubbing.use({ s, r, asp, force, dry: i ? 0 : dt / 2.2 });
+                bind(rubbing, [['m', M2[now].T]]);
+                g.quad();
+                now = 1 - now;
+              });
+              wet -= dt;
+              gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+              gl.viewport(0, 0, cv.width, cv.height);
+              showing.use({ asp, px: [1.5 / mw, 1.5 / mh], end: inOut(end) });
+              bind(showing, [
+                ['a', A],
+                ['b', B],
+                ['m', M2[now].T],
+              ]);
+              g.quad();
+            },
+          };
+          cv.addEventListener('webglcontextlost', () => {
+            me.lost = true;
+          });
+          return me;
+        };
 
-// ---- A cotton swab. It follows your hand with a little weight, soaks up what comes off, and when it's full it's laid down and you get a new one
-const bud = d => { const s = document.createElement('i'); s.className = 'bud'; s.style.setProperty('--d', d); return s; };
-const hand = (w, {fill = 1/12, onFull, onRub} = {}) => {
-  const {box} = w, tip = bud(0); tip.classList.add('hold'); box.parentNode.append(tip); let goal = null, pos = null, plan = null, soak = 0, shown = 0, turn = 0, over = false;
-  const at = e => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height]; };
-  box.addEventListener('pointermove', e => { if (plan?.lock) return; plan = null; goal = at(e); if (!over) { pos = goal; over = true; } poke(); });
-  for (const n of ['pointerleave', 'pointercancel']) box.addEventListener(n, () => { over = false; if (!plan) goal = null; });
-  box.addEventListener('click', e => { if (plan?.lock) return; const [x, y] = at(e); me.go(q => { const a = q*Math.PI*5, r = .035*Math.sin(q*Math.PI)**.5; return [x + Math.cos(a)*r/w.asp, y + Math.sin(a)*r]; }, .9); });   // a tap rubs a small round patch
-  const me = {
-    go:(path, time, lock, then) => { plan = {path, time, lock, then, t:0}; pos = path(0); if (still) { let p = path(0); for (let i = 1; i <= 400; i++) { const q = path(i/400); spend(w.rub(p, q)); p = q; } plan = null; then?.(); poke(); } },
-    get busy() { return !!plan; },
-    step:dt => {
-      let was = pos; if (plan) { plan.t += dt; const q = Math.min(1, plan.t/plan.time), n = Math.max(1, Math.ceil(dt*90)), t0 = Math.max(0, (plan.t - dt)/plan.time); for (let i = 1; i <= n; i++) { const p = plan.path(lerp(t0, q, i/n)); spend(w.rub(pos, p)); pos = p; } if (q >= 1) { const f = plan.then; plan = null; goal = null; over = false; f?.(); } }
-      else if (goal && pos) { pos = [damp(pos[0], goal[0], 24, dt), damp(pos[1], goal[1], 24, dt)]; if (!w.done) spend(w.rub(was, pos)); }
-      const on = (plan || goal) && pos ? 1 : 0; shown = damp(shown, on, on ? 18 : 9, dt); tip.style.opacity = shown.toFixed(3); if (shown > .01 && pos) { const W = box.clientWidth, H = box.clientHeight, s = clamp(W*.085, 26, 46)/22; turn = damp(turn, clamp(((pos[0] - (was || pos)[0])*W)/Math.max(dt, .008)*.012, -16, 16), 9, dt); tip.style.width = 40*s + 'px'; tip.style.transform = `translate(${(pos[0]*W - 20*s).toFixed(1)}px,${(pos[1]*H - 19*s + (1 - shown)*-14).toFixed(1)}px) rotate(${(-36 + turn).toFixed(1)}deg)`; }
-    }
-  };
-  const spend = off => { if (!off) return; soak += off/fill; tip.style.setProperty('--d', Math.min(1, soak**.7).toFixed(3)); onRub?.(); if (soak >= 1) { soak = 0; onFull?.(1, tip); tip.style.setProperty('--d', 0); } };
-  return me;
-};
+        // ---- A cotton swab. It follows your hand with a little weight, soaks up what comes off, and when it's full it's laid down and you get a new one
+        const bud = (d) => {
+          const s = document.createElement('i');
+          s.className = 'bud';
+          s.style.setProperty('--d', d);
+          return s;
+        };
+        const hand = (w, { fill = 1 / 12, onFull, onRub } = {}) => {
+          const { box } = w,
+            tip = bud(0);
+          tip.classList.add('hold');
+          box.parentNode.append(tip);
+          let goal = null,
+            pos = null,
+            plan = null,
+            soak = 0,
+            shown = 0,
+            turn = 0,
+            over = false;
+          const at = (e) => {
+            const r = box.getBoundingClientRect();
+            return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+          };
+          box.addEventListener('pointermove', (e) => {
+            if (plan?.lock) return;
+            plan = null;
+            goal = at(e);
+            if (!over) {
+              pos = goal;
+              over = true;
+            }
+            poke();
+          });
+          for (const n of ['pointerleave', 'pointercancel'])
+            box.addEventListener(n, () => {
+              over = false;
+              if (!plan) goal = null;
+            });
+          box.addEventListener('click', (e) => {
+            if (plan?.lock) return;
+            const [x, y] = at(e);
+            me.go((q) => {
+              const a = q * Math.PI * 5,
+                r = 0.035 * Math.sin(q * Math.PI) ** 0.5;
+              return [x + (Math.cos(a) * r) / w.asp, y + Math.sin(a) * r];
+            }, 0.9);
+          }); // a tap rubs a small round patch
+          const me = {
+            go: (path, time, lock, then) => {
+              plan = { path, time, lock, then, t: 0 };
+              pos = path(0);
+              if (still) {
+                let p = path(0);
+                for (let i = 1; i <= 400; i++) {
+                  const q = path(i / 400);
+                  spend(w.rub(p, q));
+                  p = q;
+                }
+                plan = null;
+                then?.();
+                poke();
+              }
+            },
+            get busy() {
+              return !!plan;
+            },
+            step: (dt) => {
+              let was = pos;
+              if (plan) {
+                plan.t += dt;
+                const q = Math.min(1, plan.t / plan.time),
+                  n = Math.max(1, Math.ceil(dt * 90)),
+                  t0 = Math.max(0, (plan.t - dt) / plan.time);
+                for (let i = 1; i <= n; i++) {
+                  const p = plan.path(lerp(t0, q, i / n));
+                  spend(w.rub(pos, p));
+                  pos = p;
+                }
+                if (q >= 1) {
+                  const f = plan.then;
+                  plan = null;
+                  goal = null;
+                  over = false;
+                  f?.();
+                }
+              } else if (goal && pos) {
+                pos = [damp(pos[0], goal[0], 24, dt), damp(pos[1], goal[1], 24, dt)];
+                if (!w.done) spend(w.rub(was, pos));
+              }
+              const on = (plan || goal) && pos ? 1 : 0;
+              shown = damp(shown, on, on ? 18 : 9, dt);
+              tip.style.opacity = shown.toFixed(3);
+              if (shown > 0.01 && pos) {
+                const W = box.clientWidth,
+                  H = box.clientHeight,
+                  s = clamp(W * 0.085, 26, 46) / 22;
+                turn = damp(
+                  turn,
+                  clamp((((pos[0] - (was || pos)[0]) * W) / Math.max(dt, 0.008)) * 0.012, -16, 16),
+                  9,
+                  dt,
+                );
+                tip.style.width = 40 * s + 'px';
+                tip.style.transform = `translate(${(pos[0] * W - 20 * s).toFixed(1)}px,${(pos[1] * H - 19 * s + (1 - shown) * -14).toFixed(1)}px) rotate(${(-36 + turn).toFixed(1)}deg)`;
+              }
+            },
+          };
+          const spend = (off) => {
+            if (!off) return;
+            soak += off / fill;
+            tip.style.setProperty('--d', Math.min(1, soak ** 0.7).toFixed(3));
+            onRub?.();
+            if (soak >= 1) {
+              soak = 0;
+              onFull?.(1, tip);
+              tip.style.setProperty('--d', 0);
+            }
+          };
+          return me;
+        };
 
-// ---- The pair. He's clean, and she's yours
-const bed = $('.bed'), pct = $('.her output'), note = $('#note'), tray = $('#tray'), auto = $('#auto'), op = opening(3.4, {need:['.bed img', '.him img']}); let w1 = null, h1 = null, used = 0;
-const lay = (d, from) => { if (used >= 24) return; used++; const b = bud(d), r = from?.getBoundingClientRect(); tray.append(b); const q = b.getBoundingClientRect(); if (!still && r && q.width) b.animate([{transform:`translate(${r.left + r.width/2 - q.left - q.width/2}px,${r.top - q.top}px) rotate(-36deg) scale(${Math.min(3, r.width/2/q.width)})`}, {transform:'none'}], {duration:620, easing:'cubic-bezier(.3,.7,.2,1)'}); };
-const rows = (x0, x1, y0, y1, R, asp) => { const n = Math.max(2, Math.round((y1 - y0)/(R*1.15))), per = (x1 - x0)*asp, loops = per/(R*1.5); return q => { const k = q*n, i = Math.min(n - 1, Math.floor(k)), f = k - i, t = smooth(-.04, 1.04, f), a = (i + f)*loops*Math.PI*2; return [lerp(x0, x1, i % 2 ? 1 - t : t) + Math.cos(a)*R*.3/asp, lerp(y0, y1, (i + smooth(.72, 1.28, f))/(n - 1)*(n > 1 ? 1 : 0)) + Math.sin(a)*R*.3]; }; };
-const over = () => { if (!w1 || w1.done) return; w1.finish(); pct.textContent = 'Clean'; auto.hidden = true; setTimeout(() => lay(0, $('.her .hold')), still ? 0 : 900); note.textContent = `Clean. The last swab came back white, so we stop. That was ${used + 1} big swabs. His took 1,140 small ones.`; };
-const tell = () => { const s = w1.share(); pct.textContent = `${Math.round(s*100)}% clean`; if (s > .955 && !h1.busy) over(); };
-Promise.all([load(small ? 'img/varn-her-s.webp' : 'img/varn-her.webp'), $('.bed img').decode().catch(() => {})]).then(([im]) => {
-  w1 = wipe(bed, im, $('.bed img')); if (!w1) return plain(); h1 = hand(w1, {onFull:(d, tip) => { lay(d, tip); note.textContent = used === 1 ? 'One swab so far.' : `${used} swabs so far. His took 1,140.`; }, onRub:tell}); bed.append(w1.cv); w1.draw(0);
-  const first = q => [.5 - .35*Math.cos(q*Math.PI*3), .125 + .235*q]; h1.go(first, 2.5, false, () => { if (still) lay(.9); });   // three strokes across the face
-  auto.onclick = () => { if (!w1.done) h1.go(rows(.03, .97, .03, .98, w1.R, w1.asp), 8, true, over); };
-}).catch(() => plain());
-const plain = () => { bed.insertAdjacentHTML('beforeend', '<img class="cut" width="1160" height="1490" src="img/varn-her.webp" alt="">'); auto.hidden = true; pct.textContent = 'Half clean'; note.textContent = 'Stopped halfway, for the photograph.'; };
-const near1 = passing(bed, () => {});
-frames.push((t, dt) => { if (!w1 || near1.off && !h1.busy) return; if (op() < .35) return; h1.step(dt); if (w1.busy() || still) w1.draw(dt); });
-addEventListener('resize', () => { if (w1) w1.draw(0); if (w2) w2.draw(0); });
+        // ---- The pair. He's clean, and she's yours
+        const bed = $('.bed'),
+          pct = $('.her output'),
+          note = $('#note'),
+          tray = $('#tray'),
+          auto = $('#auto'),
+          op = opening(3.4, { need: ['.bed img', '.him img'] });
+        let w1 = null,
+          h1 = null,
+          used = 0;
+        const lay = (d, from) => {
+          if (used >= 24) return;
+          used++;
+          const b = bud(d),
+            r = from?.getBoundingClientRect();
+          tray.append(b);
+          const q = b.getBoundingClientRect();
+          if (!still && r && q.width)
+            b.animate(
+              [
+                {
+                  transform: `translate(${r.left + r.width / 2 - q.left - q.width / 2}px,${r.top - q.top}px) rotate(-36deg) scale(${Math.min(3, r.width / 2 / q.width)})`,
+                },
+                { transform: 'none' },
+              ],
+              { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' },
+            );
+        };
+        const rows = (x0, x1, y0, y1, R, asp) => {
+          const n = Math.max(2, Math.round((y1 - y0) / (R * 1.15))),
+            per = (x1 - x0) * asp,
+            loops = per / (R * 1.5);
+          return (q) => {
+            const k = q * n,
+              i = Math.min(n - 1, Math.floor(k)),
+              f = k - i,
+              t = smooth(-0.04, 1.04, f),
+              a = (i + f) * loops * Math.PI * 2;
+            return [
+              lerp(x0, x1, i % 2 ? 1 - t : t) + (Math.cos(a) * R * 0.3) / asp,
+              lerp(y0, y1, ((i + smooth(0.72, 1.28, f)) / (n - 1)) * (n > 1 ? 1 : 0)) + Math.sin(a) * R * 0.3,
+            ];
+          };
+        };
+        const over = () => {
+          if (!w1 || w1.done) return;
+          w1.finish();
+          pct.textContent = 'Clean';
+          auto.hidden = true;
+          setTimeout(() => lay(0, $('.her .hold')), still ? 0 : 900);
+          note.textContent = `Clean. The last swab came back white, so we stop. That was ${used + 1} big swabs. His took 1,140 small ones.`;
+        };
+        const tell = () => {
+          const s = w1.share();
+          pct.textContent = `${Math.round(s * 100)}% clean`;
+          if (s > 0.955 && !h1.busy) over();
+        };
+        Promise.all([
+          load(small ? 'img/varn-her-s.webp' : 'img/varn-her.webp'),
+          $('.bed img')
+            .decode()
+            .catch(() => {}),
+        ])
+          .then(([im]) => {
+            w1 = wipe(bed, im, $('.bed img'));
+            if (!w1) return plain();
+            h1 = hand(w1, {
+              onFull: (d, tip) => {
+                lay(d, tip);
+                note.textContent = used === 1 ? 'One swab so far.' : `${used} swabs so far. His took 1,140.`;
+              },
+              onRub: tell,
+            });
+            bed.append(w1.cv);
+            w1.draw(0);
+            const first = (q) => [0.5 - 0.35 * Math.cos(q * Math.PI * 3), 0.125 + 0.235 * q];
+            h1.go(first, 2.5, false, () => {
+              if (still) lay(0.9);
+            }); // three strokes across the face
+            auto.onclick = () => {
+              if (!w1.done) h1.go(rows(0.03, 0.97, 0.03, 0.98, w1.R, w1.asp), 8, true, over);
+            };
+          })
+          .catch(() => plain());
+        const plain = () => {
+          bed.insertAdjacentHTML(
+            'beforeend',
+            '<img class="cut" width="1160" height="1490" src="img/varn-her.webp" alt="">',
+          );
+          auto.hidden = true;
+          pct.textContent = 'Half clean';
+          note.textContent = 'Stopped halfway, for the photograph.';
+        };
+        const near1 = passing(bed, () => {});
+        frames.push((t, dt) => {
+          if (!w1 || (near1.off && !h1.busy)) return;
+          if (op() < 0.35) return;
+          h1.step(dt);
+          if (w1.busy() || still) w1.draw(dt);
+        });
+        addEventListener('resize', () => {
+          if (w1) w1.draw(0);
+          if (w2) w2.draw(0);
+        });
 
-// ---- Four lamps on one painting. How thick the paint is, is read from the photograph: what's lighter than its surroundings stands up. The lamp is where your pointer is, or it wanders
-const LIGHT = [['By the window', 'How you see it at home. It’s kind, and it hides a lot.'], ['From the side', 'A lamp held flat against the wall. Every stroke gets a shadow, and so does every flake that’s about to fall.'], ['Ultraviolet', 'Old varnish glows green. Paint that somebody added later stays black, and so does the corner we’ve tested.'], ['From behind', 'Thin paint lets the light through, and thick paint doesn’t. A tear would show as a white line.']];
-const lit = $('.lit'), group = $('.lamps'); let lamp = 0, L1 = null, shownOne = still;
-const light = i => { lamp = lit.dataset.lamp = i; shownOne = true; $$('button', group).forEach((e, j) => e.setAttribute('aria-pressed', j === i)); $('#saw').textContent = LIGHT[i][1]; poke(); };
-LIGHT.forEach(([n], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', !i); b.onclick = () => { $('#saw').setAttribute('aria-live', 'polite'); light(i); }; group.append(b); });
-const LAMP = `in vec2 v; out vec4 o; uniform sampler2D a; uniform vec4 k; uniform vec2 l; uniform float asp, all; ${NOISE}
+        // ---- Four lamps on one painting. How thick the paint is, is read from the photograph: what's lighter than its surroundings stands up. The lamp is where your pointer is, or it wanders
+        const LIGHT = [
+          ['By the window', 'How you see it at home. It’s kind, and it hides a lot.'],
+          [
+            'From the side',
+            'A lamp held flat against the wall. Every stroke gets a shadow, and so does every flake that’s about to fall.',
+          ],
+          [
+            'Ultraviolet',
+            'Old varnish glows green. Paint that somebody added later stays black, and so does the corner we’ve tested.',
+          ],
+          [
+            'From behind',
+            'Thin paint lets the light through, and thick paint doesn’t. A tear would show as a white line.',
+          ],
+        ];
+        const lit = $('.lit'),
+          group = $('.lamps');
+        let lamp = 0,
+          L1 = null,
+          shownOne = still;
+        const light = (i) => {
+          lamp = lit.dataset.lamp = i;
+          shownOne = true;
+          $$('button', group).forEach((e, j) => e.setAttribute('aria-pressed', j === i));
+          $('#saw').textContent = LIGHT[i][1];
+          poke();
+        };
+        LIGHT.forEach(([n], i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = n;
+          b.setAttribute('aria-pressed', !i);
+          b.onclick = () => {
+            $('#saw').setAttribute('aria-live', 'polite');
+            light(i);
+          };
+          group.append(b);
+        });
+        const LAMP = `in vec2 v; out vec4 o; uniform sampler2D a; uniform vec4 k; uniform vec2 l; uniform float asp, all; ${NOISE}
 float L(vec2 p, float q){ return dot(textureLod(a, p, q).rgb, vec3(.3, .55, .15)); } float H(vec2 p){ return (L(p, .5) - L(p, 3.5)) + (L(p, 2.) - L(p, 5.5))*.6; }
 void main(){ vec2 p = vec2(v.x, 1. - v.y), e = 2./vec2(textureSize(a, 0)), g = vec2(H(p + vec2(e.x, 0.)) - H(p - vec2(e.x, 0.)), H(p + vec2(0., e.y)) - H(p - vec2(0., e.y))), r = (l - p)*vec2(asp, 1.); vec3 A = texture(a, p).rgb; float d = length(r), y = L(p, 0.), film = .5 + .3*noise(p*vec2(70., 4.)) + .3*noise(p*vec2(9., 6.) + 4.), reach = mix(exp(-d*d*5.), .8, all);
   vec3 day = A*(1.04 - .2*p.x), n = normalize(vec3(-g*4.2, 1.)); float f = max(dot(n, normalize(vec3(r, .16))), 0.)*mix(1./(.2 + 5.*d*d), 1., all*.4); vec3 side = (A*.86 + .07)*f*vec3(1., .93, .8)*.62 + A*.03;
@@ -150,35 +741,286 @@ void main(){ vec2 p = vec2(v.x, 1. - v.y), e = 2./vec2(textureSize(a, 0)), g = v
   float test = step(.05, p.x)*step(p.x, .17)*step(.765, p.y)*step(p.y, .875); vec3 uv = (vec3(.07, .045, .24)*(.3 + y) + vec3(.40, .84, .38)*film*(.26 + .74*y)*(1. - test))*(1. - .9*fix)*reach*1.3 + vec3(.012, .008, .04);
   float thick = .1 + 1.05*L(p, 1.5) + 1.5*max(H(p), 0.), weave = .5 + .5*sin(p.x*asp*1500.)*sin(p.y*1500.); vec3 back = vec3(1., .5, .17)*exp(-3.4*thick)*(1.05 + .22*weave)*mix(exp(-d*d*3.2), .8, all)*1.5 + vec3(.03, .012, .005);
   o = vec4(day*k.x + side*k.y + uv*k.z + back*k.w, 1.); }`;
-const near2 = passing(lit, c => { if (!shownOne && L1 && Math.abs(c) < .3) { shownOne = true; setTimeout(() => lamp || light(1), 1200); } }), on = [1, 0, 0, 0];   // once, by itself: the window goes dark and the first lamp comes on
-let aim = null, here = [.3, .3], mapped = null;
-const wake = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; wake.disconnect(); const im = $('img', lit); im.src = im.dataset.src; im.decode().then(() => { const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); let g; try { g = glStart(cv, {antialias:false}); if (!g) return; const {gl} = g; mapped = g.prog(QUAD, LAMP); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); } catch (e) { return; } L1 = g; glow(0, .016); lit.append(cv); }).catch(() => {}); }, {rootMargin:'120% 0%'}); wake.observe(lit);
-for (const n of ['pointermove', 'pointerdown']) lit.addEventListener(n, e => { const r = lit.getBoundingClientRect(); aim = [(e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height]; poke(); }); lit.addEventListener('pointerleave', () => aim = null);
-const glow = (t, dt) => { const to = aim || [.5 + .34*Math.sin(t*.42), .42 + .26*Math.sin(t*.61 + 1)]; here = still && !aim ? [.3, .25] : [damp(here[0], to[0], aim ? 11 : 2.2, dt), damp(here[1], to[1], aim ? 11 : 2.2, dt)]; on.forEach((v, i) => on[i] = still ? +(i === lamp) : damp(v, +(i === lamp), 5, dt)); L1.size(1.5, lit.clientWidth, lit.clientHeight); mapped.use({k:on, l:here, asp:1500/1495, all:still && !aim ? 1 : 0}); L1.quad(); };
-frames.push((t, dt) => { if (L1 && !near2.off) glow(t, dt); });
+        const near2 = passing(lit, (c) => {
+            if (!shownOne && L1 && Math.abs(c) < 0.3) {
+              shownOne = true;
+              setTimeout(() => lamp || light(1), 1200);
+            }
+          }),
+          on = [1, 0, 0, 0]; // once, by itself: the window goes dark and the first lamp comes on
+        let aim = null,
+          here = [0.3, 0.3],
+          mapped = null;
+        const wake = new IntersectionObserver(
+          (es) => {
+            if (!es[0].isIntersecting) return;
+            wake.disconnect();
+            const im = $('img', lit);
+            im.src = im.dataset.src;
+            im.decode()
+              .then(() => {
+                const cv = document.createElement('canvas');
+                cv.setAttribute('aria-hidden', 'true');
+                let g;
+                try {
+                  g = glStart(cv, { antialias: false });
+                  if (!g) return;
+                  const { gl } = g;
+                  mapped = g.prog(QUAD, LAMP);
+                  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+                  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+                  gl.generateMipmap(gl.TEXTURE_2D);
+                  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+                  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+                    gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+                } catch (e) {
+                  return;
+                }
+                L1 = g;
+                glow(0, 0.016);
+                lit.append(cv);
+              })
+              .catch(() => {});
+          },
+          { rootMargin: '120% 0%' },
+        );
+        wake.observe(lit);
+        for (const n of ['pointermove', 'pointerdown'])
+          lit.addEventListener(n, (e) => {
+            const r = lit.getBoundingClientRect();
+            aim = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+            poke();
+          });
+        lit.addEventListener('pointerleave', () => (aim = null));
+        const glow = (t, dt) => {
+          const to = aim || [0.5 + 0.34 * Math.sin(t * 0.42), 0.42 + 0.26 * Math.sin(t * 0.61 + 1)];
+          here =
+            still && !aim
+              ? [0.3, 0.25]
+              : [damp(here[0], to[0], aim ? 11 : 2.2, dt), damp(here[1], to[1], aim ? 11 : 2.2, dt)];
+          on.forEach((v, i) => (on[i] = still ? +(i === lamp) : damp(v, +(i === lamp), 5, dt)));
+          L1.size(1.5, lit.clientWidth, lit.clientHeight);
+          mapped.use({ k: on, l: here, asp: 1500 / 1495, all: still && !aim ? 1 : 0 });
+          L1.quad();
+        };
+        frames.push((t, dt) => {
+          if (L1 && !near2.off) glow(t, dt);
+        });
 
-// ---- Half done. The line goes along as you scroll, until you take it yourself
-for (const f of $$('.hf')) { const im = $('img', f), h = f.parentNode.querySelector('h3').textContent; f.insertAdjacentHTML('beforeend', `<i class="coat"></i><i class="cut1"></i><input type="range" min="0" max="100" value="50" aria-label="${h}: how much is clean">`); const r = $('input', f), ready = () => f.classList.add('ok'); im.complete && im.naturalWidth ? ready() : im.onload = ready; let mine = false; const set = v => f.style.setProperty('--c', v + '%'); set(50); r.oninput = () => { mine = true; set(r.value); }; if (!still) passing(f, c => { if (mine) return; const v = 50 - 34*clamp(c*1.25, -1, 1); set(v.toFixed(2)); r.value = v; }); }
+        // ---- Half done. The line goes along as you scroll, until you take it yourself
+        for (const f of $$('.hf')) {
+          const im = $('img', f),
+            h = f.parentNode.querySelector('h3').textContent;
+          f.insertAdjacentHTML(
+            'beforeend',
+            `<i class="coat"></i><i class="cut1"></i><input type="range" min="0" max="100" value="50" aria-label="${h}: how much is clean">`,
+          );
+          const r = $('input', f),
+            ready = () => f.classList.add('ok');
+          im.complete && im.naturalWidth ? ready() : (im.onload = ready);
+          let mine = false;
+          const set = (v) => f.style.setProperty('--c', v + '%');
+          set(50);
+          r.oninput = () => {
+            mine = true;
+            set(r.value);
+          };
+          if (!still)
+            passing(f, (c) => {
+              if (mine) return;
+              const v = 50 - 34 * clamp(c * 1.25, -1, 1);
+              set(v.toFixed(2));
+              r.value = v;
+            });
+        }
 
-// ---- Your own. The brightest three in a hundred of its points were white once, so their colour is the varnish; dividing by it takes the varnish off
-const easel = $('.easel'), bed2 = $('.bed2'), said = $('#read'); let w2 = null, h2 = null;
-const readPhoto = im => { const k = Math.min(1, 1100/Math.max(im.naturalWidth, im.naturalHeight)), W = Math.round(im.naturalWidth*k), H = Math.round(im.naturalHeight*k), sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, dirty = sheet(), x = dirty.getContext('2d', {willReadFrequently:true}); x.drawImage(im, 0, 0, W, H);
-  const px = x.getImageData(0, 0, W, H), d = px.data, n = W*H, count = new Uint32Array(256), lum = i => (d[i]*77 + d[i + 1]*151 + d[i + 2]*28) >> 8; for (let i = 0; i < d.length; i += 4) count[lum(i)]++; let cut = 255, sum = 0; while (cut > 1 && sum < n*.03) sum += count[cut--];
-  const s = [0, 0, 0]; let m = 0; for (let i = 0; i < d.length; i += 4) if (lum(i) > cut) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; m++; } const white = s.map(v => v/Math.max(1, m)), top = Math.max(...white, 1), gain = white.map(v => Math.min(3.4, top/Math.max(v, 8))*Math.min(1.75, 238/top)), lost = 1 - white[2]/Math.max(white[0], 1);
-  const clean = sheet(), y = clean.getContext('2d'), q = y.createImageData(W, H), table = gain.map(g => Uint8ClampedArray.from({length:256}, (_, v) => 255*(1 - Math.exp(-Math.pow(v/255, 1.05)*g*1.25))/(1 - Math.exp(-1.25*Math.max(1, white[0]/255*gain[0]))))); for (let i = 0; i < d.length; i += 4) { q.data[i] = table[0][d[i]]; q.data[i + 1] = table[1][d[i + 1]]; q.data[i + 2] = table[2][d[i + 2]]; q.data[i + 3] = 255; } y.putImageData(q, 0, 0); return {dirty, clean, lost:Math.round(lost*100), W, H}; };
-const test = im => { const r = readPhoto(im); if (w2) { bed2.replaceChildren(); $('.hold', easel)?.remove(); } bed2.style.aspectRatio = `${r.W}/${r.H}`; bed2.style.width = `min(100%, ${(r.W/r.H*74).toFixed(1)}svh)`; w2 = wipe(bed2, r.clean, r.dirty); if (!w2) { r.dirty.className = 'flat'; r.clean.className = 'cut flat'; bed2.replaceChildren(r.dirty, r.clean); } else { bed2.replaceChildren(w2.cv); h2 = hand(w2, {fill:1/14}); w2.draw(0); const a = w2.asp, hw = .17/Math.max(a, .6); h2.go(rows(.5 - hw, .5 + hw, .34, .66, w2.R*.8, a), 3.4); }
-  said.textContent = r.lost >= 30 ? `The whites in this photo have lost ${r.lost}% of their blue. That’s old varnish, or a warm lamp. If you took it by a window, it’s varnish.${w2 ? ' Rub the rest yourself.' : ''}` : r.lost >= 12 ? `The whites have lost ${r.lost}% of their blue. That’s a thin varnish, or years of smoke.${w2 ? ' Rub it and see.' : ''}` : 'The whites are still white. It may only need the dust taking off, and we’d tell you so.'; poke(); };
-const near3 = passing(easel, () => {}); frames.push((t, dt) => { if (!w2 || near3.off) return; h2.step(dt); if (w2.busy() || still) w2.draw(dt); });
-$('#ours').onclick = () => { up(); load('img/varn-fish-old.webp').then(test); };
-$('#pick').onchange = e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); load(u).then(im => { up(); test(im); }).catch(() => said.textContent = 'This page can’t read that file. A JPEG or a PNG works.').finally(() => URL.revokeObjectURL(u)); };
-const up = () => { if (small) easel.scrollIntoView({block:'center', behavior:still ? 'instant' : 'smooth'}); };
-// how long and how much: by size, then by what's wrong
-const SIZE = [[4, 1100, 1600], [7, 2300, 3300], [12, 5200, 7600]], HARD = [1, 1.4, 1.2], WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen'];
-const guess = () => { const h = HARD[$('#w').selectedIndex], [n, a, b] = SIZE[$('#z').selectedIndex]; $('#say2').textContent = h ? `About ${WORD[Math.round(n*h)]} weeks, and ${euro(Math.round(a*h/50)*50)} to ${euro(Math.round(b*h/50)*50)}.` : 'Then we’d look first and count later. Bring it for the test.'; }; $('#guess').onchange = guess; $('#guess').onsubmit = e => e.preventDefault();
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], free = []; for (let i = 3; free.length < 4; i++) { const d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() % 6) free.push(`${DAYS[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`); }
-$('#book').onclick = () => order({title:'The test', lines:[['One hour, one cleaned square, one page', 60]], ask:[['Which day', free], ['How it gets here', ['I’ll bring it', 'Please fetch it']], ['Phone', 'tel']], go:'Book it', done:a => `${a[0]}, at ten. ${a[1] === 'Please fetch it' ? 'We’ll ring to agree when we come, and bring a crate.' : 'Carry it upright, with cardboard over the front.'} Please don’t clean it first, not even with bread.`});
-start();
-}
-</script>
-</body>
+        // ---- Your own. The brightest three in a hundred of its points were white once, so their colour is the varnish; dividing by it takes the varnish off
+        const easel = $('.easel'),
+          bed2 = $('.bed2'),
+          said = $('#read');
+        let w2 = null,
+          h2 = null;
+        const readPhoto = (im) => {
+          const k = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight)),
+            W = Math.round(im.naturalWidth * k),
+            H = Math.round(im.naturalHeight * k),
+            sheet = () => {
+              const c = document.createElement('canvas');
+              c.width = W;
+              c.height = H;
+              return c;
+            },
+            dirty = sheet(),
+            x = dirty.getContext('2d', { willReadFrequently: true });
+          x.drawImage(im, 0, 0, W, H);
+          const px = x.getImageData(0, 0, W, H),
+            d = px.data,
+            n = W * H,
+            count = new Uint32Array(256),
+            lum = (i) => (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8;
+          for (let i = 0; i < d.length; i += 4) count[lum(i)]++;
+          let cut = 255,
+            sum = 0;
+          while (cut > 1 && sum < n * 0.03) sum += count[cut--];
+          const s = [0, 0, 0];
+          let m = 0;
+          for (let i = 0; i < d.length; i += 4)
+            if (lum(i) > cut) {
+              s[0] += d[i];
+              s[1] += d[i + 1];
+              s[2] += d[i + 2];
+              m++;
+            }
+          const white = s.map((v) => v / Math.max(1, m)),
+            top = Math.max(...white, 1),
+            gain = white.map((v) => Math.min(3.4, top / Math.max(v, 8)) * Math.min(1.75, 238 / top)),
+            lost = 1 - white[2] / Math.max(white[0], 1);
+          const clean = sheet(),
+            y = clean.getContext('2d'),
+            q = y.createImageData(W, H),
+            table = gain.map((g) =>
+              Uint8ClampedArray.from(
+                { length: 256 },
+                (_, v) =>
+                  (255 * (1 - Math.exp(-Math.pow(v / 255, 1.05) * g * 1.25))) /
+                  (1 - Math.exp(-1.25 * Math.max(1, (white[0] / 255) * gain[0]))),
+              ),
+            );
+          for (let i = 0; i < d.length; i += 4) {
+            q.data[i] = table[0][d[i]];
+            q.data[i + 1] = table[1][d[i + 1]];
+            q.data[i + 2] = table[2][d[i + 2]];
+            q.data[i + 3] = 255;
+          }
+          y.putImageData(q, 0, 0);
+          return { dirty, clean, lost: Math.round(lost * 100), W, H };
+        };
+        const test = (im) => {
+          const r = readPhoto(im);
+          if (w2) {
+            bed2.replaceChildren();
+            $('.hold', easel)?.remove();
+          }
+          bed2.style.aspectRatio = `${r.W}/${r.H}`;
+          bed2.style.width = `min(100%, ${((r.W / r.H) * 74).toFixed(1)}svh)`;
+          w2 = wipe(bed2, r.clean, r.dirty);
+          if (!w2) {
+            r.dirty.className = 'flat';
+            r.clean.className = 'cut flat';
+            bed2.replaceChildren(r.dirty, r.clean);
+          } else {
+            bed2.replaceChildren(w2.cv);
+            h2 = hand(w2, { fill: 1 / 14 });
+            w2.draw(0);
+            const a = w2.asp,
+              hw = 0.17 / Math.max(a, 0.6);
+            h2.go(rows(0.5 - hw, 0.5 + hw, 0.34, 0.66, w2.R * 0.8, a), 3.4);
+          }
+          said.textContent =
+            r.lost >= 30
+              ? `The whites in this photo have lost ${r.lost}% of their blue. That’s old varnish, or a warm lamp. If you took it by a window, it’s varnish.${w2 ? ' Rub the rest yourself.' : ''}`
+              : r.lost >= 12
+                ? `The whites have lost ${r.lost}% of their blue. That’s a thin varnish, or years of smoke.${w2 ? ' Rub it and see.' : ''}`
+                : 'The whites are still white. It may only need the dust taking off, and we’d tell you so.';
+          poke();
+        };
+        const near3 = passing(easel, () => {});
+        frames.push((t, dt) => {
+          if (!w2 || near3.off) return;
+          h2.step(dt);
+          if (w2.busy() || still) w2.draw(dt);
+        });
+        $('#ours').onclick = () => {
+          up();
+          load('img/varn-fish-old.webp').then(test);
+        };
+        $('#pick').onchange = (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const u = URL.createObjectURL(f);
+          load(u)
+            .then((im) => {
+              up();
+              test(im);
+            })
+            .catch(() => (said.textContent = 'This page can’t read that file. A JPEG or a PNG works.'))
+            .finally(() => URL.revokeObjectURL(u));
+        };
+        const up = () => {
+          if (small) easel.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' });
+        };
+        // how long and how much: by size, then by what's wrong
+        const SIZE = [
+            [4, 1100, 1600],
+            [7, 2300, 3300],
+            [12, 5200, 7600],
+          ],
+          HARD = [1, 1.4, 1.2],
+          WORD = [
+            'no',
+            'one',
+            'two',
+            'three',
+            'four',
+            'five',
+            'six',
+            'seven',
+            'eight',
+            'nine',
+            'ten',
+            'eleven',
+            'twelve',
+            'thirteen',
+            'fourteen',
+            'fifteen',
+            'sixteen',
+            'seventeen',
+          ];
+        const guess = () => {
+          const h = HARD[$('#w').selectedIndex],
+            [n, a, b] = SIZE[$('#z').selectedIndex];
+          $('#say2').textContent = h
+            ? `About ${WORD[Math.round(n * h)]} weeks, and ${euro(Math.round((a * h) / 50) * 50)} to ${euro(Math.round((b * h) / 50) * 50)}.`
+            : 'Then we’d look first and count later. Bring it for the test.';
+        };
+        $('#guess').onchange = guess;
+        $('#guess').onsubmit = (e) => e.preventDefault();
+        const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+          MONTH = [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December',
+          ],
+          free = [];
+        for (let i = 3; free.length < 4; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() + i);
+          if (d.getDay() % 6) free.push(`${DAYS[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`);
+        }
+        $('#book').onclick = () =>
+          order({
+            title: 'The test',
+            lines: [['One hour, one cleaned square, one page', 60]],
+            ask: [
+              ['Which day', free],
+              ['How it gets here', ['I’ll bring it', 'Please fetch it']],
+              ['Phone', 'tel'],
+            ],
+            go: 'Book it',
+            done: (a) =>
+              `${a[0]}, at ten. ${a[1] === 'Please fetch it' ? 'We’ll ring to agree when we come, and bring a crate.' : 'Carry it upright, with cardboard over the front.'} Please don’t clean it first, not even with bread.`,
+          });
+        start();
+      }
+    </script>
+  </body>
 </html>

@@ -1,63 +1,404 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fourlegs chair</title>
-<meta name="claude:search" content="Sample online shop that sells one plywood chair called Fourlegs. The chair and the room are the same colour. Scrolling drops its six pieces from the ceiling, clicks them together without a screw, spins it and stacks eight of them. Pick a colour and the whole room changes.">
-<!-- mk_tags.py -->
-<meta name="description" content="Fourlegs. A dining chair in bent birch. Six pieces that push together by hand. A sample website by Lumen Studio.">
-<link rel="icon" href="icon/fourlegs.png"><link rel="apple-touch-icon" href="icon/fourlegs.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Fourlegs chair"><meta property="og:description" content="Fourlegs. A dining chair in bent birch. Six pieces that push together by hand. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/fourlegs.jpg"><meta name="twitter:card" content="summary_large_image">
-<!-- /mk_tags.py -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="fourlegs.css"><link rel="stylesheet" href="order.css">
-</head>
-<body>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Fourlegs</a></b><a class="go" href="#size">Sizes</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
-<main>
-<section id="tour" data-pace="58 119 183 228 233 238 254 279 309 341 372 407 446 473 482 490 512 562 608 655 710 725 732 741 753 764 785 850 894 933 968"><div><canvas id="gl" aria-hidden="true"></canvas>
-  <div class="say l on" data-r="0 .11"><h1>Four legs, a seat, a back</h1><p class="what">A dining chair in bent birch. Six pieces that push together by hand.</p><button class="btn" data-buy>Buy one, €165</button></div>
-  <div class="say t" data-r=".2 .42"><h2>No screws. We looked for the instructions too</h2></div>
-  <div class="say r" data-r=".52 .66"><h2>It bends a bit when you lean</h2><p>Nine layers of birch, glued round a curve. Your back will notice before you do.</p></div>
-  <div class="say t" data-r=".84 1.01"><h2>Eight in the space of one</h2><p>Bring out the rest when people come for dinner.</p></div>
-  <div id="col" class="needs" role="group" aria-label="Colour"></div>
-</div></section>
-<section class="solid" id="size"><h2 data-end="sit" style="letter-spacing:.005em">Will it fit?</h2><div class="dim"><svg viewBox="0 0 440 330" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" aria-hidden="true"><path d="M120 176Q200 186 280 172L300 172V160L276 158Q200 172 120 164Z M118 164Q112 90 100 34L112 32Q126 90 132 165 M138 180 118 300 M274 176 292 300"/><g stroke-width="2"><path d="M40 32V300M30 32H50M30 300H50M118 320H292M118 312V328M292 312V328M330 160V300M320 160H340"/></g><g fill="currentColor" stroke="none" font-size="17" font-weight="700" font-family="inherit"><text x="54" y="172">81</text><text x="346" y="236">45</text><text x="194" y="312">52</text></g></svg><div><dl><dt>Tall</dt><dd>81 cm</dd><dt>Seat</dt><dd>45 cm off the floor</dd><dt>Deep</dt><dd>52 cm</dd><dt>Weighs</dt><dd>4.1 kg, so one hand</dd><dt>Holds</dt><dd>140 kg, so you and a child on your lap</dd></dl><p style="display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:36px"><button data-buy>Buy one, €165</button><span>Four or more, €140 each.</span></p></div></div><dl class="ship"><div><dt>Delivery</dt><dd><b>€12, however many</b>In flat boxes, brought to your door within a week.</dd></div><div><dt>Returns</dt><dd><b>100 days</b>Eat at it, lean back in it, spill on it. We collect it if it isn’t right.</dd></div><div><dt>Spare parts</dt><dd><b>Every piece, for ten years</b>A leg is €15, the seat is €48. They fit without tools.</dd></div></dl></section>
-</main>
-<footer><span>hello@fourlegs.example</span><small>Concept site. The chair, its maker and its price are made up for this sample. <a href="fourlegs-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
-<script src="kit.js"></script><script src="three.js"></script><script src="kit3d.js"></script><script src="order.js"></script>
-<script>
-{
-// opening: it's dropped in, in the order you'd build it
-const op = opening(3, {text:[['#tour h1', {delay:1.7}]]});
-const buy = ({currentTarget:b}) => order({title:'Your chairs', lines:n => [[`${n} × Fourlegs, ${COL[cur][0]}`, n*(n > 3 ? 140 : 165)]], many:12, extra:[['Delivery', 12]], ask:[['Address']], go:'Place the order', done:(a, n) => `${n > 1 ? `${n} flat boxes` : 'One flat box'} would reach you within a week. Building ${n > 1 ? 'each chair' : 'it'} takes about four minutes.`}); $$('[data-buy],[data-p]').forEach(q => q.onclick = buy);
-// the chair, the room it stands in, and the lettering. Each room is the colour that shows its chair best
-const COL = [['Clementine', '#ff7a1a', '#2447e8', '#ffffff'], ['Biro', '#2447e8', '#ff7a1a', '#1a0a00'], ['Pistachio', '#a9c98a', '#6d2350', '#ffe6f2'], ['Plum', '#6d2350', '#a9c98a', '#10200a']]; let cur = 0, now = rgb(COL[0][1]), wall = rgb(COL[0][2]);
-$('#col').innerHTML = COL.map((c, i) => `<button aria-label="${c[0]}" aria-pressed="${!i}" style="--c:${c[1]}"></button>`).join('');
-const paintUI = () => { const [, , c, k] = COL[cur]; document.documentElement.style.setProperty('--ink', k); document.documentElement.style.setProperty('--room', c); document.documentElement.style.setProperty('--bg', c); }; $('#col').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = $$('#col button').indexOf(b); $$('#col button').forEach(q => q.setAttribute('aria-pressed', q === b)); paintUI(); }; paintUI();
-const G = studio($('#gl'), {fov:22, shadow:5}); if (!G) { document.body.classList.add('nogl'); story(); } else {
-const {scene, floor, key} = G; G.room('#ffffff', {wall:.5, top:6, side:4, back:3}); key.position.set(-4.5, 9, 6); key.intensity = 3.1; key.shadow.radius = 5; const face = new THREE.MeshPhysicalMaterial({color:COL[0][1], roughness:.5, clearcoat:.25}), ply = new THREE.MeshPhysicalMaterial({roughness:.6, map:paint(8, 256, (x, w, h) => { for (let i = 0; i < 9; i++) { x.fillStyle = i%2 ? '#8f6238' : '#e6c08c'; x.fillRect(0, i*h/9, w, h/9 + 1); } })});
-// a bent sheet: outline (x across, s along) pressed onto a curve, with bare ply showing on the edge
-const bend = (out, curve, dish, th, nx = 28, ns = 48) => { const V3 = [], N = [], ix = [], ex = [], eu = [], ei = []; const at = (u, s, o) => { const w = out(s), X = u*w, [y, z] = curve(s), [y1, z1] = curve(Math.min(1, s + .01)), [y0, z0] = curve(Math.max(0, s - .01)), l = Math.hypot(y1 - y0, z1 - z0), ny = (z1 - z0)/l, nz = -(y1 - y0)/l, c = dish(u, s) + o; return [X, y + ny*c, z + nz*c]; };
-  for (const side of [0, 1]) for (let j = 0; j <= ns; j++) for (let i = 0; i <= nx; i++) V3.push(...at(i/nx*2 - 1, j/ns, side ? th : 0)); const row = nx + 1, M = row*(ns + 1); for (let j = 0; j < ns; j++) for (let i = 0; i < nx; i++) { const a = j*row + i; ix.push(a, a + row, a + 1, a + 1, a + row, a + row + 1); const b = a + M; ix.push(b, b + 1, b + row, b + 1, b + row + 1, b + row); }
-  const rim = []; for (let i = 0; i <= nx; i++) rim.push([i/nx*2 - 1, 0]); for (let j = 1; j <= ns; j++) rim.push([1, j/ns]); for (let i = nx - 1; i >= 0; i--) rim.push([i/nx*2 - 1, 1]); for (let j = ns - 1; j >= 0; j--) rim.push([-1, j/ns]); rim.forEach(([u, s], i) => { ex.push(...at(u, s, 0), ...at(u, s, th)); eu.push(0, 0, 0, 1); if (i < rim.length - 1) { const a = i*2; ei.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } });
-  const mk = (p, i, uv) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(i); g.computeVertexNormals(); return g; }; return [mk(V3, ix), mk(ex, ei, eu)]; };
-ply.map.anisotropy = 1; face.side = ply.side = THREE.DoubleSide; const soft = (s, a, e) => a*(1 - Math.pow(Math.abs(s*2 - 1), e))**(1/e)*.94 + a*.06, seatG = bend(s => soft(s, .58, 7), s => [1.02 + .03*Math.cos(s*Math.PI*2) - .05*s*s - (s > .86 ? (s - .86)**2*4.5 : 0), -.5 + s*1.06], u => .055*u*u, .034), backG = bend(s => soft(s, .55 - .05*s, 5), s => [1.42 + s*.68, -.56 - .17*s + .05*Math.sin(s*Math.PI)], (u, s) => -.13*u*u, .032);
-const legG = (() => { const s = rrect(.052, .15, .024), c = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, .55, 0), V(0, 1.0, 0)]); return new THREE.ExtrudeGeometry(s, {steps:20, extrudePath:c, bevelEnabled:false, curveSegments:6}); })(), postG = new THREE.ExtrudeGeometry(rrect(.05, .13, .024), {steps:24, extrudePath:new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, .5, -.02), V(0, 1.02, -.12)]), bevelEnabled:false, curveSegments:6});
-const chair = () => { const pair = g => { const e = mesh(g[1], ply); e.castShadow = e.receiveShadow = false; return group(mesh(g[0], face), e); }, P = [[-.44, .42, .07, -.05], [.44, .42, -.07, -.05], [-.42, -.4, .07, .13], [.42, -.4, -.07, .13]].map(([x, z, rz, rx]) => { const m = mesh(legG, face, [0, 0, 0]), g = group(m); m.rotation.set(-rx, 0, rz); m.position.set(x + (x < 0 ? -.07 : .07), 0, z + rx*-1); return g; }), sp = group(mesh(postG, face, [0, .98, -.42])), back = group(...pair(backG).children, sp); return group(...P, pair(seatG), back); };
-const one = chair(), stack = Array.from({length:7}, () => { const c = one.clone(); scene.add(c); return c; }); scene.add(one); const parts = one.children, FROM = [[-1.5, 6.6, 1.2, 1.2, .5], [1.6, 7.8, .9, -1.4, .3], [-1.2, 9, -1, .8, -.9], [1.3, 10.4, -1.2, -.7, 1.1], [0, 6.9, .3, .6, .2], [.2, 9.6, -.6, -1, .4]], AIR = [[-1, .24, .7, .2, -.16], [1, .32, .7, .16, .2], [-1, .5, -.7, -.2, -.14], [1, .4, -.7, -.16, .18], [0, .55, .2, .1, .05], [.1, .86, -.5, -.14, -.05]];
-// a part falls, lands with one small bounce, and settles
-const drop = u => { if (u >= 1) return 0; const a = .72, s = (u - a)/(1 - a); return u < a ? 1 - (u/a)**2 : ((1 - a)/a)**2*s*(1 - s); };   // falls and bounces under one gravity
-const cyc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({depthTest:false, depthWrite:false, uniforms:{c:{value:new THREE.Color()}}, vertexShader:'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 1., 1.); }', fragmentShader:'varying vec2 u; uniform vec3 c; void main(){ float y = u.y; float f = 1. - .16*smoothstep(.45, .22, y)*smoothstep(-.3, .3, y) + .0*y; float v = 1. - .16*pow(length(u - vec2(.45, .6)), 2.); gl_FragColor = vec4(pow(c, vec3(1./2.2))*f*v, 1.); }'})); cyc.frustumCulled = false; cyc.renderOrder = -9; scene.add(cyc);
-let ax = 0, mx = 0; addEventListener('pointermove', e => mx = e.clientX/innerWidth*2 - 1, {passive:true});
-story((p, t, dt, tall) => { ax = damp(ax, mx, 3, dt); const go = (from, k) => from.map((v, i) => damp(v, rgb(COL[cur][k])[i], 5, dt)); now = go(now, 1); wall = go(wall, 2); face.color.setRGB(...now, THREE.SRGBColorSpace); cyc.material.uniforms.c.value.setRGB(...wall, THREE.SRGBColorSpace); floor.material.opacity = .34; floor.material.color.setRGB(...wall.map(v => v*.12));
-  // whole at the start, comes apart and hangs in the air like the drawing in the instructions, then one piece at a time falls back into place
-  parts.forEach((g, i) => { const a = op() < 90 ? drop(clamp((op() - .1 - i*.2)/.95)) : 0, d = p < .2 ? smooth(.09 + i*.006, .16 + i*.006, p) : drop(clamp((p - .23 - i*.026)/(.075*Math.sqrt(AIR[i][1])))), at = k => FROM[i][k]*a + AIR[i][k]*d; g.position.set(at(0)*.5, at(1) + (still ? 0 : d*.018*Math.sin(t*1.3 + i*2)), at(2)*.5); g.rotation.set(at(3), 0, at(4)); });
-  const lean = smooth(.5, .56, p)*(1 - smooth(.64, .7, p)); parts[5].rotation.x -= lean*(.075 + (still ? 0 : .035*Math.sin(t*2.4))); stack.forEach((c, i) => { const u = clamp((p - .7 - i*.013)/.09), d = p < .7 ? 1.3 : drop(u); c.visible = p > .69; c.position.set(0, (i + 1)*.155 + d*7, (i + 1)*.045); });
-  const c = keys(p, [[0, [-.62, .2, 8.2, 1.08, .36]], [.1, [-.5, .2, 8.2, 1.08, .36]], [.19, [-.72, .16, 10.2, 1.5, .3]], [.3, [-.3, .16, 10.2, 1.5, .3]], [.42, [.35, .16, 9, 1.15, .3]], [.5, [1.62, .1, 6.8, 1.25, -.3]], [.67, [2.2, .12, 6.8, 1.25, -.3]], [.8, [3.9, .16, 10.2, 1.5, .3]], [1, [4.5, .16, 10.2, 1.5, .3]]]), a = c[0] + ax*.12, [far, lift] = tall ? stepBack(p) : [1, 0], d = c[2]*(tall ? 1.75*far : 1); G.aim([Math.sin(a)*Math.cos(c[1])*d, c[3] + Math.sin(c[1])*d, Math.cos(a)*Math.cos(c[1])*d], [0, c[3], 0], tall ? [0, .26 + lift + .06*(1 - smooth(.08, .2, p))] : [c[4], 0]); G.draw(); });
-}}
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fourlegs chair</title>
+    <meta
+      name="claude:search"
+      content="Sample online shop that sells one plywood chair called Fourlegs. The chair and the room are the same colour. Scrolling drops its six pieces from the ceiling, clicks them together without a screw, spins it and stacks eight of them. Pick a colour and the whole room changes."
+    />
+    <!-- mk_tags.py -->
+    <meta
+      name="description"
+      content="Fourlegs. A dining chair in bent birch. Six pieces that push together by hand. A sample website by Lumen Studio."
+    />
+    <link rel="icon" href="icon/fourlegs.png" />
+    <link rel="apple-touch-icon" href="icon/fourlegs.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Fourlegs chair" />
+    <meta
+      property="og:description"
+      content="Fourlegs. A dining chair in bent birch. Six pieces that push together by hand. A sample website by Lumen Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/fourlegs.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /mk_tags.py -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@500;700;800&display=swap" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="fourlegs.css" />
+    <link rel="stylesheet" href="order.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <b><a class="logo" href="#tour">Fourlegs</a></b
+      ><a class="go" href="#size">Sizes</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
+    </nav>
+    <main>
+      <section
+        id="tour"
+        data-pace="58 119 183 228 233 238 254 279 309 341 372 407 446 473 482 490 512 562 608 655 710 725 732 741 753 764 785 850 894 933 968"
+      >
+        <div>
+          <canvas id="gl" aria-hidden="true"></canvas>
+          <div class="say l on" data-r="0 .11">
+            <h1>Four legs, a seat, a back</h1>
+            <p class="what">A dining chair in bent birch. Six pieces that push together by hand.</p>
+            <button class="btn" data-buy>Buy one, €165</button>
+          </div>
+          <div class="say t" data-r=".2 .42"><h2>No screws. We looked for the instructions too</h2></div>
+          <div class="say r" data-r=".52 .66">
+            <h2>It bends a bit when you lean</h2>
+            <p>Nine layers of birch, glued round a curve. Your back will notice before you do.</p>
+          </div>
+          <div class="say t" data-r=".84 1.01">
+            <h2>Eight in the space of one</h2>
+            <p>Bring out the rest when people come for dinner.</p>
+          </div>
+          <div id="col" class="needs" role="group" aria-label="Colour"></div>
+        </div>
+      </section>
+      <section class="solid" id="size">
+        <h2 data-end="sit" style="letter-spacing: 0.005em">Will it fit?</h2>
+        <div class="dim">
+          <svg
+            viewBox="0 0 440 330"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="7"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M120 176Q200 186 280 172L300 172V160L276 158Q200 172 120 164Z M118 164Q112 90 100 34L112 32Q126 90 132 165 M138 180 118 300 M274 176 292 300"
+            />
+            <g stroke-width="2">
+              <path d="M40 32V300M30 32H50M30 300H50M118 320H292M118 312V328M292 312V328M330 160V300M320 160H340" />
+            </g>
+            <g fill="currentColor" stroke="none" font-size="17" font-weight="700" font-family="inherit">
+              <text x="54" y="172">81</text>
+              <text x="346" y="236">45</text>
+              <text x="194" y="312">52</text>
+            </g>
+          </svg>
+          <div>
+            <dl>
+              <dt>Tall</dt>
+              <dd>81 cm</dd>
+              <dt>Seat</dt>
+              <dd>45 cm off the floor</dd>
+              <dt>Deep</dt>
+              <dd>52 cm</dd>
+              <dt>Weighs</dt>
+              <dd>4.1 kg, so one hand</dd>
+              <dt>Holds</dt>
+              <dd>140 kg, so you and a child on your lap</dd>
+            </dl>
+            <p style="display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-top: 36px">
+              <button data-buy>Buy one, €165</button><span>Four or more, €140 each.</span>
+            </p>
+          </div>
+        </div>
+        <dl class="ship">
+          <div>
+            <dt>Delivery</dt>
+            <dd><b>€12, however many</b>In flat boxes, brought to your door within a week.</dd>
+          </div>
+          <div>
+            <dt>Returns</dt>
+            <dd><b>100 days</b>Eat at it, lean back in it, spill on it. We collect it if it isn’t right.</dd>
+          </div>
+          <div>
+            <dt>Spare parts</dt>
+            <dd><b>Every piece, for ten years</b>A leg is €15, the seat is €48. They fit without tools.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <span>hello@fourlegs.example</span
+      ><small
+        >Concept site. The chair, its maker and its price are made up for this sample.
+        <a href="fourlegs-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small
+      >
+      <p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>
+    </footer>
+    <script src="kit.js"></script>
+    <script src="three.js"></script>
+    <script src="kit3d.js"></script>
+    <script src="order.js"></script>
+    <script>
+      {
+        // opening: it's dropped in, in the order you'd build it
+        const op = opening(3, { text: [['#tour h1', { delay: 1.7 }]] });
+        const buy = ({ currentTarget: b }) =>
+          order({
+            title: 'Your chairs',
+            lines: (n) => [[`${n} × Fourlegs, ${COL[cur][0]}`, n * (n > 3 ? 140 : 165)]],
+            many: 12,
+            extra: [['Delivery', 12]],
+            ask: [['Address']],
+            go: 'Place the order',
+            done: (a, n) =>
+              `${n > 1 ? `${n} flat boxes` : 'One flat box'} would reach you within a week. Building ${n > 1 ? 'each chair' : 'it'} takes about four minutes.`,
+          });
+        $$('[data-buy],[data-p]').forEach((q) => (q.onclick = buy));
+        // the chair, the room it stands in, and the lettering. Each room is the colour that shows its chair best
+        const COL = [
+          ['Clementine', '#ff7a1a', '#2447e8', '#ffffff'],
+          ['Biro', '#2447e8', '#ff7a1a', '#1a0a00'],
+          ['Pistachio', '#a9c98a', '#6d2350', '#ffe6f2'],
+          ['Plum', '#6d2350', '#a9c98a', '#10200a'],
+        ];
+        let cur = 0,
+          now = rgb(COL[0][1]),
+          wall = rgb(COL[0][2]);
+        $('#col').innerHTML = COL.map(
+          (c, i) => `<button aria-label="${c[0]}" aria-pressed="${!i}" style="--c:${c[1]}"></button>`,
+        ).join('');
+        const paintUI = () => {
+          const [, , c, k] = COL[cur];
+          document.documentElement.style.setProperty('--ink', k);
+          document.documentElement.style.setProperty('--room', c);
+          document.documentElement.style.setProperty('--bg', c);
+        };
+        $('#col').onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          cur = $$('#col button').indexOf(b);
+          $$('#col button').forEach((q) => q.setAttribute('aria-pressed', q === b));
+          paintUI();
+        };
+        paintUI();
+        const G = studio($('#gl'), { fov: 22, shadow: 5 });
+        if (!G) {
+          document.body.classList.add('nogl');
+          story();
+        } else {
+          const { scene, floor, key } = G;
+          G.room('#ffffff', { wall: 0.5, top: 6, side: 4, back: 3 });
+          key.position.set(-4.5, 9, 6);
+          key.intensity = 3.1;
+          key.shadow.radius = 5;
+          const face = new THREE.MeshPhysicalMaterial({ color: COL[0][1], roughness: 0.5, clearcoat: 0.25 }),
+            ply = new THREE.MeshPhysicalMaterial({
+              roughness: 0.6,
+              map: paint(8, 256, (x, w, h) => {
+                for (let i = 0; i < 9; i++) {
+                  x.fillStyle = i % 2 ? '#8f6238' : '#e6c08c';
+                  x.fillRect(0, (i * h) / 9, w, h / 9 + 1);
+                }
+              }),
+            });
+          // a bent sheet: outline (x across, s along) pressed onto a curve, with bare ply showing on the edge
+          const bend = (out, curve, dish, th, nx = 28, ns = 48) => {
+            const V3 = [],
+              N = [],
+              ix = [],
+              ex = [],
+              eu = [],
+              ei = [];
+            const at = (u, s, o) => {
+              const w = out(s),
+                X = u * w,
+                [y, z] = curve(s),
+                [y1, z1] = curve(Math.min(1, s + 0.01)),
+                [y0, z0] = curve(Math.max(0, s - 0.01)),
+                l = Math.hypot(y1 - y0, z1 - z0),
+                ny = (z1 - z0) / l,
+                nz = -(y1 - y0) / l,
+                c = dish(u, s) + o;
+              return [X, y + ny * c, z + nz * c];
+            };
+            for (const side of [0, 1])
+              for (let j = 0; j <= ns; j++)
+                for (let i = 0; i <= nx; i++) V3.push(...at((i / nx) * 2 - 1, j / ns, side ? th : 0));
+            const row = nx + 1,
+              M = row * (ns + 1);
+            for (let j = 0; j < ns; j++)
+              for (let i = 0; i < nx; i++) {
+                const a = j * row + i;
+                ix.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
+                const b = a + M;
+                ix.push(b, b + 1, b + row, b + 1, b + row + 1, b + row);
+              }
+            const rim = [];
+            for (let i = 0; i <= nx; i++) rim.push([(i / nx) * 2 - 1, 0]);
+            for (let j = 1; j <= ns; j++) rim.push([1, j / ns]);
+            for (let i = nx - 1; i >= 0; i--) rim.push([(i / nx) * 2 - 1, 1]);
+            for (let j = ns - 1; j >= 0; j--) rim.push([-1, j / ns]);
+            rim.forEach(([u, s], i) => {
+              ex.push(...at(u, s, 0), ...at(u, s, th));
+              eu.push(0, 0, 0, 1);
+              if (i < rim.length - 1) {
+                const a = i * 2;
+                ei.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+              }
+            });
+            const mk = (p, i, uv) => {
+              const g = new THREE.BufferGeometry();
+              g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+              if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+              g.setIndex(i);
+              g.computeVertexNormals();
+              return g;
+            };
+            return [mk(V3, ix), mk(ex, ei, eu)];
+          };
+          ply.map.anisotropy = 1;
+          face.side = ply.side = THREE.DoubleSide;
+          const soft = (s, a, e) => a * (1 - Math.pow(Math.abs(s * 2 - 1), e)) ** (1 / e) * 0.94 + a * 0.06,
+            seatG = bend(
+              (s) => soft(s, 0.58, 7),
+              (s) => [
+                1.02 + 0.03 * Math.cos(s * Math.PI * 2) - 0.05 * s * s - (s > 0.86 ? (s - 0.86) ** 2 * 4.5 : 0),
+                -0.5 + s * 1.06,
+              ],
+              (u) => 0.055 * u * u,
+              0.034,
+            ),
+            backG = bend(
+              (s) => soft(s, 0.55 - 0.05 * s, 5),
+              (s) => [1.42 + s * 0.68, -0.56 - 0.17 * s + 0.05 * Math.sin(s * Math.PI)],
+              (u, s) => -0.13 * u * u,
+              0.032,
+            );
+          const legG = (() => {
+              const s = rrect(0.052, 0.15, 0.024),
+                c = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, 0.55, 0), V(0, 1.0, 0)]);
+              return new THREE.ExtrudeGeometry(s, { steps: 20, extrudePath: c, bevelEnabled: false, curveSegments: 6 });
+            })(),
+            postG = new THREE.ExtrudeGeometry(rrect(0.05, 0.13, 0.024), {
+              steps: 24,
+              extrudePath: new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, 0.5, -0.02), V(0, 1.02, -0.12)]),
+              bevelEnabled: false,
+              curveSegments: 6,
+            });
+          const chair = () => {
+            const pair = (g) => {
+                const e = mesh(g[1], ply);
+                e.castShadow = e.receiveShadow = false;
+                return group(mesh(g[0], face), e);
+              },
+              P = [
+                [-0.44, 0.42, 0.07, -0.05],
+                [0.44, 0.42, -0.07, -0.05],
+                [-0.42, -0.4, 0.07, 0.13],
+                [0.42, -0.4, -0.07, 0.13],
+              ].map(([x, z, rz, rx]) => {
+                const m = mesh(legG, face, [0, 0, 0]),
+                  g = group(m);
+                m.rotation.set(-rx, 0, rz);
+                m.position.set(x + (x < 0 ? -0.07 : 0.07), 0, z + rx * -1);
+                return g;
+              }),
+              sp = group(mesh(postG, face, [0, 0.98, -0.42])),
+              back = group(...pair(backG).children, sp);
+            return group(...P, pair(seatG), back);
+          };
+          const one = chair(),
+            stack = Array.from({ length: 7 }, () => {
+              const c = one.clone();
+              scene.add(c);
+              return c;
+            });
+          scene.add(one);
+          const parts = one.children,
+            FROM = [
+              [-1.5, 6.6, 1.2, 1.2, 0.5],
+              [1.6, 7.8, 0.9, -1.4, 0.3],
+              [-1.2, 9, -1, 0.8, -0.9],
+              [1.3, 10.4, -1.2, -0.7, 1.1],
+              [0, 6.9, 0.3, 0.6, 0.2],
+              [0.2, 9.6, -0.6, -1, 0.4],
+            ],
+            AIR = [
+              [-1, 0.24, 0.7, 0.2, -0.16],
+              [1, 0.32, 0.7, 0.16, 0.2],
+              [-1, 0.5, -0.7, -0.2, -0.14],
+              [1, 0.4, -0.7, -0.16, 0.18],
+              [0, 0.55, 0.2, 0.1, 0.05],
+              [0.1, 0.86, -0.5, -0.14, -0.05],
+            ];
+          // a part falls, lands with one small bounce, and settles
+          const drop = (u) => {
+            if (u >= 1) return 0;
+            const a = 0.72,
+              s = (u - a) / (1 - a);
+            return u < a ? 1 - (u / a) ** 2 : ((1 - a) / a) ** 2 * s * (1 - s);
+          }; // falls and bounces under one gravity
+          const cyc = new THREE.Mesh(
+            new THREE.PlaneGeometry(2, 2),
+            new THREE.ShaderMaterial({
+              depthTest: false,
+              depthWrite: false,
+              uniforms: { c: { value: new THREE.Color() } },
+              vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 1., 1.); }',
+              fragmentShader:
+                'varying vec2 u; uniform vec3 c; void main(){ float y = u.y; float f = 1. - .16*smoothstep(.45, .22, y)*smoothstep(-.3, .3, y) + .0*y; float v = 1. - .16*pow(length(u - vec2(.45, .6)), 2.); gl_FragColor = vec4(pow(c, vec3(1./2.2))*f*v, 1.); }',
+            }),
+          );
+          cyc.frustumCulled = false;
+          cyc.renderOrder = -9;
+          scene.add(cyc);
+          let ax = 0,
+            mx = 0;
+          addEventListener('pointermove', (e) => (mx = (e.clientX / innerWidth) * 2 - 1), { passive: true });
+          story((p, t, dt, tall) => {
+            ax = damp(ax, mx, 3, dt);
+            const go = (from, k) => from.map((v, i) => damp(v, rgb(COL[cur][k])[i], 5, dt));
+            now = go(now, 1);
+            wall = go(wall, 2);
+            face.color.setRGB(...now, THREE.SRGBColorSpace);
+            cyc.material.uniforms.c.value.setRGB(...wall, THREE.SRGBColorSpace);
+            floor.material.opacity = 0.34;
+            floor.material.color.setRGB(...wall.map((v) => v * 0.12));
+            // whole at the start, comes apart and hangs in the air like the drawing in the instructions, then one piece at a time falls back into place
+            parts.forEach((g, i) => {
+              const a = op() < 90 ? drop(clamp((op() - 0.1 - i * 0.2) / 0.95)) : 0,
+                d =
+                  p < 0.2
+                    ? smooth(0.09 + i * 0.006, 0.16 + i * 0.006, p)
+                    : drop(clamp((p - 0.23 - i * 0.026) / (0.075 * Math.sqrt(AIR[i][1])))),
+                at = (k) => FROM[i][k] * a + AIR[i][k] * d;
+              g.position.set(at(0) * 0.5, at(1) + (still ? 0 : d * 0.018 * Math.sin(t * 1.3 + i * 2)), at(2) * 0.5);
+              g.rotation.set(at(3), 0, at(4));
+            });
+            const lean = smooth(0.5, 0.56, p) * (1 - smooth(0.64, 0.7, p));
+            parts[5].rotation.x -= lean * (0.075 + (still ? 0 : 0.035 * Math.sin(t * 2.4)));
+            stack.forEach((c, i) => {
+              const u = clamp((p - 0.7 - i * 0.013) / 0.09),
+                d = p < 0.7 ? 1.3 : drop(u);
+              c.visible = p > 0.69;
+              c.position.set(0, (i + 1) * 0.155 + d * 7, (i + 1) * 0.045);
+            });
+            const c = keys(p, [
+                [0, [-0.62, 0.2, 8.2, 1.08, 0.36]],
+                [0.1, [-0.5, 0.2, 8.2, 1.08, 0.36]],
+                [0.19, [-0.72, 0.16, 10.2, 1.5, 0.3]],
+                [0.3, [-0.3, 0.16, 10.2, 1.5, 0.3]],
+                [0.42, [0.35, 0.16, 9, 1.15, 0.3]],
+                [0.5, [1.62, 0.1, 6.8, 1.25, -0.3]],
+                [0.67, [2.2, 0.12, 6.8, 1.25, -0.3]],
+                [0.8, [3.9, 0.16, 10.2, 1.5, 0.3]],
+                [1, [4.5, 0.16, 10.2, 1.5, 0.3]],
+              ]),
+              a = c[0] + ax * 0.12,
+              [far, lift] = tall ? stepBack(p) : [1, 0],
+              d = c[2] * (tall ? 1.75 * far : 1);
+            G.aim(
+              [Math.sin(a) * Math.cos(c[1]) * d, c[3] + Math.sin(c[1]) * d, Math.cos(a) * Math.cos(c[1]) * d],
+              [0, c[3], 0],
+              tall ? [0, 0.26 + lift + 0.06 * (1 - smooth(0.08, 0.2, p))] : [c[4], 0],
+            );
+            G.draw();
+          });
+        }
+      }
+    </script>
+  </body>
 </html>

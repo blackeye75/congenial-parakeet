@@ -1,50 +1,235 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tuesday calendar</title>
-<meta name="claude:search" content="Sample website for a calendar app called Tuesday that clears one day a week for you. The page is a grey, crowded week. As you scroll, every meeting on Tuesday jumps to another day, and the empty column opens up into a green park that fills the screen.">
-<!-- mk_tags.py -->
-<meta name="description" content="A calendar app that moves your meetings and gives you Tuesday back. €6 a month, and the first month is free. A sample website by Lumen Studio.">
-<link rel="icon" href="icon/tuesday.png"><link rel="apple-touch-icon" href="icon/tuesday.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Tuesday calendar"><meta property="og:description" content="A calendar app that moves your meetings and gives you Tuesday back. €6 a month, and the first month is free. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/tuesday.jpg"><meta name="twitter:card" content="summary_large_image">
-<!-- /mk_tags.py -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="tuesday.css"><link rel="stylesheet" href="order.css">
-</head>
-<body>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Tuesday</a></b><a class="go" href="#rules">How it decides</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
-<main>
-<section id="tour" data-pace="27 53 80 107 131 159 196 245 298 346 394 442 492 538 575 607 633 666 706 749 792 831 862 882 897 912 926 941 956 971 985"><div><div id="wk" aria-hidden="true"></div>
-  <div class="say l on" data-r="0 .13"><h1>You had plans for this week, once</h1><p class="what">A calendar app that moves your meetings and gives you Tuesday back. €6 a month, and the first month is free.</p><a class="btn" href="#f">Clear next Tuesday</a></div>
-  <div class="say box" data-r=".22 .48"><h2>We ask the other people. You don’t have to</h2></div>
-  <div class="say sky" data-r=".74 1.01"><h2>There’s your Tuesday</h2><p>Nobody can book it. You can sit under a tree in it.</p></div>
-</div></section>
-<section class="solid" id="rules"><h2 data-end="step" style="max-width:13em">It moves the meetings that don’t mind being moved</h2><div class="rules"><div><h3>It knows what’s stuck</h3><p>Clients, doctors and school plays stay where they are. You say what else does.</p></div><div><h3>It asks nicely</h3><p>One short note to everyone involved, with two other times. Most people say yes within the hour.</p></div><div><h3>It gives up politely</h3><p>If the week’s too full, it says so on Monday morning, and tries for half a day.</p></div></div>
-<form class="pick" id="f"><h2 style="font-size:clamp(30px,3.4vw,56px)">What will you do with yours?</h2><fieldset><legend class="sr">Your free day</legend><label><input type="radio" name="d" value="Sleep" checked><span>Sleep</span></label><label><input type="radio" name="d" value="Finish the thing"><span>Finish the thing</span></label><label><input type="radio" name="d" value="Swim"><span>Swim</span></label><label><input type="radio" name="d" value="See my sister"><span>See my sister</span></label><label><input type="radio" name="d" value="Nothing"><span>Nothing</span></label></fieldset><button>Clear next Tuesday</button><p style="margin-top:16px;font-weight:500">Then €6 a month. Stop whenever you like.</p></form></section>
-</main>
-<footer><span>hello@tuesday.example</span><small>Concept site. The app, and everyone’s meetings, are made up for this sample. The meadow is a photograph by Poly Haven, public domain (CC0). <a href="tuesday-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
-<script src="kit.js"></script><script src="order.js"></script>
-<script>
-{
-// opening: Monday, eight in the morning: they all land on you at once
-const op = opening(3, {text:[['#tour [data-r^="0 "] h1', {delay:1.7}], ['#tour .what,#tour .btn', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.20}]]});
-$('#f').onsubmit = e => { e.preventDefault(); order({title:'Your free Tuesday', lines:[[`For: ${new FormData(e.target).get('d').toLowerCase()}`], ['First month', 0]], ask:[['Which calendar do you use?', ['Google', 'Outlook', 'Apple', 'Another one']]], go:'Start the free month', done:'Next Tuesday would be yours by this evening. You’d get a list of what moved, and you can put any of it back.'}); };
-// [day, start, length, name, and for Tuesday's: the day and hour it moves to]
-const M = [[0,9,1,'Stand-up'],[0,10.25,1.25,'Budget, again'],[0,13,1,'Lunch and learn'],[0,15,1.5,'Roadmap sync'],[1,9,.75,'Stand-up',0,12],[1,10,1.5,'Quarterly thing',2,13.25],[1,11.75,.75,'Quick chat',3,9],[1,12.75,1,'Call about the call',4,14],[1,14,1.25,'Alignment',2,15],[1,15.5,.75,'Coffee, virtual',3,12.5],[1,16.5,1,'Wrap-up',0,16.75],[2,9,.75,'Stand-up'],[2,10,2,'Ways of working'],[2,16.5,1,'Vendor demo'],[3,10,1,'Review'],[3,11.25,1,'Review of the review'],[3,13.5,2,'Steering group'],[3,16,1,'One-to-one'],[4,9,.75,'Stand-up'],[4,10,1.5,'Planning'],[4,11.75,2,'All hands'],[4,15.25,1.75,'Retro']], NM = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], wk = $('#wk'), hh = v => `${Math.floor(v)}:${String(Math.round(v%1*60)).padStart(2, '0')}`;
-const top = 44, day = NM.map((n, i) => { const e = document.createElement('div'); e.className = 'day' + (i === 1 ? ' t' : ''); e.innerHTML = (i === 1 ? '<img alt="" width="1800" height="1125">' : '') + `<h3>${n.slice(0, 3)}<span>${n.slice(3)}</span></h3>`; wk.append(e); return e; }), pic = $('img', day[1]), el = M.map(m => { const e = document.createElement('div'); e.className = 'm'; e.innerHTML = `${m[3]}<small>${hh(m[1])}</small>`; wk.append(e); return e; }), sm = el.map(e => $('small', e));
-// sizes are set once. After that everything is only moved, so the page never has to lay itself out again
-let w, H, cw, hr; const size = () => { w = wk.clientWidth; H = wk.clientHeight; cw = w/5; hr = (H - top - 8)/9; day.forEach((e, i) => e.style.width = (i === 1 ? w : cw + 1) + 'px'); M.forEach(([d,, l], i) => { if (d === 1) l = Math.min(l, 1.25); el[i].style.width = cw - 12 + 'px'; el[i].style.height = l*hr - 5 + 'px'; sm[i].hidden = l*hr < 52; }); }; size(); addEventListener('resize', size);
-story((p, t, dt, tall) => { const open = keys(p, [[.52, 0], [.74, 1]]), tw = lerp(cw, w, open), tx = lerp(cw, 0, open), X = i => i === 1 ? tx : i === 0 ? lerp(0, -cw*1.05, open) : lerp(cw*i, w + cw*(i - 2) + 10, open);
-  if (p > .06 && !pic.src) pic.src = tall ? 'img/meadow-1-s.webp' : 'img/meadow-1.webp';
-  day.forEach((e, i) => e.style.transform = `translateX(${X(i).toFixed(1)}px)`);
-  // Tuesday is as wide as the page and shown through a gap. The gap opens; behind it, the outdoors comes up like a blind
-  day[1].style.zIndex = open > 0 ? 2 : 0; day[1].style.clipPath = `inset(0 ${(w - tw).toFixed(1)}px 0 0)`; const up = smooth(.3, .56, p); pic.style.clipPath = `inset(${((1 - up)*100).toFixed(2)}% 0 0 0)`; pic.style.transform = `translateX(${((tw - w)/2).toFixed(1)}px) scale(${(1.12 - .12*smooth(.5, 1, p)).toFixed(4)})`; day[1].style.setProperty('--line', up > .9 ? '0' : '1px'); let q = 0;
-  M.forEach((m, i) => { let [d, s] = m, x = X(d), y = s, turn = 0, up = 0; if (d === 1) { const a = .15 + q++*.042, k = clamp((p - a)/.1), e = k*k*(3 - 2*k); x = lerp(cw, X(m[4]), e); y = lerp(s, m[5], e); up = Math.sin(k*Math.PI); turn = up*(m[4] > 1 ? 7 : -7); el[i].classList.toggle('mv', k < 1 && k > 0); const at = hh(k > .5 ? m[5] : s); if (sm[i].textContent !== at) sm[i].textContent = at; }
-    const Y = top + (y - 8.6)*hr; el[i].style.transform = `translate(${(x + 6).toFixed(1)}px,${(Y - up*46 - drop(op() - .1 - d*.11 - (17 - s)*.05, H + 160, 5200, .16)).toFixed(1)}px) rotate(${turn.toFixed(2)}deg) scale(${1 + up*.06})`; }); });
-}
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tuesday calendar</title>
+    <meta
+      name="claude:search"
+      content="Sample website for a calendar app called Tuesday that clears one day a week for you. The page is a grey, crowded week. As you scroll, every meeting on Tuesday jumps to another day, and the empty column opens up into a green park that fills the screen."
+    />
+    <!-- mk_tags.py -->
+    <meta
+      name="description"
+      content="A calendar app that moves your meetings and gives you Tuesday back. €6 a month, and the first month is free. A sample website by Lumen Studio."
+    />
+    <link rel="icon" href="icon/tuesday.png" />
+    <link rel="apple-touch-icon" href="icon/tuesday.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tuesday calendar" />
+    <meta
+      property="og:description"
+      content="A calendar app that moves your meetings and gives you Tuesday back. €6 a month, and the first month is free. A sample website by Lumen Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/tuesday.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /mk_tags.py -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="tuesday.css" />
+    <link rel="stylesheet" href="order.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <b><a class="logo" href="#tour">Tuesday</a></b
+      ><a class="go" href="#rules">How it decides</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
+    </nav>
+    <main>
+      <section
+        id="tour"
+        data-pace="27 53 80 107 131 159 196 245 298 346 394 442 492 538 575 607 633 666 706 749 792 831 862 882 897 912 926 941 956 971 985"
+      >
+        <div>
+          <div id="wk" aria-hidden="true"></div>
+          <div class="say l on" data-r="0 .13">
+            <h1>You had plans for this week, once</h1>
+            <p class="what">
+              A calendar app that moves your meetings and gives you Tuesday back. €6 a month, and the first month is
+              free.
+            </p>
+            <a class="btn" href="#f">Clear next Tuesday</a>
+          </div>
+          <div class="say box" data-r=".22 .48"><h2>We ask the other people. You don’t have to</h2></div>
+          <div class="say sky" data-r=".74 1.01">
+            <h2>There’s your Tuesday</h2>
+            <p>Nobody can book it. You can sit under a tree in it.</p>
+          </div>
+        </div>
+      </section>
+      <section class="solid" id="rules">
+        <h2 data-end="step" style="max-width: 13em">It moves the meetings that don’t mind being moved</h2>
+        <div class="rules">
+          <div>
+            <h3>It knows what’s stuck</h3>
+            <p>Clients, doctors and school plays stay where they are. You say what else does.</p>
+          </div>
+          <div>
+            <h3>It asks nicely</h3>
+            <p>One short note to everyone involved, with two other times. Most people say yes within the hour.</p>
+          </div>
+          <div>
+            <h3>It gives up politely</h3>
+            <p>If the week’s too full, it says so on Monday morning, and tries for half a day.</p>
+          </div>
+        </div>
+        <form class="pick" id="f">
+          <h2 style="font-size: clamp(30px, 3.4vw, 56px)">What will you do with yours?</h2>
+          <fieldset>
+            <legend class="sr">Your free day</legend>
+            <label><input type="radio" name="d" value="Sleep" checked /><span>Sleep</span></label
+            ><label><input type="radio" name="d" value="Finish the thing" /><span>Finish the thing</span></label
+            ><label><input type="radio" name="d" value="Swim" /><span>Swim</span></label
+            ><label><input type="radio" name="d" value="See my sister" /><span>See my sister</span></label
+            ><label><input type="radio" name="d" value="Nothing" /><span>Nothing</span></label>
+          </fieldset>
+          <button>Clear next Tuesday</button>
+          <p style="margin-top: 16px; font-weight: 500">Then €6 a month. Stop whenever you like.</p>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <span>hello@tuesday.example</span
+      ><small
+        >Concept site. The app, and everyone’s meetings, are made up for this sample. The meadow is a photograph by Poly
+        Haven, public domain (CC0). <a href="tuesday-system.html">See its design system</a> or
+        <a href="index.html">all samples</a>.</small
+      >
+      <p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>
+    </footer>
+    <script src="kit.js"></script>
+    <script src="order.js"></script>
+    <script>
+      {
+        // opening: Monday, eight in the morning: they all land on you at once
+        const op = opening(3, {
+          text: [
+            ['#tour [data-r^="0 "] h1', { delay: 1.7 }],
+            ['#tour .what,#tour .btn', { by: 'all', z: 1, from: (k) => `translateY(${k * 16}px)`, delay: 2.2 }],
+          ],
+        });
+        $('#f').onsubmit = (e) => {
+          e.preventDefault();
+          order({
+            title: 'Your free Tuesday',
+            lines: [[`For: ${new FormData(e.target).get('d').toLowerCase()}`], ['First month', 0]],
+            ask: [['Which calendar do you use?', ['Google', 'Outlook', 'Apple', 'Another one']]],
+            go: 'Start the free month',
+            done: 'Next Tuesday would be yours by this evening. You’d get a list of what moved, and you can put any of it back.',
+          });
+        };
+        // [day, start, length, name, and for Tuesday's: the day and hour it moves to]
+        const M = [
+            [0, 9, 1, 'Stand-up'],
+            [0, 10.25, 1.25, 'Budget, again'],
+            [0, 13, 1, 'Lunch and learn'],
+            [0, 15, 1.5, 'Roadmap sync'],
+            [1, 9, 0.75, 'Stand-up', 0, 12],
+            [1, 10, 1.5, 'Quarterly thing', 2, 13.25],
+            [1, 11.75, 0.75, 'Quick chat', 3, 9],
+            [1, 12.75, 1, 'Call about the call', 4, 14],
+            [1, 14, 1.25, 'Alignment', 2, 15],
+            [1, 15.5, 0.75, 'Coffee, virtual', 3, 12.5],
+            [1, 16.5, 1, 'Wrap-up', 0, 16.75],
+            [2, 9, 0.75, 'Stand-up'],
+            [2, 10, 2, 'Ways of working'],
+            [2, 16.5, 1, 'Vendor demo'],
+            [3, 10, 1, 'Review'],
+            [3, 11.25, 1, 'Review of the review'],
+            [3, 13.5, 2, 'Steering group'],
+            [3, 16, 1, 'One-to-one'],
+            [4, 9, 0.75, 'Stand-up'],
+            [4, 10, 1.5, 'Planning'],
+            [4, 11.75, 2, 'All hands'],
+            [4, 15.25, 1.75, 'Retro'],
+          ],
+          NM = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          wk = $('#wk'),
+          hh = (v) => `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, '0')}`;
+        const top = 44,
+          day = NM.map((n, i) => {
+            const e = document.createElement('div');
+            e.className = 'day' + (i === 1 ? ' t' : '');
+            e.innerHTML =
+              (i === 1 ? '<img alt="" width="1800" height="1125">' : '') +
+              `<h3>${n.slice(0, 3)}<span>${n.slice(3)}</span></h3>`;
+            wk.append(e);
+            return e;
+          }),
+          pic = $('img', day[1]),
+          el = M.map((m) => {
+            const e = document.createElement('div');
+            e.className = 'm';
+            e.innerHTML = `${m[3]}<small>${hh(m[1])}</small>`;
+            wk.append(e);
+            return e;
+          }),
+          sm = el.map((e) => $('small', e));
+        // sizes are set once. After that everything is only moved, so the page never has to lay itself out again
+        let w, H, cw, hr;
+        const size = () => {
+          w = wk.clientWidth;
+          H = wk.clientHeight;
+          cw = w / 5;
+          hr = (H - top - 8) / 9;
+          day.forEach((e, i) => (e.style.width = (i === 1 ? w : cw + 1) + 'px'));
+          M.forEach(([d, , l], i) => {
+            if (d === 1) l = Math.min(l, 1.25);
+            el[i].style.width = cw - 12 + 'px';
+            el[i].style.height = l * hr - 5 + 'px';
+            sm[i].hidden = l * hr < 52;
+          });
+        };
+        size();
+        addEventListener('resize', size);
+        story((p, t, dt, tall) => {
+          const open = keys(p, [
+              [0.52, 0],
+              [0.74, 1],
+            ]),
+            tw = lerp(cw, w, open),
+            tx = lerp(cw, 0, open),
+            X = (i) => (i === 1 ? tx : i === 0 ? lerp(0, -cw * 1.05, open) : lerp(cw * i, w + cw * (i - 2) + 10, open));
+          if (p > 0.06 && !pic.src) pic.src = tall ? 'img/meadow-1-s.webp' : 'img/meadow-1.webp';
+          day.forEach((e, i) => (e.style.transform = `translateX(${X(i).toFixed(1)}px)`));
+          // Tuesday is as wide as the page and shown through a gap. The gap opens; behind it, the outdoors comes up like a blind
+          day[1].style.zIndex = open > 0 ? 2 : 0;
+          day[1].style.clipPath = `inset(0 ${(w - tw).toFixed(1)}px 0 0)`;
+          const up = smooth(0.3, 0.56, p);
+          pic.style.clipPath = `inset(${((1 - up) * 100).toFixed(2)}% 0 0 0)`;
+          pic.style.transform = `translateX(${((tw - w) / 2).toFixed(1)}px) scale(${(1.12 - 0.12 * smooth(0.5, 1, p)).toFixed(4)})`;
+          day[1].style.setProperty('--line', up > 0.9 ? '0' : '1px');
+          let q = 0;
+          M.forEach((m, i) => {
+            let [d, s] = m,
+              x = X(d),
+              y = s,
+              turn = 0,
+              up = 0;
+            if (d === 1) {
+              const a = 0.15 + q++ * 0.042,
+                k = clamp((p - a) / 0.1),
+                e = k * k * (3 - 2 * k);
+              x = lerp(cw, X(m[4]), e);
+              y = lerp(s, m[5], e);
+              up = Math.sin(k * Math.PI);
+              turn = up * (m[4] > 1 ? 7 : -7);
+              el[i].classList.toggle('mv', k < 1 && k > 0);
+              const at = hh(k > 0.5 ? m[5] : s);
+              if (sm[i].textContent !== at) sm[i].textContent = at;
+            }
+            const Y = top + (y - 8.6) * hr;
+            el[i].style.transform =
+              `translate(${(x + 6).toFixed(1)}px,${(Y - up * 46 - drop(op() - 0.1 - d * 0.11 - (17 - s) * 0.05, H + 160, 5200, 0.16)).toFixed(1)}px) rotate(${turn.toFixed(2)}deg) scale(${1 + up * 0.06})`;
+          });
+        });
+      }
+    </script>
+  </body>
 </html>

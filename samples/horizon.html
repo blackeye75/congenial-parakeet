@@ -1,40 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Horizon Dome planetarium</title>
-<meta name="claude:search" content="Sample website for a planetarium called Horizon Dome. Scrolling flies you towards a black hole that bends the light of its own glowing disc and the stars behind it, while two clocks drift apart. Drag to orbit. At the end you fall in, then choose a show.">
-<!-- mk_tags.py -->
-<meta name="description" content="Horizon Dome. A planetarium with three shows tonight, from half past seven. A sample website by Lumen Studio.">
-<link rel="icon" href="icon/horizon.png"><link rel="apple-touch-icon" href="icon/horizon.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Horizon Dome planetarium"><meta property="og:description" content="Horizon Dome. A planetarium with three shows tonight, from half past seven. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/horizon.jpg"><meta name="twitter:card" content="summary_large_image">
-<!-- /mk_tags.py -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&family=Red+Hat+Text:wght@400;500&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="horizon.css"><link rel="stylesheet" href="order.css">
-</head>
-<body>
-<nav aria-label="Main"><b><a class="logo" href="#tour">Horizon Dome</a></b><a class="go" href="#shows">Tonight</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
-<main>
-<section id="tour" data-pace="24 49 75 100 128 157 181 203 225 249 282 316 344 368 393 420 450 484 523 559 588 614 642 679 735 813 877 903 917 943 972"><div><canvas id="gl" aria-hidden="true"></canvas>
-  <div class="say a on" data-r="0 .1"><h1>Come and stand near something that doesn’t let go</h1><p class="what">A planetarium with three shows tonight, from half past seven.</p><a class="btn" href="#shows">Book for tonight</a></div>
-  <div class="say b" data-r=".18 .3"><h2>You can see behind it</h2><p>The arch over the top is the far side of the disc. Its light set off away from you and got bent back.</p></div>
-  <div class="say c" data-r=".4 .52"><h2>One side is brighter</h2><p>The glowing gas moves at nearly half the speed of light. Where it comes towards you, it burns brighter.</p></div>
-  <div class="say b" data-r=".62 .74"><h2>Your watch has slowed</h2><p>It doesn’t feel like it. Look at the two clocks at the bottom.</p></div>
-  <div class="say m" data-r=".91 1.01"><h2>Mind the step</h2><p>Doors open at half past seven.</p></div>
-  <div id="clocks" aria-hidden="true"><span>Clock at home</span><output id="far"></output><span>Clock on you</span><output id="near"></output></div>
-</div></section>
-<section class="solid" id="shows"><h2 data-end="orbit">Tonight under the dome</h2><div class="shows"><article><h3>Fall, slowly</h3><p>Forty minutes, from the car park to the edge of a black hole. Not for people who hate heights.</p><button data-n="Fall, slowly" data-t="19:30" data-p="14">19:30, €14</button></article><article><h3>The sky over this town</h3><p>Exactly what is above the roof right now, with the street lights turned off.</p><button data-n="The sky over this town" data-t="20:45" data-p="11">20:45, €11</button></article><article><h3>Lie down with Saturn</h3><p>No talking, no story. A cushion, the rings, and an hour of cello.</p><button data-n="Lie down with Saturn" data-t="22:00" data-p="11">22:00, €11</button></article></div><p style="margin-top:36px">Doors open twenty minutes before each show. There are 84 seats, and step-free ones in every row.</p></section>
-</main>
-<footer><span>tickets@horizondome.example</span><small>Concept site. The planetarium, its shows and its prices are made up for this sample. The bending of light is worked out for real, for a black hole that doesn’t spin. <a href="horizon-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
-<script src="kit.js"></script><script src="order.js"></script>
-<script>
-{
-// opening: you fall towards it from a long way off, and stop yourself in time
-const op = opening(4, {text:[['#tour [data-r^="0 "] h1', {delay:1.7}], ['#tour [data-r^="0 "] p', {by:'all', z:1, from:k => `translateY(${k*16}px)`, delay:2.20}]]});
-const buy = ({currentTarget:b}) => order({title:b.dataset.n, lines:[[`Tonight, ${b.dataset.t}`, +b.dataset.p]], many:8, ask:[['Seats', ['Near the middle', 'By the aisle', 'Step-free']]], go:'Book', done:(a, n) => `${n > 1 ? n + ' seats are' : 'Your seat is'} held for ${b.dataset.t}. Your ticket would come by email. Give your eyes five minutes to get used to the dark.`}); $$('[data-buy],[data-p]').forEach(q => q.onclick = buy);
-const FS = `in vec2 v; out vec4 o; uniform vec2 res, shift; uniform vec3 eye, r0, r1, r2; uniform float t, f, dim; ${NOISE}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Horizon Dome planetarium</title>
+    <meta
+      name="claude:search"
+      content="Sample website for a planetarium called Horizon Dome. Scrolling flies you towards a black hole that bends the light of its own glowing disc and the stars behind it, while two clocks drift apart. Drag to orbit. At the end you fall in, then choose a show."
+    />
+    <!-- mk_tags.py -->
+    <meta
+      name="description"
+      content="Horizon Dome. A planetarium with three shows tonight, from half past seven. A sample website by Lumen Studio."
+    />
+    <link rel="icon" href="icon/horizon.png" />
+    <link rel="apple-touch-icon" href="icon/horizon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Horizon Dome planetarium" />
+    <meta
+      property="og:description"
+      content="Horizon Dome. A planetarium with three shows tonight, from half past seven. A sample website by Lumen Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/horizon.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /mk_tags.py -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Krona+One&family=Red+Hat+Text:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="horizon.css" />
+    <link rel="stylesheet" href="order.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <b><a class="logo" href="#tour">Horizon Dome</a></b
+      ><a class="go" href="#shows">Tonight</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
+    </nav>
+    <main>
+      <section
+        id="tour"
+        data-pace="24 49 75 100 128 157 181 203 225 249 282 316 344 368 393 420 450 484 523 559 588 614 642 679 735 813 877 903 917 943 972"
+      >
+        <div>
+          <canvas id="gl" aria-hidden="true"></canvas>
+          <div class="say a on" data-r="0 .1">
+            <h1>Come and stand near something that doesn’t let go</h1>
+            <p class="what">A planetarium with three shows tonight, from half past seven.</p>
+            <a class="btn" href="#shows">Book for tonight</a>
+          </div>
+          <div class="say b" data-r=".18 .3">
+            <h2>You can see behind it</h2>
+            <p>The arch over the top is the far side of the disc. Its light set off away from you and got bent back.</p>
+          </div>
+          <div class="say c" data-r=".4 .52">
+            <h2>One side is brighter</h2>
+            <p>
+              The glowing gas moves at nearly half the speed of light. Where it comes towards you, it burns brighter.
+            </p>
+          </div>
+          <div class="say b" data-r=".62 .74">
+            <h2>Your watch has slowed</h2>
+            <p>It doesn’t feel like it. Look at the two clocks at the bottom.</p>
+          </div>
+          <div class="say m" data-r=".91 1.01">
+            <h2>Mind the step</h2>
+            <p>Doors open at half past seven.</p>
+          </div>
+          <div id="clocks" aria-hidden="true">
+            <span>Clock at home</span><output id="far"></output><span>Clock on you</span><output id="near"></output>
+          </div>
+        </div>
+      </section>
+      <section class="solid" id="shows">
+        <h2 data-end="orbit">Tonight under the dome</h2>
+        <div class="shows">
+          <article>
+            <h3>Fall, slowly</h3>
+            <p>Forty minutes, from the car park to the edge of a black hole. Not for people who hate heights.</p>
+            <button data-n="Fall, slowly" data-t="19:30" data-p="14">19:30, €14</button>
+          </article>
+          <article>
+            <h3>The sky over this town</h3>
+            <p>Exactly what is above the roof right now, with the street lights turned off.</p>
+            <button data-n="The sky over this town" data-t="20:45" data-p="11">20:45, €11</button>
+          </article>
+          <article>
+            <h3>Lie down with Saturn</h3>
+            <p>No talking, no story. A cushion, the rings, and an hour of cello.</p>
+            <button data-n="Lie down with Saturn" data-t="22:00" data-p="11">22:00, €11</button>
+          </article>
+        </div>
+        <p style="margin-top: 36px">
+          Doors open twenty minutes before each show. There are 84 seats, and step-free ones in every row.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>tickets@horizondome.example</span
+      ><small
+        >Concept site. The planetarium, its shows and its prices are made up for this sample. The bending of light is
+        worked out for real, for a black hole that doesn’t spin.
+        <a href="horizon-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small
+      >
+      <p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>
+    </footer>
+    <script src="kit.js"></script>
+    <script src="order.js"></script>
+    <script>
+      {
+        // opening: you fall towards it from a long way off, and stop yourself in time
+        const op = opening(4, {
+          text: [
+            ['#tour [data-r^="0 "] h1', { delay: 1.7 }],
+            ['#tour [data-r^="0 "] p', { by: 'all', z: 1, from: (k) => `translateY(${k * 16}px)`, delay: 2.2 }],
+          ],
+        });
+        const buy = ({ currentTarget: b }) =>
+          order({
+            title: b.dataset.n,
+            lines: [[`Tonight, ${b.dataset.t}`, +b.dataset.p]],
+            many: 8,
+            ask: [['Seats', ['Near the middle', 'By the aisle', 'Step-free']]],
+            go: 'Book',
+            done: (a, n) =>
+              `${n > 1 ? n + ' seats are' : 'Your seat is'} held for ${b.dataset.t}. Your ticket would come by email. Give your eyes five minutes to get used to the dark.`,
+          });
+        $$('[data-buy],[data-p]').forEach((q) => (q.onclick = buy));
+        const FS = `in vec2 v; out vec4 o; uniform vec2 res, shift; uniform vec3 eye, r0, r1, r2; uniform float t, f, dim; ${NOISE}
 float fb(vec2 p){ float s = 0., a = .5; for(int i = 0; i < 4; i++){ s += a*noise(p); p = p*2.1 + 3.7; a *= .5; } return s; }
 vec3 heat(float k){ return mix(mix(vec3(.9, .16, .03), vec3(1., .55, .2), smoothstep(.1, .5, k)), vec3(1., .93, .84), smoothstep(.45, 1.1, k)); }
 vec3 stars(vec3 d){ vec3 c = vec3(0); for(int i = 0; i < 2; i++){ vec3 a = abs(d); vec2 u; float fc; if(a.x > a.y && a.x > a.z){ u = d.yz/a.x; fc = d.x > 0. ? 1. : 2.; } else if(a.y > a.z){ u = d.xz/a.y; fc = d.y > 0. ? 3. : 4.; } else { u = d.xy/a.z; fc = d.z > 0. ? 5. : 6.; } u *= 34. + float(i)*38.; vec2 g = floor(u), q = fract(u) - .5; float h = hash(g + fc*17. + float(i)*91.); q -= .3*vec2(hash(g + 4.) - .5, hash(g + 8.) - .5); c += step(.86, h)*exp(-dot(q, q)*(130. + 160.*h))*mix(vec3(1., .8, .62), vec3(.72, .84, 1.), hash(g + 2.))*(h - .82)*7.; } float m = fb(d.xy*2.2 + d.z*vec2(1.7, -1.3) + 5.); c += vec3(.10, .055, .045)*smoothstep(.45, .85, m)*exp(-pow(d.y + .3*d.x, 2.)*7.); return c; }
@@ -43,13 +140,105 @@ void main(){ vec2 s = (gl_FragCoord.xy*2. - res)/res.y - shift; vec3 d = normali
     if(p.y*q.y < 0.){ vec3 x = mix(p, q, p.y/(p.y - q.y)); float R = length(x.xz); if(R > 2.6 && R < 12.){ float a = atan(x.z, x.x), w = 2.2/pow(R, 1.5), k = pow(2.9/R, 1.5); float sp = a - t*w*.55; float n = fb(vec2(R*2.6, cos(sp)*2.2 + 4.)*vec2(1.6, 1.) + sin(sp)*1.7); n = mix(n, noise(vec2(R*13., cos(sp)*1.5)), .35); float e = smoothstep(2.6, 3.1, R)*smoothstep(12., 6.5, R); vec3 vel = normalize(vec3(-x.z, 0., x.x)); float b = .707/sqrt(max(R - 1., .6)); float g = 1./(1. + b*dot(vel, d)); float al = clamp(e*(n*1.75 - .22), 0., 1.); vec3 em = heat(k*pow(g, 1.4)*1.05)*k*pow(g, 3.4)*mix(1.5, 3.6, smoothstep(5., 16., length(eye))); c += tr*al*em; tr *= 1. - al*.86; } }
     glow += st*exp(-abs(r - 1.55)*9.)*.02; d += -1.5*h2*p/(r2_*r2_*r)*st; p = q; }
   if(!in_) c += tr*stars(normalize(d)); c += vec3(1., .62, .34)*glow*.25; c = c*dim; c = 1. - exp(-c*1.25); c = pow(c, vec3(.86)); o = vec4(c + (hash(gl_FragCoord.xy + 7.) - .5)/200., 1.); }`;
-const cv = $('#gl'), G = glStart(cv, {antialias:false}); let yaw = 0, vy = 0, held = null, when = 0; cv.onpointerdown = e => { held = e.clientX; when = e.timeStamp; vy = 0; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (held !== null) { const d = (e.clientX - held)*.004; yaw -= d; vy = lerp(vy, d/Math.max(.008, (e.timeStamp - when)/1000), .4); held = e.clientX; when = e.timeStamp; } }; cv.onpointerup = cv.onpointercancel = e => { held = null; if (e.timeStamp - when > 90) vy = 0; };
-if (!G) { document.body.classList.add('nogl'); $('#clocks').style.display = 'none'; story(); } else { const q = G.prog(QUAD, FS); let home = 0, own = 0, fast = 1.1, slow = .016; const fmt = s => { const k = n => String(Math.floor(n)).padStart(2, '0'); return `${k(19 + s/3600)}:${k(s/60%60)}:${k(s%60)}.${Math.floor(s*10%10)}`; };
-story((p, t, dt, tall) => { if (!still) { slow = lerp(slow, dt, .05); if (slow > .03 && fast > .45) { fast *= .85; slow = .016; } } G.size(fast); if (held === null) { vy = damp(vy, 0, 3, dt); yaw -= vy*dt; }
-  const c = keys(p, [[0, [25, .1, .5, .22, -.12]], [.1, [22, .1, .4, .22, -.12]], [.2, [14, .075, .1, -.5, -.16]], [.31, [12.5, .06, -.15, -.5, -.16]], [.41, [15, .42, -.7, .5, -.06]], [.53, [13, .5, -1.2, .5, -.06]], [.63, [8.4, .1, -1.9, -.55, -.34]], [.75, [7, .06, -2.4, -.55, -.34]], [.9, [1.75, .3, -3.6, 0, 0]], [1, [1.2, .3, -3.8, 0, 0]]].map(([q, [d, ...r]]) => [q, [Math.log(d), ...r]])), off = 1 - slide(op(), 3.4), R = Math.exp(c[0] + off*1.35)*(tall ? lerp(1.55, 1, smooth(.75, .9, p)) : 1), a = c[2] + off*1.1 + yaw + (still ? 0 : t*.012), eye = [Math.sin(a)*Math.cos(c[1])*R, Math.sin(c[1])*R, Math.cos(a)*Math.cos(c[1])*R], z = norm(eye.map(v => -v)), x = norm(cross(z, [.12*Math.sin(p*9), 1, 0])), y = cross(x, z);
-  const rate = Math.sqrt(Math.max(.004, 1 - 1/Math.max(R, 1.004))); home += dt; own += dt*(p > .55 ? rate**2 : 1); $('#far').textContent = fmt(1800 + (home - own) + own); $('#near').textContent = fmt(1800 + own); $('#clocks').style.opacity = p > .84 ? 0 : 1;
-  const sh = innerWidth <= 820 && innerWidth < innerHeight*1.2 ? [0, .42*(1 - smooth(.8, .9, p))] : [c[3]*innerWidth/innerHeight, c[4]]; q.use({res:[cv.width, cv.height], shift:sh, eye, r0:x, r1:y, r2:z, t:still ? 9 : t, f:2.1, dim:1 - smooth(.84, .9, p)}); G.quad(); }); }
-}
-</script>
-</body>
+        const cv = $('#gl'),
+          G = glStart(cv, { antialias: false });
+        let yaw = 0,
+          vy = 0,
+          held = null,
+          when = 0;
+        cv.onpointerdown = (e) => {
+          held = e.clientX;
+          when = e.timeStamp;
+          vy = 0;
+          cv.setPointerCapture(e.pointerId);
+        };
+        cv.onpointermove = (e) => {
+          if (held !== null) {
+            const d = (e.clientX - held) * 0.004;
+            yaw -= d;
+            vy = lerp(vy, d / Math.max(0.008, (e.timeStamp - when) / 1000), 0.4);
+            held = e.clientX;
+            when = e.timeStamp;
+          }
+        };
+        cv.onpointerup = cv.onpointercancel = (e) => {
+          held = null;
+          if (e.timeStamp - when > 90) vy = 0;
+        };
+        if (!G) {
+          document.body.classList.add('nogl');
+          $('#clocks').style.display = 'none';
+          story();
+        } else {
+          const q = G.prog(QUAD, FS);
+          let home = 0,
+            own = 0,
+            fast = 1.1,
+            slow = 0.016;
+          const fmt = (s) => {
+            const k = (n) => String(Math.floor(n)).padStart(2, '0');
+            return `${k(19 + s / 3600)}:${k((s / 60) % 60)}:${k(s % 60)}.${Math.floor((s * 10) % 10)}`;
+          };
+          story((p, t, dt, tall) => {
+            if (!still) {
+              slow = lerp(slow, dt, 0.05);
+              if (slow > 0.03 && fast > 0.45) {
+                fast *= 0.85;
+                slow = 0.016;
+              }
+            }
+            G.size(fast);
+            if (held === null) {
+              vy = damp(vy, 0, 3, dt);
+              yaw -= vy * dt;
+            }
+            const c = keys(
+                p,
+                [
+                  [0, [25, 0.1, 0.5, 0.22, -0.12]],
+                  [0.1, [22, 0.1, 0.4, 0.22, -0.12]],
+                  [0.2, [14, 0.075, 0.1, -0.5, -0.16]],
+                  [0.31, [12.5, 0.06, -0.15, -0.5, -0.16]],
+                  [0.41, [15, 0.42, -0.7, 0.5, -0.06]],
+                  [0.53, [13, 0.5, -1.2, 0.5, -0.06]],
+                  [0.63, [8.4, 0.1, -1.9, -0.55, -0.34]],
+                  [0.75, [7, 0.06, -2.4, -0.55, -0.34]],
+                  [0.9, [1.75, 0.3, -3.6, 0, 0]],
+                  [1, [1.2, 0.3, -3.8, 0, 0]],
+                ].map(([q, [d, ...r]]) => [q, [Math.log(d), ...r]]),
+              ),
+              off = 1 - slide(op(), 3.4),
+              R = Math.exp(c[0] + off * 1.35) * (tall ? lerp(1.55, 1, smooth(0.75, 0.9, p)) : 1),
+              a = c[2] + off * 1.1 + yaw + (still ? 0 : t * 0.012),
+              eye = [Math.sin(a) * Math.cos(c[1]) * R, Math.sin(c[1]) * R, Math.cos(a) * Math.cos(c[1]) * R],
+              z = norm(eye.map((v) => -v)),
+              x = norm(cross(z, [0.12 * Math.sin(p * 9), 1, 0])),
+              y = cross(x, z);
+            const rate = Math.sqrt(Math.max(0.004, 1 - 1 / Math.max(R, 1.004)));
+            home += dt;
+            own += dt * (p > 0.55 ? rate ** 2 : 1);
+            $('#far').textContent = fmt(1800 + (home - own) + own);
+            $('#near').textContent = fmt(1800 + own);
+            $('#clocks').style.opacity = p > 0.84 ? 0 : 1;
+            const sh =
+              innerWidth <= 820 && innerWidth < innerHeight * 1.2
+                ? [0, 0.42 * (1 - smooth(0.8, 0.9, p))]
+                : [(c[3] * innerWidth) / innerHeight, c[4]];
+            q.use({
+              res: [cv.width, cv.height],
+              shift: sh,
+              eye,
+              r0: x,
+              r1: y,
+              r2: z,
+              t: still ? 9 : t,
+              f: 2.1,
+              dim: 1 - smooth(0.84, 0.9, p),
+            });
+            G.quad();
+          });
+        }
+      }
+    </script>
+  </body>
 </html>

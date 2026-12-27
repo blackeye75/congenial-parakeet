@@ -1,50 +1,395 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Small Planets photography</title>
-<meta name="claude:search" content="Sample website for photographers who shoot places in every direction at once, called Small Planets. You start above a tiny round world, fall onto it, turn right round, look up and leave for the next one. Also a photograph that bends until its two ends meet, and one you can turn by hand.">
-<!-- mk_tags.py -->
-<meta name="description" content="Small Planets. We photograph your place in every direction, so people can stand in it from home. From €160. A sample website by Lumen Studio.">
-<link rel="icon" href="icon/planets.png"><link rel="apple-touch-icon" href="icon/planets.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Small Planets photography"><meta property="og:description" content="Small Planets. We photograph your place in every direction, so people can stand in it from home. From €160. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/planets.jpg"><meta name="twitter:card" content="summary_large_image">
-<!-- /mk_tags.py -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="planets.css"><link rel="stylesheet" href="order.css">
-<script>document.documentElement.className = 'js'; addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') document.documentElement.className = ''; }, true)</script>
-</head>
-<body>
-<nav aria-label="Main"><b><a class="logo" href="#fly">Small Planets</a></b><a href="#hand">Have a go</a><a href="#job">Places</a><a class="go" href="#how">Prices</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
-<main>
-<section id="fly" class="full" data-pace="11 23 36 51 69 88 106 124 141 160 180 200 219 237 254 273 293 313 332 349 371 393 409 424 443 462 478 493 508 525 544 563 582 601 619 640 663 681 695 711 731 747 761 779 799 819 838 856 875 897 919 940 962 982"><div class="stick"><div class="stack"><img src="img/round-simons.webp" srcset="img/round-simons-s.webp 2048w, img/round-simons.webp 4096w" sizes="(max-width:820px) 100vw, 4096px" width="4096" height="2048" fetchpriority="high" alt="A rocky shore and the sea, photographed in every direction and rolled into a small planet"><img data-src="img/round-canary.webp" data-srcset="img/round-canary-s.webp 2048w, img/round-canary.webp 4096w" sizes="(max-width:820px) 100vw, 4096px" width="4096" height="2048" alt="A city square with glass towers, photographed in every direction"><img data-src="img/round-thatch.webp" data-srcset="img/round-thatch-s.webp 2048w, img/round-thatch.webp 4096w" sizes="(max-width:820px) 100vw, 4096px" width="4096" height="2048" alt="A hall with a thatched roof, photographed in every direction"></div>
-<div class="b on"><h1>Small Planets</h1><p class="what">We photograph your place in every direction, so people can stand in it from home. From €160.</p><a class="btn" href="#how">See the prices</a></div><div class="b"><h3 aria-level="2">Coming in to land</h3><p>That’s a real beach. It’s one photograph, rolled into a ball.</p></div><div class="b"><h3 aria-level="2">Now look round</h3><p>Everything’s in it, behind you too.</p></div><div class="b"><h3 aria-level="2">And up, and off</h3><p>Next one’s a city.</p></div><div class="b"><h3 aria-level="2">Lunchtime, planet two</h3><p>We waited an hour and ten minutes for the square to be empty.</p></div><div class="b"><h3 aria-level="2">Planet three is indoors</h3><p>People book more weddings when they’ve already stood in the room.</p></div></div></section>
-<section class="lead"><p data-words>We photograph places in every direction at once. Then people can stand in your hotel, your school or your half-built house without leaving the kitchen.</p></section>
-<section id="bend" class="full flow" data-pace="29 60 98 150 220 302 403 529 653 751 823 875 911 941 971"><div class="stick"><div class="stack"><img src="img/round-simons.webp" srcset="img/round-simons-s.webp 2048w, img/round-simons.webp 4096w" sizes="(max-width:820px) 100vw, 4096px" width="4096" height="2048" alt="A long photograph of a shore that bends into a circle" loading="lazy"></div><h2>Take a long photo and bend it</h2><p>Bend it until the ends touch. The ground’s the middle, the sky’s the outside, and the join is where you’d never think to look.</p></div></section>
-<section class="hand" id="hand"><h2 data-in="lines">Turn this one yourself</h2><div class="stack" id="hv"><img src="img/round-thatch.webp" srcset="img/round-thatch-s.webp 2048w, img/round-thatch.webp 4096w" sizes="(max-width:820px) 100vw, 4096px" width="4096" height="2048" alt="A thatched hall that turns when you drag it" loading="lazy"></div><label>From up there <input type="range" id="hz" min="0" max="100" value="100" aria-label="How far down you are, from above to standing in the room"> to down here</label></section>
-<section class="job" id="job"><h2 data-in="lines">Places we’ve stood</h2><div class="g"><figure><div class="pic" data-par=".1" data-in="wipe"><img width="1800" height="1100" src="img/groyne-1.webp" alt="A long row of wooden posts running from a beach into a grey sea" loading="lazy"></div><figcaption><h3>A beach that’s losing sand</h3>Same spot every March, so the council can compare.</figcaption></figure><figure><div class="pic" data-par=".1" data-in="wipe"><img width="1500" height="1000" src="img/hall-1.webp" alt="A hall with a thatched roof, a woven lamp and vases on a long table" loading="lazy"></div><figcaption><h3>The thatched hall</h3>Three brides, one choir and a badminton club.</figcaption></figure><figure><div class="pic" data-par=".1" data-in="wipe"><img width="1600" height="1100" src="img/snow-4.webp" alt="A snowy park with long shadows" loading="lazy"></div><figcaption><h3>A park, 7:50</h3>Our own footprints are in it. We left them.</figcaption></figure><figure><div class="pic" data-par=".1" data-in="wipe"><img width="1600" height="1100" src="img/view-6.webp" alt="Rocks above the sea at sunset" loading="lazy"></div><figcaption><h3>One hour up a hill</h3>Carrying the tripod is most of the price.</figcaption></figure></div></section>
-<section class="how" id="how"><h2 data-in="lines">What it costs</h2><ul><li data-in><h3>One planet</h3><b>€240</b><p>One place, one spin, yours in two days.</p><button class="btn" data-n="One planet" data-p="240">Book one planet</button></li><li data-in style="--i:1"><h3>A whole building</h3><b>€890</b><p>Up to fifteen rooms, with doors you can click through.</p><button class="btn" data-n="A whole building" data-p="890">Book a building</button></li><li data-in style="--i:2"><h3>Every month</h3><b>€160</b><p>For building sites. Same spots, so you can watch it grow.</p><button class="btn" data-n="Every month" data-p="160">Book every month</button></li></ul></section>
-<section class="ask"><h2 data-end="orbit">Where shall we stand?</h2><p>Send an address. We’ll answer with a date, and a second one in case it rains.</p><button id="b">Send us somewhere</button></section>
-</main>
-<footer><span>studio@smallplanets.example</span><small>Concept site. The studio, its jobs and prices are made up for this sample. Photographs by Poly Haven contributors and Skitterphoto, public domain (CC0). <a href="planets-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
-<script src="kit.js"></script><script src="motion.js"></script><script src="order.js"></script>
-<script>
-{
-// opening: you come in from a long way out. The world grows by the same ratio every moment, which is what falling at a steady speed looks like, and its spin runs down
-const op = opening(3.4, {need:['#fly img:first-child'], text:[['#fly .b:has(h1)', {by:'all', delay:1.5, f:1.5, z:.5, from:k => `translateY(${k*60}%) scale(${1 - k*.4})`}]]});
-const buy = ({currentTarget:b}) => order((n => ({title:n || 'Where shall we stand?', lines:n ? [[n, +b.dataset.p]] : [], ask:[['The address', 'text'], ...(n ? [] : [['What do you need?', ['One planet, €240', 'A whole building, €890', 'Every month, €160']]])], go:n ? 'Book it' : 'Send the address', done:'We’d answer today with a date, and a second one in case it rains. You pay when you’ve seen it.'}))(b.dataset.n)); $$('[data-buy],[data-p],#b').forEach(q => q.onclick = buy);
-// One lens for everything: a stereographic projection. Pointed at the ground and zoomed out it makes a planet; tilt it level and zoom in and you're standing there. u = tilt, turn, zoom (tan of a quarter of the view), and how much of the next world shows.
-const LENS = `vec3 see(sampler2D s, vec2 p, float tilt, float turn, float zoom){ vec2 q = (p - .5)*vec2(max(asp, 1.), max(1./asp, 1.))*2.*zoom; q.y = -q.y; float r = dot(q, q); vec3 d = vec3(2.*q, 1. - r)/(1. + r); float c = cos(tilt), n = sin(tilt); d = vec3(d.x, d.y*c + d.z*n, d.z*c - d.y*n); float lon = atan(d.x, d.z) + turn, lat = asin(clamp(d.y, -1., 1.)); vec2 uv = vec2(fract(lon/6.2831853 + .5), clamp(.5 - lat/3.1415927, .002, .998)); return textureLod(s, uv, clamp(log2(zoom*1.1), 0., 3.)).rgb; }`;
-const fly = mixer($('#fly .stack'), LENS + `vec3 look(vec2 p){ vec3 c = t > .5 ? see(b, p, u.x, u.y, u.z) : see(a, p, u.x, u.y, u.z); if (u.w > 0.) { vec2 q = (p - .5)*vec2(asp, 1.); float r = length(q), R = u.w*u.w*length(vec2(asp, 1.))*.52; c = mix(c, see(b, p, -1.5707963, u.y*.4, 1.75 + (1. - u.w)*5.), smoothstep(R, R - .012, r)); } return c; }`);
-const H = Math.PI/2, bs = $$('#fly .b'), W1 = [[0, [-H, 0, 1.75, 0]], [.05, [-H, .5, 1.75, 0]], [.15, [-.02, 1.3, .52, 0]], [.27, [.05, 1.3 + Math.PI*1.5, .52, 0]], [.34, [H, 6.4, 1.1, 0]], [.4, [H, 6.7, 1.3, 1]], [.4001, [-H, 2.68, 1.75, 0]], [.43, [-H, 2.8, 1.75, 0]], [.52, [.06, 3.4, .55, 0]], [.63, [.12, 3.4 + Math.PI*1.3, .55, 0]], [.69, [H, 8, 1.1, 0]], [.75, [H, 8.2, 1.3, 1]], [.7501, [-H, 3.28, 1.75, 0]], [.78, [-H, 3.4, 1.75, 0]], [.87, [-.05, 4, .6, 0]], [1, [-.02, 7.2, .6, 0]]]; // zoom is a ratio, so it's its logarithm that moves evenly
-const W2 = W1.map(([p, c]) => [p, [c[0], c[1], Math.log(c[2]), c[3]]]); let cam = null, near = false, w = 0; pin($('#fly'), (p, o) => { cam = keys(p, W2); w = p < .4001 ? 0 : p < .7501 ? 1 : 2; near = o.out < 1; const k = p < .045 ? 0 : p < .15 ? 1 : p < .28 ? 2 : p < .39 ? 3 : p > .46 && p < .66 ? 4 : p > .8 ? 5 : -1; bs.forEach((e, i) => e.classList.toggle('on', i === k)); });
-frames.push(t => { if (!near || !cam) return; const a = 1 - slide(op(), 3); fly(w, [cam[0], cam[1] + t*.02 - a*4.2, Math.exp(cam[2] + a*2.1), cam[3]], t); });
-// Bending: a strip 2 wide and 1 high rolled to curvature k. One line of it keeps its length; every point sits at (distance from the centre of the bend, angle round it). At k = π the ends meet.
-const roll = mixer($('#bend .stack'), `vec3 look(vec2 p){ float k = max(u.x, .002), m = .682; vec2 q = (p - vec2(.5, .5))*vec2(asp, 1.)*u.y; q.x += 0.; float up = -q.y; float R = 1./k; vec2 c = vec2(0., mix(-R, 0., u.z)); vec2 d = vec2(q.x, up - c.y); float r = length(d), an = atan(d.x, d.y); vec2 uv = vec2(.5 + an*R/2., m - (r - R)); vec3 bg = vec3(1., .847, .29); vec2 e = fwidth(uv)*1.2; float hit = smoothstep(0., e.y, uv.y)*smoothstep(1., 1. - e.y, uv.y)*smoothstep(-e.x, e.x, uv.x)*smoothstep(1. + e.x, 1. - e.x, uv.x); if (u.x > 3.13) hit = smoothstep(0., e.y, uv.y); return mix(bg, textureLod(a, clamp(uv, 0., 1.), 1.).rgb, hit); }`); pin($('#bend'), p => { const q = inOut(clamp((p - .1)/.72)), k = Math.PI*q, sb = $('#bend .stack'), a = sb.clientWidth/sb.clientHeight, fit = Math.max(2.25/a, 1.9), end = Math.max(2.1, 2.1/a); roll(0, [k, lerp(fit, end, q), smooth(.35, 1, q), 0]); });
-const hv = $('#hv'), look = mixer(hv, LENS + `vec3 look(vec2 p){ return see(a, p, u.x, u.y, u.z); }`), hz = spring(1), hx = spring(0), hy = spring(0); let tx = 0, ty = 0, pt = null; hv.onpointerdown = e => { pt = [e.clientX, e.clientY]; hv.setPointerCapture(e.pointerId); }; hv.onpointermove = e => { if (!pt) return; tx -= (e.clientX - pt[0])/hv.clientWidth*2.4; ty = clamp(ty + (e.clientY - pt[1])/hv.clientHeight*1.6, -.7, .9); pt = [e.clientX, e.clientY]; }; hv.onpointerup = hv.onpointercancel = () => pt = null; const hp = passing(hv, () => {}); frames.push((t, dt) => { if (hp.off) return; const q = hz($('#hz').value/100, 6, dt); look(0, [lerp(-H, hy(ty, 9, dt), inOut(q)), hx(tx, 9, dt) + t*.03, Math.exp(lerp(Math.log(1.75), Math.log(.6), inOut(q))), 0]); });
-start();
-}
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Small Planets photography</title>
+    <meta
+      name="claude:search"
+      content="Sample website for photographers who shoot places in every direction at once, called Small Planets. You start above a tiny round world, fall onto it, turn right round, look up and leave for the next one. Also a photograph that bends until its two ends meet, and one you can turn by hand."
+    />
+    <!-- mk_tags.py -->
+    <meta
+      name="description"
+      content="Small Planets. We photograph your place in every direction, so people can stand in it from home. From €160. A sample website by Lumen Studio."
+    />
+    <link rel="icon" href="icon/planets.png" />
+    <link rel="apple-touch-icon" href="icon/planets.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Small Planets photography" />
+    <meta
+      property="og:description"
+      content="Small Planets. We photograph your place in every direction, so people can stand in it from home. From €160. A sample website by Lumen Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/planets.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /mk_tags.py -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <link rel="stylesheet" href="planets.css" />
+    <link rel="stylesheet" href="order.css" />
+    <script>
+      document.documentElement.className = 'js';
+      addEventListener(
+        'error',
+        (e) => {
+          if (e.target.tagName === 'SCRIPT') document.documentElement.className = '';
+        },
+        true,
+      );
+    </script>
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <b><a class="logo" href="#fly">Small Planets</a></b
+      ><a href="#hand">Have a go</a><a href="#job">Places</a><a class="go" href="#how">Prices</a
+      ><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
+    </nav>
+    <main>
+      <section
+        id="fly"
+        class="full"
+        data-pace="11 23 36 51 69 88 106 124 141 160 180 200 219 237 254 273 293 313 332 349 371 393 409 424 443 462 478 493 508 525 544 563 582 601 619 640 663 681 695 711 731 747 761 779 799 819 838 856 875 897 919 940 962 982"
+      >
+        <div class="stick">
+          <div class="stack">
+            <img
+              src="img/round-simons.webp"
+              srcset="img/round-simons-s.webp 2048w, img/round-simons.webp 4096w"
+              sizes="(max-width:820px) 100vw, 4096px"
+              width="4096"
+              height="2048"
+              fetchpriority="high"
+              alt="A rocky shore and the sea, photographed in every direction and rolled into a small planet"
+            /><img
+              data-src="img/round-canary.webp"
+              data-srcset="img/round-canary-s.webp 2048w, img/round-canary.webp 4096w"
+              sizes="(max-width:820px) 100vw, 4096px"
+              width="4096"
+              height="2048"
+              alt="A city square with glass towers, photographed in every direction"
+            /><img
+              data-src="img/round-thatch.webp"
+              data-srcset="img/round-thatch-s.webp 2048w, img/round-thatch.webp 4096w"
+              sizes="(max-width:820px) 100vw, 4096px"
+              width="4096"
+              height="2048"
+              alt="A hall with a thatched roof, photographed in every direction"
+            />
+          </div>
+          <div class="b on">
+            <h1>Small Planets</h1>
+            <p class="what">
+              We photograph your place in every direction, so people can stand in it from home. From €160.
+            </p>
+            <a class="btn" href="#how">See the prices</a>
+          </div>
+          <div class="b">
+            <h3 aria-level="2">Coming in to land</h3>
+            <p>That’s a real beach. It’s one photograph, rolled into a ball.</p>
+          </div>
+          <div class="b">
+            <h3 aria-level="2">Now look round</h3>
+            <p>Everything’s in it, behind you too.</p>
+          </div>
+          <div class="b">
+            <h3 aria-level="2">And up, and off</h3>
+            <p>Next one’s a city.</p>
+          </div>
+          <div class="b">
+            <h3 aria-level="2">Lunchtime, planet two</h3>
+            <p>We waited an hour and ten minutes for the square to be empty.</p>
+          </div>
+          <div class="b">
+            <h3 aria-level="2">Planet three is indoors</h3>
+            <p>People book more weddings when they’ve already stood in the room.</p>
+          </div>
+        </div>
+      </section>
+      <section class="lead">
+        <p data-words>
+          We photograph places in every direction at once. Then people can stand in your hotel, your school or your
+          half-built house without leaving the kitchen.
+        </p>
+      </section>
+      <section id="bend" class="full flow" data-pace="29 60 98 150 220 302 403 529 653 751 823 875 911 941 971">
+        <div class="stick">
+          <div class="stack">
+            <img
+              src="img/round-simons.webp"
+              srcset="img/round-simons-s.webp 2048w, img/round-simons.webp 4096w"
+              sizes="(max-width:820px) 100vw, 4096px"
+              width="4096"
+              height="2048"
+              alt="A long photograph of a shore that bends into a circle"
+              loading="lazy"
+            />
+          </div>
+          <h2>Take a long photo and bend it</h2>
+          <p>
+            Bend it until the ends touch. The ground’s the middle, the sky’s the outside, and the join is where you’d
+            never think to look.
+          </p>
+        </div>
+      </section>
+      <section class="hand" id="hand">
+        <h2 data-in="lines">Turn this one yourself</h2>
+        <div class="stack" id="hv">
+          <img
+            src="img/round-thatch.webp"
+            srcset="img/round-thatch-s.webp 2048w, img/round-thatch.webp 4096w"
+            sizes="(max-width:820px) 100vw, 4096px"
+            width="4096"
+            height="2048"
+            alt="A thatched hall that turns when you drag it"
+            loading="lazy"
+          />
+        </div>
+        <label
+          >From up there
+          <input
+            type="range"
+            id="hz"
+            min="0"
+            max="100"
+            value="100"
+            aria-label="How far down you are, from above to standing in the room"
+          />
+          to down here</label
+        >
+      </section>
+      <section class="job" id="job">
+        <h2 data-in="lines">Places we’ve stood</h2>
+        <div class="g">
+          <figure>
+            <div class="pic" data-par=".1" data-in="wipe">
+              <img
+                width="1800"
+                height="1100"
+                src="img/groyne-1.webp"
+                alt="A long row of wooden posts running from a beach into a grey sea"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>A beach that’s losing sand</h3>
+              Same spot every March, so the council can compare.
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="pic" data-par=".1" data-in="wipe">
+              <img
+                width="1500"
+                height="1000"
+                src="img/hall-1.webp"
+                alt="A hall with a thatched roof, a woven lamp and vases on a long table"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>The thatched hall</h3>
+              Three brides, one choir and a badminton club.
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="pic" data-par=".1" data-in="wipe">
+              <img
+                width="1600"
+                height="1100"
+                src="img/snow-4.webp"
+                alt="A snowy park with long shadows"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>A park, 7:50</h3>
+              Our own footprints are in it. We left them.
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="pic" data-par=".1" data-in="wipe">
+              <img
+                width="1600"
+                height="1100"
+                src="img/view-6.webp"
+                alt="Rocks above the sea at sunset"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>One hour up a hill</h3>
+              Carrying the tripod is most of the price.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="how" id="how">
+        <h2 data-in="lines">What it costs</h2>
+        <ul>
+          <li data-in>
+            <h3>One planet</h3>
+            <b>€240</b>
+            <p>One place, one spin, yours in two days.</p>
+            <button class="btn" data-n="One planet" data-p="240">Book one planet</button>
+          </li>
+          <li data-in style="--i: 1">
+            <h3>A whole building</h3>
+            <b>€890</b>
+            <p>Up to fifteen rooms, with doors you can click through.</p>
+            <button class="btn" data-n="A whole building" data-p="890">Book a building</button>
+          </li>
+          <li data-in style="--i: 2">
+            <h3>Every month</h3>
+            <b>€160</b>
+            <p>For building sites. Same spots, so you can watch it grow.</p>
+            <button class="btn" data-n="Every month" data-p="160">Book every month</button>
+          </li>
+        </ul>
+      </section>
+      <section class="ask">
+        <h2 data-end="orbit">Where shall we stand?</h2>
+        <p>Send an address. We’ll answer with a date, and a second one in case it rains.</p>
+        <button id="b">Send us somewhere</button>
+      </section>
+    </main>
+    <footer>
+      <span>studio@smallplanets.example</span
+      ><small
+        >Concept site. The studio, its jobs and prices are made up for this sample. Photographs by Poly Haven
+        contributors and Skitterphoto, public domain (CC0). <a href="planets-system.html">See its design system</a> or
+        <a href="index.html">all samples</a>.</small
+      >
+      <p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>
+    </footer>
+    <script src="kit.js"></script>
+    <script src="motion.js"></script>
+    <script src="order.js"></script>
+    <script>
+      {
+        // opening: you come in from a long way out. The world grows by the same ratio every moment, which is what falling at a steady speed looks like, and its spin runs down
+        const op = opening(3.4, {
+          need: ['#fly img:first-child'],
+          text: [
+            [
+              '#fly .b:has(h1)',
+              { by: 'all', delay: 1.5, f: 1.5, z: 0.5, from: (k) => `translateY(${k * 60}%) scale(${1 - k * 0.4})` },
+            ],
+          ],
+        });
+        const buy = ({ currentTarget: b }) =>
+          order(
+            ((n) => ({
+              title: n || 'Where shall we stand?',
+              lines: n ? [[n, +b.dataset.p]] : [],
+              ask: [
+                ['The address', 'text'],
+                ...(n
+                  ? []
+                  : [['What do you need?', ['One planet, €240', 'A whole building, €890', 'Every month, €160']]]),
+              ],
+              go: n ? 'Book it' : 'Send the address',
+              done: 'We’d answer today with a date, and a second one in case it rains. You pay when you’ve seen it.',
+            }))(b.dataset.n),
+          );
+        $$('[data-buy],[data-p],#b').forEach((q) => (q.onclick = buy));
+        // One lens for everything: a stereographic projection. Pointed at the ground and zoomed out it makes a planet; tilt it level and zoom in and you're standing there. u = tilt, turn, zoom (tan of a quarter of the view), and how much of the next world shows.
+        const LENS = `vec3 see(sampler2D s, vec2 p, float tilt, float turn, float zoom){ vec2 q = (p - .5)*vec2(max(asp, 1.), max(1./asp, 1.))*2.*zoom; q.y = -q.y; float r = dot(q, q); vec3 d = vec3(2.*q, 1. - r)/(1. + r); float c = cos(tilt), n = sin(tilt); d = vec3(d.x, d.y*c + d.z*n, d.z*c - d.y*n); float lon = atan(d.x, d.z) + turn, lat = asin(clamp(d.y, -1., 1.)); vec2 uv = vec2(fract(lon/6.2831853 + .5), clamp(.5 - lat/3.1415927, .002, .998)); return textureLod(s, uv, clamp(log2(zoom*1.1), 0., 3.)).rgb; }`;
+        const fly = mixer(
+          $('#fly .stack'),
+          LENS +
+            `vec3 look(vec2 p){ vec3 c = t > .5 ? see(b, p, u.x, u.y, u.z) : see(a, p, u.x, u.y, u.z); if (u.w > 0.) { vec2 q = (p - .5)*vec2(asp, 1.); float r = length(q), R = u.w*u.w*length(vec2(asp, 1.))*.52; c = mix(c, see(b, p, -1.5707963, u.y*.4, 1.75 + (1. - u.w)*5.), smoothstep(R, R - .012, r)); } return c; }`,
+        );
+        const H = Math.PI / 2,
+          bs = $$('#fly .b'),
+          W1 = [
+            [0, [-H, 0, 1.75, 0]],
+            [0.05, [-H, 0.5, 1.75, 0]],
+            [0.15, [-0.02, 1.3, 0.52, 0]],
+            [0.27, [0.05, 1.3 + Math.PI * 1.5, 0.52, 0]],
+            [0.34, [H, 6.4, 1.1, 0]],
+            [0.4, [H, 6.7, 1.3, 1]],
+            [0.4001, [-H, 2.68, 1.75, 0]],
+            [0.43, [-H, 2.8, 1.75, 0]],
+            [0.52, [0.06, 3.4, 0.55, 0]],
+            [0.63, [0.12, 3.4 + Math.PI * 1.3, 0.55, 0]],
+            [0.69, [H, 8, 1.1, 0]],
+            [0.75, [H, 8.2, 1.3, 1]],
+            [0.7501, [-H, 3.28, 1.75, 0]],
+            [0.78, [-H, 3.4, 1.75, 0]],
+            [0.87, [-0.05, 4, 0.6, 0]],
+            [1, [-0.02, 7.2, 0.6, 0]],
+          ]; // zoom is a ratio, so it's its logarithm that moves evenly
+        const W2 = W1.map(([p, c]) => [p, [c[0], c[1], Math.log(c[2]), c[3]]]);
+        let cam = null,
+          near = false,
+          w = 0;
+        pin($('#fly'), (p, o) => {
+          cam = keys(p, W2);
+          w = p < 0.4001 ? 0 : p < 0.7501 ? 1 : 2;
+          near = o.out < 1;
+          const k =
+            p < 0.045 ? 0 : p < 0.15 ? 1 : p < 0.28 ? 2 : p < 0.39 ? 3 : p > 0.46 && p < 0.66 ? 4 : p > 0.8 ? 5 : -1;
+          bs.forEach((e, i) => e.classList.toggle('on', i === k));
+        });
+        frames.push((t) => {
+          if (!near || !cam) return;
+          const a = 1 - slide(op(), 3);
+          fly(w, [cam[0], cam[1] + t * 0.02 - a * 4.2, Math.exp(cam[2] + a * 2.1), cam[3]], t);
+        });
+        // Bending: a strip 2 wide and 1 high rolled to curvature k. One line of it keeps its length; every point sits at (distance from the centre of the bend, angle round it). At k = π the ends meet.
+        const roll = mixer(
+          $('#bend .stack'),
+          `vec3 look(vec2 p){ float k = max(u.x, .002), m = .682; vec2 q = (p - vec2(.5, .5))*vec2(asp, 1.)*u.y; q.x += 0.; float up = -q.y; float R = 1./k; vec2 c = vec2(0., mix(-R, 0., u.z)); vec2 d = vec2(q.x, up - c.y); float r = length(d), an = atan(d.x, d.y); vec2 uv = vec2(.5 + an*R/2., m - (r - R)); vec3 bg = vec3(1., .847, .29); vec2 e = fwidth(uv)*1.2; float hit = smoothstep(0., e.y, uv.y)*smoothstep(1., 1. - e.y, uv.y)*smoothstep(-e.x, e.x, uv.x)*smoothstep(1. + e.x, 1. - e.x, uv.x); if (u.x > 3.13) hit = smoothstep(0., e.y, uv.y); return mix(bg, textureLod(a, clamp(uv, 0., 1.), 1.).rgb, hit); }`,
+        );
+        pin($('#bend'), (p) => {
+          const q = inOut(clamp((p - 0.1) / 0.72)),
+            k = Math.PI * q,
+            sb = $('#bend .stack'),
+            a = sb.clientWidth / sb.clientHeight,
+            fit = Math.max(2.25 / a, 1.9),
+            end = Math.max(2.1, 2.1 / a);
+          roll(0, [k, lerp(fit, end, q), smooth(0.35, 1, q), 0]);
+        });
+        const hv = $('#hv'),
+          look = mixer(hv, LENS + `vec3 look(vec2 p){ return see(a, p, u.x, u.y, u.z); }`),
+          hz = spring(1),
+          hx = spring(0),
+          hy = spring(0);
+        let tx = 0,
+          ty = 0,
+          pt = null;
+        hv.onpointerdown = (e) => {
+          pt = [e.clientX, e.clientY];
+          hv.setPointerCapture(e.pointerId);
+        };
+        hv.onpointermove = (e) => {
+          if (!pt) return;
+          tx -= ((e.clientX - pt[0]) / hv.clientWidth) * 2.4;
+          ty = clamp(ty + ((e.clientY - pt[1]) / hv.clientHeight) * 1.6, -0.7, 0.9);
+          pt = [e.clientX, e.clientY];
+        };
+        hv.onpointerup = hv.onpointercancel = () => (pt = null);
+        const hp = passing(hv, () => {});
+        frames.push((t, dt) => {
+          if (hp.off) return;
+          const q = hz($('#hz').value / 100, 6, dt);
+          look(0, [
+            lerp(-H, hy(ty, 9, dt), inOut(q)),
+            hx(tx, 9, dt) + t * 0.03,
+            Math.exp(lerp(Math.log(1.75), Math.log(0.6), inOut(q))),
+            0,
+          ]);
+        });
+        start();
+      }
+    </script>
+  </body>
 </html>

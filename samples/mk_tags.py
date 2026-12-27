@@ -12,6 +12,9 @@ OWN = {  # pages that aren't a sample
     'lumen': f'{ME["name"]} designs and builds websites. A lake at night, in violet, lime or red, with one person who does all the work.',
 }
 SAY = {'smallhours', 'ordinal', 'relay', 'pith', 'wobble'}  # their first line leans on the headline, so the kind of business goes in front of it
+def tag(pad, *parts):  # the way Prettier writes it: on one line if it fits in 120 letters
+    line = f'{pad}<{" ".join(parts)} />'
+    return line if len(line) <= 120 else f'{pad}<{parts[0]}\n' + ''.join(f'{pad}  {p}\n' for p in parts[1:]) + f'{pad}/>'
 def plain(t): return re.sub(r'\s+', ' ', unescape(re.sub('<[^>]+>', '', t))).strip()
 def about(key, page):
     if key in OWN: return OWN[key]
@@ -24,14 +27,12 @@ def about(key, page):
 if __name__ == '__main__':
     for f in sorted(glob.glob('*.html')):
         page = open(f).read(); key = f[:-5]; pic = key.removesuffix('-system') if key not in OWN else {'lumen': 'lumen-violet'}.get(key, 'index'); icon = pic if pic in NAME else 'lumen'
-        page = re.sub(re.escape(OPEN) + '.*?' + re.escape(SHUT) + '\n', '', page, flags=re.S); d = about(key, page); assert 50 <= len(d) <= 170, (f, len(d), d)
-        title = re.search('<title>(.*?)</title>', page)[1]; at = re.search(r'<title>.*?</title>\n(<meta name="claude:search"[^>]*>\n)?', page).end()
-        page = page[:at] + f'''{OPEN}
-<meta name="description" content="{escape(d)}">
-<link rel="icon" href="icon/{icon}.png"><link rel="apple-touch-icon" href="icon/{icon}.png">
-<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{escape(d)}"><meta property="og:image" content="{ME["site"]}media/{pic}.jpg"><meta name="twitter:card" content="summary_large_image">
-{SHUT}
-''' + page[at:]
-        if key in NAME and key not in OWN:
-            page = re.sub(r'<p class="hire">.*?</p>', '', page); page = page[:page.rindex('</footer>')] + HIRE + page[page.rindex('</footer>'):]
+        page = re.sub(' *' + re.escape(OPEN) + '.*?' + re.escape(SHUT) + '\n', '', page, flags=re.S); d = about(key, page); assert 50 <= len(d) <= 170, (f, len(d), d)
+        head = re.search(r'( *)<title>(.*?)</title>\n(\s*<meta\s+name="claude:search"[^>]*>\n)?', page); pad, title, at = head[1], head[2], head.end()
+        about_, icon_ = f'content="{escape(d)}"', f'href="icon/{icon}.png"'
+        page = page[:at] + '\n'.join([pad + OPEN, tag(pad, 'meta', 'name="description"', about_), tag(pad, 'link', 'rel="icon"', icon_), tag(pad, 'link', 'rel="apple-touch-icon"', icon_), tag(pad, 'meta', 'property="og:type"', 'content="website"'), tag(pad, 'meta', 'property="og:title"', f'content="{title}"'),
+            tag(pad, 'meta', 'property="og:description"', about_), tag(pad, 'meta', 'property="og:image"', f'content="{ME["site"]}media/{pic}.jpg"'), tag(pad, 'meta', 'name="twitter:card"', 'content="summary_large_image"'), pad + SHUT, '']) + page[at:]
+        if key in NAME and key not in OWN:  # the last line of the footer
+            page = re.sub(r'\n *<p class="hire">.*?</p>', '', page, flags=re.S); at = page.rindex('\n', 0, page.rindex('</footer>')); pad = re.match(r'\n( *)', page[at:])[1]
+            page = page[:at] + f'\n{pad}  {HIRE}' + page[at:]
         open(f, 'w').write(page)
