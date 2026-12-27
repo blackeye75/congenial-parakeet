@@ -20,8 +20,10 @@ const watch = () => {
   const m = window.__m = { seen:{}, gone:[], shifts:[] };
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) m.shifts.push([e.startTime, e.value, e.sources.map(s => { const n = s.node?.nodeType === 3 ? s.node.parentNode : s.node; return n ? n.nodeName.toLowerCase() + (n.id ? '#' + n.id : n.classList?.[0] ? '.' + n.classList[0] : '') : '?'; }).slice(0, 3).join('+')]); }).observe({ type:'layout-shift', buffered:true });
   window.__shown = (e, min = .9) => { if (!e) return false; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false; let o = 1; for (let n = e; n?.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); o *= +c.opacity; if (c.visibility === 'hidden' || c.display === 'none') return false; } return o >= min; };
+  // what a style sheet fades in is there when that ends, even while the page is too busy to look
+  const since = e => { let t = 0; for (let n = e; n; n = n.parentElement) for (const a of n.getAnimations()) if (a.playState === 'finished' && a instanceof CSSAnimation) t = Math.max(t, a.startTime + a.effect.getComputedTiming().endTime); return t || performance.now(); };
   const look = () => {
-    if (scrollY < 4 && performance.getEntriesByType('paint').length) for (const [k, q] of [['headline', 'main h1:not(.sr), #loader .logo'], ['line', 'main .what, #loader .mid .mono'], ['button', 'main .btn, main button, #enter button']]) { const e = [...document.querySelectorAll(q)].find(e => __shown(e)); if (e && !m.seen[k]) m.seen[k] = performance.now(); if (!e && m.seen[k] && !m.gone.includes(k)) m.gone.push(k); }
+    if (scrollY < 4 && performance.getEntriesByType('paint').length) for (const [k, q] of [['headline', 'main h1:not(.sr), #loader .logo'], ['line', 'main .what, #loader .mid .mono'], ['button', 'main .btn, main button, #enter button']]) { const e = [...document.querySelectorAll(q)].find(e => __shown(e)); if (e && !m.seen[k]) m.seen[k] = since(e); if (!e && m.seen[k] && !m.gone.includes(k)) m.gone.push(k); }
     if (!m.stop) setTimeout(look, 40);
   }; look();
 };
