@@ -569,8 +569,8 @@ const opening = (sec, { need = [], text = [] } = {}) => {
   let at = 0,
     was;
   if (still || scrollY > innerHeight * 0.3 || location.hash.length > 1) return () => 99;
-  // the words only make an entrance when nobody has read them yet: never on a phone, and never once the page has been painted, because hiding them then is a blink
-  opening.read = innerWidth < 820 || performance.getEntriesByType('paint').length > 0;
+  // the words only make an entrance when nobody has read them yet: never on a phone, and never once the page has been painted, because hiding them then is a blink. The browser reports a paint a moment late, so the head of every sample notes its first frame itself (document.drawn, from mk_tags.py)
+  opening.read = innerWidth < 820 || !!document.drawn || performance.getEntriesByType('paint').length > 0;
   if (opening.read) text = [];
   opening.live = true;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));

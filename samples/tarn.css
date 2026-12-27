@@ -44,8 +44,10 @@ nav a {
   height: 100%;
   position: relative;
 }
+/* a tiny copy of the view stands there until the sharp one has arrived */
 #turn .round {
   aspect-ratio: 6400/1244;
+  background: url(img/tarn-turn-s.webp) 0 0/100% 100%;
 }
 #turn .again {
   width: 100vw;

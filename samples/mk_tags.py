@@ -31,7 +31,7 @@ if __name__ == '__main__':
         head = re.search(r'( *)<title>(.*?)</title>\n(\s*<meta\s+name="claude:search"[^>]*>\n)?', page); pad, title, at = head[1], head[2], head.end()
         about_, icon_ = f'content="{escape(d)}"', f'href="icon/{icon}.png"'
         page = page[:at] + '\n'.join([pad + OPEN, tag(pad, 'meta', 'name="description"', about_), tag(pad, 'link', 'rel="icon"', icon_), tag(pad, 'link', 'rel="apple-touch-icon"', icon_), tag(pad, 'meta', 'property="og:type"', 'content="website"'), tag(pad, 'meta', 'property="og:title"', f'content="{title}"'),
-            tag(pad, 'meta', 'property="og:description"', about_), tag(pad, 'meta', 'property="og:image"', f'content="{ME["site"]}media/{pic}.jpg"'), tag(pad, 'meta', 'name="twitter:card"', 'content="summary_large_image"'), pad + SHUT, '']) + page[at:]
+            tag(pad, 'meta', 'property="og:description"', about_), tag(pad, 'meta', 'property="og:image"', f'content="{ME["site"]}media/{pic}.jpg"'), tag(pad, 'meta', 'name="twitter:card"', 'content="summary_large_image"'), *([pad + '<script>', pad + '  requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden', pad + '</script>'] if 'kit.js' in page else []), pad + SHUT, '']) + page[at:]
         if key in NAME and key not in OWN:  # the last line of the footer
             page = re.sub(r'\n *<p class="hire">.*?</p>', '', page, flags=re.S); at = page.rindex('\n', 0, page.rindex('</footer>')); pad = re.match(r'\n( *)', page[at:])[1]
             page = page[:at] + f'\n{pad}  {HIRE}' + page[at:]

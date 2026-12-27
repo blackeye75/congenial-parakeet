@@ -129,7 +129,9 @@ button,
 #wall .s::before {
   content: attr(data-t);
   display: block;
-  font: 400 calc(0.69em/var (--n) / 1.2)/1.2 var(--font);
+  font-family: var(--font);
+  font-size: calc(0.69em / var(--n) / 1.2);
+  line-height: 1.2;
   letter-spacing: 0;
   text-align: justify;
   hyphens: auto;

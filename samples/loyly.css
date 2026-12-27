@@ -46,6 +46,10 @@ nav.lid {
   height: 560vh;
   background: #222;
 }
+/* the colours of the first picture, so the name can be read before it has loaded */
+#steam .stick {
+  background: linear-gradient(#cee1ed, #dadcda 36%, #a9b3c2 46%, #8f95a0);
+}
 #steam .stack {
   position: absolute;
   inset: 0;

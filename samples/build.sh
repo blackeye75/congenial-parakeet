@@ -1,6 +1,9 @@
 #!/bin/sh
 # Writes the main page and the second page, the design system pages, the tags and the "Write to me" line of every page, and a copy of Lumen that can open in a colour (lumen.html#lime) and links back to the samples.
-cd "$(dirname "$0")" && python3 mk_systems.py && python3 mk_index.py && python3 - <<'PY'
+cd "$(dirname "$0")" || exit 1
+# Prettier can put a space into a function's name inside a calc() written without spaces, and the browser then drops the whole rule
+if grep -nE '\b(var|calc|min|max|clamp|attr|url) +\(' ./*.css; then echo 'a space before a bracket: write calc(a / b) with spaces, then format again'; exit 1; fi
+python3 mk_systems.py && python3 mk_index.py && python3 - <<'PY'
 t = open('../lumen-studio/index.html').read()
 def once(a, b):
     global t
