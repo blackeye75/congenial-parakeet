@@ -7,8 +7,8 @@ const M = {
   cross: (y, top, height, vh) => clamp((top + height/2 - y - vh/2)/((vh + height)/2), -1, 1),
   // picture inside a frame: it is taller by a at both ends and never moves further than that, so an edge can't show
   par: (c, a, height) => -c*a*height,
-  // a scene that isn't held (class flow): it plays while it passes, from when a fifth of it shows until a quarter of it has gone. The first one on a page plays as it leaves
-  flow: (y, top, vh) => top < .5*vh ? clamp((y - top)/vh) : clamp((y - top + .8*vh)/(1.05*vh)),
+  // a scene that isn't held (class flow): it plays while it passes, from when a fifth of it shows until it fills the screen, so its end is there to be seen. The first one on a page plays as it leaves
+  flow: (y, top, vh) => top < .5*vh ? clamp((y - top)/vh) : clamp((y - top + .8*vh)/(.84*vh)),
   // item i of n, each taking `len` items' worth of time: 0 to 1, the first starts at 0 and the last ends at 1
   turn: (p, i, n, len = 1) => clamp((p*(n - 1 + len) - i)/len),
   // background-size: cover, as [scale x, scale y] for texture coordinates around the middle
