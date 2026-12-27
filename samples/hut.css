@@ -42,3 +42,4 @@ footer{background:var(--night);color:var(--paper);padding-block:clamp(48px,5vw,9
   .bar{position:sticky;bottom:0;z-index:2;background:var(--night);margin:0 calc(-1*var(--gut));padding:14px var(--gut) max(14px,env(safe-area-inset-bottom));gap:10px 14px;align-items:center}#sel{font-size:15.5px;line-height:1.35;min-height:4em}#sel strong{font-size:20px;margin-bottom:3px}#eur{font-size:42px}#hold{min-height:58px}
   .isles{grid-template-columns:1fr;gap:56px;margin:56px 0 0}figure:nth-child(even) .isle{margin-left:auto}.isle{width:84%;margin:0 0 0 5%}figcaption{margin-top:34px}.day{grid-template-columns:1fr}.day li{display:flex;align-items:baseline;gap:18px;padding:10px 0;border-bottom:1.5px solid #1c114740}.day b{margin:0;min-width:3.1em}
   .scale{grid-template-columns:1fr}#tip{min-height:2.7em;margin-top:14px}#bag{gap:6px}#bag button{padding:0 14px;font-size:17px;min-height:48px}}
+@media(max-width:409px){.all span{display:none}}

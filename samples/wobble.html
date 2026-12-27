@@ -5,12 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wobble, throw your own pot</title>
 <meta name="claude:search" content="Sample site for Wobble, a pottery shop you use like a workshop. The first screen is a wheel with wet clay on it: pull the pot into shape with the mouse, a thumb or three sliders, pick one of four glazes and the whole room changes colour, then watch its three weeks of drying and firing in half a minute, with real dates. The price follows the shape. Also: pots from the shelf, classes, delivery and returns. Fat rounded lettering, one flat colour at a time.">
+<!-- mk_tags.py -->
+<meta name="description" content="wobble. Pottery by post. Shape it here. We throw the real one by hand, fire it and post it to you. A sample website by Lumen Studio.">
+<link rel="icon" href="icon/wobble.png"><link rel="apple-touch-icon" href="icon/wobble.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Wobble, throw your own pot"><meta property="og:description" content="wobble. Pottery by post. Shape it here. We throw the real one by hand, fire it and post it to you. A sample website by Lumen Studio."><meta property="og:image" content="https://raw.githubusercontent.com/blackeye75/congenial-parakeet/main/samples/media/wobble.jpg"><meta name="twitter:card" content="summary_large_image">
+<!-- /mk_tags.py -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="order.css"><link rel="stylesheet" href="wobble.css">
 </head>
 <body>
-<nav aria-label="Main"><b><a class="logo" href="#top">wobble</a></b><a href="#top">Make a pot</a><a href="#shelf">On the shelf</a><a href="#classes">Classes</a><a href="#know">Delivery</a><button id="bag" type="button">Bag <output>0</output></button><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
+<nav aria-label="Main"><b><a class="logo" href="#top"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="2" width="15" height="8.6" rx="4.3"/><rect x="2" y="11.7" width="28" height="8.6" rx="4.3"/><rect x="7" y="21.4" width="17" height="8.6" rx="4.3"/></svg>wobble</a></b><a href="#top">Make a pot</a><a href="#shelf">On the shelf</a><a href="#classes">Classes</a><a href="#know">Delivery</a><button id="bag" type="button">Bag <output>0</output></button><a class="all" href="index.html"><span>All&nbsp;</span>samples</a></nav>
 <main>
 <section id="top">
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -38,7 +43,7 @@
 
 <section id="know"><h2 data-end="prove">Good to know</h2><dl class="ship"><div><dt>Delivery</dt><dd><b>€8, packed in straw</b>Your own pot leaves about three weeks after you order. We send a photo when the kiln opens.</dd></div><div><dt>If it breaks on the way</dt><dd><b>We throw you another</b>Send a photo within a week. There’s no form.</dd></div><div><dt>Returns</dt><dd><b>30 days for shelf pots</b>Your own shape is made for you, so we only take it back if it’s cracked.</dd></div><div><dt>Washing up</dt><dd><b>Fine in the dishwasher</b>And in the microwave. Not in the freezer.</dd></div></dl></section>
 </main>
-<footer><p>Wobble is open Wednesday to Sunday, ten till six. Bring an apron and short nails.</p><p>Unit 4, The Old Laundry<br>hello@wobble.example<br>555 0142</p><p class="word" aria-hidden="true">wobble</p><small>Concept site. The shop, prices and classes are made up for this sample. Photograph by Skitterphoto, public domain (CC0). <a href="wobble-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small></footer>
+<footer><p>Wobble is open Wednesday to Sunday, ten till six. Bring an apron and short nails.</p><p>Unit 4, The Old Laundry<br>hello@wobble.example<br>555 0142</p><p class="word" aria-hidden="true">wobble</p><small>Concept site. The shop, prices and classes are made up for this sample. Photograph by Skitterphoto, public domain (CC0). <a href="wobble-system.html">See its design system</a> or <a href="index.html">all samples</a>.</small><p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p></footer>
 <script src="kit.js"></script><script src="order.js"></script><script src="motion.js"></script>
 <script>
 {
