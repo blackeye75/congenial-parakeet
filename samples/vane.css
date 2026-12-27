@@ -84,3 +84,4 @@ fieldset{margin:14px 0 0}.wat{min-height:52px}.wat small{display:none}
 .txt{width:auto;padding-right:0}.lede{max-width:58vw;font-size:19px}#night ol{gap:clamp(170px,30svh,280px)}#night li{max-width:56vw}.scale b{display:none}
 #paid tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid;padding:14px 0}#paid tfoot tr{border-top-width:2px;border-bottom:1px solid}#paid td,#paid th{border:0!important;padding:0 12px 0 0}#paid td:nth-child(2){grid-row:2}#paid td:nth-child(3){grid-row:2;grid-column:2;text-align:right;padding:0}#paid td:last-child{grid-row:1;grid-column:2}
 }
+@media(max-width:359px){.bill{gap:12px}.bill .btn{padding:0 18px}}

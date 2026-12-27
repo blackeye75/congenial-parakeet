@@ -18,15 +18,15 @@ The 20 findings of the review, in order. A box is ticked only after the result w
   - [x] Vane
   - [x] Varnish
 - [ ] **2. Nobody can hire you from these pages.** Name, what you do, price and one contact button at the top and bottom of the main page. One line at the end of every sample.
-- [ ] **3. 57 samples are too many for one page.** 12 best plus Lumen on the main page, the rest on a second page. Phones play one clip at a time.
-- [ ] **4. The first screen doesn't say what the business is.** One clear line and one button on every first screen, on phones too.
-- [ ] **5. The same rooms, on different businesses.** No picture is on two sites, and the shown sites have pictures of the real product and work.
+- [x] **3. 57 samples are too many for one page.** 12 best plus Lumen on the main page, the rest on a second page. Phones play one clip at a time.
+- [x] **4. The first screen doesn't say what the business is.** One clear line and one button on every first screen, on phones too.
+- [x] **5. The same rooms, on different businesses.** No picture is on two sites, and the shown sites have pictures of the real product and work.
 - [ ] **6. The headline comes late, and it blinks.** Readable within 2.5 seconds on a slow phone line, and never hidden again.
 - [x] **7. Two first pictures are far too heavy.** Slow phone line: the chair shows after 1 second (it was 11), the planet after 3 (it was 14).
 - [ ] **8. Phones have no menu.** Every site keeps the one link that leads to the action.
 - [ ] **9. The pages are very long, and they hold you in place.** At most one held scene per page, about half as tall on phones.
 - [x] **10. Varnish shows a brown blob on a slow line.** The dirty layer waits for the whole picture.
-- [ ] **11. Komorebi is too much work for a phone.** Leaves are drawn sharp and blurred once by the browser. First screen settled after 6 seconds (it was more than 15).
+- [x] **11. Komorebi is too much work for a phone.** Leaves are drawn sharp and blurred once by the browser. First screen settled after 6 seconds (it was more than 15).
 
 ## Should fix
 

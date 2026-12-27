@@ -10,3 +10,4 @@ body{font-size:18px;line-height:1.55;font-weight:600}h1,h2,h3,.logo{font-family:
 @media(max-width:820px){#fold .stick{grid-template-columns:1fr;align-content:center}#fold canvas{height:36vh;order:2}.row4{grid-template-columns:1fr 1fr}.row4 a{min-height:72vh}.row4 img{object-position:50% 100%;top:18%;height:82%}.row4 a:nth-child(1){background:#c9b9a2}.row4 a:nth-child(2){background:#5f87ad}.row4 a:nth-child(3){background:#b93b04}.row4 a:nth-child(4){background:#cf7d8d}.shelf .bx{grid-template-columns:repeat(6,1fr);row-gap:10px}}
 #dawn .btn{background:#ffe59a;color:#3a1a0b}
 @media(max-width:820px){#dawn{height:360vh}}
+#hh{flex:none}@media(max-width:359px){.row4 h3{font-size:22px}}

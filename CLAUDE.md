@@ -5,11 +5,12 @@
 - `lumen-studio/`: the Lumen Studio landing page, a single self-contained HTML page (WebGL particle mark, flowmap text, night scene).
   Edit `src/tpl.html` (hero and scripts) or `src/sections.html` (lower sections), then run `./lumen-studio/build.sh` to regenerate `index.html`.
   Also published as a private claude.ai artifact: https://claude.ai/artifact/MLSmFvu2D1tkFigcvGtwtj
-- `samples/`: 57 sample websites for the freelance service. `index.html` is the main page: a wall of preview panels with a filter by kind.
-  Each concept site is `<key>.html` + `<key>.css` + a `<key>-system.html` design system page built from that stylesheet. Lumen comes in three colours.
-  Generated, so don't edit by hand: `index.html` (from `mk_index.py`), `*-system.html` (from `mk_systems.py` and `systems_more.py`) and `lumen.html`. Run `./samples/build.sh` after changing any of these.
-  Shared code: `kit.js` (WebGL2 helpers, and `story()` for scroll stories), `kit3d.js` + `three.js` (r169, bundled with esbuild; `studio()` sets up a lit 3D scene),
-  `base.css` (bare layout for the 25 later sites). `media/<key>.mp4` and `.jpg` are the previews. The coastline data in `relay.html` comes from world-atlas (ISC licence, Natural Earth).
+- `samples/`: 57 sample websites for the freelance service. `index.html` is the main page (the 12 best, Lumen in three colours, and how to get in touch), `more.html` shows the other 44. `CHECKLIST.md` lists the 20 findings of the review and what is done.
+  Each concept site is `<key>.html` + `<key>.css` + a `<key>-system.html` design system page built from that stylesheet.
+  Generated, so don't edit by hand: `index.html` and `more.html` (from `mk_index.py`, `sites.py` and `me.json`), `*-system.html` (from `mk_systems.py` and `systems_more.py`), `lumen.html`, and everything between the `<!-- mk_tags.py -->` marks (description, icon, share picture) plus the "Want a site like this?" line in every footer. Run `./samples/build.sh` after changing any of these. It stops when a design system page quotes a size, a button or a picture its site doesn't have, or shows a colour chip that is hard to read.
+  `me.json` holds the name, address, price and web address that clients see. An empty price is left out of the pages.
+  Shared code: `kit.js` (WebGL2 helpers, and `story()` for scroll stories), `kit3d.js` + `three.js` (r169, bundled with esbuild; `studio()` sets up a lit 3D scene), `base.css` (bare layout), `motion.js` + `motion.css` (sites led by photographs), `order.js` + `order.css` (order sheets and the bag), `pile.js` (things that fall and stack).
+  `media/<key>.mp4` and `.jpg` are the films and share pictures, `media/p/` the same from a phone, `media/s/` the small pictures of `more.html`. The coastline data in `relay.html` comes from world-atlas (ISC licence, Natural Earth).
   Private claude.ai artifact: https://claude.ai/artifact/9VQwpZU3rqaCzFMWpAWKiQ
 - `face-filter-kit/`: face filter kit (web preview, shared shaders, Expo module), moved here from `blackeye75/filtters`.
 - `docs/design-systems/`: reference design systems.
@@ -50,4 +51,19 @@ Weight: scrolling is handled once, in `kit.js`. The wheel moves the page on a sp
 
 Endings: the last heading of every sample has `data-end="how"` (see `ENDS` in `kit.js`): it is set as large as its room allows and its letters arrive on springs in a way that suits the business. The rules for its size are in `base.css`.
 
-Image-led samples (the newest 25) use `samples/motion.js` and `motion.css` on top of `kit.js`: `pin`, `sideways`, `mixer` (two pictures blended in a small shader), `sheet` (turntable), `data-par`, `data-in`, `data-words`; check it with `node samples/motion.test.js`. `pin` reads `data-pace` too, so no scene change takes less than about three wheel notches; sections that must stay linear (a clock, a true-scale distance, sideways rows) have none. Pictures in `samples/img/` are public domain (CC0): Poly Haven and the Cleveland Museum of Art.
+Image-led samples use `samples/motion.js` and `motion.css` on top of `kit.js`: `pin`, `passing`, `sideways` (adds Back and Next buttons), `mixer` (two pictures blended in a small shader; all but the first `<img>` carry `data-src`, phones can get another cut with `data-small`), `sheet` (turntable), `data-par`, `data-in`, `data-words`; check it with `node samples/motion.test.js`. A page that uses it ends its script with `start();`. At most one scene per page holds the page. The others have the class `flow`: they play while they pass and end when they fill the screen.
+
+### Samples: what keeps them working
+
+- **Test:** `node samples/pages.test.js [1/3] [page …]` opens every page like a client does, on a slow phone line and on a computer: words within 2.5 seconds, nothing blinks or jumps, no missing files, no sideways scroll from 320 to 2560 px, phone menu, hover, tags, picture sizes, no picture on two sites. Also `kit.test.js`, `motion.test.js`, `pile.test.js`.
+- **Look too:** first screens at 1366×657, 1280×640 and 1024×768, and on phones with the browser bars showing: 390×664, 375×553, 320×568. A design that only fits 1440×900 is not done.
+- **First screens** say what the business is and have one button, and are right before any script runs: the first caption carries class `on` in the HTML, 3D scripts load after `load`, a still picture stands first and the live scene takes over exactly on top of it, then the still is hidden. When `opening.read` is true (phones, or the page was already painted) words make no entrance.
+- **Phones:** place a scene by the free space between the menu and the first words (`stepBack()` in `kit3d.js`), let people tap instead of drag, and never let a scene catch the scroll (`touch-action:pan-y`). Bring a panel into view before a scripted action plays in it.
+- **Order sheets:** `order({title, lines, many, start, extra, ask, go, done})`, or `basket({title, extra, ask, go, done})` with a `<button id="bag">Bag <output>0</output></button>`. They ask for a name, and an email unless a `tel` field is asked; a field that starts with "Anything" is optional. Never ask for card details, and always say that nothing is sent. Shops also say what delivery and returns cost (`<dl class="ship">`).
+- **Names that are taken:** `order` is a global function. These classes have a shared meaning: `full in intro row stick pic side step stack flow go what hire ship lid away ask say sr all sum mk`. A `hidden` button still shows, because buttons are `inline-flex`: add `[hidden]{display:none}`.
+- **Page scripts** are long lines: a `//` comment in the middle of one swallows code. Only one `loop()` per page. With reduced motion call `poke()` when something changes. Move things with `translate`, `transform` and `clip-path` only.
+- **Voice:** each of the 12 best has its own. No jokes from the law firm, the insurer or the therapists. Businesses are made up and say so in the footer; no real people, awards or reviews.
+- **Pictures** are public domain (CC0: Poly Haven, Skitterphoto, Cleveland Museum of Art) or rendered in our own scenes. No picture is on two sites. Every `<img>` has a width and a height.
+- **Lettering:** a new display font also goes into `FONTS` in `sites.py`, or the main page can't set the site's name in it.
+- **three.js:** flat metal only looks like metal under a painted panorama with soft strips of light; `envMapIntensity` does nothing when only `scene.environment` is set.
+- **Headless pictures:** Chromium's software drawing cuts the wrong end off a full-window canvas when something solid covers its bottom. That is the test browser, not the page: add `canvas{rotate:.002deg}` in the tool, never in the site.

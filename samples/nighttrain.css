@@ -7,5 +7,6 @@ h1,h2{font:500 clamp(44px,8vw,140px)/.95 var(--card);letter-spacing:-.02em;text-
 .solid{background:#05070b;padding-block:clamp(72px,10vw,160px)}.solid .g{display:grid;grid-template-columns:1fr 1.35fr;gap:48px clamp(32px,7vw,120px);margin-top:clamp(40px,6vw,90px)}.sh{list-style:none;padding:0}.sh li{display:grid;grid-template-columns:5.4em 1fr auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid #f3e7cf40}.sh li:last-child{border-bottom:1px solid #f3e7cf40}.sh b{font:500 25px/1 var(--card)}
 button,.btn{font:500 17px/1 var(--card);padding:0 20px;border:0;border-radius:3px;background:var(--amber);color:#05070b;transition:background-color .2s}button:hover,.btn:hover{background:#fff}button[disabled]{background:none;color:#f3e7cfb0;padding:0;cursor:default}
 footer{border-top:1px solid #f3e7cf40;font-size:17px}
-.nogl .bars{display:none}@media(max-width:820px) and (orientation:portrait){:root{--bar:19svh}}@media(max-width:820px){.t0{display:block}.t0 .what{margin-top:14px}.solid .g{grid-template-columns:1fr}.sub{font-size:20px}}
+.nogl .bars{display:none}@media(max-width:1100px) and (orientation:portrait){:root{--bar:19svh}}@media(max-width:820px){.t0{display:block}.t0 .what{margin-top:14px}.solid .g{grid-template-columns:1fr}.sub{font-size:20px}}
 @media(max-width:820px){#tour{height:440vh}}
+/* tablets held upright */@media(min-width:821px) and (max-aspect-ratio:1/1){.t0{display:block}.t0 .what{margin:18px 0 6px}}

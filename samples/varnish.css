@@ -67,3 +67,4 @@ footer{background:#0d0e10;color:#e9ebe8;padding-block:44px 48px;line-height:1.5}
 /* without 3D the lamps are plain picture filters */
 .lit:not(:has(canvas))[data-lamp="1"] img{filter:grayscale(.5) contrast(1.7) brightness(.5)}.lit:not(:has(canvas))[data-lamp="2"] img{filter:grayscale(1) brightness(.6) sepia(1) hue-rotate(80deg) saturate(2)}.lit:not(:has(canvas))[data-lamp="3"] img{filter:grayscale(1) invert(1) brightness(.45) sepia(1) saturate(4) hue-rotate(-18deg)}
 @media(max-width:409px){.all span{display:none}}
+/* tablets held upright */@media(min-width:821px) and (max-aspect-ratio:1/1){main>#top{--h:calc((50vw - var(--gut) - 12px)/.7785);grid-template-columns:auto auto;column-gap:24px;min-height:0;padding-bottom:64px}.by{grid-column:1/-1;flex-direction:row;gap:48px;padding:30px 0 0}.by>*{flex:1 1 0}.by .do{flex-direction:row}}

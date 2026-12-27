@@ -37,16 +37,27 @@ const order = ({title, lines = [], many = 1, start = 1, extra = [], ask = [], go
     form.replaceWith(end); d.scrollTop = 0; $('h2', end).focus();
   };
   $('.x', d).onclick = () => d.close();
+  say(); order.show(d);
+};
+// the sheet comes in from the side, on a phone from below. A click beside it or Escape closes it
+order.show = d => {
   d.onclick = e => { if (e.target === d) d.close(); };
   d.onclose = () => d.parentNode.removeChild(d);
   d.addEventListener('wheel', e => { if (d.scrollHeight <= d.clientHeight) e.preventDefault(); }, {passive:false});   // the page behind stays where it is
-  say(); document.body.append(d); d.style.setProperty('--r', getComputedStyle($('.send', d)).borderRadius); d.showModal();
+  document.body.append(d); d.style.setProperty('--r', getComputedStyle($('.send,.end .btn', d)).borderRadius); d.showModal();
   if (!still) { const way = innerWidth < 640 ? 'Y' : 'X'; d.animate({transform:Array.from({length:21}, (_, i) => `translate${way}(${((1 - settle(i/20*.7, 1.2, 1))*100).toFixed(2)}%)`)}, {duration:700}); }
 };
 // A bag for the shops. put(what, price) adds a row, open() shows them; the menu button #bag counts them in its <output>. The rest of the options go to order()
 const basket = ({title = 'Your bag', empty, done, ...rest}) => {
   const rows = [], button = $('#bag'), tell = () => { $('output', button).textContent = rows.length; };
-  const open = () => rows.length ? order({title, ...rest, lines:() => rows.map(([what, price], i) => [what, price, () => { rows.splice(i, 1); tell(); }]), done:(...a) => { rows.length = 0; tell(); return typeof done === 'function' ? done(...a) : done; }}) : empty?.();
+  const hollow = () => {
+    const d = document.createElement('dialog');
+    d.className = 'order'; d.setAttribute('aria-labelledby', 'order-h');
+    d.innerHTML = `<div class="end"><h2 id="order-h" tabindex="-1" autofocus>Your bag is empty</h2><p>Whatever you choose waits for you here.</p><button class="btn" type="button">Back to the shop</button></div>`;
+    $('button', d).onclick = () => { d.close(); empty?.(); };
+    order.show(d);
+  };
+  const open = () => rows.length ? order({title, ...rest, lines:() => rows.map(([what, price], i) => [what, price, () => { rows.splice(i, 1); tell(); }]), done:(...a) => { rows.length = 0; tell(); return typeof done === 'function' ? done(...a) : done; }}) : hollow();
   button.onclick = open;
   return {rows, open, put:(what, price) => { rows.push([what, price]); tell(); }};
 };

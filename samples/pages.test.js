@@ -21,7 +21,7 @@ const watch = () => {
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) m.shifts.push([e.startTime, e.value, e.sources.map(s => { const n = s.node?.nodeType === 3 ? s.node.parentNode : s.node; return n ? n.nodeName.toLowerCase() + (n.id ? '#' + n.id : n.classList?.[0] ? '.' + n.classList[0] : '') : '?'; }).slice(0, 3).join('+')]); }).observe({ type:'layout-shift', buffered:true });
   window.__shown = (e, min = .9) => { if (!e) return false; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false; let o = 1; for (let n = e; n?.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); o *= +c.opacity; if (c.visibility === 'hidden' || c.display === 'none') return false; } return o >= min; };
   const look = () => {
-    if (scrollY < 4 && performance.getEntriesByType('paint').length) for (const [k, q] of [['headline', 'main h1:not(.sr)'], ['line', 'main .what'], ['button', 'main .btn, main button']]) { const e = [...document.querySelectorAll(q)].find(e => __shown(e)); if (e && !m.seen[k]) m.seen[k] = performance.now(); if (!e && m.seen[k] && !m.gone.includes(k)) m.gone.push(k); }
+    if (scrollY < 4 && performance.getEntriesByType('paint').length) for (const [k, q] of [['headline', 'main h1:not(.sr), #loader .logo'], ['line', 'main .what, #loader .mid .mono'], ['button', 'main .btn, main button, #enter button']]) { const e = [...document.querySelectorAll(q)].find(e => __shown(e)); if (e && !m.seen[k]) m.seen[k] = performance.now(); if (!e && m.seen[k] && !m.gone.includes(k)) m.gone.push(k); }
     if (!m.stop) setTimeout(look, 40);
   }; look();
 };
@@ -30,29 +30,32 @@ const underMenu = () => {
   const nav = document.querySelector('nav'); if (!nav) return [];
   const lines = e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter(b => b.width > 2 && b.height > 2); }, clear = e => /, 0\)$|transparent/.test(getComputedStyle(e).backgroundColor);
   if (!__shown(nav, .5) || !clear(nav)) return [];
+  // the letters themselves: a font's own box can be twice as tall as what you see
+  const pen = document.createElement('canvas').getContext('2d'), ink = e => { const c = getComputedStyle(e); pen.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const m = pen.measureText(e.textContent); return lines(e).map(b => { const k = b.height/(m.fontBoundingBoxAscent + m.fontBoundingBoxDescent), y = b.top + m.fontBoundingBoxAscent*k; return { left:b.left, right:b.right, top:y - m.actualBoundingBoxAscent*k, bottom:y + m.actualBoundingBoxDescent*k }; }); };
   const links = [...nav.querySelectorAll('a')].filter(a => __shown(a, .5) && clear(a)).flatMap(lines);
-  return [...document.querySelectorAll('main h1, main h2, main h3, main .what')].filter(h => __shown(h, .6) && lines(h).some(a => links.some(b => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 5 && b.top < a.bottom - 5))).map(h => h.textContent.trim().slice(0, 34));
+  return [...document.querySelectorAll('main h1, main h2, main h3, main .what')].filter(h => __shown(h, .6) && ink(h).some(a => links.some(b => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 5 && b.top < a.bottom - 5))).map(h => h.textContent.trim().slice(0, 34));
 };
 // the largest group of layout jumps, counted the way browsers report it: gaps under 1 s, groups up to 5 s
 const jumps = list => { let best = 0, sum = 0, from = 0, last = -9e9; for (const [t, v] of list) { if (t - last > 1000 || t - from > 5000) { sum = 0; from = t; } sum += v; last = t; best = Math.max(best, sum); } return best; };
 
-const visit = async (browser, origin, key, phone) => {
+const visit = async (browser, origin, key, phone, looked) => {
   const bad = [], note = [], c = await browser.newContext(phone ? { viewport:{ width:390, height:844 }, isMobile:true, hasTouch:true } : { viewport:{ width:1440, height:900 } }), p = await c.newPage(), dev = await c.newCDPSession(p), system = key.endsWith('-system');
   p.on('pageerror', e => bad.push('script error: ' + e.message.slice(0, 120))); p.on('response', r => { if (r.status() > 399) bad.push(`${r.status()} ${r.url().split('/').pop()}`); });
   if (phone) { await dev.send('Network.enable'); await dev.send('Network.emulateNetworkConditions', { offline:false, latency:150, downloadThroughput:1.6e6/8, uploadThroughput:.75e6/8 }); }
   await p.addInitScript(watch); await p.goto(`${origin}/${key}.html`, { waitUntil:'load', timeout:45000 }); await p.waitForFunction(() => performance.now() > 5200);
-  const m = await p.evaluate(() => { __m.stop = true; return { seen:__m.seen, gone:__m.gone }; });
+  const m = await p.evaluate(() => { __m.stop = true; return { seen:__m.seen, gone:__m.gone }; }); looked?.();
   if (!system) {
     for (const k of ['headline', 'line', 'button']) if (!m.seen[k]) { if (k !== 'headline' || !await p.$('main h1.sr')) bad.push(`no ${k} on the first screen`); } else if (phone && m.seen[k] > LATE) bad.push(`${k} after ${(m.seen[k]/1000).toFixed(1)} s`);
     if (m.gone.length) bad.push(`blinks: ${m.gone.join(', ')}`);
     if (phone) note.push(`${(Math.max(0, ...Object.values(m.seen))/1000).toFixed(1)} s`);
   }
+  const door = await p.$('#noSound'); if (door) { await door.click(); await p.waitForTimeout(1500); }   // Lumen lets you in first
   // down the page
   const under = new Set(); let end = false;
   for (let y = 0, i = 0; !end && i < 90; i++) {
     for (const h of await p.evaluate(underMenu)) under.add(h);
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1) && !bad.some(b => b.startsWith('sideways'))) bad.push(`sideways scroll at ${phone ? 390 : 1440}`);
-    y += phone ? 420 : 460; end = await p.evaluate(y => { scrollTo({ top:y, behavior:'instant' }); return y > document.documentElement.scrollHeight - innerHeight + 460; }, y); await p.waitForTimeout(110);
+    y += phone ? 420 : 460; end = await p.evaluate(y => { scrollTo({ top:y, behavior:'instant' }); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(y > document.documentElement.scrollHeight - innerHeight + 460)))); }, y); await p.waitForTimeout(90);
   }
   const squashed = await p.evaluate(() => [...document.images].filter(i => i.naturalWidth && i.offsetWidth > 20 && getComputedStyle(i).objectFit === 'fill' && Math.abs(i.offsetWidth/i.offsetHeight/(i.naturalWidth/i.naturalHeight) - 1) > .04).map(i => i.src.split('/').pop())); if (squashed.length) bad.push(`stretched pictures: ${squashed.slice(0, 4).join(', ')}`);
   if (under.size) bad.push(`under the menu: ${[...under].join(' / ')}`);
@@ -87,8 +90,12 @@ const visit = async (browser, origin, key, phone) => {
 server.listen(0, async () => {
   const origin = `http://localhost:${server.address().port}`, browser = await chromium.launch({ args:['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let wrong = 0;
   for (const key of pages) {
-    const [a, b] = await Promise.all([true, false].map(phone => visit(browser, origin, key, phone).catch(e => ({ bad:['could not open: ' + String(e).slice(0, 160)], note:[] })))), bad = [...a.bad.map(x => 'phone: ' + x), ...b.bad.map(x => 'computer: ' + x)];
+    // the computer page opens when the phone has had its first look, so its 3D doesn't slow the phone down
+    let looked; const first = new Promise(r => looked = r), open = (phone, f) => visit(browser, origin, key, phone, f).catch(e => ({ bad:['could not open: ' + String(e).slice(0, 160)], note:[] })), [a, b] = await Promise.all([open(true, looked).finally(looked), first.then(() => open(false))]), bad = [...a.bad.map(x => 'phone: ' + x), ...b.bad.map(x => 'computer: ' + x)];
     wrong += bad.length; console.log(`${bad.length ? 'NOT YET' : 'ok     '} ${key} (${[...a.note, ...b.note].join(', ')})${bad.map(x => '\n          ' + x).join('')}`);
   }
+  // no picture is on two sites
+  const home = {}; for (const f of fs.readdirSync(__dirname)) if (/\.(html|css)$/.test(f) && !/-system\.html$/.test(f)) for (const [n] of fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(/(?<=img\/)[\w-]+\.\w+/g)) (home[n] ??= new Set()).add(f.split('.')[0]);
+  for (const [n, s] of Object.entries(home)) if (s.size > 1) { wrong++; console.log(`NOT YET ${n} is on ${[...s].join(' and ')}`); }
   await browser.close(); server.close(); console.log(wrong ? `${wrong} things to fix on ${pages.length} pages` : `all ${pages.length} pages ok`); process.exitCode = wrong ? 1 : 0;
 });
