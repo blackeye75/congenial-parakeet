@@ -98,8 +98,8 @@ float solid(vec3 p, out float id){ vec3 q = p - vec3(0, 1.52, 0); float s = leng
 vec3 grad(vec3 p){ vec2 e = vec2(.0025, 0); float d = outer(p); return normalize(vec3(outer(p + e.xyy), outer(p + e.yxy), outer(p + e.yyx)) - d); }
 vec3 gradS(vec3 p){ vec2 e = vec2(.002, 0); float i, d = solid(p, i); return normalize(vec3(solid(p + e.xyy, i), solid(p + e.yxy, i), solid(p + e.yyx, i)) - d); }
 float surf(vec3 p){ return lev + dot(tilt, p.xz) + .012*sin(p.x*5. + time*2.)*length(tilt)*4.; }
-// the words sit on one long strip behind the bottle
-float letter(vec2 q, float lod){ vec2 u = vec2(q.x/cell + .5, strip*gap - (q.y - up)/(cell*.46)); float row = floor(u.y/gap + .5); u.y -= row*gap; if(u.x < 0. || u.x > 1. || abs(u.y) > .49 || row < 0. || row > 2.) return 0.; return textureLod(words, vec2(u.x, (row + .5 + u.y)/3.), lod).r; }
+// the words sit on one long strip behind the bottle. A word that leaves fades before it reaches the text below
+float letter(vec2 q, float lod){ vec2 u = vec2(q.x/cell + .5, strip*gap - (q.y - up)/(cell*.46)); float row = floor(u.y/gap + .5); u.y -= row*gap; if(u.x < 0. || u.x > 1. || abs(u.y) > .49 || row < 0. || row > 2.) return 0.; return textureLod(words, vec2(u.x, (row + .5 + u.y)/3.), lod).r*smoothstep(up - cell*.2, up - cell*.165, q.y); }
 vec3 back(vec2 q, float lod){ vec3 c = bg*(1. - .1*smoothstep(1.5, 5., length(q))); c = mix(c, ink, letter(q, lod));
   vec2 s = q - pos.xy - vec2(.55, -.6); float d = length(s*vec2(1., .82)); vec3 tint = mix(c1, c2, .4); c = mix(c, c*mix(tint, vec3(.25), .45), .55*exp(-d*d*.95)*(1. - dark*.7)); return c + tint*(dark*.5 + .16)*exp(-dot(s + vec2(-.25, .2), s + vec2(-.25, .2))*2.6); }
 vec3 env(vec3 d){ vec3 c = bg*mix(.45, 1.02, smoothstep(-.7, .7, d.y)); c = mix(c, vec3(.05), dark*.4); float a = atan(d.x, d.z); float l = smoothstep(.22, .16, abs(a + .95))*smoothstep(.75, .6, abs(d.y - .1)) + .8*smoothstep(.1, .06, abs(a - 1.15))*smoothstep(.8, .6, abs(d.y)) + smoothstep(.72, .82, d.y)*.9; c *= 1. - .6*smoothstep(.3, .1, abs(abs(a) - 1.75)); return c + l*vec3(1.5); }
