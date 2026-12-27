@@ -182,6 +182,9 @@ nav.lid {
 #month li.on .tax {
   color: var(--violet);
 }
+html {
+  scroll-padding-bottom: 94px; /* the Tab key stops above this bar, not under it */
+}
 .sum {
   position: sticky;
   bottom: 0;

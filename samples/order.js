@@ -18,7 +18,7 @@ const order = ({ title, lines = [], many = 1, start = 1, extra = [], ask = [], g
     <header><h2 id="order-h" tabindex="-1" autofocus>${title}</h2><button type="button" class="x">Close</button></header>
     ${lines.length || extra.length ? '<dl></dl>' : ''}
     ${many > 1 ? '<div class="many"><span>How many</span><button type="button" class="btn" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" class="btn" aria-label="One more">+</button></div>' : ''}
-    <div class="ask">${all.map(field).join('')}</div>
+    <div class="fields">${all.map(field).join('')}</div>
     <button class="btn send"></button>
     <small>This is a sample site. Nothing is sent, and nothing is charged.</small>
   </form>`;

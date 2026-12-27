@@ -105,7 +105,7 @@
   padding: 0;
   font-size: 22px;
 }
-.order .ask {
+.order .fields {
   display: grid;
   gap: 16px;
 }
@@ -159,6 +159,7 @@
   color: inherit;
   border: 0;
   box-shadow: none;
+  clip-path: none;
   font: inherit;
   font-size: 16px;
   font-weight: 600;

@@ -37,10 +37,24 @@
 <section style="background:#f3f3f7;color:#17104a;--ink:#17104a;--bg:#f3f3f7"><h2>Parts</h2><div class="pts"><div><div class="demo"><button style="background-color:var(--hot);color:#17104a">Start free</button><button>Start with work</button></div><p>56 px tall, 4 px corners. Pink on the first screen, ink everywhere else.</p></div><div><div class="demo"><pre class="code" style="margin:0;width:100%"><b>$</b> npx relay push
 <i>packed   14 files, 212 kB</i>
 madrid      ok   0.4 s
-london      ok   0.5 s</pre></div><p>Code. What you type has a pink dollar sign. What it answers is plain.</p></div><div><div class="demo"><div id="bars" style="margin:0;width:100%"><button><span>Lisbon</span><span class="b"><i style="--v:.3"><em>89 ms</em></i><i style="--v:.03"><em>9 ms, Madrid</em></i></span></button><button><span>Oslo</span><span class="b"><i style="--v:.32"><em>96 ms</em></i><i style="--v:.027"><em>8 ms, Stockholm</em></i></span></button></div></div><p>Waiting bars. The slow way on top, ours below, both on one scale. Every number is worked out from the distance.</p></div></div></section>
-<section style="background:#17104a;color:#f3f3f7;--ink:#f3f3f7;--bg:#17104a"><h2>Space</h2><p>Five steps, in pixels. Side margins grow with the screen, from 16 to about 50.</p><div class="space"><div><i style="width:4px;height:4px"></i>4</div><div><i style="width:18px;height:18px"></i>18</div><div><i style="width:26px;height:26px"></i>26</div><div><i style="width:90px;height:90px"></i>90</div><div><i style="width:160px;height:160px"></i>160</div></div></section>
+london      ok   0.5 s</pre></div><p>Code. What you type has a pink dollar sign. What it answers is plain.</p></div><div><div class="demo"><div id="bars" style="margin:0;width:100%"><button><span>Lisbon</span><span class="b"><i style="--v:.3"><em>89 ms</em></i><i style="--v:.03"><em>9 ms, Madrid</em></i></span></button><button><span>Oslo</span><span class="b"><i style="--v:.32"><em>96 ms</em></i><i style="--v:.027"><em>8 ms, Stockholm</em></i></span></button></div></div><p>Waiting bars. The slow way on top, ours below, both on one scale. Every number is worked out from the distance.</p></div></div><div class="pts"><div><div class="demo"><button style="background-color:var(--hot);color:#17104a">Start free</button><button data-is="hover" style="background-color:var(--hot);color:#17104a">Start free</button><button data-is="focus" style="background-color:var(--hot);color:#17104a">Start free</button></div><p>Three states: at rest, under the mouse, and reached with the keyboard.</p></div><div><div class="demo order"><div class="fields"><label>Your name<input value="Ada"></label><label>Being typed in<input data-is="focus" value="Ad"></label><label>Left empty<input data-is="wrong"></label></div></div><p>A field that was left empty says so with a thick red line, and the browser adds the words.</p></div></div></section>
+<section style="background:#17104a;color:#f3f3f7;--ink:#f3f3f7;--bg:#17104a"><div class="dodont" style="margin-top:0"><div><h2>Space</h2><p>Five steps, in pixels. Side margins grow with the screen, from 16 to about 50.</p><div class="space"><div><i style="width:4px;height:4px"></i>4</div><div><i style="width:18px;height:18px"></i>18</div><div><i style="width:26px;height:26px"></i>26</div><div><i style="width:90px;height:90px"></i>90</div><div><i style="width:160px;height:160px"></i>160</div></div></div><div><h2>On a phone</h2><ul class="rl"><li>Everything stands in one column, with 16 px at the sides.</li><li>Type takes the smaller of its two sizes.</li><li>The menu keeps the name, “Pricing” and “All samples”.</li><li>Buttons are at least 44 px tall, so a thumb can hit them.</li></ul></div></div></section>
 <section style="background:#f3f3f7;color:#17104a;--ink:#17104a;--bg:#f3f3f7"><h2>Do and don’t</h2><div class="dodont"><div><h3 style="margin-bottom:16px">Do</h3><ul class="rl"><li>Show the slow way first</li><li>Use real distances</li><li>Write prices in full</li></ul></div><div><h3 style="margin-bottom:16px">Don’t</h3><ul class="rl"><li>Use a photo of a data centre</li><li>Colour the land</li><li>Say “blazing fast”</li></ul></div></div><p class="sysend" style="margin-top:40px"><a class="btn" href="relay.html">See the site</a></p></section>
 </main>
 
+<script>
+{ // a state without a mouse or a keyboard: every rule for it is copied, with an attribute in place of :hover and the rest
+  const is = { hover: 'hover', 'focus-visible': 'focus', focus: 'focus', 'user-invalid': 'wrong' }, at = /:(hover|focus-visible|focus|user-invalid)(?![-\w])/g, css = [];
+  const read = (rules) => {
+    for (const r of rules) {
+      if (r.selectorText?.match(at)) css.push(r.cssText.replace(at, (_, s) => `[data-is=${is[s]}]`));
+      else if (r.media && (r.conditionText.includes('hover') || matchMedia(r.conditionText).matches)) read(r.cssRules);
+    }
+  };
+  for (const s of document.styleSheets) if (new URL(s.href ?? location).host === location.host) read(s.cssRules);
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
+  for (const f of document.querySelectorAll('.demo.order')) f.style.setProperty('--r', getComputedStyle(document.querySelector('[data-is]')).borderRadius);
+}
+</script>
 </body>
 </html>

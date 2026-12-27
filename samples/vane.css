@@ -664,6 +664,9 @@ footer {
   #top .what {
     margin-top: 12px;
   }
+  html {
+    scroll-padding-bottom: 92px; /* the Tab key stops above this bar, not under it */
+  }
   .bill {
     position: sticky;
     bottom: 0;
@@ -745,6 +748,9 @@ footer {
     display: flex;
     align-items: center;
     gap: 20px;
+  }
+  html {
+    scroll-padding-bottom: 92px;
   }
   .bill {
     position: sticky;

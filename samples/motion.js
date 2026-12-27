@@ -85,16 +85,28 @@ const sideways = (el, fn) => {
     next.setAttribute('aria-disabled', x > d - 4);
     fn?.(d > 0 ? x / d : 0, x);
   };
+  const slide = (left) => box.scrollTo({ left, behavior: still ? 'instant' : 'smooth' }),
+    at = (e) =>
+      box.scrollLeft +
+      e.getBoundingClientRect().left -
+      box.getBoundingClientRect().left -
+      (parseFloat(getComputedStyle(box).scrollPaddingLeft) || 0);
   const go = (way) => {
     const x = box.scrollLeft,
-      edge = box.getBoundingClientRect().left + (parseFloat(getComputedStyle(box).scrollPaddingLeft) || 0);
-    const stops = (halts.length ? halts : [...row.children]).map((e) => x + e.getBoundingClientRect().left - edge),
+      stops = (halts.length ? halts : [...row.children]).map(at),
       least = box.clientWidth * 0.15; // a shorter move doesn't feel like a step
-    const to = way > 0 ? (stops.find((s) => s > x + least) ?? far()) : (stops.findLast((s) => s < x - least) ?? 0);
-    box.scrollTo({ left: to, behavior: still ? 'instant' : 'smooth' });
+    slide(way > 0 ? (stops.find((s) => s > x + least) ?? far()) : (stops.findLast((s) => s < x - least) ?? 0));
   };
   back.onclick = () => go(-1);
   next.onclick = () => go(1);
+  // the Tab key brings the whole card in, not only the edge of its button. One frame later, because the browser moves the row itself first
+  row.addEventListener('focusin', ({ target }) =>
+    requestAnimationFrame(() => {
+      const r = target.getBoundingClientRect(),
+        b = box.getBoundingClientRect();
+      if (r.left < b.left || r.right > b.right) slide(at([...row.children].find((c) => c.contains(target))));
+    }),
+  );
   box.addEventListener('scroll', tell, { passive: true });
   return add(
     el,

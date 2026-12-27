@@ -162,6 +162,15 @@ code,
   outline: 4px solid var(--ink);
   outline-offset: 4px;
 }
+/* the chosen picture has its ring outside, so the keyboard's ring goes inside: one dark line and one white one show on any picture */
+.pick .g button:focus-visible:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 4px var(--ink),
+    inset 0 0 0 8px #fff;
+}
 .sws {
   display: flex;
   height: clamp(120px, 16vw, 220px);
@@ -227,6 +236,13 @@ code,
   box-shadow:
     0 0 0 4px var(--a),
     0 0 0 7px var(--ba);
+}
+.con .two button:focus-visible {
+  outline: 3px solid var(--ba);
+  outline-offset: 3px;
+}
+.con .two button[aria-pressed='true']:focus-visible {
+  outline-offset: 9px;
 }
 .ramp {
   padding-block: clamp(72px, 10vw, 145px) !important;

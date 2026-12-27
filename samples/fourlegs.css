@@ -68,7 +68,8 @@ nav b {
   border: 3px solid transparent;
   border-radius: 0;
   background: var(--c);
-  outline-offset: 3px;
+  outline-offset: 5px;
+  outline-color: var(--ink);
   box-shadow: 0 0 0 2px var(--ink);
 }
 #col button[aria-pressed='true'] {

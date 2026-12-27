@@ -842,6 +842,9 @@ footer small {
   footer {
     padding-bottom: 110px;
   }
+  html {
+    scroll-padding-bottom: 84px; /* the Tab key stops above this bar, not under it */
+  }
   .dock {
     position: fixed;
     z-index: 5;

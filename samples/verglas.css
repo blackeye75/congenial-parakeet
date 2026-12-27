@@ -65,7 +65,9 @@ button,
   background-color: #0000;
   color: var(--ink);
 }
-.main {
+.main,
+.order .send,
+.order .end button {
   background-color: var(--ink);
   color: var(--bg);
 }
@@ -86,10 +88,6 @@ nav b {
   font-size: 16px;
   gap: 8px;
 }
-:focus-visible {
-  outline-color: var(--ink);
-}
-
 #stage {
   height: 100svh;
   min-height: 640px;
@@ -186,6 +184,9 @@ h1 {
   font-weight: 500;
 }
 
+html {
+  scroll-padding-bottom: 96px; /* the Tab key stops above the bar, not under it */
+}
 /* the bar that switches the page. It stays at the bottom edge */
 .pick {
   position: fixed;
@@ -230,10 +231,6 @@ h1 {
 }
 .pick [aria-pressed='true']:before {
   transform: none;
-}
-.pick button:focus-visible {
-  outline-offset: -6px;
-  outline-color: currentColor;
 }
 
 #hours {
@@ -337,12 +334,14 @@ h1 {
   border: 0;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   text-align: left;
   line-height: 1.35;
   font-size: 18px;
 }
 .three img {
   position: absolute;
+  z-index: -1;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -351,9 +350,6 @@ h1 {
 }
 .three button:hover img {
   scale: 1.04;
-}
-.three :is(b, span) {
-  position: relative;
 }
 .three span {
   grid-row: 3;

@@ -158,6 +158,32 @@ const shut = () =>
       return b.height && b.top < innerHeight * 0.6 && b.bottom > 60;
     })
     .map((e) => e.querySelector('img')?.src.split('/').pop() || e.textContent.trim().slice(0, 24));
+// in the page: buttons and links you can see and not press, because something see-through lies on them
+const buried = () =>
+  [...document.querySelectorAll('main :is(a[href], button, input, select, textarea, summary)')]
+    .filter((e) => {
+      const r = e.getClientRects()[0],
+        x = r && r.left + r.width / 2,
+        y = r && r.top + r.height / 2;
+      if (!r || r.width < 20 || r.top < 0 || r.bottom > innerHeight || e.closest('.sr') || !__shown(e, 0.6))
+        return false;
+      if (getComputedStyle(e).pointerEvents === 'none') return false;
+      for (let n = e; (n = n.parentElement);) {
+        const b = n.getBoundingClientRect(); // cut off by its frame, like the signs on a map you can move
+        if (getComputedStyle(n).overflow !== 'visible' && (x < b.left || x > b.right || y < b.top || y > b.bottom))
+          return false;
+      }
+      const top = document.elementFromPoint(x, y);
+      if (!top || (e.closest('label') || e).contains(top) || top.closest('label')?.contains(e)) return false;
+      for (let t = top; t && !t.contains(e); t = t.parentElement)
+        if (
+          __shown(t, 0.1) &&
+          (/^(img|canvas|video)$/i.test(t.tagName) || !/, 0\)$|transparent/.test(getComputedStyle(t).backgroundColor))
+        )
+          return false;
+      return true;
+    })
+    .map((e) => (e.textContent.trim() || e.getAttribute('aria-label') || e.type).replace(/\s+/g, ' ').slice(0, 28));
 // in the page: headline, line and button are all on the first screen, and none of them lies on another or behind the menu
 const fits = () => {
   const see = (q) => [...document.querySelectorAll(q)].find((e) => __shown(e)),
@@ -270,11 +296,17 @@ const visit = async (browser, origin, key, phone, looked) => {
   } // Lumen lets you in first
   // down the page
   const under = new Set(),
-    closed = new Set();
+    closed = new Set(),
+    dead = new Set();
   let end = false;
   for (let y = 0, i = 0; !end && i < 90; i++) {
     for (const h of await p.evaluate(underMenu)) under.add(h);
     for (const e of await p.evaluate(shut)) closed.add(e);
+    const no = await p.evaluate(buried);
+    if (no.length) {
+      await p.waitForTimeout(700); // something flying past doesn't count
+      for (const e of await p.evaluate(buried)) if (no.includes(e)) dead.add(e);
+    }
     if (
       (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) &&
       !bad.some((b) => b.startsWith('sideways'))
@@ -304,6 +336,7 @@ const visit = async (browser, origin, key, phone, looked) => {
   );
   if (squashed.length) bad.push(`stretched pictures: ${squashed.slice(0, 4).join(', ')}`);
   if (under.size) bad.push(`under the menu: ${[...under].join(' / ')}`);
+  if (dead.size) bad.push(`can’t be pressed: ${[...dead].slice(0, 4).join(' / ')}`);
   if (closed.size) bad.push(`opens too late: ${[...closed].slice(0, 4).join(', ')}`);
   const shifts = await p.evaluate(() => __m.shifts),
     cls = jumps(shifts);
@@ -422,14 +455,14 @@ const visit = async (browser, origin, key, phone, looked) => {
     await p.waitForTimeout(300);
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       bad.push('sideways scroll at 2560');
-    // every button answers to the mouse
+    // every button answers to the mouse ([data-is] = the examples on a design system page, drawn in one state)
     await p.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' });
     await dev.send('DOM.enable');
     await dev.send('CSS.enable');
     const { root } = await dev.send('DOM.getDocument'),
       { nodeIds } = await dev.send('DOM.querySelectorAll', {
         nodeId: root.nodeId,
-        selector: 'main button:not(:disabled), main .btn',
+        selector: 'main button:not(:disabled, [data-is]), main .btn:not([data-is])',
       }),
       dull = new Set();
     const style = async (nodeId) => {

@@ -60,8 +60,10 @@ nav {
 #join .c > :first-child {
   opacity: 1;
 }
+/* these two lines come later, on the same spot as the first one: until then a click has to reach the button under them */
 #join .c > p {
   max-width: 34ch;
+  pointer-events: none;
 }
 .lead {
   padding-block: clamp(80px, 10.5vw, 165px) !important;

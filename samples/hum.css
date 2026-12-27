@@ -142,12 +142,14 @@ h1 {
 
 #times {
   padding-top: clamp(84px, 7vw, 130px);
+}
+/* the plate sticks inside this box, the ticket bar inside the whole section: so the bar never covers the button under the plate */
+.cols {
   display: grid;
   grid-template-columns: minmax(0, 4.2fr) minmax(0, 8fr);
   gap: 0 clamp(28px, 4.4vw, 84px);
 }
 .hd {
-  grid-column: 1/-1;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -278,8 +280,10 @@ h1 {
 .other time {
   margin-right: 8px;
 }
+html {
+  scroll-padding-bottom: 150px; /* the Tab key stops above this bar, not under it */
+}
 .bar {
-  grid-column: 1/-1;
   position: sticky;
   bottom: 0;
   z-index: 2;
@@ -523,7 +527,7 @@ footer small {
     padding: 0 16px;
     white-space: nowrap;
   }
-  #times {
+  .cols {
     display: block;
   }
   .hd {
@@ -584,6 +588,7 @@ footer small {
     padding: 8px;
     gap: 3px;
     font-size: 14px;
+    scroll-margin-top: 176px; /* the plate stays at the top, and the Tab key keeps clear of it */
   }
   .act b {
     font-size: 25px;
@@ -705,10 +710,12 @@ footer small {
     min-height: 46px;
   }
   #times {
+    padding-top: 64px;
+  }
+  .cols {
     display: grid;
     grid-template-columns: 190px minmax(0, 1fr);
     gap: 0 24px;
-    padding-top: 64px;
   }
   .hd {
     margin-bottom: 12px;

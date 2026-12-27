@@ -270,7 +270,9 @@ footer {
 }
 #up .btn,
 .shop .btn,
-.side .btn {
+.side .btn,
+.order .send,
+.order .end button {
   background: var(--glow);
   color: #1c1008;
 }

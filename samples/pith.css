@@ -594,6 +594,9 @@ footer small {
   .when {
     margin: 28px var(--gut) 0;
   }
+  html {
+    scroll-padding-bottom: 84px; /* the Tab key stops above this bar, not under it */
+  }
   .bar {
     position: fixed;
     z-index: 5;

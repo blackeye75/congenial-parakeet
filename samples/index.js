@@ -150,3 +150,10 @@ for (const b of $$('.pick button'))
     over = null;
     if (!calm) pick();
   });
+
+// a link that ends in #slate opens that sample, so one site can be sent to one client
+const one = location.hash.slice(1);
+if (/^[a-z]+$/.test(one) && !document.getElementById(one))
+  fetch(`${one}.html`)
+    .then((r) => r.ok && location.replace(`${one}.html`))
+    .catch(() => {});

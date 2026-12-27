@@ -677,6 +677,9 @@ footer {
     top: 4px;
     font-size: 14px;
   }
+  html {
+    scroll-padding-bottom: 195px; /* the Tab key stops above this bar, not under it */
+  }
   .bar {
     position: sticky;
     bottom: 0;

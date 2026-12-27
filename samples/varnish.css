@@ -183,6 +183,7 @@ figcaption output {
   position: relative;
   display: block;
   aspect-ratio: 40/176;
+  pointer-events: none;
 }
 .bud::after {
   content: '';

@@ -1052,7 +1052,8 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
           phone = false,
           was = scrollY,
           last = -1;
-        const step = spring(0);
+        const step = spring(0),
+          eye = () => (phone ? size[1] + (innerHeight - size[1]) * 0.42 : innerHeight * 0.5); // the height on the screen where the reader is
         const measure = () => {
           phone = innerWidth < 821;
           unit = phone ? 0.6 : clamp(map.clientWidth / 690, 0.6, 1);
@@ -1074,12 +1075,15 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
         addEventListener('resize', measure);
         addEventListener('load', measure);
         document.fonts?.ready.then(measure);
-        $('svg', land).addEventListener('click', (e) => {
+        const walkTo = (e) => {
           const a = e.target.closest('a');
           if (!a) return;
           e.preventDefault();
-          $(a.getAttribute('href')).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-        });
+          const i = prints.indexOf($(a.getAttribute('href')));
+          scrollTo({ top: marks[i + 1][0] - eye(), behavior: still ? 'auto' : 'smooth' }); // so far that the walker stands at the sign
+        };
+        $('svg', land).addEventListener('click', walkTo);
+        land.addEventListener('focusin', (e) => e.target.matches(':focus-visible') && walkTo(e)); // with the Tab key the road comes to the sign you are on
         const walk = (dt) => {
           const r = list.getBoundingClientRect(),
             y = scrollY;
@@ -1091,7 +1095,7 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
           }
           if (hold) nav.classList.add('away');
           if (last >= 0 && (r.top > innerHeight * 1.6 || r.bottom < -200)) return;
-          const line = y + (phone ? size[1] + (innerHeight - size[1]) * 0.42 : innerHeight * 0.5),
+          const line = y + eye(),
             k = marks.findIndex((m) => m[0] > line),
             km =
               k < 0

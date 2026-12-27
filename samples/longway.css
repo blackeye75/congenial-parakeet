@@ -80,6 +80,9 @@ button:hover,
 .btn:hover {
   background: var(--ink);
 }
+.order .x:hover {
+  background: color-mix(in srgb, currentColor 14%, #0000);
+}
 button:active {
   transform: scale(0.96);
 }
@@ -91,6 +94,9 @@ button:disabled {
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
+}
+footer a:focus-visible {
+  outline-color: currentColor;
 }
 nav {
   position: fixed;
@@ -316,6 +322,10 @@ footer small {
   visibility: visible;
   transform: none;
   width: auto !important;
+}
+/* a field that is still empty or not right, once you tried to send it */
+:is(input, select, textarea):user-invalid {
+  box-shadow: inset 0 0 0 3px #d3261b;
 }
 @media (max-width: 820px) {
   nav a:not(.logo, .all, .go) {

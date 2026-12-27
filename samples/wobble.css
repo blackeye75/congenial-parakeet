@@ -285,6 +285,9 @@ input[type='range']:hover::-webkit-slider-thumb {
   background-color: var(--ink);
   color: var(--ground);
 }
+html {
+  scroll-padding-bottom: 144px; /* the Tab key stops above this bar, not under it */
+}
 .plank {
   grid-area: 2/1;
   position: sticky;

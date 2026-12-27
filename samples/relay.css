@@ -244,6 +244,9 @@ aside i {
   margin-top: 22px;
   tab-size: 2;
 }
+.code:focus-visible {
+  outline-offset: -8px;
+}
 .code b {
   color: #ff8fbf;
   font-weight: 400;

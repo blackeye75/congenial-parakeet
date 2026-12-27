@@ -68,12 +68,24 @@ def size(f):   # width and height of a .webp
     return n(26, 28) & 0x3fff, n(28, 30) & 0x3fff
 # titles that are not the name, or break at the same place in every font, so nothing moves when the real one arrives
 TITLES = {'hum':'The rules of hum', 'fourth':'Fourth<br>Hour', 'ninth':'The Ninth<br>Room', 'longway':'Long Way<br>Round'}
+# the main button, where the parts above show another kind first
+MAIN = {'blocky':'<a class="btn" href="blocky.html#sets">See the three sets</a>', 'hush':'<button>Buy Hush, €279</button>', 'inkstorm':'<button class="btn">Read chapter one</button>', 'komorebi':'<a class="btn" href="komorebi.html#rooms">See the rooms</a>', 'lamplighter':'<button class="btn">Save me a lamp</button>', 'sideb':'<button>Keep it for me</button>'}
 for key, s in (SITES | MORE).items():
     site = open(s['home']).read(); check(key, s, site)
     chips = ''.join(f'<div class="chip" style="background:{h};color:{t}"><b>{n}</b>{h}<span>{u}</span></div>' for n, h, t, u in s['colours'])
     types = ''.join(f'<div class="type"><{e}>{x}</{e.split()[0]}><p><b>{n}</b><br>{d}</p></div>' for e, n, d, x in s['types'])
     parts = ''.join(f'<div><div class="demo">{h}</div><p>{t}</p></div>' for h, t in s['parts'])
     parts = re.sub(r'<img (?=src="(img/[^"]+\.webp)")(?![^>]* width=)', lambda m: '<img width="%d" height="%d" ' % size(m[1]), parts)
+    # the main button and a field, once for every state; the script at the end of the page copies the site's own rules for :hover and the rest
+    main = MAIN.get(key) or next(m[0] for h, _ in s['parts'] for m in re.finditer(r'<(button|a)(?![^>]*(?: aria-| disabled|class="(?:line|in)"))[^>]*>(?:(?!</\1>).)*</\1>', h, re.S) if len(flat(m[0])) > 3)
+    state = lambda h, i: re.sub(r'^<(\w+)', rf'<\1 data-is="{i}"', h)
+    form = {'ninth': 'class="join" style="--ink:#2a0f16;padding:24px!important"', 'slate': 'id="open" style="display:block;padding:0;background:none;--ink:#0f2b2a;color:#0f2b2a"', 'smallhours': 'class="ring" style="padding:24px!important"'}.get(key)   # these have a form of their own
+    field = '<label>Your name<input value="Ada"></label><label>Being typed in<input data-is="focus" value="Ad"></label><label>Left empty<input data-is="wrong"></label>'
+    if key == 'slate': field = f'<fieldset>{field}</fieldset>'
+    field = f'<div {form}><form>{field}</form></div>' if form else f'<div class="demo order"><div class="fields">{field}</div></div>'
+    states = f'<div><div class="demo">{main}{state(main, "hover")}{state(main, "focus")}</div><p>Three states: at rest, under the mouse, and reached with the keyboard.</p></div><div>{field}<p>A field that was left empty says so with a thick red line, and the browser adds the words.</p></div>'
+    go = flat(re.search(r'(?:class="go"|id="bag")[^>]*>([^<]*)', site)[1])
+    phone = ['Everything stands in one column, with 16 px at the sides.', 'Type takes the smaller of its two sizes.', f'The menu keeps the name, “{go.capitalize()}” and “All samples”.', 'Buttons are at least 44 px tall, so a thumb can hit them.']
     space = ''.join(f'<div><i style="width:{v}px;height:{v}px"></i>{v}</div>' for v in s['space'])
     li = lambda a: ''.join(f'<li>{x}</li>' for x in a)
     last = f' style="background:{s["last"]}"' if s.get('last') else ''
@@ -97,11 +109,25 @@ for key, s in (SITES | MORE).items():
 <{s['big']} style="{s.get('bigcss','')}margin-top:clamp(40px,8vw,120px)">{TITLES.get(key, s['word'])}</{s['big']}><p class="idea" style="font-size:21px;line-height:1.4">{s['idea']}</p></section>
 <section style="{s['b']};padding-bottom:0"><h2>Colour</h2><p>{s['colour_note']}</p><div class="sw-row">{chips}</div></section>
 <section style="{s['c']}"><h2>Type</h2>{types}</section>
-<section style="{s['d']}"><h2>Parts</h2><div class="pts">{parts}</div></section>
-<section style="{s['b']}"><h2>Space</h2><p>Five steps, in pixels. Side margins grow with the screen, from 16 to about 50.</p><div class="space">{space}</div></section>
+<section style="{s['d']}"><h2>Parts</h2><div class="pts">{parts}</div><div class="pts">{states}</div></section>
+<section style="{s['b']}"><div class="dodont" style="margin-top:0"><div><h2>Space</h2><p>Five steps, in pixels. Side margins grow with the screen, from 16 to about 50.</p><div class="space">{space}</div></div><div><h2>On a phone</h2><ul class="rl">{li(phone)}</ul></div></div></section>
 <section style="{s.get("end", s["theme"])}"><h2>Do and don’t</h2><div class="dodont"><div><h3 style="{s.get('h3','')}margin-bottom:16px">Do</h3><ul class="rl">{li(s['do'])}</ul></div><div><h3 style="{s.get('h3','')}margin-bottom:16px">Don’t</h3><ul class="rl">{li(s['dont'])}</ul></div></div><p class="sysend" style="margin-top:40px"><a class="btn" href="{s['home']}"{last}>See the site</a></p></section>
 </main>
 {fig}
+<script>
+{{ // a state without a mouse or a keyboard: every rule for it is copied, with an attribute in place of :hover and the rest
+  const is = {{ hover: 'hover', 'focus-visible': 'focus', focus: 'focus', 'user-invalid': 'wrong' }}, at = /:(hover|focus-visible|focus|user-invalid)(?![-\\w])/g, css = [];
+  const read = (rules) => {{
+    for (const r of rules) {{
+      if (r.selectorText?.match(at)) css.push(r.cssText.replace(at, (_, s) => `[data-is=${{is[s]}}]`));
+      else if (r.media && (r.conditionText.includes('hover') || matchMedia(r.conditionText).matches)) read(r.cssRules);
+    }}
+  }};
+  for (const s of document.styleSheets) if (new URL(s.href ?? location).host === location.host) read(s.cssRules);
+  document.head.append(Object.assign(document.createElement('style'), {{ textContent: css.join('') }}));
+  for (const f of document.querySelectorAll('.demo.order')) f.style.setProperty('--r', getComputedStyle(document.querySelector('[data-is]')).borderRadius);
+}}
+</script>
 </body>
 </html>
 ''')

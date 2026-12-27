@@ -152,6 +152,7 @@ nav b {
   gap: clamp(18px, 3vw, 48px);
   z-index: 2;
   opacity: 0;
+  pointer-events: none;
 }
 #sum b {
   font-weight: 800;

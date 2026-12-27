@@ -256,6 +256,7 @@ nav a {
   font-size: 26px;
   background: var(--ink);
   color: var(--tape);
+  outline-offset: -5px;
 }
 .calc .s b {
   min-width: 34px;

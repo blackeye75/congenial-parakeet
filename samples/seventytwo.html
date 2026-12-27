@@ -423,7 +423,10 @@
           const r = turnRing.getBoundingClientRect();
           return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI;
         };
-        $$('button', turnRing).forEach((b, i) => (b.onclick = () => moved < 4 && turnTo(i)));
+        $$('button', turnRing).forEach((b, i) => {
+          b.onclick = () => moved < 4 && turnTo(i);
+          b.onfocus = () => b.matches(':focus-visible') && turnTo(i); // the Tab key turns the ring, so the number you reach comes to the top
+        });
         turnTo(0);
         turnRing.onpointerdown = (e) => {
           grip = angle(e);
