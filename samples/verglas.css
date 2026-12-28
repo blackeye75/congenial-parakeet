@@ -215,6 +215,7 @@ html {
 }
 /* the bar that switches the page. It stays at the bottom edge */
 .pick {
+  opacity: 0.999; /* never quite solid: without a graphics card, browsers leave out as much of the 3D picture's top as this covers of its foot */
   position: fixed;
   z-index: 5;
   inset: auto 0 0;

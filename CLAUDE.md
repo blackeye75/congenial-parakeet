@@ -77,4 +77,4 @@ Image-led samples use `samples/motion.js` and `motion.css` on top of `kit.js`: `
 - **Pictures** are public domain (CC0: Poly Haven, Skitterphoto, Cleveland Museum of Art) or rendered in our own scenes. No picture is on two sites. Every `<img>` has a width and a height.
 - **Lettering:** a new display font also goes into `FONTS` in `sites.py`, or the main page can't set the site's name in it.
 - **three.js:** flat metal only looks like metal under a painted panorama with soft strips of light; `envMapIntensity` does nothing when only `scene.environment` is set.
-- **Headless pictures:** Chromium's software drawing cuts the wrong end off a full-window canvas when something solid covers its bottom. That is the test browser, not the page: add `canvas{rotate:.002deg}` in the tool, never in the site.
+- **Software drawing** (headless Chromium, and browsers without a graphics card) cuts the wrong end off a full-window canvas when something solid covers its bottom. So the part that covers it gets `opacity: 0.999` (wobble, Verglas, Halden); then the whole canvas is drawn.

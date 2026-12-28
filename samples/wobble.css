@@ -289,6 +289,7 @@ html {
   scroll-padding-bottom: 144px; /* the Tab key stops above this bar, not under it */
 }
 .plank {
+  opacity: 0.999; /* never quite solid: without a graphics card, browsers leave out as much of the 3D picture's top as this covers of its foot */
   grid-area: 2/1;
   position: sticky;
   bottom: 0;

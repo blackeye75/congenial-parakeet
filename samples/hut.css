@@ -214,6 +214,7 @@ nav :focus-visible {
 }
 
 #beds {
+  opacity: 0.999; /* never quite solid: without a graphics card, browsers leave out as much of the 3D picture's top as this covers of its foot */
   background: var(--night);
   color: var(--paper);
   min-height: 100svh;
