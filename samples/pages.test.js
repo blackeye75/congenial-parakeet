@@ -1,5 +1,6 @@
 // node pages.test.js [2/6] [page ...] : opens every page the way a client does, once on a phone with a slow line and once on a computer,
 // and checks what they'd notice. 2/6 runs the second sixth of the pages, so several can run side by side. Needs playwright.
+// Whether a site moves while you scroll is measured for the 12 best, for the pages you name, and with MOTION=1 for all of them.
 const { chromium } = require('playwright'),
   http = require('http'),
   fs = require('fs'),
@@ -397,8 +398,12 @@ const visit = async (browser, origin, key, phone, looked) => {
       .map((i) => i.src.split('/').pop()),
   );
   if (squashed.length) bad.push(`stretched pictures: ${squashed.slice(0, 4).join(', ')}`);
-  // the 12 best move while you scroll, all the way down
-  if (!phone && BEST.includes(key)) {
+  // a site moves while you scroll, all the way down
+  if (
+    !phone &&
+    !/^(index|more|lumen)$|-system$/.test(key) &&
+    (BEST.includes(key) || named.length || process.env.MOTION)
+  ) {
     const eye = await c.newPage(),
       tall = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight),
       shot = async (y) => {

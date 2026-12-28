@@ -175,8 +175,8 @@ main #gl {
 .js #month li:not(.on)::before {
   transform: scaleX(0);
 }
-.fly {
-  position: fixed;
+.sum .fly {
+  position: absolute;
   left: 0;
   top: 0;
   z-index: 3;
@@ -187,10 +187,10 @@ main #gl {
   color: #0a6b45;
   pointer-events: none;
 }
-.fly.out {
+.sum .fly.out {
   color: var(--ink);
 }
-.fly.tax {
+.sum .fly.tax {
   color: #9a5cff;
 }
 #month li > b {

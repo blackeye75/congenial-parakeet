@@ -42,7 +42,7 @@ nav.lid {
   color: var(--ink);
 }
 #up {
-  height: 340vh;
+  height: 270vh;
 }
 #up .stick {
   background: #2c2f36;
@@ -54,6 +54,7 @@ nav.lid {
   height: 120%;
   aspect-ratio: 4/5;
   max-width: none;
+  transform-origin: 60% 27%;
   mask-image: radial-gradient(closest-side at 50% 48%, #000 42%, #0000);
   -webkit-mask-image: radial-gradient(closest-side at 50% 48%, #000 42%, #0000);
 }
@@ -119,6 +120,9 @@ nav.lid {
   width: min(560px, 78vw);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
+}
+#eve .pic {
+  aspect-ratio: auto;
 }
 #eve figcaption {
   padding-top: 18px;
@@ -301,5 +305,43 @@ footer {
   }
   #up .t {
     bottom: 20px;
+  }
+}
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* you step back from each lamp; on a wide screen the three also come at three speeds, and stand in line in the middle */
+    .sw img {
+      animation: back linear both;
+      animation-timeline: view();
+    }
+    @media (min-width: 821px) {
+      .shop ul {
+        view-timeline: --lamps;
+      }
+      .shop li {
+        animation: line linear both;
+        animation-timeline: --lamps;
+      }
+      .shop li:nth-child(2) {
+        --k: 0.5;
+      }
+      .shop li:nth-child(3) {
+        --k: 1;
+      }
+    }
+  }
+}
+@keyframes back {
+  from {
+    scale: 1.45;
+  }
+}
+@keyframes line {
+  from {
+    translate: 0 calc(var(--k, 0) * 150px);
+  }
+  to {
+    translate: 0 calc(var(--k, 0) * -150px);
   }
 }

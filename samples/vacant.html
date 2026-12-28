@@ -221,6 +221,14 @@
             role="img"
             aria-label="A floor plan drawing itself, with a hidden room in the middle"
           >
+            <g>
+              <rect x="20" y="20" width="270" height="190" />
+              <rect x="20" y="210" width="270" height="290" />
+              <rect x="290" y="20" width="140" height="480" />
+              <rect x="430" y="20" width="250" height="310" />
+              <rect x="430" y="330" width="250" height="170" />
+              <rect x="330" y="230" width="70" height="70" />
+            </g>
             <path pathLength="1" d="M20 20H680V500H430M350 500H20V20" />
             <path pathLength="1" d="M20 210H150M220 210H290V20" />
             <path pathLength="1" d="M290 210V300M290 380V500" />
@@ -436,6 +444,7 @@
           },
         );
         const ph = $$('#plan path'),
+          fl = $$('#plan rect'),
           tx = $$('#plan text');
         ph.forEach((e) => (e.style.strokeDasharray = 1));
         pin($('#plan'), (p) => {
@@ -445,6 +454,9 @@
             e.style.strokeDashoffset = 1 - inOut(k);
             e.style.visibility = k ? '' : 'hidden';
           });
+          fl.forEach(
+            (e, i) => (e.style.transform = `scaleY(${inOut(M.turn(clamp((p - 0.12) / 0.8), i, fl.length, 2.6))})`),
+          );
           tx.forEach((e, i) => (e.style.opacity = smooth(0.3 + i * 0.08, 0.4 + i * 0.08, p)));
         });
         start();

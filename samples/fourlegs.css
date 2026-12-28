@@ -177,3 +177,45 @@ footer small {
     flex-direction: column;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the drawn chair is put together from its four parts: legs from below, the back from above */
+    .dim {
+      view-timeline: --dim;
+    }
+    .dim svg {
+      overflow: visible;
+    }
+    .dim g:first-child path {
+      --from: 150px 0;
+      --turn: 8deg;
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: join linear both;
+      animation-timeline: --dim;
+      animation-range: cover calc(8% + var(--k, 0) * 6%) cover calc(26% + var(--k, 0) * 6%);
+    }
+    .dim g:first-child path:nth-child(2) {
+      --k: 3;
+      --from: -30px -30px;
+      --turn: -52deg;
+    }
+    .dim g:first-child path:nth-child(3) {
+      --k: 1;
+      --from: -110px 120px;
+      --turn: 40deg;
+    }
+    .dim g:first-child path:nth-child(4) {
+      --k: 2;
+      --from: 100px 150px;
+      --turn: -40deg;
+    }
+  }
+}
+@keyframes join {
+  from {
+    translate: var(--from);
+    rotate: var(--turn);
+  }
+}

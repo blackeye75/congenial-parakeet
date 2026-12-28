@@ -320,10 +320,11 @@
             }),
         );
         // Let go of it and it spins on, losing 620° a second every second to friction.
-        // 36 photographs, 10° apart. The scroll says which angle to be at and your hand adds to it; the turn slows at each of the five stops, and follows with a little weight
+        // 36 photographs, 10° apart. The scroll says which angle to be at and your hand adds to it; the turn slows at each of the five stops but never stands still, and follows with a little weight. The name slides past behind it
         const sp = $('#sp'),
           go = sheet($('canvas', sp), 'img/chair-spin.webp', 36, 6),
           cc = $$('#turn .c'),
+          name = $('#turn h1'),
           ang = spring(0);
         let want = 0,
           hand = 0,
@@ -333,11 +334,12 @@
         pin($('#turn'), (p, o) => {
           const v = clamp((p - 0.02) / 0.95) * 4,
             k = Math.min(3, Math.floor(v));
-          want = (k + inOut(clamp((v - k - 0.22) / 0.78))) * 90;
+          want = (k + lerp(v - k, inOut(clamp((v - k - 0.22) / 0.78)), 0.6)) * 90;
           on = o.out < 1;
           const n = Math.round(want / 90);
           cc.forEach((e, i) => e.classList.toggle('on', i === n && Math.abs(want / 90 - n) < 0.2));
-          $('#turn h1').style.letterSpacing = `${-0.07 + 0.02 * Math.sin(p * Math.PI)}em`;
+          name.style.letterSpacing = `${-0.07 + 0.02 * Math.sin(p * Math.PI)}em`;
+          name.style.transform = `translateX(${(-5 * p).toFixed(3)}vw)`;
         });
         let when = 0;
         sp.onpointerdown = (e) => {
@@ -435,6 +437,7 @@
         };
         $('#h').oninput = fit;
         fit();
+        ride($('.fit'), $('#h'), 148, 196);
         start();
       }
     </script>

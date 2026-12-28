@@ -330,6 +330,7 @@ figcaption {
   will-change: transform;
 }
 #land svg {
+  overflow: visible; /* west of Kyoto the land goes on */
   display: block;
   height: auto;
   max-width: none;

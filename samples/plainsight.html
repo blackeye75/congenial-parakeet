@@ -57,7 +57,10 @@
       ><a class="go" href="#frames">Frames</a><a class="all" href="index.html"><span>All&nbsp;</span>samples</a>
     </nav>
     <main>
-      <section id="tour" data-pace="31 65 111 160 223 320 452 609 744 810 844 875 907 938 969">
+      <section
+        id="tour"
+        data-pace="17 35 52 70 88 115 137 155 173 193 215 241 270 304 343 384 425 468 514 564 616 668 720 772 823 868 903 929 948 965 983"
+      >
         <div>
           <h1 class="sr">See what you’ve been missing all this time</h1>
           <div class="view soft" aria-hidden="true">
@@ -182,7 +185,7 @@
           };
         $('#fr').innerHTML = FR.map(
           (f, i) =>
-            `<button data-i="${i}" aria-pressed="${!i}"><svg viewBox="0 0 280 130" aria-hidden="true"><g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="round">${body(f, 1, 140, 66)}</g></svg><b>${f[0]}<span>€89</span></b>${f[1]}</button>`,
+            `<button data-i="${i}" aria-pressed="${!i}"><svg viewBox="0 0 280 130" aria-hidden="true"><g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="round">${body(f, 1, 140, 66).replaceAll('<path', '<path pathLength="1"')}</g></svg><b>${f[0]}<span>€89</span></b>${f[1]}</button>`,
         ).join('');
         $('#fr').onclick = (e) => {
           const b = e.target.closest('button');
@@ -229,7 +232,10 @@
         story((p, t, dt, tall) => {
           const w = innerWidth,
             h = innerHeight,
-            put = smooth(0.22, 0.92, p);
+            put = smooth(0.22, 1, p),
+            fit = Math.min(w / 300, h / 210),
+            // how much it must grow until the lens is bigger than the screen
+            big = Math.log(Math.hypot(w, h) / 2 / fit / Math.min(...FR[cur][2].map((q) => Math.hypot(...q))) + 0.3);
           $('#dial').classList.toggle('off', p > 0.18);
           if (!moved && !still) {
             mx = w * (0.5 + 0.2 * Math.sin(t * 0.55));
@@ -239,7 +245,7 @@
           y = damp(y, lerp(my, h / 2, put), 9, dt);
           y = Math.max(y, tall ? 150 : 190 * (1 - put));
           const on = 1 - settle(op() - 0.45, 0.75, 0.72),
-            s = Math.min(w / 300, h / 210) * lerp(tall ? 1 : 0.72, 1, put) * Math.exp(put * 3.3 + on * 0.9),
+            s = fit * lerp(tall ? 1 : 0.72, 1, put) * Math.exp((put * big) / 0.95 + on * 0.9),
             yo = y - on * h * 1.05,
             cx = x + smooth(0, 0.4, put) * 62 * s,
             [l, r] = lens(FR[cur][2], s, cx, yo); // the left lens comes towards you until it is all you can see

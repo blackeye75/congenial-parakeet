@@ -338,10 +338,13 @@
           shown = { ...had },
           pots = { s: $('#spend'), t: $('#tax') };
         let said = '';
-        // a sum thrown from one place to another: up a little, and down with its own weight. Gives the time it's in the air
+        // a sum thrown from one place to another: up a little, and down with its own weight. Gives the time it's in the air.
+        // It belongs to the bar at the bottom, so on a quick scroll it leaves with the bar and never lies on the next scene
+        const bar = $('.sum');
         const toss = (a, b, text, how, wait) => {
           const p = a.getBoundingClientRect(),
             q = b.getBoundingClientRect(),
+            r = bar.getBoundingClientRect(),
             G = 1500,
             top = Math.min(p.top, q.top) - 30,
             up = Math.sqrt(2 * G * (p.top - top)),
@@ -352,14 +355,14 @@
           e.setAttribute('aria-hidden', 'true');
           e.textContent = text;
           e.style.fontSize = getComputedStyle(a).fontSize;
-          document.body.append(e);
+          bar.append(e);
           const x = p.left < q.left || how === 'tax' ? p.left : p.right - e.offsetWidth;
           e.animate(
             Array.from({ length: 25 }, (_, i) => {
               const k = i / 24,
                 s = k * T;
               return {
-                transform: `translate(${lerp(x, q.left, k).toFixed(1)}px,${(p.top - up * s + (G * s * s) / 2).toFixed(1)}px) scale(${lerp(1, size, k).toFixed(3)})`,
+                transform: `translate(${(lerp(x, q.left, k) - r.left).toFixed(1)}px,${(p.top - r.top - up * s + (G * s * s) / 2).toFixed(1)}px) scale(${lerp(1, size, k).toFixed(3)})`,
                 opacity: k > 0.92 ? 0 : 1,
               };
             }),

@@ -292,3 +292,63 @@ button:hover,
     font-size: min(5vw, 11svh);
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the lines draw themselves, the questions come along the rank like a rook, and on a wide screen the headline hangs back a little */
+    .do ul {
+      overflow: clip;
+    }
+    .do li > * {
+      animation: rank linear both;
+      animation-timeline: view();
+    }
+    .do li {
+      position: relative;
+      border-top-color: #0000;
+    }
+    .do li::before {
+      content: '';
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 1px;
+      background: currentColor;
+      transform-origin: 0 0;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 38%;
+    }
+
+    @media (min-width: 821px) {
+      .do {
+        view-timeline: --do;
+      }
+      .do h2 {
+        animation: lag linear both;
+        animation-timeline: --do;
+      }
+    }
+  }
+}
+@keyframes lag {
+  from {
+    translate: 0 -40px;
+  }
+  to {
+    translate: 0 150px;
+  }
+}
+@keyframes rank {
+  from {
+    translate: 38vw 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  46%,
+  75% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
+  }
+  to {
+    translate: -38vw 0;
+  }
+}

@@ -56,7 +56,7 @@
     <main>
       <section
         id="tour"
-        data-pace="59 118 177 188 190 217 266 314 364 382 385 418 472 520 574 579 585 591 633 678 713 745 786 793 801 806 810 813 857 906 953"
+        data-pace="58 117 177 188 190 215 264 313 363 382 385 418 472 520 574 579 585 591 633 678 712 745 786 793 801 806 810 813 857 906 953"
       >
         <div>
           <canvas id="gl" aria-hidden="true"></canvas>
@@ -322,7 +322,7 @@
           <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
             <circle cx="6" cy="6" r="6" fill="#f0a53a" />
           </svg>
-          Where the sun comes up. All four plans are at the same scale.
+          This is the sun. All four plans are at the same scale.
         </p>
         <div class="talk" id="talk">
           <h2 data-end="grow">Tell us where the sun comes up at your place</h2>
@@ -543,92 +543,142 @@
             wh = $('#sun span'),
             fog = C('#fff');
           scene.fog = new THREE.Fog('#fff', 34, 62);
+          // the plans lie in the sun too. It goes round each of them from morning to evening as you pass, and every wall throws its shadow
+          const plans = $$('.work svg').map((e) => {
+            const d = document.createElementNS('http://www.w3.org/2000/svg', 'path'),
+              dot = $('.s', e);
+            d.setAttribute('fill', '#cdc1ab');
+            e.prepend(d);
+            return {
+              e,
+              d,
+              dot,
+              x: dot.cx.baseVal.value - 150,
+              y: dot.cy.baseVal.value - 100,
+              w: $$('.w rect', e).map((r) => ['x', 'y', 'width', 'height'].map((k) => r[k].baseVal.value)),
+            };
+          });
+          const shine = () => {
+            for (const q of plans) {
+              const r = q.e.getBoundingClientRect();
+              if (r.bottom < 0 || r.top > innerHeight) continue;
+              const h = clamp(1.06 - (1.12 * (r.top + r.height / 2)) / innerHeight), // 0 sunrise, 1 sunset
+                a = Math.atan2(q.y / 88, q.x / 136) + h * Math.PI * 1.08,
+                k = lerp(Math.hypot(q.x / 136, q.y / 88), 1, smooth(0, 0.2, h)),
+                X = Math.cos(a) * 136 * k,
+                Y = Math.sin(a) * 88 * k,
+                l = lerp(54, 15, Math.sin(h * Math.PI)) / Math.hypot(X, Y),
+                [u, v] = [-X * l, -Y * l];
+              q.dot.style.translate = `${(X - q.x).toFixed(1)}px ${(Y - q.y).toFixed(1)}px`;
+              // a wall is a rectangle: its shadow is that rectangle pulled along (u, v), which is six corners
+              q.d.setAttribute(
+                'd',
+                q.w
+                  .map(([x, y, w, H]) => {
+                    const c = [
+                        [x, y],
+                        [x + w, y],
+                        [x + w, y + H],
+                        [x, y + H],
+                      ],
+                      i = u >= 0 ? (v >= 0 ? 0 : 3) : v >= 0 ? 1 : 2,
+                      at = (n, m) =>
+                        `${(c[(i + n) % 4][0] + m * u).toFixed(1)} ${(c[(i + n) % 4][1] + m * v).toFixed(1)}`;
+                    return `M${at(0, 0)}L${at(1, 0)}L${at(1, 1)}L${at(2, 1)}L${at(3, 1)}L${at(3, 0)}Z`;
+                  })
+                  .join(''),
+              );
+            }
+          };
           let mx = 0,
             ax = 0;
           addEventListener('pointermove', (e) => (mx = (e.clientX / innerWidth) * 2 - 1), { passive: true });
-          story((p, t, dt, tall) => {
-            ax = damp(ax, mx, 2, dt);
-            const rose = 1 - slide(op() - 0.2, 3.8),
-              H =
-                -2.75 * rose +
-                keys(p, [
-                  [0, 8.9],
-                  [0.14, 9.3],
-                  [0.3, 10.4],
-                  [0.4, 12.4],
-                  [0.48, 13],
-                  [0.56, 15.4],
-                  [0.73, 17.4],
-                  [0.86, 20.4],
-                  [1, 21],
-                ]),
-              s = keys(H, SK),
-              a = ((H - 6) / 12) * Math.PI,
-              el = Math.max(0.16, Math.sin(Math.min(a, Math.PI)) * 1.02),
-              night = H > 18.9;
-            key.position.set(Math.cos(a) * 26, Math.sin(el) * 26 + 1, 12 + 7 * Math.cos(a) * 0);
-            {
-              const q = smooth(0.55, 0.57, p) * (1 - smooth(0.73, 0.75, p)),
-                z = smooth(0.57, 0.73, p);
-              key.position.lerp(V(lerp(-5, -11, z), lerp(14, 8.5, z), 17), q);
-            }
-            if (night) key.position.set(-14, 17, 12);
-            key.color.setRGB(s[3], s[4], s[5]);
-            key.intensity = s[6] * (night ? 1 : smooth(18.95, 18.2, H) || 1);
-            hemi.intensity = s[7] + 1.5 * smooth(0.55, 0.6, p) * (1 - smooth(0.72, 0.77, p));
-            fog.setRGB(s[0], s[1], s[2]);
-            scene.fog.color.copy(fog);
-            scene.background = fog;
-            hemi.color.setRGB(s[0], s[1], s[2]).lerp(C('#ffffff'), 0.4);
-            lawn.color.copy(C('#d9d3c7'));
-            const on = smooth(18.4, 20.2, H);
-            bulb.emissiveIntensity = on * 3.2;
-            pl.forEach((l, i) => (l.intensity = on * [26, 16, 12][i]));
-            const c = orbit(p, [
-              [0, [24.5, 8.4, 27, 0, 1.8, 0, 0.1, -0.04]],
-              [0.1, [23.5, 8, 27, 0, 1.8, 0, 0.1, -0.04]],
-              [0.2, [31, 3.6, 10, 1, 2.1, -1, 0.16, -0.06]],
-              [0.3, [28, 3.4, 15, 1, 2.1, -1, 0.16, -0.06]],
-              [0.4, [4, 32, 10, 0.6, 0, 0.2, 0.16, 0]],
-              [0.47, [1, 32, 11, 0.6, 0, 0.2, 0.16, 0]],
-              /* over the tree, then down between it and the link roof */ [
-                0.52,
-                [1.4, 11.5, -1.4, -2.4, 0.8, 0.9, 0.06, 0],
-              ],
-              [0.555, [0.15, 4.5, -1.75, -3.7, 1.2, 1.3, 0, 0]],
-              [0.575, [-0.3, 2.3, -2.1, -4.1, 1.1, 1.8, 0, 0]],
-              [0.6, [-1.5, 1.7, -3.7, -4.5, 1.05, 2.2, 0, 0]],
-              [0.72, [-1.7, 1.7, -3.3, -4.5, 1.05, 2.2, 0, 0]],
-              [0.78, [-3, 9, 14, -3, 1.6, 0, 0, 0]],
-              [0.88, [-12, 6.5, 26, -0.6, 1.9, 0, 0.14, 0]],
-              [1, [-9, 6, 27, -0.6, 1.9, 0, 0.14, 0]],
-            ]);
-            const ins = smooth(0.5, 0.575, p) * (1 - smooth(0.72, 0.77, p)),
-              asp = innerWidth / innerHeight,
-              wide = lerp(24, 58, ins);
-            cam.fov =
-              (2 *
-                Math.atan(
-                  Math.tan((wide * Math.PI) / 360) * (asp < 1.4 ? lerp(Math.min(2.6, 1.5 / asp), 1.25, ins) : 1),
-                ) *
-                180) /
-              Math.PI;
-            scene.fog.near = 40;
-            scene.fog.far = 66;
-            G.aim(
-              [c[0] + ax * (1 - ins * 0.85) + rose * 9, c[1], c[2]],
-              [c[3] - (tall ? 2.6 * ins : 0), c[4], c[5]],
-              tall ? [0, 0.14] : [c[6], c[7]],
-            );
-            cam.updateProjectionMatrix();
-            const m = Math.floor(H * 12) * 5;
-            sun.textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-            wh.textContent = night ? 'Sun down' : `Sun ${Math.round(Math.max(0, Math.sin(a)) * 58)}° up`;
-            const lt = H > 19.4;
-            for (const e of [$('#tour>div'), $('nav')]) e.style.color = lt ? '#f4efe6' : '';
-            $('nav').classList.toggle('room', p > 0.55 && p < 0.75);
-            G.draw();
-          });
+          story(
+            (p, t, dt, tall) => {
+              ax = damp(ax, mx, 2, dt);
+              const rose = 1 - slide(op() - 0.2, 3.8),
+                H =
+                  -2.75 * rose +
+                  keys(p, [
+                    [0, 8.9],
+                    [0.14, 9.3],
+                    [0.3, 10.4],
+                    [0.4, 12.4],
+                    [0.48, 13],
+                    [0.56, 15.4],
+                    [0.73, 17.4],
+                    [0.86, 20.4],
+                    [1, 21],
+                  ]),
+                s = keys(H, SK),
+                a = ((H - 6) / 12) * Math.PI,
+                el = Math.max(0.16, Math.sin(Math.min(a, Math.PI)) * 1.02),
+                night = H > 18.9;
+              key.position.set(Math.cos(a) * 26, Math.sin(el) * 26 + 1, 12 + 7 * Math.cos(a) * 0);
+              {
+                const q = smooth(0.55, 0.57, p) * (1 - smooth(0.73, 0.75, p)),
+                  z = smooth(0.57, 0.73, p);
+                key.position.lerp(V(lerp(-5, -11, z), lerp(14, 8.5, z), 17), q);
+              }
+              if (night) key.position.set(-14, 17, 12);
+              key.color.setRGB(s[3], s[4], s[5]);
+              key.intensity = s[6] * (night ? 1 : smooth(18.95, 18.2, H) || 1);
+              hemi.intensity = s[7] + 1.5 * smooth(0.55, 0.6, p) * (1 - smooth(0.72, 0.77, p));
+              fog.setRGB(s[0], s[1], s[2]);
+              scene.fog.color.copy(fog);
+              scene.background = fog;
+              hemi.color.setRGB(s[0], s[1], s[2]).lerp(C('#ffffff'), 0.4);
+              lawn.color.copy(C('#d9d3c7'));
+              const on = smooth(18.4, 20.2, H);
+              bulb.emissiveIntensity = on * 3.2;
+              pl.forEach((l, i) => (l.intensity = on * [26, 16, 12][i]));
+              const c = orbit(p, [
+                [0, [24.5, 8.4, 27, 0, 1.8, 0, 0.1, -0.04]],
+                [0.1, [30.4, 5.6, 16.4, 0.3, 1.9, -0.2, 0.12, -0.045]],
+                [0.2, [31, 3.6, 10, 1, 2.1, -1, 0.16, -0.06]],
+                [0.3, [28, 3.4, 15, 1, 2.1, -1, 0.16, -0.06]],
+                [0.4, [4, 32, 10, 0.6, 0, 0.2, 0.16, 0]],
+                [0.47, [1, 32, 11, 0.6, 0, 0.2, 0.16, 0]],
+                /* over the tree, then down between it and the link roof */ [
+                  0.52,
+                  [1.4, 11.5, -1.4, -2.4, 0.8, 0.9, 0.06, 0],
+                ],
+                [0.555, [0.15, 4.5, -1.75, -3.7, 1.2, 1.3, 0, 0]],
+                [0.575, [-0.3, 2.3, -2.1, -4.1, 1.1, 1.8, 0, 0]],
+                [0.6, [-1.5, 1.7, -3.7, -4.5, 1.05, 2.2, 0, 0]],
+                [0.72, [-1.7, 1.7, -3.3, -4.5, 1.05, 2.2, 0, 0]],
+                [0.78, [-3, 9, 14, -3, 1.6, 0, 0, 0]],
+                [0.88, [-12, 6.5, 26, -0.6, 1.9, 0, 0.14, 0]],
+                [1, [-9, 6, 27, -0.6, 1.9, 0, 0.14, 0]],
+              ]);
+              const ins = smooth(0.5, 0.575, p) * (1 - smooth(0.72, 0.77, p)),
+                asp = innerWidth / innerHeight,
+                wide = lerp(24, 58, ins);
+              cam.fov =
+                (2 *
+                  Math.atan(
+                    Math.tan((wide * Math.PI) / 360) * (asp < 1.4 ? lerp(Math.min(2.6, 1.5 / asp), 1.25, ins) : 1),
+                  ) *
+                  180) /
+                Math.PI;
+              scene.fog.near = 40;
+              scene.fog.far = 66;
+              G.aim(
+                [c[0] + ax * (1 - ins * 0.85) + rose * 9, c[1], c[2]],
+                [c[3] - (tall ? 2.6 * ins : 0), c[4], c[5]],
+                tall ? [0, 0.14] : [c[6], c[7]],
+              );
+              cam.updateProjectionMatrix();
+              const m = Math.floor(H * 12) * 5;
+              sun.textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+              wh.textContent = night ? 'Sun down' : `Sun ${Math.round(Math.max(0, Math.sin(a)) * 58)}° up`;
+              const lt = H > 19.4;
+              for (const e of [$('#tour>div'), $('nav')]) e.style.color = lt ? '#f4efe6' : '';
+              $('nav').classList.toggle('room', p > 0.55 && p < 0.75);
+              G.draw();
+            },
+            { also: shine },
+          );
         }
       }
     </script>

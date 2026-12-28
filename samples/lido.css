@@ -458,3 +458,47 @@ footer {
     bottom: 16px;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* rooms with shutters: they swing open on to the sea as the row comes up */
+    #rooms {
+      view-timeline: --rooms;
+    }
+    .rm .pic::before,
+    .rm .pic::after {
+      content: '';
+      position: absolute;
+      inset: 0 50% 0 0;
+      z-index: 1;
+      border: 16px solid #f3eee0;
+      background: repeating-linear-gradient(#f3eee0 0 9px, #cfc8b2 13px 14px);
+      transform-origin: 0 50%;
+      animation: open linear both;
+      animation-timeline: --rooms;
+      animation-range: cover calc(20% + var(--k, 0) * 4%) cover calc(46% + var(--k, 0) * 4%);
+    }
+    .rm .pic::after {
+      --to: -90deg;
+      inset: 0 0 0 50%;
+      transform-origin: 100% 50%;
+    }
+    .rm:nth-child(3) {
+      --k: 1;
+    }
+    .rm:nth-child(4) {
+      --k: 2;
+    }
+    .rm:nth-child(n + 5) {
+      --k: 3;
+    }
+  }
+}
+@keyframes open {
+  from {
+    transform: perspective(1300px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(1300px) rotateY(var(--to, 90deg));
+  }
+}

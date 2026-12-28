@@ -260,3 +260,42 @@ button,
   inset: -14% max(4%, calc(50% - 560px));
   background: radial-gradient(closest-side, #dfe1ea8c, #dfe1ea66 45%, #dfe1ea00);
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the lines draw themselves, and on a wide screen the words beside them hang back a little */
+    .cost dl > div {
+      position: relative;
+      border-top-color: #0000;
+    }
+    .cost dl > div::before {
+      content: '';
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 1px;
+      background: currentColor;
+      transform-origin: 0 0;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 38%;
+    }
+
+    @media (min-width: 821px) {
+      .cost {
+        view-timeline: --cost;
+      }
+      .cost > div {
+        animation: lag linear both;
+        animation-timeline: --cost;
+      }
+    }
+  }
+}
+@keyframes lag {
+  from {
+    translate: 0 -30px;
+  }
+  to {
+    translate: 0 90px;
+  }
+}

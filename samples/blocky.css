@@ -160,3 +160,45 @@ footer small {
     max-width: 11em;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the blocks on the cards are set down one after the other, from the bottom up */
+    .sets article {
+      view-timeline: --card;
+      overflow: clip;
+    }
+    .sets svg {
+      overflow: visible;
+    }
+    .sets svg > * {
+      animation: down linear both;
+      animation-timeline: --card;
+      animation-range: cover calc(10% + var(--k, 0) * 7%) cover calc(26% + var(--k, 0) * 7%);
+    }
+    .sets svg > :nth-child(2) {
+      --k: 1;
+    }
+    .sets svg > :nth-child(3) {
+      --k: 2;
+    }
+    .sets svg > :nth-child(4) {
+      --k: 3;
+    }
+    .sets svg > :nth-child(5) {
+      --k: 4;
+    }
+    .sets article:nth-child(2) svg > path:first-child {
+      --k: 1;
+    }
+    .sets article:nth-child(2) svg > :nth-child(2) {
+      --k: 0;
+    }
+  }
+}
+@keyframes down {
+  from {
+    translate: 0 -260px;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.8);
+  }
+}

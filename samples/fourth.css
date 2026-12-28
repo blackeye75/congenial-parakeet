@@ -20,7 +20,7 @@ h3,
   line-height: 0.95;
 }
 h1 {
-  font-size: clamp(76px, 17vw, 300px);
+  font-size: clamp(76px, min(17vw, 32svh), 300px);
   line-height: 0.84;
 }
 h2 {
@@ -361,5 +361,34 @@ footer {
   }
   #clk {
     font-size: min(13vw, 20svh);
+  }
+}
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* everything rises in the oven, one after the other */
+    .row4 {
+      view-timeline: --oven;
+    }
+    .row4 img {
+      transform-origin: 50% 100%;
+      animation: rise linear both;
+      animation-timeline: --oven;
+      animation-range: cover calc(var(--k, 0) * 6%) cover calc(76% + var(--k, 0) * 6%);
+    }
+    .row4 a:nth-child(2) {
+      --k: 2;
+    }
+    .row4 a:nth-child(3) {
+      --k: 1;
+    }
+    .row4 a:nth-child(4) {
+      --k: 3;
+    }
+  }
+}
+@keyframes rise {
+  to {
+    transform: scale(1.24);
   }
 }

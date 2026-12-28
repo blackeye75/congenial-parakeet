@@ -414,3 +414,37 @@ footer {
     flex: none;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* it's all in the van, and the van is moving */
+    .calc .g {
+      view-timeline: --van;
+    }
+    .calc .g img {
+      transform-origin: 50% 88%;
+      animation: rock ease-in-out both;
+      animation-timeline: --van;
+    }
+    .calc .g > :nth-child(3n + 2) img {
+      animation-range: cover -9% cover 91%;
+    }
+    .calc .g > :nth-child(3n) img {
+      animation-range: cover 6% cover 106%;
+    }
+  }
+}
+@keyframes rock {
+  14%,
+  42%,
+  70% {
+    rotate: 7deg;
+    translate: 5% 0;
+  }
+  28%,
+  56%,
+  84% {
+    rotate: -7deg;
+    translate: -5% 0;
+  }
+}

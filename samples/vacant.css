@@ -236,6 +236,19 @@ nav a {
   stroke-width: 3;
   stroke-linejoin: miter;
 }
+/* the floors */
+#plan rect {
+  fill: var(--bg);
+  opacity: 0.1;
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+#plan rect:nth-child(even) {
+  opacity: 0.17;
+}
+#plan rect:last-child {
+  opacity: 0.42;
+}
 #plan text {
   fill: var(--pale);
   font:

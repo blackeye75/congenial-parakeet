@@ -260,11 +260,13 @@
           $$('#fit div').forEach((e, i) => {
             const PW = $('#fit').clientWidth,
               wd = [150, 60, 30, 151, 44, 140][i];
+            e.style.animation = 'none'; // the scroll pulls at the letters: measure them at rest
             e.style.fontSize = '100px';
-            e.style.fontVariationSettings = fv([1000, 300, 700, 900, 500, 1000][i], wd);
-            e.style.letterSpacing = '-.03em';
+            e.style.setProperty('--weight', [1000, 300, 700, 900, 500, 1000][i]);
+            e.style.setProperty('--width', wd);
             const w = e.getBoundingClientRect().width;
             e.style.fontSize = Math.min((100 * PW) / w, innerHeight * 0.62) + 'px';
+            e.style.animation = '';
           });
         fit();
         addEventListener('resize', fit);

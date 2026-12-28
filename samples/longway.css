@@ -40,6 +40,9 @@ h2 {
   text-wrap: balance;
   color: var(--deep);
 }
+.say.hero h1 {
+  font-size: clamp(44px, min(6.6vw, 14svh), 112px);
+}
 h2 {
   font-size: clamp(40px, 5vw, 84px);
 }

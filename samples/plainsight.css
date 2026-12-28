@@ -261,3 +261,26 @@ footer {
     height: 250vh;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the frames draw themselves as they come */
+    .fr button {
+      view-timeline: --frame;
+    }
+    .fr path {
+      stroke-dasharray: 1 1;
+      animation: pen linear both;
+      animation-timeline: --frame;
+      animation-range: cover 8% cover 46%;
+    }
+  }
+}
+@keyframes pen {
+  from {
+    stroke-dashoffset: 1.04;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

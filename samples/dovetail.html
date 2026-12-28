@@ -492,6 +492,7 @@
         };
         $('#i1').oninput = $('#i2').oninput = calc;
         calc();
+        ride($('#plan'), $('#i1'), 130, 290);
         const oak = grain(1200, 480, [226, 188, 134], [160, 110, 62], 2);
         frames.push((t, dt) => {
           if (pn.off) return;

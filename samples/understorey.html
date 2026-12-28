@@ -387,14 +387,14 @@
               c = q < 0.5 ? q * 2 : (1 - q) * 2,
               now = k + (q >= 0.5 ? 1 : 0);
             ls.forEach((e, i) => (e.style.visibility = i === now ? 'visible' : 'hidden'));
-            ls[now].style.transform = `scale(${1 + 0.06 * (q < 0.5 ? q * 2 : (1 - q) * 2)})`;
+            ls[now].style.transform = `scale(${(1.03 + 0.1 * (v - now)).toFixed(4)})`;
             lc.forEach((e, i) => e.classList.toggle('on', i === now && c < 0.12));
             lv.style.display = c > 0 ? '' : 'none';
             for (const g of G) {
               const a = inOut(clamp((c * 1.02 - g.d) / 0.5));
               g.e.setAttribute(
                 'transform',
-                `translate(${g.x} ${g.y.toFixed(1)}) rotate(${(g.r + (1 - a) * (g.r > 0 ? -60 : 60)).toFixed(2)}) scale(${(g.s * a).toFixed(4)} ${(g.s * a * (0.55 + 0.45 * a)).toFixed(4)})`,
+                `translate(${g.x} ${g.y.toFixed(1)}) rotate(${(g.r + (g.r > 0 ? 1 : -1) * ((a - 1) * 60 + (q - 0.5) * 30)).toFixed(2)}) scale(${(g.s * a).toFixed(4)} ${(g.s * a * (0.55 + 0.45 * a)).toFixed(4)})`,
               );
             }
           },
@@ -418,6 +418,7 @@
         };
         $('#w1').onchange = $('#w3').onchange = $('#w2').oninput = lux;
         lux();
+        ride($('#lux'), $('#w2'), 4.6, 0.4);
         const buy = ({ currentTarget: b }) =>
           order(
             ((n) =>

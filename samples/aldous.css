@@ -122,6 +122,8 @@ nav a {
   gap: 30px;
   align-items: center;
   padding: 70px var(--gut) 20px;
+  height: auto;
+  min-height: 100svh;
 }
 #mm svg {
   width: 100%;
@@ -325,5 +327,47 @@ footer {
     width: 33vw;
     left: var(--gut) !important;
     right: auto !important;
+  }
+}
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the drawn chair tips back on its foot, and the old ones hang a little looser than their frames */
+    #mm {
+      view-timeline: --mm;
+    }
+    #ln path:nth-child(-n + 3) {
+      transform-origin: 408px 480px;
+      animation: tip linear both;
+      animation-timeline: --mm;
+    }
+    #old {
+      view-timeline: --old;
+    }
+    #old img {
+      top: -8%;
+      height: 116%;
+      animation: loose linear both;
+      animation-timeline: --old;
+    }
+  }
+}
+@keyframes tip {
+  12% {
+    rotate: 16deg;
+  }
+  50% {
+    rotate: 0deg;
+  }
+  88% {
+    rotate: -7deg;
+  }
+}
+@keyframes loose {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
   }
 }

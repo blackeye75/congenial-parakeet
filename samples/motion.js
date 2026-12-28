@@ -58,6 +58,25 @@ const pin = (el, fn, size) =>
   );
 // passing: calls fn(c) with c 1..-1 as the element crosses the screen
 const passing = (el, fn, size) => el && add(el, (o, y) => fn(M.cross(y, o.top, o.height, vh), o), size);
+// a slider that goes along with the scroll while its section crosses the screen, until a hand takes it. Until then its answers aren't read out
+const ride = (el, input, from, to) => {
+  if (still) return;
+  const live = $$('[aria-live]', el),
+    hush = (v) => live.forEach((e) => (e.ariaLive = v));
+  let own = false;
+  hush('off');
+  for (const type of ['focus', 'input'])
+    input.addEventListener(type, () => {
+      own = true;
+      hush('polite');
+    });
+  passing(el, (c) => {
+    if (own) return;
+    const was = input.value;
+    input.value = lerp(from, to, clamp(0.5 - c / 0.9));
+    if (input.value !== was) input.oninput();
+  });
+};
 // A row to push along: the browser's own sideways scroll, and two buttons for people without a trackpad. fn(p, x) hears how far along it is, 0..1 and in pixels.
 // The buttons stop at each child of the row, or at each [data-stop] when the row is one long picture
 const sideways = (el, fn) => {

@@ -814,6 +814,18 @@ footer {
     margin-top: 10px;
   }
 }
+@media (max-height: 670px) and (min-aspect-ratio: 6/5) {
+  main > #top {
+    padding-bottom: 14px;
+  }
+  .by {
+    gap: 16px;
+    padding-bottom: 0;
+  }
+  .by .do {
+    margin-top: 14px;
+  }
+}
 @media (max-height: 560px) and (min-aspect-ratio: 6/5) {
   main > #top {
     --h: 58svh;

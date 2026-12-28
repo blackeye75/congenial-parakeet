@@ -279,3 +279,24 @@ button,
     font-size: 13px;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the pictures pan inside their frames */
+    #tree {
+      view-timeline: --tree;
+    }
+    #tree img {
+      animation: pan linear both;
+      animation-timeline: --tree;
+    }
+  }
+}
+@keyframes pan {
+  from {
+    object-position: 8% 0;
+  }
+  to {
+    object-position: 92% 100%;
+  }
+}

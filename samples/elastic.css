@@ -135,7 +135,28 @@ nav b {
   user-select: none;
   -webkit-user-select: none;
 }
+@property --weight {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 400;
+}
+@property --width {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 100;
+}
+@property --lean {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 .fit div {
+  font-variation-settings:
+    'wght' var(--weight),
+    'wdth' var(--width),
+    'slnt' var(--lean),
+    'opsz' 144;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   line-height: 0.93;
   width: max-content;
@@ -253,5 +274,31 @@ footer small {
   .foot .btn {
     margin: 0;
     flex: none;
+  }
+}
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* every line comes up thin and narrow and is pulled out until it fills the column; on its way out it leans */
+    .fit div {
+      animation:
+        pull cubic-bezier(0.4, 0, 0.3, 1) both,
+        lean linear both;
+      animation-timeline: view(), view();
+      animation-range:
+        cover 0% cover 50%,
+        cover 58% cover 100%;
+    }
+  }
+}
+@keyframes pull {
+  from {
+    --weight: 100;
+    --width: 25;
+  }
+}
+@keyframes lean {
+  to {
+    --lean: -10;
   }
 }

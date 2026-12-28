@@ -736,7 +736,7 @@ footer {
     gap: 16px;
   }
 }
-@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+@media (max-height: 659px) and (min-aspect-ratio: 6/5) {
   #top .what {
     margin-top: 12px;
   }

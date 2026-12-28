@@ -351,3 +351,26 @@ footer {
     padding: 16px 22px;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the pictures hang a little looser than their frames */
+    #rooms {
+      view-timeline: --rooms;
+    }
+    #rooms .pic img {
+      top: -9%;
+      height: 118%;
+      animation: loose linear both;
+      animation-timeline: --rooms;
+    }
+  }
+}
+@keyframes loose {
+  from {
+    translate: 0 -7%;
+  }
+  to {
+    translate: 0 7%;
+  }
+}

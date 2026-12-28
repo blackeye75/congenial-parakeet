@@ -360,3 +360,36 @@ footer {
     padding: 8px 14px 10px;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the drawings sit deeper than their frames, and the numbers stand in front */
+    .panels a {
+      view-timeline: --panel;
+    }
+    .panels canvas {
+      animation: deep linear both;
+      animation-timeline: --panel;
+    }
+    .panels b {
+      animation: near linear both;
+      animation-timeline: --panel;
+    }
+  }
+}
+@keyframes deep {
+  from {
+    transform: translateY(-9%) scale(1.2);
+  }
+  to {
+    transform: translateY(9%) scale(1.2);
+  }
+}
+@keyframes near {
+  from {
+    translate: 0 34px;
+  }
+  to {
+    translate: 0 -34px;
+  }
+}

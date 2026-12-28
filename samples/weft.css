@@ -175,6 +175,9 @@ nav a {
   background: var(--mag);
   color: #fff;
 }
+#bolts .stick {
+  height: auto; /* the cloth has its own height, and the button under it must not be cut */
+}
 #bolts .row {
   gap: clamp(20px, 3vw, 48px);
   padding: 0 var(--gut);
@@ -335,5 +338,68 @@ footer {
   #loom .hi {
     bottom: 16px;
     padding: 10px 24px 22px 20px;
+  }
+}
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the cloth is rolled down as you come to it, one bolt after the other */
+    #bolts {
+      view-timeline: --bolts;
+    }
+    .bo {
+      --go: cover calc(18% + var(--k, 0) * 4%) cover calc(46% + var(--k, 0) * 4%);
+    }
+    .bo:nth-child(3) {
+      --k: 1;
+    }
+    .bo:nth-child(4) {
+      --k: 2;
+    }
+    .bo:nth-child(n + 5) {
+      --k: 3;
+    }
+    .bo .hang {
+      position: relative;
+      animation: shade linear both;
+      animation-timeline: --bolts;
+      animation-range: cover calc(18% + var(--k, 0) * 4%) cover calc(46% + var(--k, 0) * 4%);
+    }
+    .bo .hang img {
+      animation: unroll linear both;
+      animation-timeline: --bolts;
+      animation-range: inherit;
+    }
+    .bo .hang::after {
+      content: '';
+      position: absolute;
+      inset: -24px -7px auto;
+      height: 48px;
+      border-radius: 9px;
+      background: linear-gradient(#2c0f22, #a8325f 22%, #d9799b 34%, #8a1a45 62%, #2c0f22);
+      animation: fall linear both;
+      animation-timeline: --bolts;
+      animation-range: inherit;
+    }
+  }
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes fall {
+  to {
+    translate: 0 min(50vh, 520px);
+    scale: 1 0;
+  }
+}
+@keyframes shade {
+  0%,
+  88% {
+    box-shadow: 0 24px 50px #2c0f2200;
   }
 }

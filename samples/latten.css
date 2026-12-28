@@ -347,3 +347,31 @@ footer {
     margin-top: 4px;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* a gleam runs over the brass */
+    #shop {
+      view-timeline: --shop;
+    }
+    #shop .pic::after {
+      content: '';
+      position: absolute;
+      inset: -20% -60%;
+      background: linear-gradient(105deg, #0000 41%, #b39b72 50%, #0000 59%);
+      mix-blend-mode: color-dodge;
+      pointer-events: none;
+      animation: gleam linear both;
+      animation-timeline: --shop;
+      animation-range: cover 12% cover 88%;
+    }
+  }
+}
+@keyframes gleam {
+  from {
+    translate: -40%;
+  }
+  to {
+    translate: 40%;
+  }
+}

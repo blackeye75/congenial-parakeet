@@ -194,7 +194,7 @@ h3 {
 .rt {
   position: relative;
   width: min(440px, 78vw);
-  height: min(74vh, 680px);
+  height: min(74vh, 100%, 680px);
   flex: none;
 }
 .rt .pic {

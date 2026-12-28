@@ -354,6 +354,7 @@
           };
         $('#md').oninput = tonight;
         tonight();
+        ride($('#ton'), $('#md'), 0, 29);
         // gravity: 1.62 against 9.81. Both jumpers leave the ground at the same speed
         const kg = () => {
           const v = +$('#k').value;
