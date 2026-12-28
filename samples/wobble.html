@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -106,8 +107,8 @@
         </div>
         <div class="plank">
           <div class="steps" role="group" aria-label="Steps">
-            <button type="button" aria-current="step">1 Shape</button><button type="button">2 Glaze</button
-            ><button type="button">3 Fire</button>
+            <button type="button" aria-current="step">1<span> Shape</span></button
+            ><button type="button">2<span> Glaze</span></button><button type="button">3<span> Fire</span></button>
           </div>
           <p><b id="cost">€36</b><span id="size">14 × 14 cm, holds 1.2 litres</span></p>
           <button class="btn" id="next" type="button">Pick a glaze</button>
@@ -119,17 +120,19 @@
           <h2>Or take one off the shelf</h2>
           <p>These are fired and waiting, so they leave tomorrow morning. All drawn to the same scale.</p>
         </div>
-        <ul></ul>
+        <div class="plinth"><ul></ul></div>
       </section>
 
       <section id="classes">
-        <img
-          src="img/wob-hands.webp"
-          width="900"
-          height="553"
-          alt="Two hands covered in wet clay, opening a small pot on a turning wheel"
-          loading="lazy"
-        />
+        <figure class="pic" data-par=".14">
+          <img
+            src="img/wob-hands.webp"
+            width="900"
+            height="553"
+            alt="Two hands covered in wet clay, opening a small pot on a turning wheel"
+            loading="lazy"
+          />
+        </figure>
         <div>
           <h2>Come and get muddy</h2>
           <div class="cls"></div>
@@ -192,10 +195,10 @@
           ember: ['#ffb08a', '#3b0a1e'],
         };
         const GLAZES = [
-          ['Deep end', 'rose', '#1b3fe0'],
-          ['Ketchup', 'butter', '#f0421f'],
-          ['Custard', 'cobalt', '#ffd23f'],
-          ['Bubblegum', 'tomato', '#f7b5c8'],
+          ['Deep end', 'rose', '#1b3fe0', '#fff3ea'],
+          ['Ketchup', 'butter', '#f0421f', '#fff3ea'],
+          ['Custard', 'cobalt', '#ffd23f', '#6b2a1c'],
+          ['Bubblegum', 'tomato', '#f7b5c8', '#1b3fe0'],
         ];
         // ---- shapes: eight radii from foot to rim, and a height. One unit is 10 cm
         const SHAPES = {
@@ -257,7 +260,9 @@
           parts = $$('.part'),
           steps = $$('.steps button'),
           knobs = [['#kH'], ['#kB', 17, 0.3], ['#kR', K - 1, 0.17]].map(([q, ...a]) => [$(q), ...a]);
-        let mine = shape('start'),
+        let spill, // your glaze, running off the table on to the shelf
+          fresh = true, // the pot on the shelf still has to hear about the last change
+          mine = shape('start'),
           glaze = 0,
           step = 0,
           own = false;
@@ -282,8 +287,10 @@
             e.setAttribute('aria-valuetext', `${((i === undefined ? mine.h : mine.r[i] * 2) * 10).toFixed(0)} cm`);
           }
           $('#mine').innerHTML = drawn(mine, '', 'Your own pot');
+          fresh = true;
           if (!G) pad.innerHTML = drawn(mine, GLAZES[glaze][2], 'Pot on the wheel');
           $('#next').textContent = ['Pick a glaze', 'Fire it', 'Add to bag'][step];
+          if (spill) spill.style.color = GLAZES[glaze][2];
           poke();
         };
         $('.from').innerHTML = [
@@ -301,8 +308,8 @@
           )
           .join('');
         $('.sws').innerHTML = GLAZES.map(
-          ([n, , c], i) =>
-            `<label class="sw"><input type="radio" name="glaze" value="${i}"${i ? '' : ' checked'}><i style="--c:${c}"></i>${n}</label>`,
+          ([n, , c, d], i) =>
+            `<label class="sw"><input type="radio" name="glaze" value="${i}"${i ? '' : ' checked'}><i style="--c:${c};--d:${d}"></i>${n}</label>`,
         ).join('');
         $('.days').innerHTML = KILN.map(
           ([d, n]) =>
@@ -318,6 +325,7 @@
             (b.onclick = () => {
               mine = shape(b.dataset.k);
               wob.v += 0.8;
+              bench.classList.add('known');
               tell();
             }),
         );
@@ -332,6 +340,7 @@
           e.oninput = () => {
             i === undefined ? (mine.h = +e.value) : bend(i, wide, +e.value);
             wob.v += 0.06;
+            bench.classList.add('known'); // they've found out how it works: the hint goes
             tell();
           };
         $('.sws').onchange = (e) => {
@@ -406,20 +415,19 @@
         };
 
         // ---- pots that are ready, and yours at the end of the plank
+        const READY = [
+          ['Soup bowl', 'bowl', 1, 'Deep enough for seconds, wide enough for bread.'],
+          ['Bud vase', 'vase', 2, 'For one stem, or five if you have them.'],
+          ['Desk cup', 'cup', 3, 'No handle, so you wait until it’s cool enough to drink.'],
+          ['Moon jar', 'jar', 0, 'Two bowls joined at the middle. You can feel the seam.'],
+        ];
         $('#shelf ul').innerHTML =
-          [
-            ['Soup bowl', 'bowl', 1, 'Deep enough for seconds, wide enough for bread.'],
-            ['Bud vase', 'vase', 2, 'For one stem, or five if you have them.'],
-            ['Desk cup', 'cup', 3, 'No handle, so you wait until it’s cool enough to drink.'],
-            ['Moon jar', 'jar', 0, 'Two bowls joined at the middle. You can feel the seam.'],
-          ]
-            .map(([n, k, g, t]) => {
-              const s = shape(k),
-                f = facts(s);
-              return `<li><div>${drawn(s, GLAZES[g][2], n)}</div><h3>${n}</h3><p>${t}</p><p>${f.size}, holds ${f.holds}</p><button class="btn" type="button" data-n="${n}" data-p="${f.price}">Add, ${euro(f.price)}</button></li>`;
-            })
-            .join('') +
-          '<li><div id="mine"></div><h3>Yours</h3><p>Still on the wheel, wet, and waiting for you.</p><p></p><a class="btn line" href="#top">Back to the wheel</a></li>';
+          READY.map(([n, k, g, t]) => {
+            const s = shape(k),
+              f = facts(s);
+            return `<li><div>${drawn(s, GLAZES[g][2], n)}</div><h3>${n}</h3><p>${t}</p><p>${f.size}, holds ${f.holds}</p><button class="btn" type="button" data-n="${n}" data-p="${f.price}">Add, ${euro(f.price)}</button></li>`;
+          }).join('') +
+          '<li><div id="mine"></div><h3>Yours</h3><p>Wet, soft and not finished. It changes when you change it up there.</p><p></p><a class="btn line" href="#top">Back to the wheel</a></li>';
         $$('#shelf [data-n]').forEach(
           (b) =>
             (b.onclick = () => {
@@ -519,20 +527,109 @@
             bench.classList.remove('held');
           });
 
+        // ---- one set of shaders for the pot on the wheel and for the pots on the shelf. What goes round with the clay hangs on vS.x, the angle on the pot itself
+        const wall = (s) => {
+          const out = s.r.map((r, i) => [r, (i / (K - 1)) * s.h]),
+            top = out[K - 1],
+            w = 0.065;
+          return [
+            [0, 0],
+            [out[0][0] * 0.96, 0],
+            ...out,
+            [top[0] - w * 0.25, top[1] + w * 0.42],
+            [top[0] - w * 0.75, top[1] + w * 0.42],
+            ...out
+              .slice(1)
+              .reverse()
+              .map(([r, y]) => [Math.max(0.02, r - w), Math.max(0.07, y)]),
+            [0, 0.07],
+          ];
+        };
+        const maker = (G, SEG) => {
+          const { gl } = G,
+            RINGS = K * 2 + 6,
+            row = new Float32Array(RINGS * 4 + 4);
+          const pot = G.prog(
+            `uniform mat4 uM; uniform sampler2D uP; uniform float uSpin, uWob, uH, uWheel, uHop, uTilt; out vec3 vN, vW; out vec2 vS; out float vIn;
+const int SEG = ${SEG};
+void main(){ int q = gl_VertexID/6, k = gl_VertexID%6, i = q/SEG, j = q%SEG; if (k == 1 || k == 3 || k == 4) i++; if (k == 2 || k == 4 || k == 5) j++;
+  vec4 t = texelFetch(uP, ivec2(i, 0), 0); float a = float(j)/float(SEG)*6.2831853, ph = a + uSpin, y = t.y/max(uH, .1);
+  float r = t.x*(1. + uWob*.10*y*cos(a*2. + uSpin*.5)) + (uWheel > .5 ? 0. : .008*sin(t.y*52. + ph) + .005*sin(t.y*23. - ph*2.));   // finger marks run round it as a spiral
+  vec3 p = vec3(cos(a)*r, t.y, sin(a)*r); p.x += uWob*.34*y*y; p.xz += (1. - uWheel)*.02*t.y*vec2(cos(uSpin), -sin(uSpin));   // never quite in the middle
+  float ct = cos(uTilt), st = sin(uTilt); p.xy = vec2(p.x*ct - p.y*st, p.x*st + p.y*ct); p.y += uHop*(1. - uWheel); vN = vec3(cos(a)*t.z, t.w, sin(a)*t.z);
+  vW = p; vS = vec2(ph, t.y); vIn = float(i)/float(${RINGS}); gl_Position = uM*vec4(p, 1.); }`,
+            `in vec3 vN, vW; in vec2 vS; in float vIn; out vec4 o; uniform vec3 uEye, uCol, uDip, uGround; uniform vec4 uFire; uniform float uH, uWheel, uT, uHop; ${NOISE}
+float win(vec2 p, vec2 c, vec2 s){ vec2 d = abs(p - c) - s; return smoothstep(.05, -.02, max(d.x, d.y)); }
+vec3 env(vec3 r){ float b = win(vec2(atan(r.x, r.z), r.y), vec2(-1.05, .42), vec2(.34, .3)); b *= 1. - .8*win(vec2(atan(r.x, r.z), r.y), vec2(-1.05, .42), vec2(.015, .4)) ; b += .5*win(vec2(atan(r.x, r.z), r.y), vec2(1.5, .3), vec2(.12, .5));
+  return mix(uGround*.5, uGround*.6 + .5, smoothstep(-.5, .9, r.y)) + b*2.2; }
+// a run of glaze that hangs at angle c, w wide, round at its end
+float run(float c, float w){ float d = abs(mod(vS.x - c + 3.14159, 6.28318) - 3.14159)/w; return d < 1. ? sqrt(1. - d*d)*smoothstep(1., .7, d) : 0.; }
+void main(){ vec3 n = vN; if (uWheel < .5) n.y -= (.22*cos(vS.y*52. + vS.x) + .08*cos(vS.y*23. - vS.x*2.))*length(n.xz); n = normalize(n); vec3 v = normalize(uEye - vW), l = normalize(vec3(-.6, .75, .55)); if (dot(n, v) < 0.) n = -n;
+  float nl = max(dot(n, l), 0.), wrap = max(dot(n, l)*.6 + .4, 0.), f = pow(1. - max(dot(n, v), 0.), 5.), inside = step(.5, vIn), h = vS.y/max(uH, .1);
+  vec2 uv = vec2(cos(vS.x), sin(vS.x)); float sp = mix(noise(vec2(uv.x, vS.y)*24. + 40.), noise(vec2(uv.y, vS.y)*24. + 70.), uv.x*uv.x), fine = mix(noise(vec2(uv.x, vS.y)*95. + 200.), noise(vec2(uv.y, vS.y)*95. + 300.), uv.x*uv.x);
+  if (uWheel > .5) { float rr = length(vW.xz), top = step(rr, 1.6); vec2 w = rr*uv; vec3 c = mix(uGround, vec3(1., .97, .94), .42)*(.62 + .5*nl)*(1. - uFire.w*.8); c *= 1. + .035*sin(rr*70.)*step(rr, 1.5);
+    // what a used wheel carries round: two pins that hold the board, and clay that nobody wiped off
+    vec2 s = mat2(cos(rr), sin(rr), -sin(rr), cos(rr))*w; float mud = smoothstep(.60, .66, noise(s*vec2(2.1, 4.6) + 11.)*.72 + .28*noise(s*17. + 3.))*smoothstep(.62, .95, rr)*top, pin = min(length(w - vec2(1.3, .1)), length(w + vec2(1.3, .1)));
+    c = mix(c, vec3(.60, .37, .27)*(.55 + .6*nl), mud*(1. - uFire.w)); c = mix(c, vec3(.13, .03, .06), smoothstep(.095, .075, pin)*top*.85); c = mix(c, vec3(1.), smoothstep(.055, .035, length(w - sign(dot(w, vec2(1., .1)))*vec2(1.3, .1) - vec2(-.015)))*top*.55);
+    c += .12*f; o = vec4(c*(1. - .55*exp(-uHop*2.4)*exp(-pow(max(rr - .45, 0.)*2.6, 2.))) + vec3(1., .25, .05)*uFire.w*.45*exp(-max(rr - .5, 0.)*1.6), 1.); return; }
+  // clay: grey-brown and wet, then pale, then pink
+  vec3 clay = mix(mix(vec3(.46, .30, .24), vec3(.76, .62, .53), uFire.x), vec3(.90, .56, .42), uFire.y); clay *= .92 + .16*sp - .08*step(.82, fine);
+  float ao = mix(1., .42 + .5*h, inside)*(.75 + .25*smoothstep(0., .12, vS.y)), groove = .5 - .5*sin(vS.y*52. + vS.x); clay *= 1. - .16*groove; vec3 c = clay*(.34 + .85*wrap)*ao; c += (1. - uFire.x)*(.25*pow(max(dot(reflect(-l, n), v), 0.), 24.) + .3*f);
+  // glaze: pools in the grooves, breaks pale on the rim, and stops in runs above the foot. The second dip goes on at a slant, so you can see the pot go round
+  float line = .085 + .026*sin(vS.x*3.) + .018*sin(vS.x*7. + 1.) - .075*max(max(run(.7, .15), .7*run(2.3, .11)), max(run(3.9, .19), .85*run(5.3, .12))), g = uFire.z*max(smoothstep(line, line + .012, h - (1. - uFire.z)*1.1), inside);
+  float slant = .70 + .12*cos(vS.x + .4) + .014*sin(vS.x*5.) - max(max(.15*run(.2, .13), .08*run(1.25, .17)), max(max(.21*run(2.6, .12), .10*run(3.5, .1)), max(.17*run(4.45, .16), .09*run(5.5, .1)))), dip = smoothstep(slant, slant + .008, h);
+  vec2 cell = vec2(vS.x*7.0028, vS.y*11.), at = floor(vec2(mod(cell.x, 44.), cell.y)); float iron = hash(at + 3.), speck = step(.52, iron)*smoothstep(.03, -.03, length((fract(cell) - .3 - .4*vec2(hash(at + 9.), hash(at + 17.)))*vec2(1., .8)) - .19*(iron - .42)*1.5);   // 44 cells round, so there's no seam
+  vec3 paint = mix(uCol, uDip, dip); float thin = smoothstep(.965, 1., h); vec3 body = paint*(.86 + .22*sp)*(1. - .2*groove); body = mix(body, mix(paint, vec3(1., .86, .74), .6), thin*.7); body = mix(body, paint*.4, step(.86, fine)*.35 + .6*speck);
+  vec3 gloss = body*(.36 + .82*wrap)*ao + env(reflect(-v, n))*(.055 + .75*f)*mix(1., .35, inside); gloss += vec3(1.)*pow(max(dot(reflect(-l, n), v), 0.), 220.)*1.4;
+  float lip = smoothstep(.02, .0, abs(h - line - .008))*(1. - inside), edge = smoothstep(.022, .0, abs(h - slant + .010)); c = mix(c, gloss*(1. - .25*lip)*(1. - .3*edge) + .22*smoothstep(.014, .0, abs(h - slant - .014)), g);
+  float t = uFire.w; vec3 hot = mix(vec3(.7, .04, .01), mix(vec3(1., .3, .05), vec3(1., .74, .3), h*.8 + .25*sp), smoothstep(.35, 1., t))*(.62 + .2*sp + .5*wrap); c = mix(c, hot*(.6 + .9*t), smoothstep(.02, .55, t));
+  o = vec4(pow(clamp(c, 0., 1.), vec3(.96)), 1.); }`,
+          );
+          gl.enable(gl.DEPTH_TEST);
+          return {
+            // a wall as points (outside from the foot up, round the rim, down the inside and across the floor), kept in a small texture. f: one to write over
+            form: (pts, f = { tex: gl.createTexture() }) => {
+              const n = pts.length;
+              for (let i = 0; i < n; i++) {
+                const a = pts[Math.max(0, i - 1)],
+                  b = pts[Math.min(n - 1, i + 1)],
+                  dx = b[0] - a[0],
+                  dy = b[1] - a[1],
+                  l = Math.hypot(dx, dy) || 1;
+                row.set([pts[i][0], pts[i][1], dy / l, -dx / l], i * 4);
+              }
+              gl.bindTexture(gl.TEXTURE_2D, f.tex);
+              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, row.subarray(0, n * 4));
+              for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+                gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+              f.n = (n - 1) * SEG * 6;
+              return f;
+            },
+            draw: (f, U) => {
+              pot.use(U);
+              gl.bindVertexArray(G.none);
+              gl.bindTexture(gl.TEXTURE_2D, f.tex);
+              gl.drawArrays(gl.TRIANGLES, 0, f.n);
+            },
+          };
+        };
+
         // ---- picture
         let world = 'rose',
           from = rgb(WORLDS.rose[0]),
           flood = 1,
           col = rgb(GLAZES[0][2]),
+          dip = rgb(GLAZES[0][3]),
           spin = 0,
+          push = 0,
           rate = 3.2;
         const cam = {};
         let free = null;
         const room = () =>
-          (free ??= (([a, b], t) => [a.getBoundingClientRect().bottom - t + 4, b.getBoundingClientRect().top - t + 24])(
-            [$('.tx', parts[step]), $('.ctl', parts[step])],
-            bench.getBoundingClientRect().top,
-          ));
+          (free ??= (([a, b], t) => [
+            a.getBoundingClientRect().bottom - t + 10,
+            b.getBoundingClientRect().top - t + 24,
+          ])([$('.tx', parts[step]), $('.ctl', parts[step])], bench.getBoundingClientRect().top));
         addEventListener('resize', () => (free = null));
         document.fonts.ready.then(() => (free = null));
         const setWorld = (w) => {
@@ -562,8 +659,8 @@
           });
         } else {
           const { gl } = G,
-            SEG = 160,
-            RINGS = K * 2 + 6;
+            make = maker(G, 160),
+            body = make.form(wall(cur));
           const bg = G.prog(
             QUAD,
             `in vec2 v; out vec4 o; uniform vec3 uA, uB; uniform float uF, uT, uHeat; uniform vec2 uC, uRes; uniform vec3 uSh; ${NOISE}
@@ -573,74 +670,7 @@ void main(){ vec2 p = (v - uC)*uRes/uRes.y; float r = length(p), a = atan(p.y, p
   c += vec3(1., .3, .06)*uHeat*(.55*exp(-r*2.4) + .1);
   o = vec4(c + (hash(gl_FragCoord.xy) - .5)*.012, 1.); }`,
           );
-          const pot = G.prog(
-            `uniform mat4 uM; uniform sampler2D uP; uniform float uSpin, uWob, uH, uWheel, uHop; out vec3 vN, vW; out vec2 vS; out float vIn;
-const int SEG = ${SEG};
-void main(){ int q = gl_VertexID/6, k = gl_VertexID%6, i = q/SEG, j = q%SEG; if (k == 1 || k == 3 || k == 4) i++; if (k == 2 || k == 4 || k == 5) j++;
-  vec4 t = texelFetch(uP, ivec2(i, 0), 0); float a = float(j%SEG)/float(SEG)*6.2831853, ph = a + uSpin, y = t.y/max(uH, .1);
-  float r = t.x*(1. + uWob*.10*y*cos(a*2. + uSpin*.5)) + (uWheel > .5 ? 0. : .006*sin(t.y*52. + ph) + .004*sin(t.y*23. - ph*2.));   // finger marks run round it as a spiral
-  vec3 p = vec3(cos(a)*r, t.y, sin(a)*r); p.x += uWob*.34*y*y; p.y += uHop*(1. - uWheel); vN = vec3(cos(a)*t.z, t.w, sin(a)*t.z);
-  vW = p; vS = vec2(ph, t.y); vIn = float(i)/float(${RINGS}); gl_Position = uM*vec4(p, 1.); }`,
-            `in vec3 vN, vW; in vec2 vS; in float vIn; out vec4 o; uniform vec3 uEye, uCol, uGround; uniform vec4 uFire; uniform float uH, uWheel, uT, uHop; ${NOISE}
-float win(vec2 p, vec2 c, vec2 s){ vec2 d = abs(p - c) - s; return smoothstep(.05, -.02, max(d.x, d.y)); }
-vec3 env(vec3 r){ float b = win(vec2(atan(r.x, r.z), r.y), vec2(-1.05, .42), vec2(.34, .3)); b *= 1. - .8*win(vec2(atan(r.x, r.z), r.y), vec2(-1.05, .42), vec2(.015, .4)) ; b += .5*win(vec2(atan(r.x, r.z), r.y), vec2(1.5, .3), vec2(.12, .5));
-  return mix(uGround*.5, uGround*.6 + .5, smoothstep(-.5, .9, r.y)) + b*2.2; }
-void main(){ vec3 n = vN; if (uWheel < .5) n.y -= (.17*cos(vS.y*52. + vS.x) + .06*cos(vS.y*23. - vS.x*2.))*length(n.xz); n = normalize(n); vec3 v = normalize(uEye - vW), l = normalize(vec3(-.6, .75, .55)); if (dot(n, v) < 0.) n = -n;
-  float nl = max(dot(n, l), 0.), wrap = max(dot(n, l)*.6 + .4, 0.), f = pow(1. - max(dot(n, v), 0.), 5.), inside = step(.5, vIn), h = vS.y/max(uH, .1);
-  vec2 uv = vec2(cos(vS.x), sin(vS.x)); float sp = mix(noise(vec2(uv.x, vS.y)*24. + 40.), noise(vec2(uv.y, vS.y)*24. + 70.), uv.x*uv.x), fine = mix(noise(vec2(uv.x, vS.y)*95. + 200.), noise(vec2(uv.y, vS.y)*95. + 300.), uv.x*uv.x);
-  if (uWheel > .5) { float rr = length(vW.xz); vec3 c = mix(uGround, vec3(1., .97, .94), .42)*(.62 + .5*nl)*(1. - uFire.w*.8); c *= 1. + .035*sin(rr*70.)*step(rr, 1.5); c += .12*f; o = vec4(c*(1. - .55*exp(-uHop*2.4)*exp(-pow(max(rr - .45, 0.)*2.6, 2.))) + vec3(1., .25, .05)*uFire.w*.45*exp(-max(rr - .5, 0.)*1.6), 1.); return; }
-  // clay: grey-brown and wet, then pale, then pink
-  vec3 clay = mix(mix(vec3(.46, .30, .24), vec3(.76, .62, .53), uFire.x), vec3(.90, .56, .42), uFire.y); clay *= .92 + .16*sp - .08*step(.82, fine);
-  float ao = mix(1., .42 + .5*h, inside)*(.75 + .25*smoothstep(0., .12, vS.y)); vec3 c = clay*(.34 + .85*wrap)*ao; c += (1. - uFire.x)*(.25*pow(max(dot(reflect(-l, n), v), 0.), 24.) + .3*f);
-  // glaze: pools in the grooves, breaks pale on the rim, stops in runs above the foot
-  float line = .075 + .035*sin(vS.x*3.) + .03*sin(vS.x*7. + 1.) + .02*sin(vS.x*13.), g = uFire.z*max(smoothstep(line, line + .012, h - (1. - uFire.z)*1.1), inside);
-  float thin = max(smoothstep(.965, 1., h), .35*smoothstep(.2, 1., -vN.y*.0)); vec3 body = uCol*(.86 + .22*sp); body = mix(body, mix(uCol, vec3(1., .86, .74), .6), thin*.7); body = mix(body, uCol*.45, step(.86, fine)*.35);
-  vec3 gloss = body*(.36 + .82*wrap)*ao + env(reflect(-v, n))*(.055 + .75*f)*mix(1., .35, inside); gloss += vec3(1.)*pow(max(dot(reflect(-l, n), v), 0.), 220.)*1.4;
-  float lip = smoothstep(.02, .0, abs(h - line - .008))*(1. - inside); c = mix(c, gloss*(1. - .25*lip), g);
-  float t = uFire.w; vec3 hot = mix(vec3(.7, .04, .01), mix(vec3(1., .3, .05), vec3(1., .74, .3), h*.8 + .25*sp), smoothstep(.35, 1., t))*(.62 + .2*sp + .5*wrap); c = mix(c, hot*(.6 + .9*t), smoothstep(.02, .55, t));
-  o = vec4(pow(clamp(c, 0., 1.), vec3(.96)), 1.); }`,
-          );
-          const tex = [0, 1].map(() => {
-              const t = gl.createTexture();
-              gl.bindTexture(gl.TEXTURE_2D, t);
-              for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-                gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
-              return t;
-            }),
-            row = new Float32Array(RINGS * 4 + 4);
-          // a wall as points: outside from the foot up, round the rim, down the inside and across the floor
-          const load = (t, pts) => {
-            const n = pts.length;
-            for (let i = 0; i < n; i++) {
-              const a = pts[Math.max(0, i - 1)],
-                b = pts[Math.min(n - 1, i + 1)],
-                dx = b[0] - a[0],
-                dy = b[1] - a[1],
-                l = Math.hypot(dx, dy) || 1;
-              row.set([pts[i][0], pts[i][1], dy / l, -dx / l], i * 4);
-            }
-            gl.bindTexture(gl.TEXTURE_2D, t);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, row.subarray(0, n * 4));
-            return (n - 1) * SEG * 6;
-          };
-          const wall = (s) => {
-            const out = s.r.map((r, i) => [r, (i / (K - 1)) * s.h]),
-              top = out[K - 1],
-              w = 0.065;
-            return [
-              [0, 0],
-              [out[0][0] * 0.96, 0],
-              ...out,
-              [top[0] - w * 0.25, top[1] + w * 0.42],
-              [top[0] - w * 0.75, top[1] + w * 0.42],
-              ...out
-                .slice(1)
-                .reverse()
-                .map(([r, y]) => [Math.max(0.02, r - w), Math.max(0.07, y)]),
-              [0, 0.07],
-            ];
-          };
-          const nWheel = load(tex[1], [
+          const wheel = make.form([
             [0, -0.24],
             [1.62, -0.24],
             [1.7, -0.2],
@@ -649,7 +679,6 @@ void main(){ vec3 n = vN; if (uWheel < .5) n.y -= (.17*cos(vS.y*52. + vS.x) + .0
             [1.6, 0],
             [0, 0],
           ]);
-          gl.enable(gl.DEPTH_TEST);
           frames.push((t, dt) => {
             if (step === 2) {
               pf = Math.min(until, pf + dt / 27);
@@ -717,8 +746,10 @@ void main(){ vec3 n = vN; if (uWheel < .5) n.y -= (.17*cos(vS.y*52. + vS.x) + .0
               : { dry: 1, bis: 1, glz: 1, heat: 0 };
             for (const k in F) fire[k] = damp(fire[k], F[k], 9, dt);
             col = mix(col, rgb(GLAZES[glaze][2]), 1 - Math.exp(-6 * dt));
+            dip = mix(dip, rgb(GLAZES[glaze][3]), 1 - Math.exp(-6 * dt));
             rate = damp(rate, inFire && pf > 0.1 ? 0.5 : hold ? 6 : 2.6, 3, dt);
-            if (!still) spin += rate * dt;
+            push = damp(push, 0, 1.3, dt) + rush * 24 * dt; // the page is the pedal: scrolling spins the wheel up, and it runs on for a while
+            if (!still) spin = (spin + (rate + push) * dt) % (4 * Math.PI);
             G.size(2, W, H);
             const asp = W / H,
               mid = lerp(0.55, 0.92, smooth(0.8, 2, cur.h)),
@@ -731,7 +762,7 @@ void main(){ vec3 n = vN; if (uWheel < .5) n.y -= (.17*cos(vS.y*52. + vS.x) + .0
             let goal = { x: 0.41, y: 0.07, d: 7.2 * Math.max(1, 1.62 / asp) * lerp(1, 1.12, smooth(1.5, 2.3, cur.h)) };
             if (tall) {
               const [a, b] = room(),
-                top = [0, Math.max(cur.h, 1.05), 0],
+                top = [0, Math.max(cur.h, 1.05), -cur.r[K - 1]], // the far side of the rim
                 low = [0, -0.24, 1.7];
               let d = Math.max(8, 15.2 / (2 * asp));
               for (let i = 0; i < 3; i++) {
@@ -761,27 +792,319 @@ void main(){ vec3 n = vN; if (uWheel < .5) n.y -= (.17*cos(vS.y*52. + vS.x) + .0
             G.quad();
             gl.enable(gl.DEPTH_TEST);
             gl.clear(gl.DEPTH_BUFFER_BIT);
-            const n = load(tex[0], wall(cur)),
-              U = {
-                uM: P,
-                uSpin: spin,
-                uH: cur.h,
-                uEye: eye,
-                uCol: col,
-                uGround: ground,
-                uFire: [fire.dry, fire.bis, fire.glz, fire.heat],
-                uT: t,
-                uHop: lift,
-              };
-            gl.bindVertexArray(G.none);
-            pot.use({ ...U, uWob: 0, uWheel: 1 });
-            gl.bindTexture(gl.TEXTURE_2D, tex[1]);
-            gl.drawArrays(gl.TRIANGLES, 0, nWheel);
-            pot.use({ ...U, uWob: wob.x, uWheel: 0 });
-            gl.bindTexture(gl.TEXTURE_2D, tex[0]);
-            gl.drawArrays(gl.TRIANGLES, 0, n);
+            make.form(wall(cur), body);
+            const U = {
+              uM: P,
+              uSpin: spin,
+              uH: cur.h,
+              uEye: eye,
+              uCol: col,
+              uDip: dip,
+              uTilt: 0,
+              uGround: ground,
+              uFire: [fire.dry, fire.bis, fire.glz, fire.heat],
+              uT: t,
+              uHop: lift,
+            };
+            make.draw(wheel, { ...U, uWob: 0, uWheel: 1 });
+            make.draw(body, { ...U, uWob: wob.x, uWheel: 0 });
           });
         }
+
+        // ---- the shelf. The page turns these pots, and shakes them: each one keeps its own speed when the plank under it stops
+        const plinth = $('.plinth');
+        let S = null;
+        const rack = () => {
+          const cv = document.createElement('canvas'),
+            G2 = glStart(cv, { alpha: true });
+          if (!G2) return {};
+          cv.setAttribute('aria-hidden', 'true');
+          const make = maker(G2, 96),
+            pots = $$('li', plinth).map((li, i) => {
+              const p = {
+                at: $('div', li),
+                a: 1 + i * 1.7,
+                w: 0,
+                y: 0,
+                v: 0,
+                tilt: 0,
+                tv: 0,
+                wob: 0,
+                mv: 0,
+                k: [0.98, 1, 1.08, 0.92, 0.9][i],
+                way: i % 2 ? 1 : -1,
+                yours: i > 3,
+              };
+              if (!p.yours) p.f = make.form(wall((p.s = shape(READY[i][1]))));
+              for (const n of ['pointerenter', 'pointerdown']) li.addEventListener(n, () => ((p.w += 7), (p.v = 1.3)));
+              return p;
+            });
+          const place = () => {
+            const o = plinth.getBoundingClientRect();
+            for (const p of pots) {
+              const r = p.at.getBoundingClientRect();
+              p.u = p.at.clientHeight / 2.12; // pixels for ten centimetres
+              p.x = r.left - o.left + p.u * (p.yours ? Math.max(...mine.r) : Math.max(...p.s.r));
+              p.base = r.top - o.top + p.at.clientHeight + 60;
+            }
+            S.w = o.width;
+            S.h = o.height + 60;
+            S.top = o.top + scrollY - 60;
+            cv.style.width = S.w + 'px';
+            cv.style.height = S.h + 'px';
+          };
+          plinth.append(cv);
+          plinth.classList.add('live');
+          return { G2, make, pots, place, top: 0, w: 0, h: 0, V: 0 };
+        };
+        const nearShelf = passing(
+          plinth,
+          () => {},
+          () => S?.place?.(),
+        );
+        if (G)
+          frames.push((t, dt) => {
+            if (nearShelf.off !== false) return;
+            if (!S) {
+              if (opening.live) return;
+              S = rack();
+              S.place?.();
+            }
+            if (!S.pots || scrollY + vh < S.top || scrollY > S.top + S.h) return;
+            const { gl } = S.G2,
+              d = S.G2.size(vw < 821 ? 1.5 : 2, S.w, S.h),
+              V = rush * 6,
+              jolt = V - S.V;
+            S.V = V;
+            if (fresh) {
+              fresh = false;
+              const y = S.pots.at(-1);
+              y.f = S.make.form(wall(mine), y.f);
+              S.place();
+            }
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            const eye = [0, 1.15 + 14 * Math.sin(0.17), 14 * Math.cos(0.17)],
+              M = camera(eye, [0, 1.15, 0], 2 * Math.atan(1.7 / 14), 1, 1, 40),
+              foot = project(M, [0, 0, 0])[1] / innerHeight;
+            for (const p of S.pots) {
+              const s = p.yours ? mine : p.s;
+              if (!still) {
+                p.w = damp(p.w, p.yours ? 2.2 : awake() ? 0.45 : 0, 1.2, dt) + rush * 22 * dt;
+                p.a = (p.a + p.w * dt) % (4 * Math.PI);
+                p.v -= 10 * dt + jolt * p.k;
+                p.y += p.v * dt;
+                if (p.y <= 0) {
+                  if (p.v < -0.5) p.tv += p.way * Math.min(1.5, -p.v * 0.7);
+                  p.y = 0;
+                  p.v = p.v < -1.2 ? -p.v * 0.3 : 0;
+                }
+                p.tv += (-190 * p.tilt - 7 * p.tv) * dt - jolt * 0.25 * p.way;
+                p.tilt += p.tv * dt;
+                p.mv += (-70 * p.wob - 5 * p.mv) * dt - jolt * 0.09;
+                p.wob = clamp(p.wob + p.mv * dt, -0.4, 0.4);
+              }
+              const size = 3.4 * p.u,
+                sit = p.base - s.r[0] * Math.sin(0.17) * p.u + 3;
+              gl.viewport((p.x - size / 2) * d, (S.h - (sit - foot * size) - size) * d, size * d, size * d);
+              S.make.draw(p.f, {
+                uM: M,
+                uSpin: p.a,
+                uH: s.h,
+                uEye: eye,
+                uCol: rgb(p.yours ? '#1b3fe0' : GLAZES[READY[S.pots.indexOf(p)][2]][2]),
+                uDip: rgb(p.yours ? '#fff3ea' : GLAZES[READY[S.pots.indexOf(p)][2]][3]),
+                uGround: rgb(WORLDS.milk[0]),
+                uFire: p.yours ? [0, 0, 0, 0] : [1, 1, 1, 0],
+                uT: t,
+                uHop: p.y,
+                uTilt: p.yours ? 0 : p.tilt,
+                uWob: p.yours ? p.wob : 0,
+                uWheel: 0,
+              });
+            }
+          });
+
+        // ---- mud: thrown at the class photo while it goes by, and it runs
+        const muddy = $('#classes');
+        const splat = (n, seed) => {
+          const R = (i) => {
+              const v = Math.sin(seed * 91.7 + i * 47.3) * 9871.7;
+              return v - Math.floor(v);
+            },
+            pt = Array.from({ length: n }, (_, i) => {
+              const a = ((i + (R(i) - 0.5) * 0.5) / n) * Math.PI * 2,
+                far = 31 + 26 * R(i + 5) ** 2,
+                w = 5.5 / far,
+                p = (a, r) => [50 + Math.cos(a) * r, 50 + Math.sin(a) * r];
+              return [
+                p(a - w * 1.15, far - 7),
+                p(a - w * 0.6, far),
+                p(a + w * 0.6, far),
+                p(a + w * 1.15, far - 7),
+                p(a + Math.PI / n, 25),
+              ];
+            }).flat(),
+            at = (i) => pt[(i + pt.length) % pt.length];
+          let d = `M${at(0).map((v) => v.toFixed(1))}`;
+          for (let i = 0; i < pt.length; i++) {
+            const [p, q, r, s] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+            d += `C${[q[0] + (r[0] - p[0]) / 6, q[1] + (r[1] - p[1]) / 6, r[0] - (s[0] - q[0]) / 6, r[1] - (s[1] - q[1]) / 6, ...r].map((v) => v.toFixed(1))}`;
+          }
+          const dots = [0, 1, 2, 3].map((i) => {
+            const a = R(i + 30) * 6.28,
+              r = 60 + 22 * R(i + 40);
+            return `<circle cx="${(50 + Math.cos(a) * r).toFixed(1)}" cy="${(50 + Math.sin(a) * r).toFixed(1)}" r="${(2 + 4 * R(i + 50)).toFixed(1)}"/>`;
+          });
+          return `<path d="${d}Z"/>${dots.join('')}<rect x="${(44 + 8 * R(70)).toFixed(1)}" y="56" width="7" height="86" rx="3.5"/>`;
+        };
+        const throws = (
+          vw < 821
+            ? [
+                [0.84, 0.05, 0.26, 0.26],
+                [0.1, 0.16, 0.18, 0.33],
+                [0.93, 0.27, 0.15, 0.4],
+              ]
+            : [
+                [0.41, 0.17, 0.13, 0.3],
+                [0.07, 0.6, 0.1, 0.38],
+                [0.94, 0.12, 0.1, 0.45],
+                [0.42, 0.78, 0.075, 0.51],
+                [0.2, 0.13, 0.055, 0.57],
+              ]
+        ).map(([x, y, w, at], i) => {
+          const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          e.setAttribute('viewBox', '0 0 100 100');
+          e.setAttribute('aria-hidden', 'true');
+          e.classList.add('mud');
+          e.innerHTML = splat(7 + i, i + 3);
+          e.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;translate:-50% -50%`;
+          if (!still) e.style.scale = 0;
+          muddy.append(e);
+          return { e, at, drip: $('rect', e) };
+        });
+        if (!still)
+          passing(muddy, (c) => {
+            const p = (1 - c) / 2;
+            for (const s of throws) {
+              if (p > s.at !== !!s.on) {
+                s.on = !s.on;
+                s.e.getAnimations().forEach((a) => a.cancel());
+                s.e.style.scale = s.on ? 1 : 0;
+                if (s.on)
+                  s.e.animate(
+                    { scale: Array.from({ length: 25 }, (_, i) => settle((i / 24) * 0.7, 3.4, 0.42).toFixed(3)) },
+                    { duration: 700 },
+                  );
+              }
+              s.drip.style.transform = `scaleY(${(0.12 + 0.88 * smooth(s.at, s.at + 0.34, p)).toFixed(3)})`;
+            }
+          });
+
+        // ---- glaze runs over the edge of each part on to the next. The scroll lets it run: fast at first, then slower as it gets thin, with a bead at the end. [where, half its width, how far, when it starts]
+        const runs = (into, colour, list) => {
+          into.insertAdjacentHTML(
+            'afterbegin',
+            `<svg class="runs" aria-hidden="true" style="color:${colour}"><path fill="currentColor"/><path/></svg>`,
+          );
+          const [body, shine] = $$('.runs path', into),
+            n = (...v) => v.map((v) => v.toFixed(1)).join(' ');
+          let free = []; // how far down each one can go before it meets words
+          const room = () => {
+            const top = into.getBoundingClientRect().top,
+              words = $$('h2,p,dt,.word', into).flatMap((e) => {
+                const r = document.createRange();
+                r.selectNodeContents(e);
+                return [...r.getClientRects()];
+              });
+            free = list.map(([x, half]) =>
+              Math.min(
+                ...words.map((q) =>
+                  q.right > x * vw - half * 1.6 && q.left < x * vw + half * 1.6
+                    ? q.top - top + q.height * 0.12 - 14
+                    : 999,
+                ),
+              ),
+            );
+          };
+          const flow = (o, y) => {
+            const p = still ? 1 : clamp((y + vh - o.top) / (vh * 1.15)),
+              size = vw < 821 ? 0.62 : clamp(vw / 1500, 0.7, 1.3);
+            let d = '',
+              light = '';
+            for (const [i, [x, half, far, wait]] of list.entries()) {
+              const X = x * vw,
+                w = half * size,
+                L = Math.min(far * size, Math.max(9, free[i])) * Math.sqrt(clamp((p - wait) / (1 - wait)));
+              if (L < 1) continue;
+              const b = w * 1.17, // the bead is a little wider than the run
+                k = Math.min(1, L / (w * 4)),
+                [a, c, e] = [w * 1.4 * k, L - w * 2.6 * k, L - b * k];
+              d += `M${n(X - w * 2.4, -1)}v1C${n(X - w, 0, X - w, a * 0.4, X - w, a)}V${n(c)}C${n(X - w, (c + e) / 2, X - b, (c + e) / 2, X - b, e)}A${n(b, b * k)} 0 0 0 ${n(X + b, e)}C${n(X + b, (c + e) / 2, X + w, (c + e) / 2, X + w, c)}V${n(a)}C${n(X + w, a * 0.4, X + w, 0, X + w * 2.4, 0)}v-1z`;
+              if (k === 1) light += `M${n(X - w * 0.45, L - w * 2.1)}V${n(L - w * 1.15)}`;
+            }
+            body.setAttribute('d', d);
+            shine.setAttribute('d', light);
+          };
+          add(into, flow, room);
+          return $('.runs', into);
+        };
+        spill = runs($('#shelf'), GLAZES[glaze][2], [
+          [0.035, 13, 46, 0.1],
+          [0.09, 8, 24, 0.2],
+          [0.47, 11, 60, 0.08],
+          [0.52, 19, 132, 0],
+          [0.567, 9, 48, 0.24],
+          [0.7, 14, 74, 0.12],
+          [0.755, 23, 190, 0.04],
+          [0.81, 10, 58, 0.3],
+          [0.93, 16, 104, 0.1],
+          [0.972, 9, 40, 0.2],
+        ]);
+        runs($('#know'), '#1b3fe0', [
+          [0.505, 12, 50, 0.1],
+          [0.55, 19, 108, 0],
+          [0.6, 9, 44, 0.26],
+          [0.665, 15, 82, 0.1],
+          [0.72, 8, 32, 0.3],
+          [0.775, 17, 98, 0.06],
+          [0.865, 23, 236, 0.02],
+          [0.912, 10, 70, 0.22],
+          [0.962, 15, 150, 0.12],
+        ]);
+        runs($('footer'), '#ffd23f', [
+          [0.05, 14, 58, 0.06],
+          [0.115, 8, 30, 0.2],
+          [0.2, 11, 52, 0.12],
+          [0.33, 17, 128, 0.02],
+          [0.376, 9, 60, 0.24],
+          [0.47, 24, 206, 0],
+          [0.522, 11, 88, 0.18],
+          [0.6, 15, 120, 0.08],
+          [0.69, 20, 168, 0.05],
+          [0.735, 8, 46, 0.3],
+          [0.86, 13, 54, 0.1],
+          [0.955, 16, 60, 0.04],
+        ]);
+
+        // ---- the name at the bottom lives up to itself
+        const word = $('footer .word'),
+          jelly = [...word.textContent].map((c, i) => {
+            const e = document.createElement('span');
+            e.textContent = c;
+            return { e, a: 0, v: 0, k: 70 + 26 * i };
+          });
+        word.replaceChildren(...jelly.map((j) => j.e));
+        const nearWord = passing(word, () => {});
+        if (!still)
+          frames.push((t, dt) => {
+            if (nearWord.off) return;
+            for (const j of jelly) {
+              j.v += (-j.k * (j.a + rush * 30) - 3.4 * j.v) * dt;
+              j.a += j.v * dt;
+              j.e.style.rotate = j.a.toFixed(2) + 'deg';
+            }
+          });
         start();
       }
     </script>

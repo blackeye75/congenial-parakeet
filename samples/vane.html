@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -50,9 +51,6 @@
     <link rel="stylesheet" href="motion.css" />
     <link rel="stylesheet" href="order.css" />
     <link rel="stylesheet" href="vane.css" />
-    <script>
-      document.documentElement.className = 'js';
-    </script>
   </head>
   <body>
     <nav aria-label="Main">
@@ -135,72 +133,86 @@
       </section>
       <section id="cover">
         <h2>What each one pays</h2>
-        <table data-w="0">
-          <thead>
-            <tr>
-              <td></td>
-              <th scope="col"><button type="button" aria-pressed="true">Sheltered water</button></th>
-              <th scope="col"><button type="button" aria-pressed="false">Along the coast</button></th>
-              <th scope="col"><button type="button" aria-pressed="false">Open sea</button></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="blow">
-              <th scope="row">Wind</th>
-              <td><b>Up to force 6</b><i style="--n: 6"></i></td>
-              <td><b>Up to force 8</b><i style="--n: 8"></i></td>
-              <td><b>Any wind</b><i style="--n: 12"></i></td>
-            </tr>
-            <tr>
-              <th scope="row">The boat</th>
-              <td>New for old, for ten years</td>
-              <td>New for old, for ten years</td>
-              <td>New for old, for ten years</td>
-            </tr>
-            <tr>
-              <th scope="row">Mast and sails</th>
-              <td>What they’re worth today</td>
-              <td>What they’re worth today</td>
-              <td>New for old</td>
-            </tr>
-            <tr>
-              <th scope="row">A tow</th>
-              <td>€2,000</td>
-              <td>€8,000</td>
-              <td>Any distance</td>
-            </tr>
-            <tr>
-              <th scope="row">Damage to others</th>
-              <td>€3 million</td>
-              <td>€3 million</td>
-              <td>€5 million</td>
-            </tr>
-            <tr>
-              <th scope="row">People on board</th>
-              <td>A doctor ashore</td>
-              <td>Hospital</td>
-              <td>Hospital, and the flight home</td>
-            </tr>
-            <tr>
-              <th scope="row">Kept out by a closed port</th>
-              <td>Not paid</td>
-              <td>€90 a day</td>
-              <td>€140 a day</td>
-            </tr>
-            <tr>
-              <th scope="row">You pay first</th>
-              <td>€150</td>
-              <td>€250</td>
-              <td>€400</td>
-            </tr>
-            <tr class="yr">
-              <th scope="row">A year for your boat</th>
-              <td><b>€313</b></td>
-              <td><b>€454</b></td>
-              <td><b>€720</b></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="swell" aria-hidden="true">
+          <svg>
+            <g><use href="#own" /></g>
+            <path />
+            <path class="edge" />
+          </svg>
+        </div>
+        <div class="pour">
+          <svg aria-hidden="true">
+            <path />
+            <path />
+            <path />
+          </svg>
+          <table data-w="0">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col"><button type="button" aria-pressed="true">Sheltered water</button></th>
+                <th scope="col"><button type="button" aria-pressed="false">Along the coast</button></th>
+                <th scope="col"><button type="button" aria-pressed="false">Open sea</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="blow">
+                <th scope="row">Wind</th>
+                <td><b>Up to force 6</b><i style="--n: 6"></i></td>
+                <td><b>Up to force 8</b><i style="--n: 8"></i></td>
+                <td><b>Any wind</b><i style="--n: 12"></i></td>
+              </tr>
+              <tr>
+                <th scope="row">The boat</th>
+                <td>New for old, for ten years</td>
+                <td>New for old, for ten years</td>
+                <td>New for old, for ten years</td>
+              </tr>
+              <tr>
+                <th scope="row">Mast and sails</th>
+                <td>What they’re worth today</td>
+                <td>What they’re worth today</td>
+                <td>New for old</td>
+              </tr>
+              <tr>
+                <th scope="row">A tow</th>
+                <td>€2,000</td>
+                <td>€8,000</td>
+                <td>Any distance</td>
+              </tr>
+              <tr>
+                <th scope="row">Damage to others</th>
+                <td>€3 million</td>
+                <td>€3 million</td>
+                <td>€5 million</td>
+              </tr>
+              <tr>
+                <th scope="row">People on board</th>
+                <td>A doctor ashore</td>
+                <td>Hospital</td>
+                <td>Hospital, and the flight home</td>
+              </tr>
+              <tr>
+                <th scope="row">Kept out by a closed port</th>
+                <td>Not paid</td>
+                <td>€90 a day</td>
+                <td>€140 a day</td>
+              </tr>
+              <tr>
+                <th scope="row">You pay first</th>
+                <td>€150</td>
+                <td>€250</td>
+                <td>€400</td>
+              </tr>
+              <tr class="yr">
+                <th scope="row">A year for your boat</th>
+                <td><b>€313</b></td>
+                <td><b>€454</b></td>
+                <td><b>€720</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p>No policy covers racing, hiring the boat out, or wear.</p>
       </section>
       <section id="night">
@@ -233,15 +245,14 @@
             />
           </div>
         </div>
-        <svg class="ground" aria-hidden="true">
-          <path />
+        <svg class="log" aria-hidden="true">
           <path class="rule" />
+          <path class="land" />
+          <path class="back" />
+          <path class="wind" />
+          <circle r="8" />
         </svg>
-        <div class="line" aria-hidden="true">
-          <svg><path /></svg>
-        </div>
-        <div class="scale" aria-hidden="true"><b>Force</b></div>
-        <div class="tip" aria-hidden="true"><i></i></div>
+        <div class="scale" aria-hidden="true"><span class="now">21:30</span><b>Force</b><u></u></div>
         <div class="txt">
           <h2>One night, as we logged it</h2>
           <p class="lede">
@@ -287,6 +298,10 @@
         </div>
       </section>
       <section id="paid">
+        <svg class="log" aria-hidden="true">
+          <path class="wind" />
+          <circle r="8" />
+        </svg>
         <h2>Paid last month</h2>
         <table>
           <tbody>
@@ -341,6 +356,10 @@
             alt="White sails on a still, grey-green sea"
           />
         </div>
+        <svg class="log" aria-hidden="true">
+          <path class="wind" pathLength="1" />
+          <circle r="8" />
+        </svg>
         <h2 data-end="wave">Nothing to report</h2>
         <p>Most nights are like this one. You pay us for the others.</p>
         <button type="button" class="btn" data-take>Insure Tern, €313 a year</button>
@@ -447,7 +466,7 @@
         // ---- The boat. One boat length is 100 units and the water line is y = 0, so everything grows with the length you choose. A longer boat gets longer ends, a cabin, and from 15 metres a second mast
         const sv = $('#boat');
         sv.innerHTML = `<defs><clipPath id="wet"><path/></clipPath><clipPath id="hull"><path/></clipPath><linearGradient id="cloth" x1="1" x2="0" y1="0" y2=".25"><stop stop-color="#fffdf3"/><stop offset=".7" stop-color="#ece6d2"/><stop offset="1" stop-color="#cfc8b2"/></linearGradient><radialGradient id="shade"><stop stop-color="#0b2422" stop-opacity=".5"/><stop offset="1" stop-color="#0b2422" stop-opacity="0"/></radialGradient></defs>
-<g class="all-of-it"><ellipse class="shade" cx="50" cy="5" rx="66" ry="9" fill="url(#shade)"/><g clip-path="url(#wet)"><g class="tilt"><path class="rig"/><g class="sails"><path/><path/><path/></g><path class="seam"/><path class="spar"/><path class="cabin"/><g class="port"></g><path class="body"/><g clip-path="url(#hull)"><path class="boot" d="M-5 -1.2H105V20H-5Z"/><path class="cove"/></g><text></text><g class="flags"></g></g></g><path class="foam"/><path class="foam two"/></g>
+<g class="all-of-it"><ellipse class="shade" cx="50" cy="5" rx="66" ry="9" fill="url(#shade)"/><g clip-path="url(#wet)"><g class="tilt" id="own"><path class="rig"/><g class="sails"><path/><path/><path/></g><path class="seam"/><path class="spar"/><path class="cabin"/><g class="port"></g><path class="body"/><g clip-path="url(#hull)"><path class="boot" d="M-5 -1.2H105V20H-5Z"/><path class="cove"/></g><text></text><g class="flags"></g></g></g><path class="foam"/><path class="foam two"/></g>
 <g class="size"><path class="back"/><path/><rect rx="2"/><text text-anchor="middle"></text></g>`;
         const part = (k) => $(k, sv),
           [main, jib, mizzen] = $$('.sails path', sv),
@@ -664,9 +683,10 @@ vec3 look2(vec2 p){ float hz = mix(u.x, u.y, smoothstep(0., 1., t)), n = noise(v
           seen = [9, -1],
           W = 1,
           Hh = 1;
+        let gone = 0; // how far the first screen has gone: the boat sails out of it to the right, and comes in from the left further down
         const top1 = passing(
           $('#top'),
-          () => {},
+          (c) => (gone = still ? 0 : clamp((-c - 0.05) / 0.75) ** 1.5),
           () => {
             W = sv.clientWidth || 1;
             Hh = sv.clientHeight || 1;
@@ -739,7 +759,7 @@ vec3 look2(vec2 p){ float hz = mix(u.x, u.y, smoothstep(0., 1., t)), n = noise(v
             heave = Math.sin(t * beat) * 0.6 + Math.sin(t * beat * 0.53 + 1) * 0.4,
             nod = Math.sin(t * beat + 0.9) * 0.7 + Math.sin(t * beat * 0.61) * 0.3,
             amp = Math.sqrt(9 / Math.max(4, L)),
-            come = live ? (1 - settle(T - 0.1, 0.4, 1)) * W * 0.75 : 0;
+            come = (live ? (1 - settle(T - 0.1, 0.4, 1)) * W * 0.75 : 0) - gone * W * 1.05;
           part('.all-of-it').setAttribute(
             'transform',
             `translate(${n1(cx - D / 2 - come)} ${n1(cy + (still ? 0 : heave * u * lerp(0.4, 3.4, f) * amp))}) scale(${n1(u) * 1})`,
@@ -802,14 +822,119 @@ vec3 look2(vec2 p){ float hz = mix(u.x, u.y, smoothstep(0., 1., t)), n = noise(v
           bx.setAttribute('height', ht);
         });
 
-        // ---- One night. The ground's edge is the wind: force 12 reaches nearly across, force 2 hardly at all, with gusts in it like a real recorder's line. The painting behind stays in place and changes with the hour
+        // ---- What each one pays: the same boat, on the sea you picked. Three trains of waves, long ones only where there's room for them, and each runs as fast as waves of its length do in deep water: w² = g k
+        const swell = $('.swell'),
+          [crest, edge] = $$('.swell path'),
+          TRAIN = [
+            [210, [3, 3.4, 4], 0],
+            [390, [1.2, 6, 8], 1],
+            [680, [0, 2, 13], 3],
+          ],
+          heights = TRAIN.map(() => spring(0)),
+          sailTo = spring(0);
+        let cols = [],
+          deep = 200,
+          near = 0,
+          goal = 0,
+          first = true;
+        const cov = passing(
+          swell,
+          (c) => (near = still ? 1 : clamp((1 - c) / 0.85)),
+          () => {
+            cols = $$('thead th')
+              .map((e) => e.getBoundingClientRect())
+              .map((r) => r.left + r.width / 2);
+            deep = swell.clientHeight;
+          },
+        );
+        frames.push((t, dt) => {
+          if (cov.off) return;
+          const w = water(),
+            D = (62 + vw * 0.072) * lerp(0.62, 1.1, ((L - 4) / 20) ** 0.7),
+            span = vw + 2.6 * D,
+            low = deep - (small ? 34 : 50),
+            m = TRAIN.map((a, i) => heights[i](a[1][w] * (small ? 0.7 : 1), 1.1, still ? 9 : dt));
+          for (const a of TRAIN) a[2] += Math.sqrt((9.81 * 2 * Math.PI * (D / L)) / a[0]) * (still ? 0 : dt);
+          const sea = (x) => low + TRAIN.reduce((s, a, i) => s + m[i] * Math.sin((2 * Math.PI * x) / a[0] + a[2]), 0);
+          // a boat doesn't sail backwards: for a column on its left it leaves on the right and comes round again
+          goal += (((cols[w] - goal) % span) + span) % span;
+          if (first) sailTo(goal, 1e4, 1);
+          first = false;
+          const pos = sailTo(goal, 0.9, still ? 99 : dt) - (1 - out(near)) * (cols[w] + 1.4 * D),
+            x = ((((pos + 1.3 * D) % span) + span) % span) - 1.3 * D,
+            [aft, fore] = [sea(x - 0.38 * D), sea(x + 0.38 * D)];
+          $('.swell g').setAttribute(
+            'transform',
+            `translate(${n1(x)} ${n1((aft + fore + sea(x)) / 3)}) rotate(${n1((Math.atan2(fore - aft, 0.76 * D) * 180) / Math.PI)}) scale(${n1((D / 100) * 100) / 100}) translate(-50 0)`,
+          );
+          const top = Array.from({ length: Math.ceil(vw / 16) + 2 }, (_, i) => `${i * 16} ${n1(sea(i * 16))}`).join(
+            'L',
+          );
+          edge.setAttribute('d', `M${top}`);
+          crest.setAttribute('d', `M${top}V${deep}H0Z`);
+          if (top1.off) {
+            part('.tilt').setAttribute('transform', '');
+            fly(t, [5, 7, 10][w], D / 100, (a) => t - a);
+          }
+        });
+        // The sea runs down the column of the cover you picked, as far as you've read, and stops at the yearly price. Pick another one, and this one drains while that one fills
+        {
+          const pour = $('.pour'),
+            level = [0, 1, 2].map(() => spring(0)),
+            depth = [0, 0, 0];
+          let ran = 0,
+            high = 0,
+            lanes = [];
+          pour.classList.add('ok');
+          const near4 = passing(
+            pour,
+            (c, o) => (ran = still ? 1 : clamp((sy + vh * 0.94 - o.top) / (o.height + vh * 0.16))),
+            () => {
+              const box = pour.getBoundingClientRect(),
+                body = $('tbody', pour).getBoundingClientRect().top - box.top;
+              high = $('table', pour).offsetHeight;
+              // on a phone there's one column, for all three
+              lanes = $$(vw < 821 ? '.blow td' : 'thead th', pour).map((e) => {
+                const r = (vw < 821 ? $$('.blow td', pour).find((e) => e.offsetWidth) : e).getBoundingClientRect();
+                return [r.left - box.left, r.right - box.left, vw < 821 ? body : 0];
+              });
+            },
+          );
+          frames.push((t, dt) => {
+            if (near4.off) return;
+            const w = water();
+            $$('.pour path').forEach((e, i) => {
+              const [a, b, from] = lanes[i],
+                to = i === w ? ran * (high - from) : 0,
+                was = depth[i],
+                now = (depth[i] = level[i](to, vw < 821 && i !== w ? 60 : 7, still ? 9 : dt));
+              if (now === was) return;
+              const wave = Math.min(1, now / 40, (high - from - now) / 40) * (5 + 9 * Math.abs(rush)), // it lies flat once it's down
+                front = Array.from({ length: 19 }, (_, j) => {
+                  const x = lerp(b, a, j / 18);
+                  return `L${n1(x)} ${n1(from + now + Math.max(0, wave) * (Math.sin(x / 26 + t * 3.1) + 0.6 * Math.sin(x / 11 - t * 4.3)))}`;
+                }).join('');
+              e.setAttribute('d', now < 0.5 ? '' : `M${n1(a)} ${n1(from)}H${n1(b)}${front}Z`);
+            });
+          });
+        }
+        // the wind each one covers, block by block
+        passing($('.blow'), (c) => {
+          const k = still ? 12 : Math.floor(clamp((0.95 - c) / 0.8) * 12.01);
+          $('.blow').style.setProperty('--lit', k);
+        });
+
+        // ---- One night. The ground's edge is the wind: the harder it blows, the more of the painting it lays open. A pen writes that edge down as you scroll, with gusts in it like a real recorder's line; below the pen it's still loose, and flaps. On a phone the paper runs sideways instead, over the painting. The painting stays in place and changes with the hour
         const night = $('#night'),
           items = $$('#night li'),
           nightBox = $('#night .mix'),
+          RAIN = `float rain(vec2 p, float n){ vec2 q = vec2(p.x*asp + p.y*.3, p.y*.13)*n; q.y -= time*n*.16; vec2 c = floor(q), g = fract(q); return step(.62, hash(c))*smoothstep(.09, .0, abs(g.x - .5))*smoothstep(0., .35, g.y)*smoothstep(1., .6, g.y); }
+`,
           storm = mixer(
             nightBox,
             SEA +
-              'vec3 look(vec2 p){ vec3 c = look2(p); float dark = smoothstep(.3, .75, u.z); return c*mix(1. - .5*dark, 1., smoothstep(.1, .7, p.x)); }',
+              RAIN +
+              'vec3 look(vec2 p){ vec3 c = look2(p); float hard = smoothstep(.45, .8, u.z); return c + vec3(.5, .52, .44)*hard*(rain(p, 26.)*.3 + rain(p + .37, 47.)*.17); }',
           ),
           dusk = side(nightBox, small ? [0.354, 0.66, 0.375, 0.41] : [0.349, 0.635, 0.375, 0.44], [0, 0, 2, 0]);
         const h1 = (n) => {
@@ -823,81 +948,62 @@ vec3 look2(vec2 p){ float hz = mix(u.x, u.y, smoothstep(0., 1., t)), n = noise(v
             return lerp(h1(i), h1(i + 1), s) * 2 - 1;
           },
           gust = (y) => vn(y / 52) * 0.45 + vn(y / 19 + 40) * 0.35 + vn(y / 7.5 + 90) * 0.3;
-        const across = (f) => vw * (1 - (f / 12) * (small ? 0.82 : 0.88));
-        let line = [],
+        const [land, back, wind] = ['.land', '.back', '.wind'].map((k) => $(k, night)),
+          log = $('.log', night),
+          dot = $('circle', night),
+          RULES = [12, 10, 8, 6, 4, 2];
+        $('.scale').insertAdjacentHTML('beforeend', RULES.map((f) => `<i>${f}</i>`).join(''));
+        const marks = $$('.scale i'),
+          arm = $('.scale u');
+        let line = [], // the wind every 3 px down the page, with its gusts
+          calmer = [], // and without
+          rows = [],
           stops = [],
           tall = 1,
-          blocks = [];
-        const covered = (x, y) => blocks.some(([l, r, t, b]) => x > l && x < r && y > t && y < b); // the line stops for the words, as a contour does on a map
+          gut = 20,
+          x12 = 1,
+          flat = false,
+          band = 1,
+          read = 0,
+          hour = 0;
+        const across = (f) => lerp(vw - gut / 2, x12, f / 12),
+          high = (f) => band * (0.93 - f * 0.069),
+          at3 = (a, y) => a[clamp(Math.round(y / 3), 0, a.length - 1)];
         const lay = () => {
           tall = night.offsetHeight;
-          const r0 = night.getBoundingClientRect().top;
+          band = log.clientHeight;
+          flat = getComputedStyle(log).position === 'sticky';
+          gut = parseFloat(getComputedStyle($('.txt')).paddingLeft);
+          const r0 = night.getBoundingClientRect().top,
+            g = document.createRange();
           stops = items.map((e) => $('h3', e).getBoundingClientRect().top - r0);
-          blocks = [$('.lede', night), ...items].map((e) => {
-            const g = document.createRange();
-            g.selectNodeContents(e);
-            const r = $$('time,h3,p', e)
-              .concat(e.matches('p') ? e : [])
-              .map((x) => {
-                g.selectNodeContents(x);
-                return g.getBoundingClientRect();
-              });
-            return [
-              Math.min(...r.map((a) => a.left)) - 16,
-              Math.max(...r.map((a) => a.right)) + 16,
-              r[0].top - r0 - 14,
-              r.at(-1).bottom - r0 + 14,
-            ];
-          });
-          const k = [[0, 4], ...items.map((e, i) => [stops[i], +e.dataset.f]), [tall, 1.4]];
-          line = [];
+          // force 12 stops short of the longest line of words, so they always have the ground to themselves
+          x12 =
+            44 +
+            Math.max(
+              ...$$('.lede,h3,li p,time', night).map((e) => (g.selectNodeContents(e), g.getBoundingClientRect().right)),
+            );
+          const k = [[0, 4], ...items.map((e, i) => [stops[i], +e.dataset.f]), [tall, 0]];
+          [line, calmer] = [[], []];
           for (let y = 0; y <= tall + 3; y += 3) {
             const f = keys(y, k);
-            line.push(clamp(f + gust(y) * (0.12 + f * 0.075), 0.4, 11.6));
+            calmer.push(f);
+            line.push(clamp(f + gust(y) * (0.05 + f * 0.08), 0, 12));
           }
-          const d = line.map((f, i) => `${n1(across(f))} ${i * 3}`).join('L'),
-            [g, rule] = $$('.ground path', night);
-          for (const s of $$('svg', night)) {
-            s.setAttribute('viewBox', `0 0 ${vw} ${tall}`);
-            s.style.height = tall + 'px';
-          }
-          g.setAttribute('d', `M0 0L${d}L0 ${tall}Z`);
-          rule.setAttribute('d', [2, 4, 6, 8, 10, 12].map((f) => `M${n1(across(f))} 0V${tall}`).join(''));
-          let up = true;
-          $('.line path', night).setAttribute(
+          rows = line.map((f, i) => `${n1(across(f))} ${i * 3}`);
+          $('.rule', night).setAttribute(
             'd',
-            line
-              .map((f, i) => {
-                const x = across(f);
-                if (covered(x, i * 3)) {
-                  up = true;
-                  return '';
-                }
-                const c = up ? 'M' : 'L';
-                up = false;
-                return `${c}${n1(x)} ${i * 3}`;
-              })
-              .join(''),
+            RULES.map((f) => (flat ? (f % 4 ? '' : `M0 ${n1(high(f))}H${vw}`) : `M${n1(across(f))} 0V${tall}`)).join(
+              '',
+            ),
           );
-          marks.forEach((e) => (e.style.left = across(+e.textContent) + 'px'));
+          marks.forEach((e, i) => (e.style.left = across(RULES[i]) + 'px'));
         };
-        $('.scale', night).insertAdjacentHTML(
-          'beforeend',
-          [12, 10, 8, 6, 4, 2].map((f) => `<i>${f}</i>`).join('') + '<u></u>',
-        );
-        const marks = $$('.scale i', night);
-        let read = 0,
-          hour = 0;
-        const tip = $('.tip i', night),
-          arm = $('.scale u', night),
-          ink = $('.line', night);
         const pen = passing(
           night,
           (c, o) => {
-            read = clamp(sy + vh * 0.62 - o.top, 0, tall);
-            const f = line[Math.min(line.length - 1, Math.round(read / 3))] || 4,
-              x = across(f),
-              s = stops;
+            read = clamp(sy + vh * (flat ? 0.76 : 0.62) - o.top, 0, tall);
+            const s = stops;
             hour = s.length
               ? keys(read, [
                   [0, 0],
@@ -909,22 +1015,128 @@ vec3 look2(vec2 p){ float hz = mix(u.x, u.y, smoothstep(0., 1., t)), n = noise(v
                   [lerp(s[5], s[6], 0.3), 3],
                 ])
               : 0;
-            tip.style.transform = `translate(${n1(x)}px,${n1(read)}px)`;
-            tip.style.opacity = read > 60 && read < tall - 20 && !covered(x, read) ? 1 : 0;
-            arm.textContent = Math.round(f);
-            arm.style.transform = `translateX(${n1(x)}px)`;
-            for (const e of marks) e.style.opacity = Math.abs(across(+e.textContent) - x) < 32 ? 0 : 1;
-            ink.style.clipPath = `inset(0 0 ${n1(tall - read)}px 0)`;
-            night.gale = f;
+            night.gale = at3(line, read);
+            // the clock of that night. It races to the call, and then two minutes last as long as four hours did
+            const m = Math.round(
+                keys(read, [[0, 1290], ...[1300, 1574, 1576, 1685, 1890, 2100].map((m, i) => [s[i], m])]),
+              ),
+              days = Math.floor(clamp((read - lerp(s[5], s[6], 0.3)) / (0.7 * (s[6] - s[5]))) * 2.99 + 1);
+            $('.now').textContent =
+              read > lerp(s[5], s[6], 0.3)
+                ? `Day ${days + 1}`
+                : `${String(Math.floor(m / 60) % 24).padStart(2, 0)}:${String(m % 60).padStart(2, 0)}`;
           },
           lay,
         );
+        frames.push((t) => {
+          if (pen.off) return;
+          const f = night.gale ?? 4,
+            i1 = Math.floor(read / 3);
+          storm(hour, dusk.u(hour, f / 12), t);
+          // you're on deck too
+          if (!still)
+            nightBox.style.transform = `translateY(${n1(Math.sin(t * 0.83) * f * 1.1)}px) rotate(${(Math.sin(t * 0.61 + 1) * f * f * 0.017).toFixed(3)}deg) scale(1.085)`;
+          dot.style.opacity = read < tall ? 1 : 0;
+          arm.textContent = flat ? `Force ${Math.round(f)}` : Math.round(f);
+          if (flat) {
+            const X = vw * 0.76,
+              d =
+                'M' +
+                line
+                  .slice(Math.max(0, i1 - Math.ceil(X / 3)), i1 + 1)
+                  .map((f, i, a) => `${n1(X - (read - (i1 - a.length + 1 + i) * 3))} ${n1(high(f))}`)
+                  .join('L') +
+                `L${n1(X)} ${n1(high(f))}`;
+            wind.setAttribute('d', d);
+            back.setAttribute('d', d);
+            dot.setAttribute('cx', X);
+            dot.setAttribute('cy', high(f));
+            return;
+          }
+          const X = across(f),
+            loose = across(at3(calmer, read)),
+            from = Math.max(0, Math.floor((Math.min(sy, scrollY) - pen.top - 90) / 3)),
+            done = rows
+              .slice(from, i1 + 1)
+              .concat(`${n1(X)} ${n1(read)}`)
+              .join('L'),
+            flap = [];
+          for (let d = 12; d < vh * 0.6; d += 12)
+            flap.push(
+              `${n1(lerp(X, loose, smooth(0, 70, d)) + (still ? 0 : Math.sin(d * 0.021 - t * (1.5 + f * 0.5)) * Math.min(d, 240) * 0.0065 * f))} ${n1(read + d)}`,
+            );
+          land.setAttribute('d', `M0 ${from * 3}L${done}L${flap.join('L')}V${tall}H0Z`);
+          wind.setAttribute('d', `M${done}`);
+          dot.setAttribute('cx', X);
+          dot.setAttribute('cy', read);
+          arm.style.transform = `translateX(${n1(X)}px)`;
+          for (const [i, e] of marks.entries()) e.style.opacity = Math.abs(across(RULES[i]) - X) < 34 ? 0 : 1;
+        });
+
+        // ---- The same line goes on down the margin of the ledger, nearly still by then. It rules every row as it passes, and the sum is written in
+        const paid = $('#paid'),
+          entries = $$('#paid tr').map((e) => {
+            const b = e.lastElementChild;
+            return { e, b, v: +b.textContent.replace(/\D/g, ''), y: 0 };
+          }),
+          quiet = (y) => vw - gut / 2 + gust(y + 900) * 3 * (1 - smooth(0, 400, y) * 0.6),
+          penAt = (o) => sy + vh * 0.66 - o.top;
+        passing(
+          paid,
+          (c, o) => {
+            const y = still ? o.height : clamp(penAt(o), 0, o.height);
+            $('.log', paid).style.clipPath = `inset(0 0 ${n1(o.height - y)}px 0)`;
+            $('.log circle', paid).setAttribute('cy', y - 8);
+            $('.log circle', paid).setAttribute('cx', quiet(y));
+            $('.log circle', paid).style.opacity = y > 0 && y < o.height ? 1 : 0;
+            for (const r of entries) {
+              const p = smooth(0, 150, y - r.y);
+              r.e.style.setProperty('--p', p.toFixed(3));
+              r.b.textContent = euro(Math.round(r.v * p));
+              r.b.style.opacity = p > 0 ? 1 : 0;
+            }
+          },
+          () => {
+            const { top, height } = paid.getBoundingClientRect();
+            for (const r of entries) r.y = r.e.getBoundingClientRect().top - top;
+            const d = [];
+            for (let y = 0; y < height + 3; y += 3) d.push(`${n1(quiet(y))} ${y}`);
+            $('.log path', paid).setAttribute('d', 'M' + d.join('L'));
+          },
+        );
         const eve = side($('#calm .mix'), [small ? 0.315 : 0.325]),
           rest = mixer($('#calm .mix'), SEA + 'vec3 look(vec2 p){ return A(p + wave(p, u.x, u.z)); }'),
-          calm = passing($('#calm'), () => {});
+          flatline = $('#calm .log path');
+        // and there it turns, and lies down on the horizon
+        let hy = 0;
+        const calm = passing($('#calm'), (c, o) => {
+          const s = penAt(o),
+            bend = 26,
+            x = vw - gut / 2,
+            down = hy - bend,
+            run = x - bend,
+            arc = (Math.PI / 2) * bend,
+            long = down + arc + run,
+            go = still
+              ? long
+              : s < down
+                ? Math.max(0, s)
+                : down + (arc + run) * smooth(0, 1, (s - down) / (vh * 0.7 - down)) ** 0.8,
+            a = clamp((go - down) / arc) * (Math.PI / 2);
+          flatline.style.strokeDashoffset = 1 - go / long;
+          const dot = $('#calm circle');
+          dot.style.opacity = go > 0 ? 1 : 0;
+          dot.setAttribute('cx', x - bend * (1 - Math.cos(a)) - Math.max(0, go - down - arc));
+          dot.setAttribute('cy', go < down ? go : down + bend * Math.sin(a));
+        });
         frames.push((t) => {
-          if (!pen.off) storm(hour, dusk.u(hour, (night.gale || 4) / 12), t);
-          if (!calm.off) rest(0, eve.u(0, 0.16), t);
+          if (calm.off) return;
+          rest(0, eve.u(0, 0.16), t);
+          const y = eve.at(0, small ? 0.315 : 0.325) * calm.height; // right only once the painting is here
+          if (Math.abs(y - hy) < 0.5) return;
+          hy = y;
+          flatline.setAttribute('d', `M${vw - gut / 2} 0V${hy - 26}a26 26 0 0 1 -26 26H0`);
+          calm.last = NaN;
         });
 
         // ---- Taking it: a sheet with the boat, the day it starts and where it lies

@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(

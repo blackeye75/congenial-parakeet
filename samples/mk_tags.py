@@ -7,6 +7,7 @@ ME = json.load(open('me.json')); NAME, KIND = {s[0]: s[1] for s in S}, {s[0]: s[
 OPEN, SHUT = '<!-- mk_tags.py -->', '<!-- /mk_tags.py -->'
 HIRE = '<p class="hire">Want a site like this? <a href="index.html#hire">Write to me</a></p>'
 HEAD = '''<script>
+  document.documentElement.className = 'js';
   requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
   // a script of the page didn't arrive: ask once more, and after that show every word without it
   addEventListener(

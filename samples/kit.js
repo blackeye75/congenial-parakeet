@@ -327,8 +327,8 @@ const keys = (p, k) => {
 };
 // how far a section has come up the screen: 0 when its top is at the bottom edge, 1 when it reaches the top
 const rise = (el) => clamp(1 - el.getBoundingClientRect().top / innerHeight);
-// the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, looks after the menu, then calls draw(p, t, dt, tall). rest(p) says where nothing moves by itself
-const story = (draw, { tour = $('#tour'), end = $('.solid'), k = 6, rest } = {}) => {
+// the scroll story most samples share: eases the scroll, shows each [data-r="from to"] text while p is in its range, looks after the menu, then calls draw(p, t, dt, tall). rest(p) says where nothing moves by itself; also(t, dt) is called on every frame, for the page around the story
+const story = (draw, { tour = $('#tour'), end = $('.solid'), k = 6, rest, also } = {}) => {
   const nav = $('nav');
   let was = scrollY;
   const says = $$('[data-r]').map((e) => [e, ...e.dataset.r.split(' ').map(Number)]);
@@ -349,6 +349,7 @@ const story = (draw, { tour = $('#tour'), end = $('.solid'), k = 6, rest } = {})
     }
     if (Math.abs(now - was) > 6) was = now;
     if (y > 0 && (!rest?.(p) || awake())) draw?.(p, t, dt, innerWidth / innerHeight < 0.9);
+    also?.(t, dt);
   });
 };
 // ---- Openings: what a page does once, by itself, when it's first seen. The motions are solved exactly from the time, so they look the same at any frame rate.

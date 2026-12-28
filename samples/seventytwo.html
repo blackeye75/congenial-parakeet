@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -177,23 +178,25 @@
         <div class="stick"><ol class="row" id="film" aria-label="Pictures taken with the camera"></ol></div>
       </section>
 
-      <section id="light">
-        <div class="tx">
-          <h2>One ring for the light</h2>
-          <p>Open it indoors, close it in the sun. Turn the ring to see where each number belongs.</p>
-        </div>
-        <figure class="print">
-          <div id="six"></div>
-          <figcaption aria-live="polite"></figcaption>
-        </figure>
-        <div class="dial">
-          <div class="turn" role="group" aria-label="Light ring"></div>
-          <canvas
-            id="lens"
-            role="img"
-            aria-label="The lens from the front. Seven blades open and close behind the glass."
-          ></canvas
-          ><i class="dot"></i>
+      <section id="light" class="full">
+        <div class="stick">
+          <div class="tx">
+            <h2>One ring for the light</h2>
+            <p>Open it indoors, close it in the sun. <span>Turn the ring to see where each number belongs.</span></p>
+          </div>
+          <figure class="print">
+            <div id="six"></div>
+            <figcaption></figcaption>
+          </figure>
+          <div class="dial">
+            <div class="turn" role="group" aria-label="Light ring"></div>
+            <canvas
+              id="lens"
+              role="img"
+              aria-label="The lens from the front. Seven blades open and close behind the glass."
+            ></canvas
+            ><i class="dot"></i>
+          </div>
         </div>
       </section>
 
@@ -214,8 +217,24 @@
       </section>
 
       <section id="ask">
+        <div class="roll" aria-hidden="true">
+          <div>
+            <svg viewBox="0 0 900 35">
+              <pattern id="holes" width="4.75" height="35" patternUnits="userSpaceOnUse">
+                <path fill="#4a2410" d="M0 0h4.75v35H0z" />
+                <path fill="#f3f0e8" d="M1 2h2.8v2H1zM1 31h2.8v2H1z" />
+              </pattern>
+              <path fill="url(#holes)" d="M0 0h897a3 3 0 0 1 3 3v12.500a2 2 0 0 1-2 2h-32c-9 0-9 17.500-18 17.500H0z" />
+              <text x="838" y="8.6">
+                40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4
+                3 2 1
+              </text>
+            </svg>
+          </div>
+          <img src="img/72-roll.webp" width="239" height="560" alt="" loading="lazy" />
+        </div>
         <h2>Questions</h2>
-        <div>
+        <div class="faq">
           <details>
             <summary>Where do I get film?</summary>
             <p>Any shop that sells 35 mm film. Ours is €9 a roll, and it’s fresh.</p>
@@ -377,6 +396,14 @@
               $('#shop').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
             }),
         );
+        const four = $$('#four img');
+        if (!still)
+          passing($('#four'), (c) =>
+            four.forEach((e, i) => {
+              const k = clamp((c - 0.42 + i * 0.1) / 0.45);
+              e.style.transform = `translateX(${(k * k * 118 + Math.min(0, c) * 9).toFixed(2)}%)`;
+            }),
+          );
         $('#pl').innerHTML = PARTS.map(
           ([n, w, e], i) =>
             `<li data-i="${i}"><i>${i + 1}</i><div><h3>${n}</h3><p>${w}</p></div><b>€${e}</b><button type="button" aria-label="Add the ${n.toLowerCase()} to your bag">Add</button></li>`,
@@ -391,6 +418,16 @@
           };
         });
         $('#pl').onpointerleave = () => (part = -1);
+        const rows = $$('#pl li');
+        let read = -1,
+          down = 0; // how far down the list you are
+        add($('#pl'), (o, y) => {
+          down = clamp((y + vh * 0.62 - o.top) / o.height);
+          const i = part >= 0 ? part : y + vh * 0.62 < o.top ? -1 : Math.min(8, Math.floor(down * 9));
+          if (i === read) return;
+          read = i;
+          rows.forEach((e, k) => e.classList.toggle('on', k === i));
+        });
         // on a phone the price and the button stay at the bottom edge until the real one is on the screen
         const dock = $('.dock');
         let off = true;
@@ -404,9 +441,30 @@
         // ---- the film: two of our pictures in the place of one, numbered the way half-frame rolls are
         $('#film').innerHTML = SHOTS.map(
           (a, i) =>
-            `<li data-n="${1 + (i >> 1)}${i % 2 ? 'A' : ''}"><img width="540" height="720" src="img/shot-${i + 1}.webp" alt="${a}" loading="lazy">${i ? '' : '<span class="one">One ordinary picture</span>'}</li>`,
+            `<li data-n="${1 + (i >> 1)}${i % 2 ? 'A' : ''}"><span class="fr"><img width="540" height="720" src="img/shot-${i + 1}.webp" alt="${a}" loading="lazy"></span>${i ? '' : '<span class="one">One ordinary picture</span>'}</li>`,
         ).join('');
         sideways($('#roll'));
+        // Scrolling winds it on, a frame at a time, and on the way every ordinary picture turns into two. Once you push the film yourself, it's yours
+        const strip = $('#roll .stick'),
+          cells = $$('#film li');
+        let wound = 0,
+          mine = still;
+        strip.addEventListener('scroll', () => {
+          if (Math.abs(strip.scrollLeft - wound) > 3) mine = true;
+        });
+        if (!still)
+          passing(strip, (c) => {
+            const p = clamp((0.6 - c) / 1.35),
+              u = p * 5,
+              x = (Math.floor(u) + smooth(0.2, 0.8, u % 1)) * (cells[1].offsetLeft - cells[0].offsetLeft);
+            cells.forEach((e, i) => {
+              const k = 1 - inOut(clamp((p - 0.06 - (i >> 1) * 0.125) / 0.17));
+              if (e.k !== k) e.style.setProperty('--k', (e.k = k).toFixed(4));
+            });
+            if (mine || Math.abs(x - wound) < 0.4) return;
+            strip.scrollLeft = x;
+            wound = strip.scrollLeft;
+          });
 
         // ---- the light ring. It turns like the real one: the red mark stays, the number you want comes to it. Drag it, or press a number
         const STEP = 25,
@@ -414,7 +472,10 @@
           ringAt = spring(0);
         let grip,
           by = 0,
-          moved = 0;
+          lead = 0, // how far the ring still has to wind while the scene comes up, and how far it winds on while it leaves
+          moved = 0,
+          along = 0, // where the scroll has turned it to, 0 to 5
+          own = null; // where the page stood when you turned it by hand: scroll on, and the scroll takes over again
         $('#six').innerHTML = STOPS.map(
           (s, i) =>
             `<img width="540" height="720" src="img/light-${i + 1}.webp" alt="${s[1]}"${i ? ' loading="lazy"' : ''}>`,
@@ -424,7 +485,12 @@
             (s, i) =>
               `<button type="button" style="--a:${i * STEP}deg" aria-label="f/${s[0]}, ${s[1].toLowerCase()}">${s[0]}</button>`,
           ).join('') + '<span aria-hidden="true">25 mm&emsp;1:2.8</span>';
-        const turnTo = (i) => {
+        const turnTo = (i, hand) => {
+          if (hand) {
+            own = sy;
+            along = i;
+            $('#light figcaption').setAttribute('aria-live', 'polite');
+          }
           stop = i;
           $$('button', turnRing).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
           $$('#six img').forEach((e, k) => e.classList.toggle('on', k === i));
@@ -435,10 +501,24 @@
           return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI;
         };
         $$('button', turnRing).forEach((b, i) => {
-          b.onclick = () => moved < 4 && turnTo(i);
-          b.onfocus = () => b.matches(':focus-visible') && turnTo(i); // the Tab key turns the ring, so the number you reach comes to the top
+          b.onclick = () => moved < 4 && turnTo(i, true);
+          b.onfocus = () => b.matches(':focus-visible') && turnTo(i, true); // the Tab key turns the ring, so the number you reach comes to the top
         });
         turnTo(0);
+        const print = $('.print');
+        pin($('#light'), (p, { in: come, out: go }) => {
+          if (!still) {
+            const back = 1 - out(clamp((come - 0.3) / 0.7)); // the photo comes out from behind the ring
+            lead = (1 - come) * 160 - go * 110;
+            print.style.transform = `translate(${vw < 821 ? `0,${back * 74}%` : `${back * -58}%,${go * -24}%`}) rotate(${(vw < 821 ? 5 : -9) * back}deg)`;
+          }
+          if (grip !== undefined || (own !== null && Math.abs(sy - own) < 90)) return;
+          own = null;
+          const u = clamp(p * 5.6 - 0.25, 0, 5),
+            i = Math.round(u);
+          along = Math.floor(u) + smooth(0.12, 0.88, u % 1); // it clicks from number to number
+          if (i !== stop) turnTo(i);
+        });
         turnRing.onpointerdown = (e) => {
           grip = angle(e);
           by = moved = 0;
@@ -453,7 +533,7 @@
           const to = clamp(Math.round(stop - by / STEP), 0, 5);
           if (to !== stop) {
             by += (to - stop) * STEP;
-            turnTo(to);
+            turnTo(to, true);
           }
         });
         for (const n of ['pointerup', 'pointercancel'])
@@ -504,13 +584,47 @@
             document.head.append(s);
           });
 
+        let gone = 0; // how far the first screen has gone
+        const big = $('.stage .n');
+        add($('#shop'), (o, y) => {
+          gone = clamp((y - o.top) / o.height);
+          if (!still) big.style.transform = `translateX(${(gone * -34).toFixed(2)}%)`;
+        });
+
         frames.push((t, dt) => {
           const a = ringAt(
-            -stop * STEP + (grip === undefined ? 0 : clamp(by, -STEP * 0.8, STEP * 0.8)),
+            lead + (grip === undefined ? -along * STEP : clamp(by, -STEP * 0.8, STEP * 0.8) - stop * STEP),
             grip === undefined ? 11 : 30,
             dt,
           );
           turnRing.style.rotate = `${a.toFixed(2)}deg`;
+        });
+
+        // ---- a fresh roll: the page pulls the film out of it
+        const pulled = $('.roll svg');
+        if (!still)
+          add($('.roll'), (o, y) => {
+            const k = clamp((y + vh - o.top) / (vh * 0.9));
+            pulled.style.transform = `translateX(${(o.width * (0.08 + 0.97 * k)).toFixed(1)}px)`;
+          });
+
+        // ---- the counter on top of the camera winds on with the page, and the page ends on the last picture
+        $('footer small').insertAdjacentHTML(
+          'beforebegin',
+          `<svg class="count" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="99" fill="#2b2d32"/><circle r="91" fill="#050506"/><g>${Array.from(
+            { length: 73 },
+            (_, i) =>
+              `<g transform="rotate(${i * 4.5})"><path d="M0-86v${i % 8 ? 6 : 12}"/>${i % 8 ? '' : `<text y="-58">${i}</text>`}</g>`,
+          ).join('')}</g><path class="mark" d="M-8-100H8L0-86z"/><text class="now" y="18"></text></svg>`,
+        );
+        const [wheel, now] = $$('.count > g, .now');
+        add($('.count'), (o, y) => {
+          const n = still
+            ? 72
+            : 72 *
+              clamp((y + vh - o.top) / Math.min(vh * 0.62 + o.height, document.documentElement.scrollHeight - o.top));
+          wheel.setAttribute('transform', `rotate(${(-4.5 * n).toFixed(2)})`);
+          now.textContent = Math.round(n);
         });
 
         const model = async () => {
@@ -885,6 +999,7 @@
             tip = spring(0.2),
             far = spring(17.3),
             gap = spring(0.56),
+            around = spring(-1.02),
             lifts = PARTS.map(() => spring(0)),
             nr = $('#nr'),
             box = $('#parts .pic');
@@ -898,7 +1013,7 @@
             const once = still ? 0 : 2 * Math.PI * (1 - slide(t - t0, 2.6)),
               [x, y, z] = FACE[face],
               k = held ? 26 : 7,
-              ry = yaw(y + drag[0], k, dt) + once + 0.5 * clamp(sy / vh),
+              ry = yaw(y + drag[0], k, dt) + once + 1.7 * Math.PI * gone,
               rx = tip(x + drag[1], k, dt),
               D = far(z, 6, dt);
             shoot(front, [rx, ry, D, hit, fit], D, [0, lerp(-0.45, -0.1, smooth(9.6, 17.3, D)), 0], () => {
@@ -917,10 +1032,11 @@
             });
             const r = box.getBoundingClientRect(),
               ex = inOut(clamp((vh * 0.86 - r.top) / (vh * 0.7)) * 0.86),
-              up = lifts.map((s, i) => s(i === part ? 1 : 0, 9, dt));
-            const drawn = shoot(apart, [ex, ...up], 26.5, [-0.7, 0.1, 0], () => {
+              up = lifts.map((s, i) => s(i === read ? 1 : 0, 9, dt)),
+              ay = around(lerp(-1.02, -0.62, down), 6, dt);
+            const drawn = shoot(apart, [ex, ay, ...up], 26.5, [-0.7, 0.1, 0], () => {
               G.floor.visible = false;
-              pose.rotation.set(0.52, -0.86, 0);
+              pose.rotation.set(0.52, ay, 0);
               build(0.5, ex, false, up);
             });
             if (drawn) {
@@ -930,7 +1046,7 @@
                   .applyMatrix4(parts[i].matrixWorld)
                   .project(G.cam);
                 e.style.transform = `translate(${(((p.x + 1) / 2) * w).toFixed(1)}px,${(((1 - p.y) / 2) * w).toFixed(1)}px)`;
-                e.classList.toggle('on', i === part);
+                e.classList.toggle('on', i === read);
                 e.style.opacity = smooth(0.45, 0.8, ex);
               });
             }

@@ -234,7 +234,7 @@ input[type='range']:hover::-webkit-slider-thumb {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: var(--c);
+  background: linear-gradient(196deg, var(--d) 32%, var(--c) 33%);
   box-shadow:
     inset -5px -7px 0 #0003,
     inset 6px 7px 0 -2px #fff8,
@@ -382,6 +382,18 @@ html {
   margin-bottom: 16px;
   box-sizing: content-box;
 }
+.plinth {
+  position: relative;
+}
+.plinth canvas {
+  position: absolute;
+  left: 0;
+  top: -60px;
+  pointer-events: none;
+}
+.live li svg {
+  visibility: hidden;
+}
 #shelf svg {
   width: calc(var(--w) * var(--k));
   height: auto;
@@ -410,13 +422,12 @@ html {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
 }
-#classes > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+#classes > .pic img {
   object-position: 42% 50%;
 }
 #classes > div {
+  position: relative;
+  z-index: 1; /* the mud lands behind the words */
   padding: clamp(64px, 8vw, 130px) var(--gut) clamp(64px, 8vw, 130px) clamp(24px, 4vw, 72px);
 }
 #classes h2 {
@@ -447,6 +458,28 @@ html {
   max-width: 32em;
   font-size: 17px;
 }
+.runs {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  transition: color 0.9s;
+}
+.runs :last-child {
+  fill: none;
+  stroke: #fff9;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+#shelf,
+#know,
+footer {
+  position: relative;
+}
 #know {
   --ink: #3b0a1e;
   --ground: #ffd23f;
@@ -472,9 +505,24 @@ footer {
   color: var(--ink);
   padding-top: clamp(56px, 7vw, 110px);
   overflow: clip;
+  overflow-clip-margin: 1px;
 }
 footer p {
   max-width: 30ch;
+}
+.mud {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  fill: #a85a3f;
+}
+.mud rect {
+  transform-origin: 50% 0;
+  transform-box: fill-box;
+}
+footer .word span {
+  display: inline-block;
+  transform-origin: 50% 86%;
 }
 footer .word {
   flex-basis: 100%;
@@ -500,7 +548,7 @@ footer .word {
 }
 @media (max-width: 820px), (max-aspect-ratio: 9/10) {
   #top {
-    height: max(100svh, 740px);
+    height: max(100svh, 640px);
   }
   .part {
     width: 100%;
@@ -571,8 +619,8 @@ footer .word {
     border-radius: 16px;
   }
   .plank {
-    flex-wrap: wrap;
-    padding: 8px var(--gut) max(12px, env(safe-area-inset-bottom));
+    gap: 12px;
+    padding: 9px var(--gut) max(9px, env(safe-area-inset-bottom));
   }
   .steps {
     gap: 0;
@@ -580,20 +628,18 @@ footer .word {
   .steps button {
     padding: 0 13px;
     min-height: 44px;
-    font-size: 16px;
-  }
-  .plank p {
-    margin-left: auto;
+    font-size: 17px;
   }
   .plank p span {
     display: none;
   }
   .plank b {
-    font-size: 28px;
+    font-size: 27px;
   }
   #next {
-    flex: 1 0 100%;
-    min-height: 56px;
+    min-height: 52px;
+    padding: 0 22px;
+    font-size: 18px;
   }
   .hd {
     display: block;
@@ -621,7 +667,7 @@ footer .word {
   #classes {
     grid-template-columns: 1fr;
   }
-  #classes > img {
+  #classes > .pic {
     height: 62vw;
   }
   .cls article {
@@ -631,6 +677,17 @@ footer .word {
     grid-area: auto;
     justify-self: start;
     margin-top: 10px;
+  }
+}
+/* one row for the bar: the steps are numbers here, their words are left for a screen reader */
+@media (max-width: 560px) {
+  .steps button {
+    width: 40px;
+    padding: 0;
+  }
+  .steps span {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 .nogl #top {

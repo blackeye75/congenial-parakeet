@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -63,8 +64,9 @@
     </nav>
     <main>
       <aside aria-label="On this page">
-        <a href="#start">Start</a><a href="#code">First deploy</a><a href="#speed">Speed</a><a href="#cities">Cities</a
-        ><a href="#config">relay.toml</a><a href="#price">Price</a><a href="#limits">Limits</a>
+        <span class="spot" aria-hidden="true"></span><a href="#start">Start</a><a href="#code">First deploy</a
+        ><a href="#speed">Speed</a><a href="#cities">Cities</a><a href="#config">relay.toml</a><a href="#price">Price</a
+        ><a href="#limits">Limits</a>
         <p><i></i>All 38 cities answering</p>
       </aside>
       <section id="start">
@@ -111,6 +113,7 @@
           <div class="tabs" role="tablist" aria-label="Language"></div>
           <pre id="src" class="code" role="tabpanel" tabindex="0"></pre>
           <p>Then push it. This is the whole log.</p>
+          <div class="map"></div>
           <pre id="log" class="code" tabindex="0"></pre>
         </section>
         <section id="speed">
@@ -119,6 +122,7 @@
             Light needs time to get around the world. The only cure is to be closer. Pick a row to see its way on the
             globe.
           </p>
+          <div class="map"></div>
           <p class="key"><span>One server in Virginia</span><span>relay_</span></p>
           <div id="bars"></div>
           <small
@@ -132,6 +136,7 @@
             You don’t choose where it runs. If a city goes down, the next nearest one answers, and nobody has to get up
             at night. Times are local.
           </p>
+          <div class="map"></div>
           <div id="list"></div>
         </section>
         <section id="config">
@@ -241,7 +246,8 @@
           ],
           km = (a, b) => 6371 * Math.acos(clamp(dot(vec(a), vec(b)), -1, 1)),
           wait = (d) => Math.round((2 * d * 1.5) / 200 + 2),
-          nearest = (p) => CITY.reduce((a, c) => (km(p, c.at) < km(p, a.at) ? c : a));
+          nearest = (p) => CITY.filter((c) => c !== down).reduce((a, c) => (km(p, c.at) < km(p, a.at) ? c : a));
+        let down = null; // a city that doesn't answer just now
 
         // ---- the globe, typed. It's only drawn when something moves
         const op = opening(2.8),
@@ -254,6 +260,14 @@
           now = 0,
           ready = false,
           dirty = true;
+        const lit = CITY.map(() => 1), // how bright each city is
+          born = CITY.map(() => -9), // and when it came on
+          sent = []; // the push, on its way to a city
+        let scene = '', // what the globe is showing, by what you're reading
+          part = -1, // the piece of relay.toml you're at
+          flow = 0, // how many requests are in the air
+          fly = [],
+          sun = 0; // 0: lit like a drawing, 1: day and night as they are now
         const view = { la: 30, lo: -30 },
           goal = { la: 30, lo: -30 },
           spin = { x: 0, y: 0 };
@@ -306,20 +320,25 @@
             R = Math.min(w, h) * 0.455 * Math.max(0.02, settle(o - 0.05, 0.75, 0.6)),
             cx = w / 2,
             cy = h / 2,
-            la = view.la * RAD,
-            lo = view.lo * RAD - 8.5 * (1 - slide(o, 2.6)),
+            la = view.la * RAD + rush * 0.07,
+            lo = view.lo * RAD - 8.5 * (1 - slide(o, 2.6)) + rush * 0.24, // it hangs in the page, and swings when the page moves
             cl = Math.cos(la),
             sl = Math.sin(la),
             co = Math.cos(lo),
             so = Math.sin(lo);
           ball = { cx, cy, R, cl, sl, co, so };
-          const ch = clamp(R / 25, 9.5, 17),
+          const ch = clamp(R / 25, R < 125 ? 6.2 : 9.5, 17),
             cw = ch * 0.72;
           atlas(cw, ch, D);
           const aw = Math.ceil(cw * D),
             ah = Math.ceil(ch * D),
             put = (i, r, X, Y) => x.drawImage(at, i * aw, r * ah, aw, ah, Math.round(X * D), Math.round(Y * D), aw, ah),
-            tt = still ? 0 : Math.floor(t * 7);
+            tt = still ? 0 : Math.floor(t * 7),
+            d = new Date(),
+            noon = vec([
+              -23.44 * Math.cos(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 10) * 0.0172),
+              (12 - d.getUTCHours() - d.getUTCMinutes() / 60) * 15,
+            ]); // where the sun stands
           x.setTransform(1, 0, 0, 1, 0, 0);
           x.clearRect(0, 0, cv.width, cv.height);
           for (let j = Math.max(0, Math.floor((cy - R) / ch)); j < Math.ceil((cy + R) / ch); j++)
@@ -332,12 +351,18 @@
                 yy = v * cl + z * sl,
                 zz = -v * sl + z * cl,
                 A = Math.asin(yy) / RAD,
-                O = Math.atan2(u * co + zz * so, -u * so + zz * co) / RAD,
-                light = clamp(0.25 + 0.85 * (u * -0.45 + v * 0.5 + z * 0.72));
+                X = u * co + zz * so,
+                Z = zz * co - u * so,
+                O = Math.atan2(X, Z) / RAD,
+                light = lerp(
+                  clamp(0.25 + 0.85 * (u * -0.45 + v * 0.5 + z * 0.72)),
+                  smooth(-0.12, 0.3, X * noon[0] + yy * noon[1] + Z * noon[2]) * 0.95,
+                  sun,
+                );
               if (bit(A, O))
                 put(
                   (i * 73 + j * 151 + tt) % 97 === 0 ? 12 + (tt & 1) : Math.min(13, 4 + Math.floor(light * 8.4)),
-                  0,
+                  sun > 0.5 && light < 0.16 ? 1 : 0, // the night side
                   i * cw,
                   j * ch,
                 );
@@ -357,14 +382,14 @@
               if (r[2] > 0.02) f(cx + r[0] * R, cy - r[1] * R);
             };
           x.setTransform(D, 0, 0, D, 0, 0);
-          const arc = (a, b, k0, k1, up, wide, c) => {
+          const arc = (a, b, k0, k1, up, wide, c, n = 50) => {
             if (k1 <= k0) return;
             x.strokeStyle = c;
             x.lineWidth = wide;
             x.beginPath();
             let on = false;
-            for (let i = 0; i <= 50; i++) {
-              const k = lerp(k0, k1, i / 50),
+            for (let i = 0; i <= n; i++) {
+              const k = lerp(k0, k1, i / n),
                 r = rot(slerp(vec(a), vec(b), k).map((v) => v * (1 + up * Math.sin(k * Math.PI))));
               if (r[2] < 0 && Math.hypot(r[0], r[1]) < 1) {
                 on = false;
@@ -382,11 +407,11 @@
                 x.arc(X, Y, r, 0, 7);
                 x.fill();
               }),
-            tag = (p, n, dy) =>
+            tag = (p, n, dy, side) =>
               seen(p, (X, Y) => {
                 x.font = '500 15px "Martian Mono", monospace';
                 const W = x.measureText(n).width + 18;
-                X = clamp(X, W / 2 + 4, w - W / 2 - 4);
+                X = clamp(side ? X + W / 2 + 14 : X, W / 2 + 4, w - W / 2 - 4);
                 x.fillStyle = '#fff';
                 x.fillRect(X - W / 2, Y + dy - 14, W, 28);
                 x.fillStyle = '#17104a';
@@ -394,16 +419,50 @@
                 x.textBaseline = 'middle';
                 x.fillText(n, X, Y + dy + 1);
               });
-          for (const c of CITY) pip(c.at, 3.5, '#ff2e88');
+          CITY.forEach((c, i) => {
+            const age = now - born[i];
+            if (lit[i] < 0.98) pip(c.at, 3, '#6a60b4');
+            if (lit[i] > 0.02) pip(c.at, 3.5 * lit[i], part === 3 && i % 19 === 11 ? '#fff' : '#ff2e88');
+            if (age < 0.9)
+              seen(c.at, (X, Y) => {
+                x.strokeStyle = `rgba(255,143,191,${(1 - age / 0.9).toFixed(2)})`;
+                x.lineWidth = 2;
+                x.beginPath();
+                x.arc(X, Y, 4 + 24 * (1 - (1 - age / 0.9) ** 2), 0, 7);
+                x.stroke();
+              });
+          });
+          for (const f of fly) {
+            const k = (now - f.t) / f.d;
+            arc(f.a, f.b, Math.max(0, k * 1.35 - 0.35), Math.min(1, k * 1.35), 0.07, 2.5, '#ffc2dc', 10);
+          }
+          for (const s of scene === 'code' ? sent : []) {
+            const k = now - s.t;
+            x.globalAlpha = 1 - clamp((k - 0.9) / 0.6);
+            arc(s.a, s.c.at, 0, clamp(k / 0.45), 0.16, 2.5, '#ff2e88', 30);
+          }
+          x.globalAlpha = 1;
+          if (scene === 'code' || scene === 'config' || scene === 'price') {
+            if (scene === 'code') {
+              pip(visitor.at, 7, '#fff');
+              tag(visitor.at, 'You', -28);
+            }
+            return;
+          }
           // the request to Virginia takes as many times longer to arrive as it really would
           const go = still ? 9 : now - since,
             slow = wait(km(visitor.at, VIR.at)),
             quick = wait(km(visitor.at, near.at)),
-            far = clamp(go / 2.2),
-            close = clamp(((go / 2.2) * slow) / quick);
+            far = clamp(go / 1.7),
+            close = clamp(((go / 1.7) * slow) / quick);
           if (near !== VIR) arc(visitor.at, VIR.at, 0, far, 0.2, 2, '#a7a3ff');
           arc(visitor.at, near.at, 0, close, 0.05, 5, '#ff2e88');
           pip(near.at, 8, '#ff2e88');
+          if (down) {
+            pip(down.at, 9, '#17104a');
+            tag(down.at, 'down', 0, true);
+            if (close > 0.9) tag(near.at, near.n, -28);
+          }
           if (near !== VIR) {
             pip(VIR.at, 6, '#a7a3ff');
             if (far > 0.9) tag(VIR.at, 'Virginia', 26);
@@ -413,6 +472,7 @@
         };
         loop((t, dt) => {
           now = t;
+          const busy = !still && read(t, dt);
           const o = op(),
             d = Math.abs(goal.la - view.la) + Math.abs(goal.lo - view.lo);
           if (held === null) {
@@ -422,9 +482,10 @@
             spin.y = damp(spin.y, 0, 3, dt);
           }
           for (const k of ['la', 'lo']) view[k] = still ? goal[k] : damp(view[k], goal[k], held ? 24 : 4, dt);
-          if (!(dirty || still || held || o < 90 || d > 0.02 || t - since < 2.6)) return;
+          if (!(dirty || still || held || busy || o < 90 || d > 0.02 || t - since < 2.6)) return;
           if (o > 90) dirty = false;
-          if (cv.getBoundingClientRect().bottom > 0) draw(t);
+          const r = cv.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < innerHeight) draw(t);
         });
         addEventListener('resize', () => (dirty = true));
 
@@ -466,15 +527,27 @@
           say();
           poke();
         };
+        // chosen by hand: the page keeps its hands off until you've read a bit further
+        let own = -1e9;
+        const hand = () => {
+          own = scrollY;
+          scene = '';
+          part = -1;
+          $('.out dl').ariaLive = 'polite';
+          if (down) ((down = null), tick());
+        };
         const show = (n, p) => {
+          hand();
           visit(n, p);
-          if (innerWidth < 1100) $('#pane').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+          if (innerWidth < 1100 && globe.parentNode.id === 'pane')
+            $('#pane').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
         }; // on a phone the globe isn't beside the text
         $('#who').innerHTML = Object.keys(WHO)
           .map((n) => `<option>${n}</option>`)
           .join('');
-        $('#who').onchange = (e) => WHO[e.target.value] && visit(e.target.value, WHO[e.target.value]);
+        $('#who').onchange = (e) => WHO[e.target.value] && (hand(), visit(e.target.value, WHO[e.target.value]));
         globe.onpointerdown = (e) => {
+          own = scrollY;
           held = { x: e.clientX, y: e.clientY, t: e.timeStamp, far: 0 };
           spin.x = spin.y = 0;
           globe.setPointerCapture(e.pointerId);
@@ -509,6 +582,7 @@
           const z = Math.sqrt(1 - q),
             zz = -v * sl + z * cl,
             p = [Math.asin(v * cl + z * sl) / RAD, Math.atan2(u * co + zz * so, -u * so + zz * co) / RAD];
+          hand();
           const known = [...Object.entries(WHO), ...CITY.map((c) => [c.n, c.at])]
             .map(([n, a]) => [km(a, p), n, a])
             .sort((a, b) => a[0] - b[0])[0];
@@ -576,22 +650,10 @@
           .join('');
         $('#toml').innerHTML = paint(
           `# relay.toml\nname = "basket"\n\n# keep answers for a minute\n[cache]\nseconds = 60\n\n# never let these leave Europe\n[data]\nstay = "eu"\n\n# try new versions on 1 visitor in 20\n[rollout]\npercent = 5`,
-        );
-        const once = (el, f) =>
-          new IntersectionObserver((es, io) => es.some((e) => e.isIntersecting) && (io.disconnect(), f()), {
-            threshold: 0.35,
-          }).observe(el);
-        if (!still)
-          once($('#log'), () =>
-            $$('#log span').forEach((s, i, a) =>
-              s.animate([{ opacity: 0 }, { opacity: 1 }], {
-                duration: 60,
-                delay: i < 2 ? i * 500 : 700 + Math.min(i, a.length - 2) * 170 + (i > a.length - 3 ? 400 : 0),
-                fill: 'backwards',
-              }),
-            ),
-          );
-
+        )
+          .split('\n\n')
+          .map((s) => `<span>${s}\n</span>`)
+          .join('\n');
         // ---- the chart: one row for each of ten places
         const ROWS = [
           'Lisbon',
@@ -609,23 +671,9 @@
           .sort((a, b) => a[1] - b[1]);
         $('#bars').innerHTML = ROWS.map(
           ([n, a, b, c]) =>
-            `<button type="button" data-n="${n}" aria-label="${n}: ${a} milliseconds from Virginia, ${b} from ${c}"><span>${n}</span><span class="b"><i style="--v:${a / 300}"><em>${a} ms</em></i><i style="--v:${b / 300}"><em>${b} ms, ${c}</em></i></span></button>`,
+            `<button type="button" data-n="${n}" aria-label="${n}: ${a} milliseconds from Virginia, ${b} from ${c}"><span>${n}</span><span class="b"><i style="--v:${a / 300}"><s><em>${a} ms</em></s></i><i style="--v:${b / 300}"><s><em>${b} ms, ${c}</em></s></i></span></button>`,
         ).join('');
         $$('#bars button').forEach((b) => (b.onclick = () => show(b.dataset.n, WHO[b.dataset.n])));
-        if (!still)
-          once($('#bars'), () =>
-            $$('#bars i').forEach((e, i) =>
-              e.animate(
-                {
-                  transform: Array.from(
-                    { length: 21 },
-                    (_, k) => `scaleX(${settle((k / 20) * 0.9, 0.9, 1).toFixed(3)})`,
-                  ),
-                },
-                { duration: 900, delay: (i >> 1) * 45, fill: 'backwards' },
-              ),
-            ),
-          );
         // ---- the cities, with the time there now
         const HOME = {
             Europe: [0, 9],
@@ -642,7 +690,12 @@
                 .join('')}</div>`,
           )
           .join('');
-        const tick = () => $$('#list button').forEach((b) => ($('time', b).textContent = clock(CITY[b.dataset.c].z)));
+        const tick = () =>
+          $$('#list button').forEach((b) => {
+            const c = CITY[b.dataset.c];
+            b.classList.toggle('off', c === down);
+            $('time', b).textContent = c === down ? 'down' : clock(c.z);
+          });
         tick();
         setInterval(tick, 20000);
         $$('#list button').forEach(
@@ -653,17 +706,23 @@
             }),
         );
         // ---- the bill. The slider runs from a tenth of a million to five thousand million, each step the same share more
+        let month = 1,
+          pushed = false; // you moved the slider yourself
         const bill = () => {
           const e = $('#req'),
-            m = 0.1 * 50000 ** (e.value / 100),
+            m = (month = 0.1 * 50000 ** (e.value / 100)),
             n = m < 10 ? +m.toFixed(1) : m < 100 ? Math.round(m) : Math.round(m / 10) * 10,
             eur = n <= 1 ? 0 : n <= 50 ? 20 : Math.round(20 + 0.3 * (n - 50));
           $('#eur').textContent = euro(eur);
           const say = `${n.toLocaleString('en-GB')} million requests a month, on ${n <= 1 ? 'hobby' : 'work'}`;
           $('#for').textContent = say;
+          $$('.plans > div').forEach((c, i) => c.style.setProperty('--u', Math.min(1, n / [1, 50][i]).toFixed(3)));
           e.setAttribute('aria-valuetext', say);
         };
-        $('#req').oninput = bill;
+        $('#req').oninput = () => {
+          pushed = true;
+          bill();
+        };
         bill();
         $$('[data-plan]').forEach(
           (b) =>
@@ -680,18 +739,228 @@
               });
             }),
         );
-        // ---- the side menu shows where you are
+        // ---- what you're reading. One line across the screen says where you are: the side menu, the chart, the log and the globe all go by it
         const links = $$('aside a'),
-          spy = new IntersectionObserver(
-            (es) =>
-              es.forEach(
-                (e) =>
-                  e.isIntersecting &&
-                  links.forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + e.target.id)),
-              ),
-            { rootMargin: '-30% 0px -60% 0px' },
-          );
-        $$('main section').forEach((s) => spy.observe(s));
+          spot = $('.spot'),
+          rows = $$('#bars button'),
+          log = $$('#log span'),
+          file = $$('#toml span'),
+          name = $('footer .logo'),
+          vals = $$('.tb dd').map((e) => ({ e, say: e.textContent, n: -1 })),
+          hosts = [$('#pane'), ...$$('.map')],
+          follow = glide(scrollY),
+          at_ = {};
+        let page = scrollY,
+          said = 0, // lines of the log that are out
+          key = '',
+          typed = -1;
+        const measure = () => {
+          const top = (e) => e.getBoundingClientRect().top + scrollY;
+          Object.assign(at_, {
+            sec: $$('main section').map((s) => [s.id, top(s), s.offsetHeight]),
+            rows: rows.map((r) => top(r) + r.offsetHeight / 2),
+            log: [top($('#log')), $('#log').offsetHeight],
+            file: file.map(top),
+            vals: vals.map((v) => top(v.e)),
+            links: links.map((a) => a.offsetTop + a.offsetHeight / 2),
+            foot: top(name) + name.offsetHeight,
+            end: document.documentElement.scrollHeight - innerHeight,
+          });
+        };
+        // on a phone the globe comes along: it stands over the log, the chart and the list while you're there
+        const place = () => {
+          let best = globe.parentNode,
+            most = 0;
+          for (const h of hosts) {
+            const r = h.getBoundingClientRect(),
+              v = Math.min(r.bottom, innerHeight) - Math.max(r.top, 64);
+            if (r.height && v > most) [best, most] = [h, v];
+          }
+          if (globe.parentNode !== best) {
+            best.prepend(globe);
+            dirty = true;
+          }
+        };
+        const push = (c, wait = 0) => sent.push({ a: visitor.at, c, t: now + wait, on: false });
+        const LOG = ['Madrid', 'London', 'New York', 'São Paulo', 'Mumbai', 'Tokyo', 'Sydney'].map((n) =>
+          CITY.find((c) => c.n === n),
+        );
+        const read = (t, dt) => {
+          const was = page,
+            vh = innerHeight,
+            beside = innerWidth >= 1100;
+          page = follow(scrollY, 7, dt);
+          if (page !== was && !beside) place();
+          const cover = beside || globe.parentNode.id === 'pane' ? 0 : 64 + globe.offsetHeight,
+            y = page + cover + (vh - cover) * (cover ? 0.34 : 0.52),
+            n = Math.max(
+              0,
+              at_.sec.findLastIndex((s) => s[1] <= y),
+            ),
+            [id, top, high] = at_.sec[n],
+            q = clamp((y - top) / high);
+          if (page !== was || typed < 0) {
+            links.forEach((a, i) => a.toggleAttribute('aria-current', i === n));
+            if (beside)
+              spot.style.translate = `0 ${lerp(at_.links[n], at_.links[n + 1] ?? at_.links[n] + 30, q).toFixed(1)}px`;
+            rows.forEach((r, i) => {
+              const g = clamp((page + vh * 0.99 - at_.rows[i]) / (vh * 0.3));
+              r.style.setProperty('--g', (1 - (1 - g) ** 3).toFixed(4));
+            });
+            // the limits are typed as they come up, and so is the name at the foot
+            vals.forEach((v, i) => {
+              const n = Math.round(v.say.length * clamp((page + vh * 0.97 - at_.vals[i]) / (vh * 0.24)));
+              if (n === v.n) return;
+              v.n = n;
+              v.e.firstChild.textContent = v.say.slice(0, n);
+              v.e.lastChild.textContent = v.say.slice(n);
+              v.e.classList.toggle('typing', n > 0 && n < v.say.length);
+            });
+            const k = Math.round(
+              5 * clamp((page + vh - at_.foot + 40) / Math.min(vh * 0.3, 40 + at_.end + vh - at_.foot)),
+            );
+            if (k !== typed) {
+              typed = k;
+              [...name.children].forEach((e, i) => i < 5 && (e.style.opacity = +(i < k)));
+              name.style.setProperty('--k', 5 - k);
+            }
+          }
+          // the log runs on as far as you've scrolled, at most fourteen lines a second. Each city comes on when its line is out
+          if (said < log.length) {
+            const [a, h] = at_.log,
+              want = n > 1 ? log.length : clamp((page + vh * 0.86 - a) / (h + vh * 0.08)) * log.length,
+              had = Math.floor(said);
+            said = Math.max(said, Math.min(want, said + (n > 1 ? 60 : 14) * dt));
+            for (let i = had; i < Math.floor(said); i++) {
+              log[i].style.visibility = '';
+              const c = LOG[i - 2];
+              if (c) {
+                push(c);
+                if (scene === 'code') turn(c.at[0] * 0.7, c.at[1]);
+              } else if (i === 9) {
+                CITY.filter((c) => !LOG.includes(c)).forEach((c, k) => push(c, k * 0.035));
+                if (scene === 'code') turn(25, -30);
+              }
+            }
+          }
+          for (const s of sent)
+            if (!s.on && t - s.t > 0.4) {
+              s.on = true;
+              born[CITY.indexOf(s.c)] = t;
+            }
+          while (sent.length && t - sent[0].t > 1.6) sent.shift();
+          const out = (i) => said > 2 && born[i] > 0;
+
+          if (Math.abs(scrollY - own) > 160) {
+            scene = id;
+            part = -1;
+            let to = id;
+            if (id === 'speed')
+              to += clamp(
+                at_.rows.findLastIndex((v) => v - 24 <= y),
+                0,
+                rows.length - 1,
+              );
+            if (id === 'cities') to += q < 0.1 ? 0 : q < 0.42 ? 1 : 2;
+            if (id === 'config')
+              to += part = Math.max(
+                0,
+                at_.file.findLastIndex((v) => v <= y),
+              );
+            if (to !== key) {
+              key = to;
+              $('.out dl').ariaLive = 'off';
+              const went = down;
+              down = to === 'cities1' ? CITY.find((c) => c.n === 'San Francisco') : null;
+              if (down !== went) tick();
+              if (id === 'speed') visit(ROWS[to.slice(5)][0], WHO[ROWS[to.slice(5)][0]]);
+              else if (id === 'cities' && to !== 'cities2') visit('Honolulu', WHO.Honolulu);
+              else if (id === 'cities') ((near = nearest(visitor.at)), say());
+              else if (id === 'code') {
+                visit('Lisbon', WHO.Lisbon);
+                turn(38, -9);
+              } else if (id === 'config')
+                turn(
+                  ...[
+                    [35, 0],
+                    [35, 0],
+                    [50, 14],
+                    [38, -60],
+                  ][part],
+                );
+              else if (id === 'limits') visit('Lisbon', WHO.Lisbon);
+              file.forEach((e, i) => e.classList.toggle('on', i === part));
+            }
+            // past the continents of the list, and round the world for the bill
+            if (to === 'cities2') {
+              const k = (q - 0.42) * 5.2;
+              turn(
+                keys(k, [
+                  [0, 25],
+                  [1, 5],
+                  [2, 5],
+                  [3, 15],
+                ]),
+                keys(k, [
+                  [0, -130],
+                  [1, -72],
+                  [2, 18],
+                  [3, 112],
+                ]),
+              );
+            }
+            if (id === 'price') {
+              turn(22, -80 + 190 * q);
+              const v = lerp(6, 62, smooth(0.04, beside ? 0.4 : 0.8, q));
+              if (!pushed && Math.abs($('#req').value - v) > 0.4) {
+                $('#req').value = v;
+                bill();
+              }
+            }
+          }
+          flow = scene === 'price' ? Math.round(2 + 7 * Math.max(0, Math.log10(month * 10))) : 0;
+          fly = fly.filter((f) => t - f.t < f.d);
+          for (let k = 0; k < 2 && fly.length < flow; k++) {
+            const c = CITY[Math.floor(Math.random() * 38)],
+              a = [c.at[0] + Math.random() * 26 - 13, c.at[1] + Math.random() * 40 - 20];
+            fly.push({ a, b: nearest(a).at, t: t + k * 0.02, d: 0.45 + Math.random() * 0.5 });
+          }
+          // which cities are on
+          let move = Math.abs(rush) > 1e-4 || fly.length > 0 || sent.length > 0;
+          const day = damp(sun, scene === 'cities' ? 1 : 0, 3, dt);
+          if (Math.abs(day - sun) > 1e-4) move = true;
+          sun = day;
+          lit.forEach((v, i) => {
+            const to =
+              CITY[i] === down || (part === 2 && i > 8) || (scene === 'code' && said < log.length && !out(i)) ? 0 : 1;
+            if (Math.abs(to - v) > 0.004) move = true;
+            lit[i] = damp(v, to, 7, dt);
+            if (t - born[i] < 0.9) move = true;
+          });
+          return move;
+        };
+        if (still) links[0].toggleAttribute('aria-current', true);
+        else {
+          name.innerHTML = [...name.textContent].map((l) => `<span>${l}</span>`).join('');
+          for (const v of vals) v.e.innerHTML = `<span>${v.say}</span><span></span>`;
+          $('#toml').classList.add('read');
+          measure();
+          if (at_.log[0] > scrollY + innerHeight) log.forEach((e) => (e.style.visibility = 'hidden'));
+          else said = log.length;
+          new ResizeObserver(measure).observe($('main'));
+          for (const e of ['resize', 'load']) addEventListener(e, measure);
+          document.fonts.ready.then(measure);
+          place();
+        }
+        if (still)
+          for (const e of ['scroll', 'resize'])
+            addEventListener(e, () => {
+              if (innerWidth < 1100) place();
+              links.forEach((a) => {
+                const r = $(a.hash).getBoundingClientRect();
+                a.toggleAttribute('aria-current', r.top <= innerHeight * 0.5 && r.bottom > innerHeight * 0.5);
+              });
+            });
         visit('Lisbon', WHO.Lisbon);
         view.la = goal.la;
         view.lo = goal.lo;

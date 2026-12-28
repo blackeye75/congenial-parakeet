@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -113,12 +114,14 @@
       </section>
 
       <section id="try">
-        <div class="hd"><h2 id="q">Five words in here matter</h2></div>
-        <div id="docs" role="group" aria-label="Choose a document"></div>
-        <div id="desk"><div id="paper" lang="en"></div></div>
-        <div class="act">
-          <p id="say" aria-live="polite"></p>
-          <div class="r"><button type="button" class="btn" id="show">Show me</button><output id="n"></output></div>
+        <div class="view">
+          <div class="hd"><h2 id="q">Five words in here matter</h2></div>
+          <div id="docs" role="group" aria-label="Choose a document"></div>
+          <div id="desk" lang="en"></div>
+          <div class="act">
+            <p id="say" aria-live="polite"></p>
+            <div class="r"><button type="button" class="btn" id="show">Show me</button><output id="n"></output></div>
+          </div>
         </div>
       </section>
 
@@ -128,46 +131,70 @@
           <p>This is the one for the shop lease.</p>
         </div>
         <article>
-          <header>
-            <b>Harrow &amp; Pell</b>
-            <p>To the tenant of 14 Mill Lane<br />Your lease, 62 pages</p>
-          </header>
-          <div class="b">
-            <p class="mg">Always one page. If it doesn’t fit, we haven’t understood it yet.</p>
-            <div>
-              <h3>What it says</h3>
-              <p>
-                You rent the ground floor and the yard for ten years, from €1,450 a month. After the third year the rent
-                <mark>can only go up</mark>. You look after the inside, and you pay <mark>a third of the roof</mark>. If
-                the landlord leaves a repair for three weeks, you can go early.
-              </p>
+          <div class="fold">
+            <div class="leaf">
+              <div class="face">
+                <header>
+                  <b>Harrow &amp; Pell</b>
+                  <p>To the tenant of 14 Mill Lane<br />Your lease, 62 pages</p>
+                </header>
+                <div class="b">
+                  <p class="mg">Always one page. If it doesn’t fit, we haven’t understood it yet.</p>
+                  <div>
+                    <h3>What it says</h3>
+                    <p>
+                      You rent the ground floor and the yard for ten years, from €1,450 a month. After the third year
+                      the rent <mark>can only go up</mark>. You look after the inside, and you pay
+                      <mark>a third of the roof</mark>. If the landlord leaves a repair for three weeks, you can go
+                      early.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="b">
-            <p class="mg">No contract tells you this part.</p>
-            <div>
-              <h3>What’s missing</h3>
-              <p>
-                Who pays <mark>when the heating breaks</mark>. And whether you can take your counter and shelves with
-                you at the end.
-              </p>
-            </div>
-          </div>
-          <div class="b">
-            <p class="mg">Written so you can copy it into an email.</p>
-            <div>
-              <h3>What to ask for</h3>
-              <ol>
-                <li>A ceiling on the rent, 3% a year.</li>
-                <li>Your share of the roof, never more than €1,000 a year.</li>
-                <li>One new sentence: “The tenant may remove the counter, the shelves and the oven.”</li>
-              </ol>
-            </div>
-          </div>
-          <div class="b">
-            <p class="mg">And an answer.</p>
-            <div>
-              <p class="an">If they agree to the first two, <mark>we’d sign it</mark>.</p>
+            <div class="fold">
+              <div class="leaf">
+                <div class="face">
+                  <div class="b">
+                    <p class="mg">No contract tells you this part.</p>
+                    <div>
+                      <h3>What’s missing</h3>
+                      <p>
+                        Who pays <mark>when the heating breaks</mark>. And whether you can take your counter and shelves
+                        with you at the end.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="b">
+                    <p class="mg">Written so you can copy it into an email.</p>
+                    <div>
+                      <h3>What to ask for</h3>
+                      <ol>
+                        <li>A ceiling on the rent, 3% a year.</li>
+                        <li>Your share of the roof, never more than €1,000 a year.</li>
+                        <li>One new sentence: “The tenant may remove the counter, the shelves and the oven.”</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+                <div class="back" aria-hidden="true">
+                  <p>To the tenant<br />14 Mill Lane</p>
+                  <b>Harrow &amp; Pell</b>
+                </div>
+              </div>
+              <div class="fold">
+                <div class="leaf">
+                  <div class="face">
+                    <div class="b">
+                      <p class="mg">And an answer.</p>
+                      <div>
+                        <p class="an">If they agree to the first two, <mark>we’d sign it</mark>.</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="back" aria-hidden="true"></div>
+                </div>
+              </div>
             </div>
           </div>
         </article>
@@ -187,46 +214,59 @@
             <tr>
               <th scope="row">We read it and write your page</th>
               <td>By five the next working day</td>
-              <td>€180</td>
+              <td><mark>€180</mark></td>
             </tr>
             <tr>
               <th scope="row">We read it again after they’ve changed it</th>
               <td>The same day</td>
-              <td>€60</td>
+              <td><mark>€60</mark></td>
             </tr>
             <tr>
               <th scope="row">We write to the other side</th>
               <td>Two working days</td>
-              <td>€240</td>
+              <td><mark>€240</mark></td>
             </tr>
             <tr>
               <th scope="row">You talk to one of us for an hour</th>
               <td>This week, here or by phone</td>
-              <td>€160</td>
+              <td><mark>€160</mark></td>
             </tr>
           </tbody>
         </table>
         <dl class="ship">
           <div>
             <dt>If we’re late</dt>
-            <dd><b>You don’t pay</b>Five o’clock means five o’clock.</dd>
+            <dd>
+              <b><mark>You don’t pay</mark></b
+              >Five o’clock means five o’clock.
+            </dd>
           </div>
           <div>
             <dt>If you don’t need us</dt>
-            <dd><b>We say so</b>It costs nothing, and you can go ahead and sign.</dd>
+            <dd>
+              <b><mark>We say so</mark></b
+              >It costs nothing, and you can go ahead and sign.
+            </dd>
           </div>
           <div>
             <dt>If it goes to court</dt>
-            <dd><b>You hear the price first</b>What it would cost, what you could win, and what we’d do.</dd>
+            <dd>
+              <b><mark>You hear the price first</mark></b
+              >What it would cost, what you could win, and what we’d do.
+            </dd>
           </div>
           <div>
             <dt>Your papers</dt>
-            <dd><b>Deleted after 90 days</b>Or sooner, if you ask.</dd>
+            <dd>
+              <b><mark>Deleted after 90 days</mark></b
+              >Or sooner, if you ask.
+            </dd>
           </div>
         </dl>
       </section>
 
       <section id="send">
+        <div class="ink" aria-hidden="true"><i></i><i></i><i></i></div>
         <h2 data-end="page">Send it today</h2>
         <p id="due">Your page is back by five the next working day.</p>
         <button type="button" class="btn" data-send>Send a document</button>
@@ -278,155 +318,142 @@
               })),
         );
 
-        // ---- the pen. Its tip is at x, y. It marks a list of words, follows your hand, or lies where it was put down
-        const PEN = `<svg viewBox="0 0 330 64" aria-hidden="true"><path d="M2 46L9 25 44 17V49L16 51z" fill="#e3d100"/><path d="M2 46L9 25 16 24 12 50z" fill="#c9b800"/><path d="M40 15L74 7V57L40 49z" fill="#1b1b1b"/><path d="M40 21L74 15V23L40 27z" fill="#5a5a5a"/><rect x="72" y="3" width="188" height="58" rx="4" fill="#fff04a"/><rect x="72" y="3" width="188" height="9" fill="#d8c811"/><rect x="72" y="14" width="188" height="8" fill="#fffcc4"/><rect x="72" y="46" width="188" height="15" fill="#d9c900"/><path d="M256 1h58q14 0 14 14v34q0 14-14 14h-58z" fill="#1b1b1b"/><path d="M256 12h60v8h-60z" fill="#555"/><text x="166" y="42" text-anchor="middle" font-size="23" fill="#101010" font-family="Libre Caslon Display,serif">Harrow &amp; Pell</text></svg>`;
-        const makePen = (zone, rest) => {
-          const el = Object.assign(document.createElement('div'), { className: 'pen', innerHTML: PEN });
-          zone.append(el);
-          let x = 0,
-            y = 0,
-            a = -34,
-            up = 0,
-            go = null,
-            S;
-          const hold = () => (S = [x, y, a].map(spring)),
-            p = {
-              hand: null,
-              el,
-              get busy() {
-                return !!go;
-              },
-              at: () => [x, y],
-            };
-          hold();
-          p.put = () => {
-            [x, y, a] = rest();
-            hold();
-          };
-          p.from = (X, Y) => {
-            x = X;
-            y = Y;
-            a = -34;
-            hold();
-          };
-          p.mark = (list, draw, end) => {
-            const seg = [];
-            let q = [x, y],
-              t = 0;
-            list.forEach((r, i) => {
-              const far = Math.hypot(r[0] - q[0], r[2] - q[1]),
-                T = 0.16 + Math.min(0.5, far / 2600),
-                W = 0.14 + (r[1] - r[0]) / 2300;
-              seg.push([t, T, q, [r[0], r[2]], -1, far], [t + T, W, [r[0], r[2]], [r[1], r[2]], i, 0]);
-              t += T + W;
-              q = [r[1], r[2]];
-            });
-            go = { t: 0, seg, all: t, draw, end };
-          };
-          p.move = (dt) => {
-            if (go) {
-              go.t += dt;
-              const s = go.seg.findLast((s) => s[0] <= go.t) ?? go.seg[0],
-                k = clamp((go.t - s[0]) / s[1]),
-                e = k * k * (3 - 2 * k),
-                arc = Math.sin(k * Math.PI);
-              x = lerp(s[2][0], s[3][0], e);
-              y = lerp(s[2][1], s[3][1], e) - (s[4] < 0 ? arc * Math.min(70, s[5] * 0.2) : 0);
-              a = -34 + (s[4] < 0 ? arc * 7 : -arc * 5);
-              up = s[4] < 0 ? arc : 0;
-              for (const o of go.seg) if (o[4] >= 0 && go.t >= o[0]) go.draw(o[4], o === s ? e : 1);
-              if (go.t >= go.all) {
-                const f = go.end;
-                go = null;
-                up = 0;
-                hold();
-                f?.();
-              }
-            } else {
-              const h = p.hand,
-                g = h ? [h[0], h[1], -34] : rest();
-              x = S[0](g[0], h ? 16 : 4.5, dt);
-              y = S[1](g[1], h ? 16 : 4.5, dt);
-              a = S[2](g[2], h ? 9 : 4.5, dt);
-            }
-            el.style.transform = `translate(${x}px,${y}px) rotate(${a}deg) scale(${1 + up * 0.07})`;
-          };
-          return p;
-        };
-        const take = (zone, p, free) => {
-          zone.addEventListener('pointermove', (e) => {
-            if (e.pointerType !== 'mouse') return;
-            const r = p.el.parentElement.getBoundingClientRect();
-            p.hand = free() ? [e.clientX - r.left, e.clientY - r.top] : null;
-          });
-          zone.addEventListener('pointerleave', () => (p.hand = null));
-        };
-
-        // ---- the first screen: the pen goes over the words that count, then you can have it
-        const top = $('#top'),
+        // ---- one pen goes down the whole page: over the headline, through the contracts, along the letter and the prices. At the end a big one paints the last screen
+        const flat = matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)'), // no scene that holds the page here
+          main = $('main'),
+          top = $('#top'),
           wall = $('#wall'),
           big = $$('.w', wall),
-          mark = (el, k) => el.style.setProperty('--h', k),
-          box = (el, zone, r = el.getBoundingClientRect(), z = zone.getBoundingClientRect()) => [
-            r.left - z.left,
-            r.right - z.left,
-            r.top - z.top + r.height * 0.6,
-            r,
-            z,
-          ];
-        const wide = () => innerWidth > 820,
-          first = makePen(top, () => {
-            const [, , , r, z] = box(wall, top);
-            return wide()
-              ? [
-                  Math.max(
-                    r.right - z.left - first.el.offsetWidth,
-                    $('.btn', top).getBoundingClientRect().right - z.left + 26,
-                  ),
-                  r.bottom - z.top + (z.bottom - r.bottom) * 0.6,
-                  -7,
-                ]
-              : [r.right - z.left + 60, r.bottom - z.top, -34];
+          tries = $('#try'),
+          view = $('.view'),
+          desk = $('#desk'),
+          letter = $('#letter'),
+          sheet = $('article'),
+          folds = $$('.fold .fold'),
+          send = $('#send'),
+          bands = $$('.ink i'),
+          show = $('#show'),
+          say = $('#say'),
+          count = $('#n'),
+          PEN = `<svg viewBox="0 0 330 64" aria-hidden="true"><path d="M2 46L9 25 44 17V49L16 51z" fill="#e3d100"/><path d="M2 46L9 25 16 24 12 50z" fill="#c9b800"/><path d="M40 15L74 7V57L40 49z" fill="#1b1b1b"/><path d="M40 21L74 15V23L40 27z" fill="#5a5a5a"/><rect x="72" y="3" width="188" height="58" rx="4" fill="#fff04a"/><rect x="72" y="3" width="188" height="9" fill="#d8c811"/><rect x="72" y="14" width="188" height="8" fill="#fffcc4"/><rect x="72" y="46" width="188" height="15" fill="#d9c900"/><path d="M256 1h58q14 0 14 14v34q0 14-14 14h-58z" fill="#1b1b1b"/><path d="M256 12h60v8h-60z" fill="#555"/><text x="166" y="42" text-anchor="middle" font-size="23" fill="#101010" font-family="Libre Caslon Display,serif">Harrow &amp; Pell</text></svg>`,
+          newPen = (zone) => {
+            const el = Object.assign(document.createElement('div'), { className: 'pen', innerHTML: PEN });
+            zone.append(el);
+            return el;
+          },
+          pen = newPen(main),
+          giant = newPen(send),
+          mark = (el, k) => el.style.setProperty('--h', +k.toFixed(4)),
+          follow = glide(scrollY);
+        let page = scrollY,
+          W = innerWidth,
+          H = innerHeight;
+
+        // a way for the pen. Each part: when it starts, how long it takes, from and to ([x, y, angle, size, how far the paper is pushed up]) and which mark it draws (-1: in the air).
+        // On the first screen the clock is time. After that it is the page itself: scroll back, and the pen goes back
+        const ease = (k) => k * k * (3 - 2 * k),
+          way = (parts) => ({
+            all: parts.at(-1)[0] + parts.at(-1)[1],
+            at(t) {
+              const [s, T, a, b, m] = parts.findLast((q) => q[0] <= t) ?? parts[0],
+                k = clamp((t - s) / T),
+                e = ease(k),
+                arc = Math.sin(k * Math.PI),
+                air = m < 0,
+                far = Math.hypot(b[0] - a[0], b[1] - a[1]);
+              return [
+                lerp(a[0], b[0], e),
+                lerp(a[1], b[1], e) - (air ? arc * Math.min(70, far * 0.2) : 0),
+                lerp(a[2], b[2], e) + arc * (air ? 7 : -5),
+                lerp(a[3], b[3], e) * (air ? 1 + arc * 0.07 : 1),
+                lerp(a[4] ?? 0, b[4] ?? 0, e),
+              ];
+            },
+            ink(m, t) {
+              const q = parts.find((q) => q[4] === m);
+              return q ? ease(clamp((t - q[0]) / q[1])) : 0;
+            },
+          }),
+          // [[from x, to x, y], …] at the speed of a hand, in seconds
+          strokes = (from, list) => {
+            const out = [];
+            let t = 0;
+            list.forEach(([a, b, y, up = 0], i) => {
+              const A = [a, y, -34, 1, up],
+                B = [b, y, -34, 1, up],
+                T = 0.16 + Math.min(0.5, Math.hypot(a - from[0], y - from[1]) / 2600),
+                L = 0.14 + Math.abs(b - a) / 2300;
+              out.push([t, T, from, A, -1], [t + T, L, A, B, i]);
+              t += T + L;
+              from = B;
+            });
+            return out;
+          };
+
+        // ---- your hand: over the headline and over a contract you have the pen, until you scroll on
+        let hand = null,
+          grab = 0;
+        const lend = (zone, home, free) => {
+          zone.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse' || !(e.movementX || e.movementY)) return;
+            hand = !still && free() ? [e.clientX, e.clientY, home] : null;
+            grab = scrollY;
           });
-        let ready = still;
+          zone.addEventListener('pointerleave', () => (hand = null));
+        };
+
+        // ---- the first screen: the pen goes over the words that count. Scroll, and the small print is squeezed out between them
+        const lines = [];
+        let intro = null,
+          clock = 0,
+          ready = still,
+          lie = [0, 0, -7, 1]; // where the pen lies down
         const begin = () => {
-          if (still || scrollY > innerHeight * 0.5) {
+          if (still || scrollY > H * 0.3) {
             big.forEach((w) => mark(w, 1));
-            first.put();
             ready = true;
             return;
           }
-          first.from(top.clientWidth + 60, -40);
-          first.mark(
-            big.map((w) => box(w, top)),
-            (i, k) => mark(big[i], k),
-            () => (ready = true),
+          const x = wall.offsetLeft,
+            y = wall.offsetTop;
+          intro = way(
+            strokes(
+              [W + 60, -40, -34, 1],
+              big.map((w) => [
+                x + w.offsetLeft,
+                x + w.offsetLeft + w.offsetWidth,
+                y + w.offsetTop + w.offsetHeight * 0.6,
+              ]),
+            ),
           );
         };
-        Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1800))]).then(() =>
-          setTimeout(begin, 250),
-        );
+        const squeeze = () => {
+          const gap = parseFloat(getComputedStyle(wall).columnGap);
+          lines.forEach((l, i) => {
+            const a = 0.01 + (0.32 / lines.length) * i,
+              q = still ? 0 : smooth(a, a + 0.22, page / H),
+              f = 1 - q;
+            let x = l.list[0].x;
+            for (const o of l.list) {
+              o.el.style.transform = q
+                ? `translateX(${(x - o.x).toFixed(1)}px)${o.s ? ` scaleX(${f.toFixed(4)})` : ''}`
+                : '';
+              x += o.s ? (o.w + gap) * f : o.w + gap * (1 + 0.4 * q);
+            }
+          });
+          if (!still && lines[0]) wall.style.setProperty('--y', `${-Math.min(page * 0.5, lines[0].tall).toFixed(1)}px`);
+        };
         // what you mark yourself dries and goes
         const cv = $('canvas', top),
           x = cv.getContext('2d'),
           line = [];
         let dpr = 1,
           wet = false;
-        const size = () => {
-          dpr = Math.min(2, devicePixelRatio);
-          cv.width = top.clientWidth * dpr;
-          cv.height = top.clientHeight * dpr;
-          wet = true;
-        };
-        size();
-        addEventListener('resize', size);
-        take(wall, first, () => ready);
-        wall.classList.toggle('free', !still);
         const ink = (t) => {
-          const [px, py] = first.at();
-          if (first.hand && ready && (!line.length || Math.hypot(px - line.at(-1)[0], py - line.at(-1)[1]) > 3))
-            line.push([px, py, t]);
-          if (!first.hand && line.length && !line.at(-1)[3]) line.at(-1)[3] = true;
+          const mine = hand && hand[2] === main && ready;
+          if (mine && (!line.length || Math.hypot(at[0] - line.at(-1)[0], at[1] - line.at(-1)[1]) > 3))
+            line.push([at[0], at[1], t]);
+          if (!mine && line.length && !line.at(-1)[3]) line.at(-1)[3] = true;
           while (line.length && t - line[0][2] > 2.6) line.shift();
           if (!line.length && !wet) return;
           x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -434,10 +461,10 @@
           wet = !!line.length;
           x.fillStyle = '#fff04a';
           for (let i = 1; i < line.length; i++) {
-            const [ax, ay, at, cut] = line[i - 1],
+            const [ax, ay, when, cut] = line[i - 1],
               [bx, by] = line[i];
             if (cut) continue;
-            x.globalAlpha = 1 - smooth(1.5, 2.6, t - at);
+            x.globalAlpha = 1 - smooth(1.5, 2.6, t - when);
             x.beginPath();
             x.moveTo(ax + 7, ay - 25);
             x.lineTo(bx + 7.6, by - 25);
@@ -447,7 +474,7 @@
           }
         };
 
-        // ---- a clause to read. The plain sentence is in there, word for word
+        // ---- three contracts on the desk. The plain sentence is in each of them, word for word
         const DOCS = [
           {
             name: 'Shop lease',
@@ -487,229 +514,441 @@
           },
         ];
         const NUM = { 5: 'Five', 7: 'Seven' },
-          paper = $('#paper'),
-          show = $('#show'),
-          say = $('#say'),
-          count = $('#n'),
-          P = makePen($('#desk'), () => {
-            const [, , , r, z] = box(paper, $('#desk'));
-            return wide() ? [r.width * 0.7, r.bottom - z.top - 20, -11] : [r.width * 0.42, r.bottom - z.top - 14, -9];
-          });
-        let doc = 0,
-          words = [],
-          em = [],
-          found,
-          wrong = [],
-          fly = null,
-          to = [];
-        const spans = (s) =>
-          s
-            .split(/(\s+)/)
-            .map((w) => (w.trim() ? `<i>${w}</i>` : w))
-            .join('');
+          // one contract, from 0 to 1: the pen marks the words, the small print fades and the words come together, you read, the sheet leaves
+          M0 = 0.05,
+          M1 = 0.44,
+          F0 = 0.45,
+          F1 = 0.6,
+          OFF = 0.86,
+          LEAN = [0, -0.8, 0.9],
+          spans = (s) =>
+            s
+              .split(/(\s+)/)
+              .map((w) => (w.trim() ? `<i>${w}</i>` : w))
+              .join('');
         $('#docs').innerHTML = DOCS.map(
           (d, i) =>
             `<button type="button" aria-pressed="${!i}"><span>${d.name}</span><small>${d.pages} pages</small></button>`,
         ).join('');
-        const lay = () => {
-          em.forEach((e) => (e.style.transform = ''));
-          const z = paper.getBoundingClientRect(),
-            pad = parseFloat(getComputedStyle(paper).paddingLeft),
-            W = paper.clientWidth - pad * 2,
-            R = em.map((e) => {
-              const r = e.getBoundingClientRect();
-              return [r.left - z.left, r.top - z.top, r.width, r.height];
-            }),
-            fs = parseFloat(getComputedStyle(em[0]).fontSize);
-          let s = Math.min(paper.clientWidth * 0.135, 118) / fs;
-          s = Math.min(s, (W / Math.max(...R.map((r) => r[2]))) * 0.98);
-          const rows = [[]];
-          let c = 0;
-          R.forEach((r, i) => {
-            const w = r[2] * s;
-            if (c && c + w > W) {
-              rows.push([]);
-              c = 0;
-            }
-            rows.at(-1).push([i, c]);
-            c += w + fs * s * 0.24;
-          });
-          const lh = fs * s * 1.04,
-            y0 = (paper.clientHeight - rows.length * lh) * 0.4;
-          to = [];
-          rows.forEach((l, j) =>
-            l.forEach(([i, c]) => (to[i] = [pad + c - R[i][0], y0 + j * lh - R[i][1] - ((R[i][3] - fs) / 2) * s, s])),
-          );
-        };
-        const pose = (t) => {
-          words.forEach((w) => (w.style.opacity = 1 - 0.9 * smooth(0, 0.5, t)));
-          em.forEach((e, i) => {
-            const k = settle(t - 0.12 - i * 0.07, 1.05, 0.82),
-              [a, b, s] = to[i];
-            e.style.transform = `translate(${a * k}px,${b * k}px) scale(${1 + (s - 1) * k})`;
-          });
-        };
-        const tell = () => {
-          count.textContent = `${found.size} of ${em.length}`;
-          if (found.size < em.length || fly !== null) return;
-          const d = DOCS[doc];
-          fly = 0;
-          lay();
-          setTimeout(
-            () => {
-              say.innerHTML = `${d.note} <b>${d.ask}</b>`;
-              show.textContent = `Try the ${DOCS[(doc + 1) % 3].name.toLowerCase()}`;
-              show.disabled = false;
-              count.textContent = '';
-            },
-            still ? 0 : 700,
-          );
-          if (still) pose(9);
-          poke();
-        };
-        const hit = (e) => {
-          if (fly !== null || P.busy) return;
-          if (e.tagName === 'EM') {
-            if (found.has(e)) return;
-            found.add(e);
-            e.classList.add('by');
-            mark(e, 1);
-            tell();
-          } else {
-            e.classList.add('no');
-            setTimeout(() => e.classList.remove('no'), 500);
-          }
-        };
-        const load = (i, turn) => {
-          if (turn && !still) {
-            const old = paper.cloneNode(true);
-            old.id = '';
-            old.className = 'old';
-            old.style.cssText = `width:${paper.offsetWidth}px;height:${paper.offsetHeight}px;padding:${getComputedStyle(paper).padding}`;
-            $('#desk').append(old);
-            old.animate(
-              [
-                { transform: 'none' },
-                { transform: 'translate(18%,-3%) rotate(3deg)', offset: 0.3 },
-                { transform: 'translate(125%,-14%) rotate(11deg)' },
-              ],
-              { duration: 620, easing: 'cubic-bezier(.45,0,.75,.4)' },
-            ).onfinish = () => old.replaceWith();
-          }
-          doc = i;
-          const d = DOCS[i];
-          fly = null;
-          found = new Set();
-          $$('#docs button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-          paper.innerHTML = `<p class="dim">${d.before}</p><p class="cl"><b>${d.no}</b> ${d.text
+        const sheets = DOCS.map((d, i) => {
+          const el = document.createElement('div');
+          el.className = 'paper';
+          el.innerHTML = `<div class="in"><p class="dim">${d.before}</p><p class="cl"><b>${d.no}</b> ${d.text
             .split(/(<em>.*?<\/em>)/)
             .map((s) => (s.startsWith('<em>') ? s : spans(s)))
-            .join('')}</p><p class="dim">${d.after}</p>`;
-          paper.style.boxShadow =
+            .join('')}</p><p class="dim">${d.after}</p></div>`;
+          el.style.zIndex = 3 - i;
+          el.style.boxShadow =
             '0 0 0 1px #d2cfc3,' +
             Array.from(
               { length: Math.round(1 + d.pages / 7) },
               (_, k) => `${k * 2 + 2}px ${k * 2 + 2}px 0 #fff,${k * 2 + 2.7}px ${k * 2 + 2.7}px 0 #b5b2a5`,
             ).join() +
             `,${d.pages / 3 + 8}px ${d.pages / 3 + 22}px 50px #0000002e`;
-          words = $$('.cl i,.cl b,.dim', paper);
-          em = $$('em', paper);
-          $('#q').textContent = `${NUM[em.length]} words in here matter`;
-          say.innerHTML = `This is clause ${d.no}. <span class="m">Click</span><span class="f">Tap</span> the words you think count, or let us show you.`;
-          show.textContent = 'Show me';
-          show.disabled = false;
-          count.textContent = `0 of ${em.length}`;
-        };
-        load(0);
-        $$('#docs button').forEach(
-          (b, i) =>
-            (b.onclick = () => {
-              if (i !== doc || fly !== null) load(i, true);
-            }),
-        );
-        paper.addEventListener('click', (e) => {
-          const w = e.target.closest('.cl i,.cl em');
-          if (w) hit(w);
+          desk.append(el);
+          const words = $$('.cl b,.cl i,.cl em', el),
+            em = $$('em', el);
+          return {
+            el,
+            in: $('.in', el),
+            words,
+            em,
+            nth: em.map((e) => words.indexOf(e)),
+            dim: $$('.dim', el),
+            seen: [],
+          };
         });
-        // on a phone the button is under the paper, so the paper comes back into view first
-        const up = () => {
-          const r = paper.getBoundingClientRect();
-          if (r.top < 60)
-            scrollTo({
-              top: scrollY + r.top - Math.max(70, (innerHeight - r.height) * 0.35),
-              behavior: still ? 'auto' : 'smooth',
-            });
-        };
-        show.onclick = () => {
-          up();
-          if (fly !== null) return load((doc + 1) % 3, true);
-          if (P.busy) return;
-          const rest = em.filter((e) => !found.has(e));
-          if (still) {
-            rest.forEach((e) => {
-              mark(e, 1);
-              found.add(e);
-            });
-            return tell();
-          }
-          show.disabled = true;
-          P.hand = null;
-          P.mark(
-            rest.map((e) => {
-              const r = box(e, $('#desk'));
-              return [r[0] - 3, r[1] + 3, r[2]];
-            }),
-            (i, k) => {
-              mark(rest[i], k);
-              if (k === 1 && !found.has(rest[i])) {
-                found.add(rest[i]);
-                count.textContent = `${found.size} of ${em.length}`;
-              }
-            },
-            () => setTimeout(tell, 260),
+        let held = [1, 1], // where the scene begins, and for how long
+          deep = [0, 1], // the desk in its scene: its top, and how much of a sheet you see
+          job = null, // the pen's way through all three
+          doc = 0,
+          p = 0, // which contract, and how far
+          told = false,
+          mine = { doc: 0, p: 0, found: new Set(), run: false }, // what you did by hand
+          shown = '',
+          tally = '';
+        // where the marked words go to make their sentence, and the pen's way through the clause
+        const lay = (s) => {
+          const away = !s.el.offsetWidth;
+          if (away) s.el.style.display = 'block';
+          const cl = $('.cl', s.el),
+            at0 = cl.offsetLeft,
+            w = cl.clientWidth,
+            fs = parseFloat(getComputedStyle(s.em[0]).fontSize),
+            R = s.em.map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]),
+            phone = W <= 820 && !flat.matches,
+            tall = flat.matches ? s.el.clientHeight : deep[1],
+            see = tall - (phone ? 120 : 24), // what the count and the button leave free
+            most = Math.max(0, cl.offsetTop + cl.offsetHeight + 10 - see);
+          let k = Math.min(s.el.clientWidth * 0.135, 118) / fs;
+          k = Math.min(k, (w / Math.max(...R.map((r) => r[2]))) * 0.98);
+          const rows = [[]];
+          let c = 0;
+          R.forEach((r, i) => {
+            const v = r[2] * k;
+            if (c && c + v > w) {
+              rows.push([]);
+              c = 0;
+            }
+            rows.at(-1).push([i, c]);
+            c += v + fs * k * 0.24;
+          });
+          const lh = fs * k * 1.04,
+            y0 = (tall - rows.length * lh) * (phone ? 0.09 : flat.matches && !still ? 0.78 : 0.38);
+          s.to = [];
+          rows.forEach((l, j) =>
+            l.forEach(([i, c]) => (s.to[i] = [at0 + c - R[i][0], y0 + j * lh - R[i][1] - ((R[i][3] - fs) / 2) * k, k])),
           );
+          const X = desk.offsetLeft,
+            Y = deep[0];
+          s.list = R.map((r) => {
+            const y = r[1] + r[3] * 0.6,
+              up = clamp(y - see * 0.6, 0, most);
+            return [X + r[0] - 3, X + r[0] + r[2] + 3, Y + y - up, up];
+          });
+          s.wait = [s.list[0][0] - 46, s.list[0][2] - 74, -34, 1.05, 0];
+          s.rest = phone
+            ? [W + 30, Y + tall * 0.6, -34, 1]
+            : [X + s.el.clientWidth * 0.68, Y + Math.min(s.el.clientHeight, tall) - 34, -11, 1];
+          if (away) s.el.style.display = '';
         };
-        take(paper, P, () => fly === null && !P.busy);
-        P.put();
-        addEventListener('resize', () => {
-          if (fly !== null) {
-            lay();
-            pose(9);
-            poke();
+        const plan = () => {
+          const parts = [];
+          sheets.forEach((s, i) => {
+            lay(s);
+            const q = strokes(s.wait, s.list),
+              end = q.at(-1);
+            s.time = end[0] + end[1];
+            const f = (M1 - M0) / s.time,
+              last = end[3],
+              rest = [...s.rest, last[4]];
+            for (const [t, T, a, b, m] of q) parts.push([i + M0 + t * f, T * f, a, b, m < 0 ? -1 : i * 10 + m]);
+            parts.push([i + M1, 0.1, last, rest, -1]);
+            s.rest = rest;
+          });
+          for (const i of [0, 1]) parts.push([i + OFF, 1 - OFF, sheets[i].rest, sheets[i + 1].wait, -1]);
+          job = way(parts.sort((a, b) => a[0] - b[0]));
+        };
+        const go = (i) => {
+          if (flat.matches) {
+            mine = { doc: i, p: 0, found: new Set(), run: false, own: true };
+            grab = scrollY;
+          } else scrollTo({ top: held[0] + (held[1] * (i + 0.01)) / (2 + OFF), behavior: 'smooth' });
+          poke();
+        };
+        const read = (dt) => {
+          const far = clamp((page - held[0]) / held[1]);
+          if (flat.matches) {
+            doc = mine.doc;
+            p = still || mine.own ? 0 : far * F1;
+          } else {
+            const s = far * (2 + OFF);
+            doc = Math.min(2, Math.floor(s));
+            p = s - doc;
+            if (mine.doc !== doc) mine = { doc, p: 0, found: new Set(), run: false };
           }
-        });
+          const s = sheets[doc];
+          if (mine.run) {
+            const now = Math.max(mine.p, p, M0);
+            mine.p = still ? F1 : Math.min(F1, now + dt * (now < M1 ? (M1 - M0) / s.time : 0.16));
+            if (mine.p >= F1) mine.run = false;
+          }
+          p = Math.max(p, mine.p); // what you did yourself stays done, and the scroll goes on from there
+          told = p >= F1 - 1e-4;
 
-        // ---- the letter: the lines that count are marked as you get to them
-        const seen = new IntersectionObserver(
-          (l) =>
-            l.forEach((e) => {
-              if (e.isIntersecting) {
-                e.target.classList.add('on');
-                seen.unobserve(e.target);
-              }
-            }),
-          { rootMargin: '0px 0px -22% 0px' },
+          const t = doc + p,
+            up = job.at(Math.min(t, doc + OFF))[4],
+            fly = clamp((p - F0) / (F1 - F0));
+          let n = 0,
+            by = 0; // how many words of the clause the pen has passed
+          s.em.forEach((e, i) => {
+            const h = Math.max(job.ink(doc * 10 + i, t), mine.found.has(e) ? 1 : 0);
+            mark(e, h);
+            if (h > 0.98) n++;
+            if (job.ink(doc * 10 + i, t) > 0) by = s.nth[i];
+            const k = ease(clamp(fly * 1.4 - (i * 0.4) / (s.em.length - 1))),
+              [a, b, z] = s.to[i];
+            e.style.transform = k
+              ? `translate(${(a * k).toFixed(1)}px,${((b + up) * k - Math.sin(k * Math.PI) * 26).toFixed(1)}px) scale(${(1 + (z - 1) * k).toFixed(4)})`
+              : '';
+          });
+          if (p > F0) by = s.words.length + 9;
+          const fade = (i, v) => {
+            const o = +lerp(v, 0.08, smooth(0, 0.6, fly)).toFixed(2);
+            if (s.seen[i] !== o) (s.words[i] ?? s.dim[i - s.words.length]).style.opacity = s.seen[i] = o;
+          };
+          s.words.forEach((w, i) => w.tagName === 'EM' || fade(i, still ? 1 : 1 - 0.5 * smooth(0, 7, by - i)));
+          s.dim.forEach((w, i) => fade(s.words.length + i, 1));
+          s.in.style.transform = up ? `translateY(${(-up).toFixed(1)}px)` : '';
+
+          // the pile: it slides on to the desk as you arrive (from outside, so nobody sees its text wrap again when the typeface comes), and one sheet after another leaves it
+          const come = flat.matches ? 0 : 1 - smooth(-0.95, -0.06, (page - held[0]) / H),
+            leave = doc < 2 ? clamp((p - OFF) / (1 - OFF)) : 0,
+            gone = leave * leave;
+          say.style.opacity = leave ? (1 - smooth(0, 0.45, leave)).toFixed(2) : ''; // what was said about a sheet goes with it
+          sheets.forEach((o, i) => {
+            const me = i === doc,
+              under = i === doc + 1 ? 1 - ease(leave) : 1;
+            o.el.classList.toggle('now', me);
+            o.el.inert = !me;
+            o.el.style.visibility = i < doc ? 'hidden' : '';
+            if (flat.matches) o.el.style.transform = '';
+            else
+              o.el.style.transform = me
+                ? `translate(${(come * 112 + gone * 125).toFixed(2)}%,${(-gone * 14).toFixed(2)}%) rotate(${(come * 9 + gone * 11).toFixed(3)}deg)`
+                : `translate(${(come * (112 + i * 40)).toFixed(2)}%,0) rotate(${(LEAN[i] * under + come * (9 + i * 5)).toFixed(3)}deg)`;
+          });
+
+          const d = DOCS[doc],
+            key = doc + (told ? 'told' : '');
+          if (key !== shown) {
+            if (shown && !still && (told || W > 820))
+              say.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1 }], {
+                duration: 380,
+                easing: 'ease-out',
+              });
+            shown = key;
+            view.classList.toggle('told', told);
+            $$('#docs button').forEach((b, j) => b.setAttribute('aria-pressed', j === doc));
+            $('#q').textContent = `${NUM[s.em.length]} words in here matter`;
+            say.innerHTML = told
+              ? `${d.note} <b>${d.ask}</b>`
+              : `This is clause ${d.no}. <span class="m">Click</span><span class="f">Tap</span> the words you think count, or let us show you.`;
+            show.textContent = told ? `Try the ${DOCS[(doc + 1) % 3].name.toLowerCase()}` : 'Show me';
+          }
+          const score = told ? '' : `${n} of ${s.em.length}`;
+          if (score !== tally) count.textContent = tally = score;
+          show.disabled = mine.run;
+        };
+        const run = () => {
+          mine.run = true;
+          mine.p = Math.max(mine.p, p);
+          hand = null;
+          grab = scrollY;
+          poke();
+        };
+        show.onclick = () => (told ? go((doc + 1) % 3) : run());
+        $$('#docs button').forEach((b, i) => (b.onclick = () => go(i)));
+        desk.addEventListener('click', (e) => {
+          const w = e.target.closest('.now .cl i,.now .cl em');
+          if (!w || told || mine.run || p > F0) return;
+          if (w.tagName !== 'EM') {
+            w.classList.add('no');
+            setTimeout(() => w.classList.remove('no'), 500);
+            return;
+          }
+          w.classList.add('by');
+          mine.found.add(w);
+          const s = sheets[doc];
+          if (s.em.every((o, i) => mine.found.has(o) || job.ink(doc * 10 + i, doc + p) > 0.98)) {
+            mine.p = M1;
+            run();
+          }
+          poke();
+        });
+        lend(wall, main, () => ready && page < H * 0.5);
+        lend(desk, view, () => p < M1 && !mine.run);
+
+        // ---- the letter comes folded in three and opens as you get to it. The pen marks what counts in it, and then the prices
+        let road = null, // the pen's way down the rest of the page
+          marks = [], // [element, [[number of the stroke, its share], …]]
+          notes = [], // [margin note, where it is]
+          far = 1, // where the letter begins
+          tall = [1, 1, 1], // its three parts
+          paint = null;
+        const measure = () => {
+          W = innerWidth;
+          H = innerHeight;
+          dpr = Math.min(2, devicePixelRatio);
+          cv.width = top.clientWidth * dpr;
+          cv.height = top.clientHeight * dpr;
+          wet = true;
+
+          lines.length = 0;
+          for (const el of wall.children) {
+            if (el.matches('.nl') || !el.offsetWidth) continue;
+            const y = el.offsetTop + el.offsetHeight / 2,
+              s = el.matches('.s');
+            if (!lines.length || Math.abs(lines.at(-1).y - y) > el.offsetHeight * 0.4) lines.push({ y, list: [] });
+            lines.at(-1).list.push({ el, s, x: el.offsetLeft, w: el.offsetWidth });
+            if (s) lines[0].tall = el.offsetHeight * (W > 820 ? 1 : 3);
+          }
+          const btn = $('.btn', top).getBoundingClientRect().right,
+            right = wall.offsetLeft + wall.offsetWidth,
+            under = wall.offsetTop + wall.offsetHeight;
+          lie =
+            W > 820
+              ? [Math.max(right - pen.offsetWidth, btn + 26), under + (top.offsetHeight - under) * 0.6, -7, 1]
+              : [right + 60, under, -34, 1];
+
+          const T = tries.offsetTop,
+            page0 = scrollY,
+            box = desk.getBoundingClientRect(),
+            seen = view.getBoundingClientRect();
+          deep = [box.top - seen.top, seen.bottom - box.top];
+          if (flat.matches) {
+            const y = T + deep[0],
+              h = desk.offsetHeight;
+            held = [y - H * 0.5, Math.max(H * 0.4, h - H * 0.45)];
+          } else held = [T, tries.offsetHeight - view.offsetHeight];
+          plan();
+
+          // everything the pen passes after the desk
+          letter.classList.add('flat');
+          far = sheet.getBoundingClientRect().top + page0;
+          tall = $$('.leaf').map((e) => e.offsetHeight);
+          notes = $$('.mg').map((e) => [e, e.getBoundingClientRect().top + page0]);
+          const end = held[0] + held[1] + H * 0.08,
+            on = (a, y) => [a[0], a[1] + y, a[2], a[3]],
+            first = on(sheets[0].wait, T),
+            over = [Math.max(first[0], W * (W > 820 ? 0.6 : 0.92)), first[1] - 10, -30, 1], // past the button, on to the pile
+            half = H * 0.06 + (held[0] - H * 0.06) * 0.6,
+            parts = [
+              [H * 0.06, half - H * 0.06, lie, over, -1],
+              [half, held[0] - half, over, first, -1],
+            ];
+          let from = on(sheets[flat.matches ? 0 : 2].rest, flat.matches ? T : T + held[1]),
+            t = end;
+          marks = $$('#letter mark,#fees mark').map((el, i) => {
+            const list = [...el.getClientRects()].filter((r) => r.width > 2),
+              all = list.reduce((s, r) => s + r.width, 0),
+              row = !!el.closest('.ship');
+            return [
+              el,
+              list.map((r, j) => {
+                const y = r.top + page0 + r.height * 0.6,
+                  s = Math.max(t + (row ? 20 : 30), y - H * (row ? 0.86 : 0.64)),
+                  L = clamp(r.width * (row ? 0.24 : 0.42), 30, 130),
+                  a = [r.left, y, -34, 0.8],
+                  b = [r.right, y, -34, 0.8];
+                parts.push([t, s - t, from, a, -1], [s, L, a, b, i * 10 + j]);
+                t = s + L;
+                from = b;
+                return [i * 10 + j, r.width / all];
+              }),
+            ];
+          });
+          parts.push([t, H * 0.22, from, [W + 160, from[1] + H * 0.16, -20, 0.8], -1]);
+          letter.classList.remove('flat');
+          road = way(parts);
+
+          // the last screen, in three strokes: to the right, back, and to the right again
+          const y = send.offsetTop,
+            h = send.offsetHeight,
+            a = Math.max(y + h * 0.16 - H * 0.95, t + H * 0.12),
+            L = Math.min(y + h * 0.8 - H * 0.5, document.documentElement.scrollHeight - H - 20) - a,
+            P = (px, i) => [px, h * [0.18, 0.47, 0.8][i], -34, 1];
+          paint = way(
+            [
+              [0, 0.1, P(-W - 200, 0), P(-60, 0), -1],
+              [0.1, 0.22, P(-60, 0), P(W + 20, 0), 0],
+              [0.32, 0.06, P(W + 20, 0), P(W + 20, 1), -1],
+              [0.38, 0.22, P(W + 20, 1), P(-40, 1), 1],
+              [0.6, 0.06, P(-40, 1), P(-40, 2), -1],
+              [0.66, 0.22, P(-40, 2), P(W + 40, 2), 2],
+              [0.88, 0.12, P(W + 40, 2), P(W * 1.3 + 90, 2), -1],
+            ].map(([s, T, ...q]) => [a + s * L, T * L, ...q]),
+          );
+          poke();
+        };
+        const unfold = () => {
+          const u = (page + H - far) / H;
+          if (u < -0.3 || u > 3) return;
+          sheet.style.perspectiveOrigin = `50% ${(page + H / 2 - far).toFixed(0)}px`;
+          let foot = tall[0],
+            left = 1; // how much of the letter lies open, for its shadow
+          folds.forEach((f, i) => {
+            const k = still ? 0 : 178.5 * (1 - (i ? smooth(0.6, 1.05, u) : smooth(0.24, 0.78, u)));
+            f.style.transform = k > 0.05 ? `rotateX(${k.toFixed(2)}deg)` : 'none';
+            f.style.setProperty('--d', (Math.sin((Math.min(k, 90) * Math.PI) / 180) * 0.34).toFixed(3));
+            left *= Math.max(0, Math.cos((k * Math.PI) / 180));
+            foot += left * tall[i + 1];
+          });
+          sheet.style.setProperty('--foot', `${foot.toFixed(1)}px`);
+        };
+
+        // ---- where the pen is now. When it goes over to something else, it takes the rest of the way with it
+        let at = [0, 0, 0, 1],
+          off = [0, 0, 0],
+          doing = '';
+        const lead = () => {
+          if (hand && Math.abs(scrollY - grab) > 50) hand = null;
+          if (hand) {
+            const r = hand[2].getBoundingClientRect();
+            return ['hand', hand[2], [hand[0] - r.left, hand[1] - r.top, -34, 1]];
+          }
+          const over = page > held[0] + held[1] + H * 0.08;
+          if (still)
+            return page < H * 0.8
+              ? ['wall', main, lie]
+              : over
+                ? ['gone', main, [-999, 0, 0, 1]]
+                : ['desk', view, sheets[doc].rest];
+          if (intro && page < H * 0.06) return ['intro', main, intro.at(clock)];
+          if (page > held[0] && !over) return ['desk', view, job.at(doc + p)];
+          return ['road', main, road.at(page)];
+        };
+        const steer = (dt) => {
+          const [key, zone, to] = lead();
+          if (key !== doing) {
+            const a = pen.parentElement.getBoundingClientRect(),
+              b = zone.getBoundingClientRect();
+            if (pen.parentElement !== zone) zone.append(pen);
+            off =
+              doing && !still
+                ? [at[0] + a.left - b.left - to[0], clamp(at[1] + a.top - b.top - to[1], -H, H), at[2] - to[2]]
+                : [0, 0, 0];
+            doing = key;
+          }
+          off = off.map((v) => damp(v, 0, hand ? 15 : 6.5, dt));
+          at = [to[0] + off[0], to[1] + off[1], to[2] + off[2], to[3]];
+          pen.style.transform = `translate(${at[0].toFixed(1)}px,${at[1].toFixed(1)}px) rotate(${at[2].toFixed(2)}deg) scale(${at[3].toFixed(3)})`;
+          document.documentElement.classList.toggle('grip', !!hand);
+        };
+
+        measure();
+        new ResizeObserver(measure).observe(document.body);
+        addEventListener('resize', measure);
+        document.fonts?.ready.then(measure);
+        Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1800))]).then(() =>
+          setTimeout(begin, 250),
         );
-        $$('mark').forEach((m) => seen.observe(m));
 
         const nav = $('nav');
         let was = scrollY;
         loop((t, dt) => {
           const y = scrollY;
+          page = follow(y, 7, dt);
           nav.classList.toggle('lid', y > 20);
           if (Math.abs(y - was) > 6) {
             nav.classList.toggle('away', y > was && y > innerHeight * 0.5);
             was = y;
           }
-          if (y < top.offsetHeight) {
-            first.move(dt);
-            ink(t);
+          if (!still && W < 821 && y > held[0] && y < held[0] + held[1]) nav.classList.add('away'); // no room for it over the contracts
+          if (intro) {
+            clock += dt * (page > H * 0.06 ? 4 : 1);
+            big.forEach((w, i) => mark(w, intro.ink(i, clock)));
+            if (clock > intro.all) {
+              intro = null;
+              ready = true;
+            }
           }
-          const r = paper.getBoundingClientRect();
-          if (r.bottom > -100 && r.top < innerHeight + 100) {
-            P.move(dt);
-            if (fly !== null && fly < 4 && !still) pose((fly += dt));
-          }
+          if (page < H * 1.2) squeeze();
+          if (page > held[0] - H * 1.1 && page < held[0] + held[1] + H * 1.2) read(dt);
+          unfold();
+          for (const [el, y] of notes)
+            el.style.setProperty('--l', still ? 1 : smooth(0.98, 0.72, (y - page) / H).toFixed(3));
+          for (const [el, l] of marks)
+            mark(el, still ? 1 : l.reduce((s, [m, part]) => s + part * road.ink(m, page), 0));
+          const g = paint.at(page);
+          bands.forEach((b, i) => {
+            const k = still ? 100 : paint.ink(i, page) * 100;
+            b.style.clipPath =
+              i % 2 ? `inset(0 0 0 ${(100 - k).toFixed(2)}%)` : `inset(0 ${(100 - k).toFixed(2)}% 0 0)`;
+          });
+          giant.style.transform = `translate(${still ? -9999 : g[0].toFixed(1)}px,${g[1].toFixed(1)}px) rotate(${g[2].toFixed(2)}deg) scale(${g[3].toFixed(3)})`;
+          steer(dt);
+          if (page < H * 1.2) ink(t);
         });
       }
     </script>

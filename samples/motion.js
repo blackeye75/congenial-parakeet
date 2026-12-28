@@ -408,11 +408,13 @@ const start = () => {
     const now = scrollY;
     sy = follow(now, 7, dt);
     if (Math.abs(sy - now) < 0.05) sy = now;
-    if (Math.abs(now - was) > 6 || now < 60) {
-      nav?.classList.toggle('away', now > was && now > 60);
-      was = now;
+    // the menu leaves before a headline can get under it, and has a ground when it comes back
+    if (nav && (Math.abs(now - was) > 6 || now < 20)) {
+      const down = now > was && now > 20 && !nav.contains(document.activeElement);
+      nav.classList.toggle('away', down);
+      if (!down) nav.classList.toggle('lid', now > 20);
     }
-    nav?.classList.toggle('lid', now > 60);
+    if (Math.abs(now - was) > 6 || now < 20) was = now;
     if (rush !== puff) {
       puff = rush;
       for (const e of swell) e.style.scale = rush ? (1 + 0.045 * Math.abs(rush)).toFixed(4) : '';

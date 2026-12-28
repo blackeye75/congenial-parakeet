@@ -280,13 +280,54 @@ h1 {
 .other time {
   margin-right: 8px;
 }
+/* it's now here: the line goes down with you, and each act's figure is drawn as it passes */
+.grid {
+  position: relative;
+}
+.line_ {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.line_.on {
+  opacity: 1;
+}
+.line_ span {
+  position: relative;
+  border-top: 4px solid var(--pink);
+}
+.line_ time {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--pink);
+  color: #000;
+  font: 900 26px/1 var(--head);
+  font-variant-numeric: tabular-nums;
+  padding: 3px 8px 5px;
+}
+/* the words stay in front of it */
+.act :is(b, small, time) {
+  position: relative;
+  z-index: 2;
+}
+.runs .act:not(:hover, :focus-visible, [aria-pressed='true']) i {
+  clip-path: inset(0 0 calc(100% - 100% * var(--v, 0)));
+}
 html {
   scroll-padding-bottom: 150px; /* the Tab key stops above this bar, not under it */
 }
 .bar {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: 3;
   background: #fff;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -311,9 +352,15 @@ html {
   min-height: 62px;
 }
 
+/* the plate is held, and scrolling turns the note up */
 #play {
   background: #000;
   color: #fff;
+  height: 340svh;
+}
+#play .view {
+  position: sticky;
+  top: min(0px, 100svh - 520px);
   height: 100svh;
   min-height: 520px;
   display: flex;
@@ -327,9 +374,18 @@ html {
   align-items: start;
   gap: 20px;
 }
-.row1 .fig {
+.row1 > div {
   flex: none;
+  text-align: right;
+}
+.row1 .fig {
   font-size: clamp(50px, 7.4vw, 142px);
+}
+.who {
+  font: 900 clamp(24px, 2.3vw, 42px)/1.1 var(--head);
+  min-height: 1.1em;
+  margin-top: 0.3em;
+  color: var(--pink);
 }
 #play .plate {
   flex: 1;
@@ -374,6 +430,7 @@ input[type='range']::-moz-range-thumb {
 
 #tickets {
   background: var(--pink);
+  overflow: clip;
   padding-block: clamp(84px, 8vw, 150px);
 }
 #tix {
@@ -385,16 +442,35 @@ input[type='range']::-moz-range-thumb {
 #tix article {
   --stub: clamp(300px, 27vw, 470px);
   position: relative;
-  background: #fff;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) var(--stub);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+}
+#tix .main,
+#tix .stub {
+  background: #fff;
+  position: relative;
   -webkit-mask:
-    radial-gradient(13px at calc(100% - var(--stub)) 0, #0000 97%, #000) top/100% 51% no-repeat,
-    radial-gradient(13px at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom/100% 51% no-repeat;
+    radial-gradient(13px at var(--cut) 0, #0000 97%, #000) top/100% 51% no-repeat,
+    radial-gradient(13px at var(--cut) 100%, #0000 97%, #000) bottom/100% 51% no-repeat;
   mask:
-    radial-gradient(13px at calc(100% - var(--stub)) 0, #0000 97%, #000) top/100% 51% no-repeat,
-    radial-gradient(13px at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom/100% 51% no-repeat;
+    radial-gradient(13px at var(--cut) 0, #0000 97%, #000) top/100% 51% no-repeat,
+    radial-gradient(13px at var(--cut) 100%, #0000 97%, #000) bottom/100% 51% no-repeat;
+}
+#tix .main {
+  --cut: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+}
+#tix .stub {
+  --cut: 0%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 clamp(16px, 1.6vw, 28px) 0 clamp(20px, 2vw, 36px);
+  border-left: 3px dashed;
+  transform-origin: 0 100%;
 }
 #tix h3 {
   grid-area: 1/1;
@@ -409,20 +485,13 @@ input[type='range']::-moz-range-thumb {
   padding-right: 24px;
 }
 #tix .fig {
-  grid-area: 1/3;
+  flex: none;
   font-size: clamp(54px, 5.2vw, 100px);
-  padding: 0 0 0 clamp(20px, 2vw, 36px);
-  border-left: 3px dashed;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
+  line-height: 0.86;
+  padding: 0;
 }
 #tix .btn {
-  grid-area: 1/3;
-  justify-self: end;
-  margin-right: clamp(16px, 1.6vw, 28px);
   padding: 0 18px;
-  max-width: calc(100% - 10.4em);
   text-wrap: balance;
 }
 #tix .fits {
@@ -434,7 +503,7 @@ input[type='range']::-moz-range-thumb {
   font-size: 16px;
   font-weight: 600;
 }
-#tix .fit {
+#tix .fit > div {
   background: #000;
   color: #fff;
 }
@@ -460,6 +529,47 @@ footer small {
   width: 100%;
   fill: #fff;
   margin: 4vw 0 clamp(16px, 1.8vw, 30px);
+}
+/* on a wide screen the plate has the whole height, with the words beside it, and the foot fits on the screen in one piece */
+@media (min-width: 821px) and (min-aspect-ratio: 5/4) {
+  #play .view {
+    justify-content: space-between;
+  }
+  #play h2 {
+    max-width: 4em;
+  }
+  #play .plate {
+    position: absolute;
+    inset: 78px 27vw 102px;
+  }
+  footer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto;
+    gap: 14px clamp(28px, 3.4vw, 64px);
+    align-items: end;
+    padding-top: 84px;
+  }
+  .word {
+    grid-area: 1/1/4/2;
+    width: min(100vw - 2 * var(--gut) - 300px, (100svh - 190px) * 2.1);
+    margin: 0;
+  }
+  footer .hire {
+    grid-column: 1/-1;
+    margin-top: 12px;
+  }
+}
+/* the sand writes it, once you're there */
+@media (prefers-reduced-motion: no-preference) {
+  .lit .word {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #play {
+    height: auto;
+  }
 }
 .nogl .plate {
   background: currentColor;
@@ -516,6 +626,29 @@ footer small {
   #what {
     min-height: 0;
   }
+}
+.strung div {
+  position: relative;
+  border-top-color: #0000;
+}
+.strung div::before {
+  display: none;
+}
+.strung svg {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.strung path:first-child {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.16;
 }
 @media (max-width: 820px) {
   .two .btn {
@@ -632,13 +765,23 @@ footer small {
     min-height: 56px;
   }
   #play {
-    height: auto;
-    min-height: 0;
-    padding-block: 84px 28px;
+    height: 230svh;
   }
-  #play .plate {
-    flex: none;
-    aspect-ratio: 1;
+  #play .view {
+    padding-block: 76px 20px;
+  }
+  .row1 h2 {
+    flex: 0 0 min-content;
+  }
+  .row1 > div {
+    flex: 1;
+  }
+  .who {
+    font-size: 21px;
+    min-height: 2.2em;
+  }
+  .line_ time {
+    display: none; /* no room for it beside the names */
   }
   .keys {
     flex-wrap: wrap;
@@ -650,16 +793,21 @@ footer small {
     width: 100%;
   }
   #tix article {
-    grid-template-columns: auto 1fr;
+    display: block;
+  }
+  #tix .main,
+  #tix .stub {
     -webkit-mask:
-      radial-gradient(12px at 0 calc(100% - 92px), #0000 97%, #000) left/51% 100% no-repeat,
-      radial-gradient(12px at 100% calc(100% - 92px), #0000 97%, #000) right/51% 100% no-repeat;
+      radial-gradient(12px at 0 var(--cut), #0000 97%, #000) left/51% 100% no-repeat,
+      radial-gradient(12px at 100% var(--cut), #0000 97%, #000) right/51% 100% no-repeat;
     mask:
-      radial-gradient(12px at 0 calc(100% - 92px), #0000 97%, #000) left/51% 100% no-repeat,
-      radial-gradient(12px at 100% calc(100% - 92px), #0000 97%, #000) right/51% 100% no-repeat;
+      radial-gradient(12px at 0 var(--cut), #0000 97%, #000) left/51% 100% no-repeat,
+      radial-gradient(12px at 100% var(--cut), #0000 97%, #000) right/51% 100% no-repeat;
+  }
+  #tix .main {
+    display: block;
   }
   #tix h3 {
-    grid-area: 1/1/2/3;
     font-size: 54px;
     padding: 22px 20px 0;
   }
@@ -667,24 +815,19 @@ footer small {
     padding-top: 42px;
   }
   #tix p {
-    grid-area: 2/1/3/3;
     padding: 8px 20px 20px;
   }
   #tix .fig {
-    grid-area: 3/1/4/3;
-    border: 0;
-    border-top: 3px dashed;
-    height: 92px;
-    padding: 0 20px;
-    margin: 0;
+    padding: 0;
   }
-  #tix .btn {
-    grid-area: 3/1/4/3;
-    margin-right: 16px;
-    max-width: calc(100% - 160px);
+  #tix .stub {
+    height: 92px;
+    padding: 0 16px 0 20px;
+    border-left: 0;
+    border-top: 3px dashed;
+    transform-origin: 0 0;
   }
   #tix .fits {
-    grid-area: 1/1/2/3;
     left: 20px;
     top: 14px;
     padding: 0;
@@ -711,6 +854,9 @@ footer small {
   }
   #times {
     padding-top: 64px;
+  }
+  #play {
+    height: auto;
   }
   .cols {
     display: grid;
@@ -798,5 +944,17 @@ footer small {
     top: auto;
     bottom: 24px;
     translate: none;
+  }
+}
+/* the plates need the script */
+.plain :is(#play, .plate) {
+  display: none;
+}
+@media (max-width: 374px) {
+  #play h2 {
+    font-size: 44px;
+  }
+  .row1 .fig {
+    font-size: 40px;
   }
 }

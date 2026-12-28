@@ -1,6 +1,6 @@
 // node pile.test.js : the fruit box, without a page
 const assert = require('assert'),
-  { pile } = require('./pile.js');
+  { pile, downhill } = require('./pile.js');
 // one ball from height 1: bounces to about bounce² of the way back, then lies still on the floor
 {
   const p = pile({ bounce: 0.4 }),
@@ -31,5 +31,31 @@ const assert = require('assert'),
   }
   assert(Math.max(...p.all.map((a) => a.y + a.r)) < 0.75, 'piled too high');
   console.log('at rest after', (n / 60).toFixed(1), 's, height', Math.max(...p.all.map((a) => a.y + a.r)).toFixed(2));
+}
+// seven fruits down three slopes, on a narrow phone, a wide one, a laptop and a big screen: six land in the crate, one is held back, and nothing falls through a slope on the way
+for (const [W, P] of [
+  [360, 360],
+  [780, 360],
+  [1521, 430],
+  [2560, 520],
+]) {
+  const U = Math.min(470, Math.max(200, W * 0.55)),
+    R = [0.105, 0.08, 0.115, 0.075, 0.062, 0.078, 0.09],
+    d = downhill(W, P, U, R),
+    N = R.length * 3,
+    at = (f, i) => d.film.slice(f * N + i * 3, f * N + i * 3 + 2),
+    end = d.film.length / N - 1;
+  assert.deepStrictEqual([d.calm.length, d.calm[2]], [3, end]);
+  const c = d.crate,
+    home = R.map((_, i) => at(end, i)).filter(
+      ([x, y]) => x > c.x && x < c.x + c.w && y > c.y - 0.5 * U && y < c.y + c.h,
+    );
+  assert.equal(home.length, 6, `${home.length} in the crate at ${W}`);
+  assert(Math.abs(at(end, d.stay.i)[1] - P) < 0.5 * P, 'the one that stays is on the second slope');
+  for (let f = 0; f <= end; f += 7)
+    for (let i = 0; i < R.length; i++) {
+      const [x, y] = at(f, i);
+      assert(y < c.y + c.h + 2 && x < W, `fell through at ${W}, picture ${f}`);
+    }
 }
 console.log('ok');

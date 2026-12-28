@@ -187,6 +187,8 @@ nav :focus-visible {
   height: 92px;
   opacity: 0;
   cursor: ew-resize;
+  -webkit-user-select: none;
+  user-select: none;
   touch-action: pan-y;
 }
 #prof:focus-visible {
@@ -215,7 +217,7 @@ nav :focus-visible {
   background: var(--night);
   color: var(--paper);
   min-height: 100svh;
-  padding-block: clamp(84px, 7.4vw, 130px) clamp(64px, 6vw, 110px);
+  padding-block: clamp(84px, 7.4vw, 130px) clamp(84px, 8.6vw, 170px);
   display: grid;
   grid-template: auto auto 1fr / minmax(0, 5fr) minmax(0, 7.4fr);
   gap: 28px clamp(28px, 4vw, 76px);
@@ -268,9 +270,14 @@ nav :focus-visible {
 .hut {
   grid-area: 1/2/4/3;
   align-self: center;
+  clip-path: inset(-140px -40px 0);
+}
+.hut > * {
+  transform: translateY(var(--up, 0));
 }
 .roof {
   display: block;
+  overflow: visible;
   width: 100%;
 }
 .loft {
@@ -389,9 +396,22 @@ nav :focus-visible {
   cursor: default;
 }
 
+.ridge {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: clamp(40px, 7.4vw, 150px);
+}
+#eat,
+#pack,
+footer {
+  position: relative;
+}
 #eat {
-  background: var(--coral);
-  padding-block: clamp(84px, 8vw, 150px) clamp(64px, 6vw, 110px);
+  --sky: var(--coral);
+  background: var(--sky);
+  padding-block: clamp(84px, 8vw, 150px) clamp(84px, 9.4vw, 180px);
 }
 .isles {
   display: grid;
@@ -404,6 +424,9 @@ nav :focus-visible {
   position: relative;
   display: block;
   aspect-ratio: 100/84;
+}
+.isle > * {
+  will-change: transform;
 }
 .isle i,
 .isle img {
@@ -427,6 +450,7 @@ nav :focus-visible {
   object-fit: cover;
 }
 figcaption {
+  position: relative; /* in front of the rings */
   margin-top: clamp(30px, 3.2vw, 56px);
 }
 figcaption p {
@@ -449,7 +473,45 @@ figcaption p {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0 24px;
-  border-top: 2px solid;
+  position: relative;
+  border-top: 2px solid #1c114759;
+  transition: border-color 0.4s;
+}
+#eat {
+  transition: color 0.4s;
+}
+#eat.dark {
+  color: var(--paper);
+}
+.dark .day {
+  border-color: #fff6ea59;
+}
+/* the sun goes along the line, and comes back as the moon */
+.day::before,
+.day::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+}
+.day::before {
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transform-origin: 0 0;
+  transform: scaleX(var(--p, 0));
+}
+.day::after {
+  width: 46px;
+  height: 46px;
+  margin: -22px 0 0 -23px;
+  border-radius: 50%;
+  background: #ffd98a;
+  left: calc(var(--p, 0) * 100%);
+  transition: background-color 0.4s;
+}
+.dark .day::after {
+  background: var(--paper);
 }
 .day li {
   padding-top: 14px;
@@ -477,9 +539,12 @@ figcaption p {
   align-items: end;
   margin-top: clamp(28px, 3.4vw, 60px);
 }
+.scale > p {
+  --f: clamp(88px, 12.4vw, 236px);
+}
 #kg {
   display: block;
-  font: 900 clamp(88px, 12.4vw, 236px)/0.8 var(--head);
+  font: 900 var(--f) / 0.8 var(--head);
   font-stretch: 62%;
   letter-spacing: -0.055em;
   white-space: nowrap;
@@ -487,7 +552,7 @@ figcaption p {
 }
 #tip {
   display: block;
-  margin-top: 22px;
+  margin-top: calc(var(--f) * 0.36); /* the number swings in here */
   font-size: clamp(20px, 1.6vw, 27px);
   line-height: 1.35;
   font-weight: 500;
@@ -733,13 +798,28 @@ footer {
   }
   .day {
     grid-template-columns: 1fr;
+    border-top: 0;
+    padding-left: 44px;
+  }
+  .day::before {
+    width: 2px;
+    height: 100%;
+    transform: scaleY(var(--p, 0));
+    left: 12px;
+  }
+  .day::after {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -2px;
+    left: 0;
+    top: calc(var(--p, 0) * 100%);
   }
   .day li {
     display: flex;
     align-items: baseline;
     gap: 18px;
     padding: 10px 0;
-    border-bottom: 1.5px solid #1c114740;
+    border-bottom: 1.5px solid;
   }
   .day b {
     margin: 0;

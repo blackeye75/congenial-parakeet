@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -67,27 +68,29 @@
     </nav>
     <main>
       <section id="stage">
-        <div class="view">
-          <picture class="still"
-            ><source
-              media="(max-width:820px) and (min-aspect-ratio:13/25) and (max-aspect-ratio:6/5)"
-              srcset="img/vg-rain-short.webp" />
-            <source media="(max-width:820px) and (max-aspect-ratio:6/5)" srcset="img/vg-rain-tall.webp" />
-            <img
-              src="img/vg-rain-wide.webp"
-              width="1600"
-              height="1000"
-              alt="A round glass bottle with three layers of green liquid, in front of the word Rain"
-          /></picture>
-          <canvas id="gl" aria-hidden="true"></canvas>
-          <div class="lead">
-            <h1>Shake it, then wear it</h1>
-            <p class="what">
-              Perfume in three scents. The layers part in the bottle, and you shake them back together.
-            </p>
-            <div class="r">
-              <button class="btn main" id="add" type="button">Add Rain, €118</button
-              ><a class="btn" href="#samples">Three samples, €9</a>
+        <div class="hold">
+          <div class="view">
+            <picture class="still"
+              ><source
+                media="(min-aspect-ratio:13/25) and (max-aspect-ratio:19/20), (max-width:820px) and (min-aspect-ratio:13/25) and (max-aspect-ratio:6/5)"
+                srcset="img/vg-rain-short.webp" />
+              <source media="(max-width:820px) and (max-aspect-ratio:6/5)" srcset="img/vg-rain-tall.webp" />
+              <img
+                src="img/vg-rain-wide.webp"
+                width="1600"
+                height="1000"
+                alt="A round glass bottle with three layers of green liquid, in front of the word Rain"
+            /></picture>
+            <canvas id="gl" aria-hidden="true"></canvas>
+            <div class="lead">
+              <h1><span>Shake it,</span> then wear it</h1>
+              <p class="what">
+                Perfume in three scents. The layers part in the bottle, and you shake them back together.
+              </p>
+              <div class="r">
+                <button class="btn main" id="add" type="button">Add Rain, €118</button
+                ><a class="btn" href="#samples">Three samples, €9</a>
+              </div>
             </div>
           </div>
         </div>
@@ -115,6 +118,7 @@
       <section id="samples">
         <div class="three"></div>
         <div class="deal">
+          <div class="hang" aria-hidden="true"></div>
           <h2>Try all three first</h2>
           <div>
             <p>Three glass tubes of 2 ml, about a week each. It comes off the price of your bottle.</p>
@@ -128,21 +132,17 @@
           <h2>One bottle, filled for life</h2>
           <p>€62 instead of €118, postage included. With the same scent, or another one.</p>
           <button class="btn main" type="button" id="fill">Order a refill, €62</button>
+          <ol>
+            <li>Post it back empty. The label is in the box.</li>
+            <li>We wash it, change the pump and fill it.</li>
+            <li>It’s with you again within a week.</li>
+          </ol>
         </div>
-        <ol>
-          <li>
-            <img src="img/vg-empty.webp" width="700" height="700" loading="lazy" alt="The empty bottle" />
-            <p>Post it back empty. The label is in the box.</p>
-          </li>
-          <li>
-            <img src="img/vg-half.webp" width="700" height="700" loading="lazy" alt="The bottle, half full" />
-            <p>We wash it, change the pump and fill it.</p>
-          </li>
-          <li>
-            <img src="img/vg-full.webp" width="700" height="700" loading="lazy" alt="The bottle, full again" />
-            <p>It’s with you again within a week.</p>
-          </li>
-        </ol>
+        <div class="tank">
+          <img src="img/vg-empty.webp" width="700" height="700" loading="lazy" alt="The empty bottle" />
+          <img src="img/vg-half.webp" width="700" height="700" loading="lazy" alt="The bottle, half full" />
+          <img src="img/vg-full.webp" width="700" height="700" loading="lazy" alt="The bottle, full again" />
+        </div>
       </section>
 
       <section id="ask">
@@ -174,6 +174,11 @@
             </p>
           </details>
         </div>
+        <svg class="tide" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <path />
+          <path />
+          <path />
+        </svg>
       </section>
     </main>
     <div class="pick" role="group" aria-label="Choose a scent"></div>
@@ -197,6 +202,7 @@
         const W = [
           {
             w: 'Rain',
+            on: '#eafff8', // letters on the lowest layer
             bg: '#a9c4bd',
             ink: '#07231f',
             c: ['#d4f0ea', '#4fb79d', '#0c5c4c'],
@@ -208,19 +214,8 @@
             p: 118,
           },
           {
-            w: 'Ember',
-            bg: '#170806',
-            ink: '#ff8a4c',
-            c: ['#ffd27a', '#ff7a2b', '#c41e0c'],
-            full: 0.2,
-            s: [0, 1, 0],
-            h: 'What’s left of a good fire',
-            t: 'Blood orange first. Then smoke that stays in a scarf for days.',
-            n: ['Blood orange', 'Birch smoke', 'Labdanum'],
-            p: 124,
-          },
-          {
             w: 'Frost',
+            on: '#fff',
             bg: '#e9e6f7',
             ink: '#2a16a8',
             c: ['#ffffff', '#b9b4ff', '#5a3df0'],
@@ -231,11 +226,27 @@
             n: ['Juniper', 'Frozen mint', 'White musk'],
             p: 118,
           },
+          {
+            w: 'Ember',
+            on: '#ffe9c9',
+            bg: '#170806',
+            ink: '#ff8a4c',
+            c: ['#ffd27a', '#ff7a2b', '#c41e0c'],
+            full: 0.2,
+            s: [0, 1, 0],
+            h: 'What’s left of a good fire',
+            t: 'Blood orange first. Then smoke that stays in a scarf for days.',
+            n: ['Blood orange', 'Birch smoke', 'Labdanum'],
+            p: 124,
+          },
         ];
         const root = document.documentElement,
           STEP = ['First', 'Then', 'Last'];
         let now = 0,
+          own = false, // you picked the scent yourself: scrolling leaves it alone
+          edge = 0, // where the words on the right begin, from the top of the screen
           shake = () => {};
+        const floor = () => (edge = $('.now').getBoundingClientRect().top - $('.view').getBoundingClientRect().top);
 
         // ---- the scent you chose: every part of the page takes its colours and words from here
         const pickBar = $('.pick');
@@ -263,7 +274,7 @@
           S.setProperty('--bg', s.bg);
           S.setProperty('--ink', s.ink);
           s.c.forEach((c, k) => S.setProperty(`--c${k}`, c));
-          S.setProperty('--on2', i === 2 ? '#fff' : i ? '#ffe9c9' : '#eafff8');
+          S.setProperty('--on2', s.on);
           $$('button', pickBar).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
           $$('.three button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
           $('.now h2').textContent = s.h;
@@ -275,14 +286,25 @@
           $$('.layers text').forEach((t, k) => (t.textContent = s.n[k]));
           fit();
           hour();
+          floor();
+          if (by && !still)
+            $('.now').animate([{ opacity: 0, transform: 'translateY(18px)' }, {}], {
+              duration: 450,
+              easing: 'ease-out',
+            });
           shake(by);
         };
-        $$('button', pickBar).forEach((b, i) => (b.onclick = () => choose(i, 1)));
+        const pick = (i) => {
+          own = true;
+          pickBar.style.setProperty('--p', 1);
+          choose(i, 1);
+        };
+        $$('button', pickBar).forEach((b, i) => (b.onclick = () => pick(i)));
         $('.three').innerHTML = W.map(
           (s, i) =>
             `<button type="button" style="background-color:${s.bg};color:${s.ink}"><img src="img/vg-${s.w.toLowerCase()}.webp" width="900" height="1100" loading="lazy" alt=""><b>${s.w}</b><span>${s.n.join(', ')}</span></button>`,
         ).join('');
-        $$('.three button').forEach((b, i) => (b.onclick = () => choose(i, 1)));
+        $$('.three button').forEach((b, i) => (b.onclick = () => pick(i)));
 
         // ---- the bag
         const bag = basket({
@@ -344,6 +366,103 @@
           }
         });
 
+        // ---- the first scene is held. Scrolling turns and shakes the bottle, and brings the next scent
+        const CUT = [0, 0.32, 0.66, 1];
+        let along = 0,
+          auto = 0;
+        const scene = still
+          ? add($('.hold'), () => {}, floor)
+          : pin(
+              $('.hold'),
+              (p) => {
+                along = p;
+                $('nav').classList.toggle('bare', p < 1); // nothing passes under the menu here, so it needs no ground to cut the bottle
+                const i = (p > CUT[1] - (auto > 0 ? 0.05 : 0)) + (p > CUT[2] - (auto > 1 ? 0.05 : 0)),
+                  by = i - auto;
+                auto = i;
+                if (own) return;
+                if (by) choose(i, Math.sign(by));
+                pickBar.style.setProperty('--p', clamp((p - CUT[i]) / (CUT[i + 1] - CUT[i])).toFixed(3));
+              },
+              floor,
+            );
+
+        // ---- what hangs swings with the speed of the page, each thing in its own time
+        const swing = (w, z, push) => {
+          let a = 0,
+            v = 0;
+          return (dt) => {
+            for (let k = 0; k < 2; k++) {
+              v += ((w * w * (rush * push - a) - 2 * z * w * v) * dt) / 2;
+              a += (v * dt) / 2;
+            }
+            return a;
+          };
+        };
+        const VIAL = [118, 258]; // the top of the liquid when full, and the bottom of the glass
+        $('.hang').innerHTML = W.map(
+          (s, i) =>
+            `<svg viewBox="-50 0 100 290"><g><clipPath id="v${i}"><path d="M-15 95V243a15 15 0 0 0 30 0V95Z"/></clipPath><path class="glass" d="M-19 90V243a19 19 0 0 0 38 0V90Z"/><g clip-path="url(#v${i})"><g class="liq">${s.c.map((k) => `<rect x="-90" width="180" height="300" fill="${k}"/>`).join('')}</g></g><path class="shine" d="M-10 112V236"/><path class="cord" d="M0 -4V66"/><rect class="cap" x="-14" y="62" width="28" height="31" rx="3"/></g></svg>`,
+        ).join('');
+        const vials = $$('.hang svg').map((e, i) => ({
+          g: $('g', e),
+          liq: $('.liq', e),
+          r: $$('rect', $('.liq', e)),
+          a: swing([4.4, 5.1, 3.9][i], 0.09, [0.34, -0.26, 0.4][i]),
+          s: swing([9, 8.2, 9.7][i], 0.1, [-0.3, 0.34, -0.26][i]), // the liquid rocks faster than the glass swings
+          full: 0,
+        }));
+        const deal = passing($('.hang'), (k) =>
+            vials.forEach((v, i) => (v.full = smooth(0.92 - i * 0.14, 0.3 - i * 0.14, k))),
+          ),
+          big = $$('.three img').map((e, i) => [e, swing([5.2, 6, 4.6][i], 0.12, [0.08, -0.07, 0.09][i])]),
+          shop = passing($('.three'), () => {});
+        // the layers lie at the foot of the page, and rock when it stops there
+        const tide = $$('.tide path'),
+          sea = tide.map((_, i) => [
+            swing(3.1 + i * 0.7, 0.09, 13 - i * 3),
+            swing(6.2 + i * 1.3, 0.08, (i % 2 ? -1 : 1) * (9 - i * 2)),
+          ]),
+          foot = passing($('.tide'), () => {}),
+          it = $('h1 span');
+        frames.push((t, dt) => {
+          if (!shop.off) for (const [e, a] of big) e.style.rotate = clamp(a(dt), -0.04, 0.04).toFixed(4) + 'rad';
+          if (!deal.off)
+            for (const v of vials) {
+              const a = v.a(dt),
+                top = lerp(VIAL[1] + 4, VIAL[0], v.full),
+                h = VIAL[1] - top;
+              v.g.setAttribute('transform', `rotate(${(a * 57.3).toFixed(2)})`);
+              v.liq.setAttribute('transform', `rotate(${((v.s(dt) - a) * 57.3).toFixed(2)} 0 ${top.toFixed(1)})`); // it stays level while its glass leans
+              v.r.forEach((e, k) => e.setAttribute('y', (top + h * [0, 0.27, 0.62][k]).toFixed(1)));
+            }
+          if (!foot.off)
+            tide.forEach((e, i) => {
+              const lean = sea[i][0](dt),
+                wave = sea[i][1](dt);
+              let d = '';
+              for (let k = 0; k <= 40; k++) {
+                const x = k / 40;
+                d += `${k ? 'L' : 'M'}${x * 1000} ${(20 + 26 * i + lean * (2 * x - 1) + wave * Math.cos(Math.PI * 2 * x)).toFixed(2)}`;
+              }
+              e.setAttribute('d', d + 'V101H0Z');
+            });
+        });
+
+        // ---- the refill: empty, filling, full
+        const steps = $$('#refill li');
+        let level = 0,
+          step = -1;
+        const tank = passing($('.tank'), (k) => {
+          const q = clamp((0.6 - k) / 0.85),
+            s = q < 0.26 ? 0 : q < 0.8 ? 1 : 2;
+          level = smooth(0.26, 0.82, q);
+          if (s === step) return;
+          step = s;
+          $('.tank').dataset.at = s;
+          steps.forEach((e, i) => e.classList.toggle('on', i === s));
+        });
+
         // ---- the bottle: glass, air and liquid, followed ray by ray, with the name behind it bent by what it passes through
         const FS = `in vec2 v; out vec4 o; uniform vec2 res, tilt; uniform vec3 bg, ink, c0, c1, c2, sh, pos; uniform float up, gap, yaw, pitch, lev, sep, strip, cell, time, dark, tanf; uniform sampler2D words;
 ${NOISE}
@@ -398,7 +517,7 @@ void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.
           if (!G) {
             shake = () => {
               $('.still').innerHTML =
-                `<img src="img/vg-${W[now].w.toLowerCase()}.webp" width="900" height="1100" alt="">`;
+                `<img class="one" src="img/vg-${W[now].w.toLowerCase()}.webp" width="900" height="1100" alt="" style="--h:${$('.lead').offsetTop}px">`;
             };
             return;
           }
@@ -453,11 +572,14 @@ void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.
             ay = 0,
             fast = 1.5,
             slow = 0,
-            seen = true;
+            beat = 0,
+            was = 0,
+            lev = -1.05,
+            low = false; // the bottle stands down in the refill
           shake = (by) => {
             to = flat(W[now]);
             if (still) cur = [...to];
-            else if (by) spin += 7;
+            else if (by) spin += 7 * by;
             poke();
           };
           cv.onpointerdown = (e) => {
@@ -492,22 +614,17 @@ void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.
             },
             { passive: true },
           );
-          new IntersectionObserver(([e]) => {
-            seen = e.isIntersecting;
-            poke();
-          }).observe(stage);
           // on computers the big word stands between the menu and the text columns: [its width, its height above the middle] in half screens, and how far right the bottle stands
           let box = '';
           const room = () => {
             const w = cv.clientWidth,
               h = $('.view').clientHeight,
-              low = h < 481,
-              small = w < 1101 && !low,
-              floor =
-                (low ? h - pickBar.offsetHeight : Math.min($('.lead').offsetTop, small ? h : $('.now').offsetTop)) - 12,
+              flat = h < 481,
+              small = w < 1101 && !flat,
+              floor = (flat ? h - pickBar.offsetHeight : Math.min($('.lead').offsetTop, small ? h : edge)) - 12,
               k = w + ' ' + h + ' ' + floor;
             if (k !== box[3]) {
-              const c = Math.min(w * 0.76, h * 1.3, (floor - 58) / 0.322),
+              const c = Math.min(w * (flat ? 0.62 : 0.76), h * 1.3, (floor - 58) / 0.322),
                 y = Math.min(h * 0.29, floor - c * 0.161);
               box = [(c / h) * 2, 1 - (y / h) * 2, small ? 0.3 : 0, k];
             }
@@ -548,8 +665,8 @@ void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.
               gap: tall ? 5 : 2,
               up: at.up ?? (phone ? phone.up : wide ? half * wide[1] : half * 0.42),
               pos: at.pos || [
-                wide ? ((half * w) / h) * wide[2] : 0,
-                phone ? phone.y : -0.12 + 0.04 * Math.sin(t * 0.8),
+                (wide ? ((half * w) / h) * wide[2] : 0) + at.jog[0],
+                (phone ? phone.y : -0.12 + 0.04 * Math.sin(t * 0.8)) + at.jog[1],
                 0,
               ],
               yaw: at.yaw + at.cur[20] * 1.9,
@@ -563,8 +680,13 @@ void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.
             q.int('words', 0);
             G.quad();
           };
-          loop((t, dt) => {
-            if (!seen) return;
+          frames.push((t, dt) => {
+            const end = scene.top + scene.height;
+            if (sy + vh > tank.top - vh * 0.25 && sy > end + vh * 0.1) low = true;
+            else if (sy < end) low = false;
+            const host = low ? $('.tank') : stage;
+            if (cv.parentNode !== host) host.append(cv);
+            if (low ? sy > tank.top + tank.height || sy + vh < tank.top : sy > end) return;
             if (!still) {
               slow = lerp(slow, dt, 0.05);
               if (slow > 0.03 && fast > 0.7) {
@@ -572,30 +694,56 @@ void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.
                 slow = 0.016;
               }
             } // draw fewer pixels on slower machines
-            G.size(fast, cv.clientWidth, $('.view').clientHeight);
+            G.size(fast, cv.clientWidth, host.clientHeight);
             ax = damp(ax, mx, 3, dt);
             ay = damp(ay, my, 3, dt);
             spin = damp(spin, 0, 2.2, dt);
             if (!still) yaw += (spin + 0.16) * dt;
             cur = cur.map((v, i) => damp(v, to[i], i === 20 ? 4.2 : 3.4, dt));
-            // the liquid leans against the turn and swings back, and mixes when the bottle turns fast
+            // as fast as the page moves, so hard it is shaken: three and a half times a second, up and down
+            const hard = Math.min(1, Math.abs(rush) * 1.3);
+            beat += 22 * dt;
+            const jog = [0.035 * hard * Math.sin(beat * 0.5), 0.1 * hard * Math.sin(beat)];
+            if (!low)
+              it.style.transform = hard
+                ? `translateY(${(jog[1] * -70).toFixed(1)}px) rotate(${(rush * -3.5).toFixed(2)}deg)`
+                : '';
+            // the liquid leans against the turn and swings back, and mixes when the bottle turns or shakes fast
             const push = [spin * 0.05 * Math.cos(yaw) + ax * 0.02, spin * 0.05 * Math.sin(yaw)];
+            tv[0] += (rush - was) * 2.6;
+            tv[1] -= (rush - was) * 1.7;
+            was = rush;
             for (const i of [0, 1]) {
               tv[i] += ((push[i] - tilt[i]) * 42 - tv[i] * 3.2) * dt;
               tilt[i] = clamp(tilt[i] + tv[i] * dt, -0.5, 0.5);
             }
-            sep = clamp(sep + (Math.abs(spin) > 1.4 ? -Math.abs(spin) * 0.5 : 0.22) * dt);
-            draw(
-              { cur, yaw: yaw + ax * 0.25, pitch: 0.1 - ay * 0.1 + (still ? 0 : 0.05 * Math.sin(t * 0.6)), tilt, sep },
-              cv.width,
-              cv.height,
-              t,
-            );
+            sep = clamp(sep + (Math.abs(spin) > 1.4 || hard > 0.15 ? -Math.abs(spin) * 0.5 - hard * 2.4 : 0.22) * dt);
+            const at = {
+              cur,
+              yaw: yaw + ax * 0.25 + along * 5.2,
+              pitch: 0.1 - ay * 0.1 + (still ? 0 : 0.05 * Math.sin(t * 0.6)) + rush * 0.12,
+              tilt,
+              sep,
+              jog,
+            };
+            if (low) {
+              const want = lerp(-1.05, cur[18], level);
+              lev = still ? want : damp(lev, want, 5, dt);
+              if (Math.abs(want - lev) > 0.03) sep = damp(sep, 0.1, 3, dt); // it goes in mixed
+              Object.assign(at, {
+                cur: cur.map((v, i) => (i === 18 ? lev : v)),
+                pos: [jog[0], jog[1] - 0.435, 0],
+                up: 99,
+                yaw: at.yaw + level * 2,
+              });
+            }
+            draw(at, cv.width, cv.height, t);
             cv.classList.add('live');
           });
         };
         choose(0);
         document.fonts.ready.then(fit);
+        document.fonts.ready.then(floor);
         addEventListener('load', () => start3d().catch(console.error));
         start();
       }

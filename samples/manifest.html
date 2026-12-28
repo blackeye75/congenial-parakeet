@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -50,9 +51,6 @@
     <link rel="stylesheet" href="motion.css" />
     <link rel="stylesheet" href="manifest.css" />
     <link rel="stylesheet" href="order.css" />
-    <script>
-      document.documentElement.className = 'js';
-    </script>
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Permanent+Marker&text=%20%2C.234BHKNOSabcdefhiklmnoprstuvwxy&display=swap"

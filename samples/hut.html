@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -340,7 +341,8 @@
           return { d, free, taken: new Set(beds.slice(0, 24 - free)) };
         });
         let night = 2,
-          mine = [];
+          mine = [],
+          come = 0; // how many of them are in, 0 to 1
         const WOOL = ['#5b2a86', '#8a3f98', '#33206b', '#a8527e'],
           SKIN = ['#ffd9c2', '#e8b08c', '#c98a66', '#8f5a3f'];
         const sleeper = (b) =>
@@ -361,7 +363,7 @@
           const man = (i) =>
               `<g class="man" style="--i:${i}"><path d="M${190 + i * 21.6 - 13} 180v-20q0-17 13-17t13 17v20z"/><circle cx="${190 + i * 21.6}" cy="${131 - ((i * 7) % 5)}" r="10"/></g>`,
             boot = (x, c) => `<path d="M${x} 196h9v13h10q3 3 3 9h-22z" fill="${c}"/>`;
-          room.innerHTML = `<path d="M0 0h900v236H0z" fill="#ffb870"/><path d="M0 0h900v10H0z" fill="#7a3a1c"/><path d="M34 62h88v156H34z" fill="#5b2a86"/><path d="M46 76h64v44H46z" fill="#ffd98a"/><circle cx="110" cy="146" r="5" fill="#ffd98a"/>${boot(134, '#1c1147')}${boot(150, '#1c1147')}<path d="M446 10v34" stroke="#1c1147" stroke-width="4"/><path d="M414 44h64l14 22h-92z" fill="#fff6ea"/><path d="M400 66h92l70 78H330z" fill="#fff6ea" opacity=".35"/>${Array.from({ length: 24 }, (_, i) => man(i)).join('')}<path d="M158 168h560v12H158z" fill="#1c1147"/><path d="M170 180h536v38H170z" fill="#33206b"/>${Array.from({ length: 13 }, (_, i) => `<path d="M${186 + i * 42} 158h22l-4 10h-14z" fill="#fff6ea"/>`).join('')}<path d="M792 0h24v88h-24z" fill="#1c1147"/><path d="M762 88h84v130h-84z" fill="#1c1147"/><path d="M776 120h56v56h-56z" fill="#ff6a4d"/><path d="M804 126q22 22 10 46h-22q-10-20 12-46z" fill="#ffe08a"/><path d="M0 218h900v18H0z" fill="#7a3a1c"/>`;
+          room.innerHTML = `<path d="M0 0h900v236H0z" fill="#ffb870"/><path d="M0 0h900v10H0z" fill="#7a3a1c"/><path d="M34 62h88v156H34z" fill="#5b2a86"/><path d="M46 76h64v44H46z" fill="#ffd98a"/><circle cx="110" cy="146" r="5" fill="#ffd98a"/>${boot(134, '#1c1147')}${boot(150, '#1c1147')}<g class="lamp"><path d="M446 10v34" stroke="#1c1147" stroke-width="4"/><path d="M414 44h64l14 22h-92z" fill="#fff6ea"/><path d="M400 66h92l70 78H330z" fill="#fff6ea" opacity=".35"/></g>${Array.from({ length: 24 }, (_, i) => man(i)).join('')}<path d="M158 168h560v12H158z" fill="#1c1147"/><path d="M170 180h536v38H170z" fill="#33206b"/>${Array.from({ length: 13 }, (_, i) => `<path d="M${186 + i * 42} 158h22l-4 10h-14z" fill="#fff6ea"/>`).join('')}<path d="M792 0h24v88h-24z" fill="#1c1147"/><path d="M762 88h84v130h-84z" fill="#1c1147"/><path d="M776 120h56v56h-56z" fill="#ff6a4d"/><path class="fire" d="M804 126q22 22 10 46h-22q-10-20 12-46z" fill="#ffe08a"/><path d="M0 218h900v18H0z" fill="#7a3a1c"/>`;
         }
         const list = (a) => {
             const s = a.map((b) => b + 1);
@@ -374,9 +376,18 @@
               `<button type="button" data-i="${i}"${free ? '' : ' disabled'}><small>${d.toLocaleDateString('en-GB', { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${free ? free + '<i> free</i>' : 'Full'}</small></button>`,
           )
           .join('');
+        const sit = () => {
+          const { taken } = nights[night],
+            there = Math.round((taken.size + mine.length) * come);
+          $$('.man', room).forEach((e, i) => {
+            e.classList.toggle('on', i < there);
+            e.classList.toggle('m', i >= taken.size && i < there);
+          });
+        };
         const show = () => {
           const { d, taken } = nights[night],
             there = taken.size + mine.length;
+          sit();
           $$('#nights button').forEach((b, i) => b.setAttribute('aria-pressed', i === night));
           $$('button', loft).forEach((e, b) => {
             const t = taken.has(b),
@@ -386,10 +397,6 @@
             e.setAttribute('aria-pressed', m);
             e.setAttribute('aria-label', `Bunk ${b + 1}, ${t ? 'taken' : m ? 'yours' : 'free'}`);
             $('g', e).innerHTML = t ? sleeper(b) : m ? me : empty;
-          });
-          $$('.man', room).forEach((e, i) => {
-            e.classList.toggle('on', i < there);
-            e.classList.toggle('m', i >= taken.size && i < there);
           });
           room.setAttribute(
             'aria-label',
@@ -457,19 +464,18 @@
           ['Big camera', 1.8, 0, 'Your choice. October is worth it.'],
           ['Wine', 1.2, 0, 'Bring two. The cook will be pleased.'],
         ];
-        const has = BAG.map((b) => !!b[2]),
+        const has = BAG.map(() => false),
           kg = $('#kg'),
           tip = $('#tip');
-        let shownKg = 0,
-          seenKg = '';
+        let own = false; // it packs itself as you scroll to it, until you tap something
         $('#bag').innerHTML = BAG.map(
           ([n, w], i) => `<button type="button" data-i="${i}">${n} <small>${w} kg</small></button>`,
         ).join('');
-        const weigh = (i) => {
+        const weigh = (i, quiet) => {
           const sum = BAG.reduce((s, b, j) => s + (has[j] ? b[1] : 0), 0);
           $$('#bag button').forEach((b, j) => b.setAttribute('aria-pressed', has[j]));
           tip.textContent =
-            i !== undefined && has[i] !== !!BAG[i][2]
+            !quiet && i !== undefined && has[i] !== !!BAG[i][2]
               ? BAG[i][3]
               : sum < 5
                 ? 'That’s all you need.'
@@ -483,7 +489,7 @@
                 translate: Array.from(
                   { length: 19 },
                   (_, k) =>
-                    `0 ${((settle((k / 18) * 0.8, 2.4, 0.3) - 1) * (has[i] ? -1 : 1) * Math.min(26, 8 + BAG[i][1] * 12)).toFixed(1)}px`,
+                    `0 ${((settle((k / 18) * 0.8, 2.4, 0.3) - 1) * (has[i] ? -1 : 1) * Math.min(0.14, 0.04 + BAG[i][1] * 0.06)).toFixed(3)}em`,
                 ),
               },
               { duration: 800 },
@@ -492,32 +498,135 @@
         $$('#bag button').forEach(
           (b, i) =>
             (b.onclick = () => {
+              own = true;
               has[i] = !has[i];
               weigh(i);
             }),
         );
         weigh();
-        // the name at the end widens as it comes into view
-        {
-          const w = $('.word');
-          if (!still)
-            new IntersectionObserver(
-              (es, io) => {
-                if (!es[0].isIntersecting) return;
-                io.disconnect();
-                w.animate(
-                  {
-                    fontStretch: Array.from(
-                      { length: 31 },
-                      (_, i) => lerp(50, 150, clamp(settle((i / 30) * 1.6, 0.8, 0.8))).toFixed(1) + '%',
-                    ),
-                  },
-                  { duration: 1600 },
-                );
-              },
-              { threshold: 0.2 },
-            ).observe(w);
-        }
+        const out3 = (v) => 1 - (1 - v) ** 3;
+        // ---- the page after the walk moves with the scroll too. The hut comes up out of the ground and people come in, the plates of paper stack up, the evening goes by, and the rucksack gets heavier
+        const box = $('.hut'),
+          lamp = $('.lamp'),
+          fire = $('.fire'),
+          isles = $$('.isle'),
+          eat = $('#eat'),
+          day = $('.day'),
+          hours = $$('.day li'),
+          word = $('.word'),
+          LIGHT = [
+            [0, rgb('#ff6a4d')],
+            [0.3, rgb('#ff7a4d')],
+            [0.5, rgb('#a83f77')],
+            [0.72, rgb('#1d1259')],
+            [0.86, rgb('#2c1c74')],
+            [1, rgb('#ffb59a')],
+          ],
+          slow = glide(scrollY),
+          // where one part of the page ends the land pushes up: a far ridge, a nearer one, and the ground of the next part
+          ridges = [
+            [eat, '#5b2a86', '#b4476f', 'var(--sky)'],
+            [$('#pack'), '#ff8a66', '#ffcdb0', 'var(--paper)'],
+            [$('footer'), '#ff9d7d', '#5b2a86', 'var(--night)'],
+          ].map(([e, ...ink], k) => {
+            const land = (j) =>
+              Array.from({ length: 10 + j * 3 }, (_, i, { length: n } = { length: 10 + j * 3 }) => {
+                const x = i && i < n - 1 ? i + (hs(i + 3, k * 7 + j) - 0.5) * 0.7 : i,
+                  up = i % 2 ? 0.55 + 0.45 * hs(i, k + j * 5) : 0.1 + 0.3 * hs(i, k * 3 + j);
+                return `L${((x / (n - 1)) * 1000).toFixed(0)} ${(100 - up * [97, 70, 40][j]).toFixed(0)}`;
+              }).join('');
+            e.insertAdjacentHTML(
+              'afterbegin',
+              `<svg class="ridge" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${ink.map((c, j) => `<path d="M0 100${land(j)}L1000 100z" style="fill:${c}"/>`).join('')}</svg>`,
+            );
+            return [e, ...$$('.ridge path', e)];
+          });
+        $('.roof').insertAdjacentHTML('beforeend', '<circle fill="#fff6ea" r="0"/>'.repeat(5));
+        const puffs = $$('.roof > circle[r="0"]');
+        let dark = false;
+        const also = (t, dt) => {
+          const lag = scrollY - slow(scrollY, 7, dt),
+            // 1 when something comes in at the bottom, -1 when it has left at the top, null when it's nowhere near
+            over = (e) => {
+              const r = e.getBoundingClientRect(),
+                top = r.top + lag;
+              return top > innerHeight + 300 || top + r.height < -300
+                ? null
+                : 1 - (2 * (innerHeight - top)) / (innerHeight + r.height);
+            };
+          let c = over($('#beds'));
+          if (c !== null) {
+            const k = still ? 1 : clamp((1 - over(box)) / 0.72),
+              up = (1 - out3(k)) * 74,
+              n = still ? 1 : clamp((0.56 - over(box)) / 0.74); // they keep coming until the hut stands in the middle
+            box.style.setProperty('--up', `${up.toFixed(2)}%`);
+            $('.roof').style.translate = `0 ${(-Math.abs(rush) * 12).toFixed(1)}px`; // it's a lid, and it lifts when the page stops
+            lamp.setAttribute('transform', `rotate(${(rush * 26).toFixed(2)} 446 10)`);
+            if (!still)
+              fire.setAttribute(
+                'transform',
+                `translate(803 172) scale(${(1 + 0.05 * Math.sin(t * 9)).toFixed(3)} ${(1 + 0.09 * Math.sin(t * 7.3) + 0.06 * Math.sin(t * 13.1)).toFixed(3)}) translate(-803 -172)`,
+              );
+            if (n !== come) {
+              come = n;
+              sit();
+            }
+            // paper smoke: grows out of the chimney, leans with the wind and shrinks away. Scrolling fans the stove
+            puffs.forEach((e, i) => {
+              const u = (t * 0.1 + scrollY / 900 + i / puffs.length) % 1;
+              e.setAttribute('cx', (793 + 52 * u * u + 12 * Math.sin(u * 6 + i * 2) - rush * 70 * u).toFixed(1));
+              e.setAttribute('cy', (36 - 128 * u).toFixed(1));
+              e.setAttribute('r', still ? 0 : (21 * Math.sin(Math.PI * u) ** 0.7).toFixed(1));
+            });
+          }
+          // the higher you climb, the more the far ridges sink behind the near one
+          for (const [e, far, mid, near] of still ? [] : ridges) {
+            const c = 1.1 - (e.getBoundingClientRect().top + lag) / innerHeight;
+            if (c < -0.3 || c > 1.3) continue;
+            far.style.transform = `translateY(${(c * 78).toFixed(2)}%)`;
+            mid.style.transform = `translateY(${(c * 44).toFixed(2)}%)`;
+            near.style.transform = `translateY(${(c * 12).toFixed(2)}%)`;
+          }
+          c = over(eat);
+          if (c !== null) {
+            isles.forEach((e, i) => {
+              const c = over(e);
+              if (c === null) return;
+              [...e.children].forEach((s, j) => {
+                const k = still ? 1 : out3(clamp((1.02 - c - i * 0.07 - j * 0.13) / 0.55)),
+                  deep = still ? 0 : c * [44, 22, 0][j];
+                s.style.transform = `translateY(${deep.toFixed(1)}px) rotate(${((1 - k) * [-24, 18, -9][j] + (still ? 0 : c * [22, -13, 0][j])).toFixed(2)}deg) scale(${k.toFixed(3)})`;
+              });
+            });
+            // from the stove at three to the porridge at half past six
+            const p = still ? 0 : clamp(0.86 - (over(day) ?? 1)),
+              sky = keys(p, LIGHT);
+            day.style.setProperty('--p', p.toFixed(4));
+            eat.style.setProperty('--sky', `rgb(${sky.map((v) => Math.round(v * 255))})`);
+            dark = p > 0.43 && p < 0.93;
+            eat.classList.toggle('dark', dark);
+            hours.forEach((e, i) => {
+              const near = still ? 1 : 1 - clamp(Math.abs(p * hours.length - i - 0.45) - 0.35);
+              e.firstChild.style.fontStretch = lerp(62, 122, near * near * (3 - 2 * near)).toFixed(1) + '%';
+            });
+          }
+          c = over($('.scale'));
+          if (c !== null) {
+            if (!own) {
+              const n = still ? 9 : Math.floor(clamp((0.62 - c) / 0.62) * 9.99),
+                had = has.filter(Boolean).length;
+              if (n !== had) {
+                has.fill(false).fill(true, 0, n);
+                weigh(n > had ? n - 1 : n, true);
+              }
+            }
+            kg.style.transform = `translateY(${(rush * 0.17).toFixed(3)}em)`; // it hangs on a spring
+          }
+          const left = document.documentElement.scrollHeight - innerHeight - scrollY + lag;
+          if (left < innerHeight)
+            word.style.fontStretch =
+              lerp(50, 150, still ? 1 : clamp(1.05 - left / (0.62 * innerHeight))).toFixed(1) + '%';
+        };
 
         // ---- progress, shared by picture and page
         const walk = $('#walk'),
@@ -606,7 +715,7 @@
         if (!G) {
           document.body.classList.add('nogl');
           $('#pins').hidden = true;
-          story(page, { tour: walk, end: $('#beds') });
+          story(page, { tour: walk, end: $('#beds'), also });
         } else {
           const { gl } = G;
           const sky = G.prog(
@@ -980,7 +1089,7 @@ void main(){ if (vH > uRise) discard; float s = vH*7., w = max(fwidth(s), .0001)
                 if (on) e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
               });
             },
-            { tour: walk, end: $('#beds'), k: 7, rest: (q) => q < 0.75 }, // later on, the stars turn
+            { tour: walk, end: $('#beds'), k: 7, rest: (q) => q < 0.75, also }, // later on, the stars turn
           );
         }
       }

@@ -331,7 +331,11 @@ const visit = async (browser, origin, key, phone, looked) => {
     dead = new Set();
   let end = false;
   for (let y = 0, i = 0; !end && i < 90; i++) {
-    for (const h of await p.evaluate(underMenu)) under.add(h);
+    const low = await p.evaluate(underMenu);
+    if (low.length) {
+      await p.waitForTimeout(500); // the menu on its way out doesn't count
+      for (const h of await p.evaluate(underMenu)) if (low.includes(h)) under.add(h);
+    }
     for (const e of await p.evaluate(shut)) closed.add(e);
     const no = await p.evaluate(buried);
     if (no.length) {
@@ -501,6 +505,7 @@ const visit = async (browser, origin, key, phone, looked) => {
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       bad.push('sideways scroll at 2560');
     // every button answers to the mouse ([data-is] = the examples on a design system page, drawn in one state)
+    await p.mouse.move(-9, -9); // off the page: the button it rests on would look the same both times
     await p.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' });
     await dev.send('DOM.enable');
     await dev.send('CSS.enable');

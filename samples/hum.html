@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -126,20 +127,25 @@
       </section>
 
       <section id="play">
-        <div class="row1">
-          <h2>Play the plate</h2>
-          <p class="fig"><output id="hz">196</output> Hz</p>
-        </div>
-        <div class="plate"></div>
-        <div class="keys">
-          <input type="range" id="pitch" min="0" max="1000" value="330" aria-label="Pitch" /><button
-            type="button"
-            class="btn"
-            id="tone"
-            aria-pressed="false"
-          >
-            Turn sound on
-          </button>
+        <div class="view">
+          <div class="row1">
+            <h2>Play&nbsp;the plate</h2>
+            <div>
+              <p class="fig"><span id="hz">196</span> Hz</p>
+              <p class="who"></p>
+            </div>
+          </div>
+          <div class="plate"></div>
+          <div class="keys">
+            <input type="range" id="pitch" min="0" max="1000" value="330" aria-label="Pitch" /><button
+              type="button"
+              class="btn"
+              id="tone"
+              aria-pressed="false"
+            >
+              Turn sound on
+            </button>
+          </div>
         </div>
       </section>
 
@@ -285,7 +291,8 @@
               .join(''),
         ).join('');
         const boxes = $$('.plate');
-        let act = 0,
+        let own = -1e9, // where you were when you chose an act yourself: the scroll takes over again a bit further on
+          act = 0,
           kick = opening.live && !opening.read ? 2.2 : 0;
         const names = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1)),
           NUM = ['no', 'one', 'two', 'three'];
@@ -320,6 +327,7 @@
         $$('.act').forEach((b) => {
           const a = +b.dataset.a,
             look = () => {
+              own = scrollY;
               if (act === a) return;
               face(a);
               kick = 1;
@@ -331,7 +339,8 @@
             tell();
           };
           b.onfocus = look;
-          b.onpointerenter = (e) => e.pointerType === 'mouse' && look();
+          // the mouse has to come to the act, not the act to the mouse
+          b.onpointermove = (e) => e.pointerType === 'mouse' && (e.movementX || e.movementY) && look();
         });
 
         // ---- the tickets
@@ -342,7 +351,7 @@
         ];
         $('#tix').innerHTML = TIX.map(
           ([n, d, p], i) =>
-            `<article><h3>${n}</h3><p>${d}</p><p class="fig">€${p}</p><button type="button" class="btn" data-t="${i}"></button><p class="fits" hidden>This fits your list</p></article>`,
+            `<article><div class="main"><p class="fits" hidden>This fits your list</p><h3>${n}</h3><p>${d}</p></div><div class="stub"><p class="fig">€${p}</p><button type="button" class="btn" data-t="${i}"></button></div></article>`,
         ).join('');
         function cards() {
           const { days, lines } = plan(),
@@ -433,7 +442,9 @@
             slider.setAttribute('aria-valuetext', Math.round(hz) + ' hertz');
             if (live) note(hz, 0.16);
           };
+        let hand = false; // you hold the slider: the scroll leaves it alone until the plate has gone by
         slider.oninput = () => {
+          hand = true;
           pitch();
           kick = Math.max(kick, 0.6);
         };
@@ -472,7 +483,10 @@
           bar = $('.bar'),
           playEl = $('#play'),
           endEl = $('#tickets'),
-          foot = $('footer');
+          foot = $('footer'),
+          sign = $('.word'),
+          who = $('.who');
+        let lay = () => {}; // gives every grain its place in a word: the one at the top, or the one at the foot
         let was = scrollY,
           A = ACTS[0][1],
           B = A,
@@ -480,19 +494,144 @@
           word = 1,
           place = '';
         const early = () => op() < 0.75 && !opening.read, // until it walks into the word, the sand lies beside the text and not on it
-          S = { tilt: 0, x: 0, y: 0, zoom: 1 },
-          rest = { tilt: 0, x: 0, y: 0, zoom: 0 };
-        const lie = (el, tilt) => {
+          S = { tilt: 0, x: 0, y: 0, zoom: 1, turn: 0 },
+          rest = { tilt: 0, x: 0, y: 0, zoom: 0, turn: 0 };
+        // turn: round its own middle, like a record. A square that turns needs up to so much more room
+        const lie = (el, tilt, turn = 0, most = 0) => {
           const r = el.getBoundingClientRect(),
-            H = cv.clientHeight;
+            H = cv.clientHeight,
+            room = Math.cos(most) + Math.sin(most);
           return {
             tilt,
+            turn,
             x: ((r.left + r.width / 2) / cv.clientWidth) * 2 - 1,
             y: 1 - ((r.top + r.height / 2) / H) * 2,
-            zoom: (Math.min(r.width / lerp(1, 1.24, tilt), r.height / lerp(1, 0.8, tilt)) / H) * 1.08,
+            zoom: ((Math.min(r.width / lerp(1, 1.24, tilt), r.height / lerp(1, 0.8, tilt)) / H) * 1.08) / room,
           };
         };
+
+        // ---- reading. In the timetable a line runs down with you, and it's time: three clocks go with it, one for each day
+        const line = document.createElement('div'),
+          grid = $('#grid'),
+          tickets = $$('#tix article').map((el, i) => ({ el, stub: $('.stub', el), sway: spring(0), k: 4 - i * 0.8 })),
+          follow = glide(scrollY),
+          at = {};
+        let page = scrollY,
+          now_ = -1, // where the line is, in the timetable
+          q = 0; // how far through the held plate you are
+        line.className = 'line_';
+        line.ariaHidden = true;
+        line.innerHTML = '<span><time></time></span>'.repeat(3);
+        let strings = [];
+        if (!still) {
+          grid.append(line);
+          grid.classList.add('runs');
+          $('.ship').classList.add('strung');
+          strings = $$('.ship div').map((box) => {
+            box.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><path/><path/></svg>');
+            const [blur, line] = $$('path', box);
+            return { box, blur, line, far: 0, t: 0 };
+          });
+        }
+        const measure = () => {
+          const top = (e) => e.getBoundingClientRect().top + scrollY,
+            slots = $$('.act, .other', grid),
+            step = slots[0].offsetHeight + parseFloat(getComputedStyle(grid).rowGap); // the doors are open for an hour
+          at.end = document.documentElement.scrollHeight - innerHeight;
+          at.grid = top(grid);
+          at.hour = step;
+          at.from = Math.min(...slots.map((e) => e.offsetTop));
+          at.to = Math.max(...slots.map((e) => e.offsetTop + e.offsetHeight));
+          // two acts that begin side by side share the way past them
+          at.acts = $$('.act', grid).map((e) => {
+            const a = +e.dataset.a;
+            return {
+              a,
+              e,
+              top: e.offsetTop,
+              high: e.offsetHeight,
+              mid: e.offsetTop + e.offsetHeight / 2 + (dayOf(a) - 1) * 14,
+            };
+          });
+          tickets.forEach((e) => (e.top = endEl.offsetTop + e.el.offsetTop + e.el.offsetHeight / 2));
+          at.foot = Math.min(top(sign) - innerHeight * 0.55, at.end - 40);
+          for (const s of strings) [s.top, s.wide] = [top(s.box), s.box.clientWidth];
+          // the plate is held for as long as its section is longer than the screen. Where it isn't, the note climbs while it goes by
+          const a = top(playEl),
+            b = a + playEl.offsetHeight - innerHeight;
+          at.play = b - a > innerHeight * 0.3 ? [a, b] : [a - innerHeight * 0.5, b + innerHeight * 0.4];
+        };
+        const five = (h) =>
+          `${String((h % 24) | 0).padStart(2, '0')}:${String(((h % 1) * 12) | 0 ? (((h % 1) * 12) | 0) * 5 : 0).padStart(2, '0')}`;
+        const read = (dt) => {
+          const H = innerHeight;
+          page = follow(scrollY, 7, dt);
+          kick = Math.max(kick, Math.min(0.9, Math.abs(rush) * 2.2)); // the page carries the plate, and the sand feels it
+          const y = clamp(page + H * 0.56 - at.grid, at.from, at.to);
+          if (y !== now_) {
+            now_ = y;
+            line.style.translate = `0 ${y.toFixed(1)}px`;
+            line.classList.toggle('on', y > at.from && y < at.to);
+            $$('time', line).forEach((e, d) => {
+              const s = five(Math.min(DAYS[d][2][0][0] + (y - at.from) / at.hour, DAYS[d][2].at(-1)[1]));
+              if (e.textContent !== s) e.textContent = s;
+            });
+            for (const b of at.acts) b.e.style.setProperty('--v', clamp((y - b.top) / b.high).toFixed(3));
+            const a = at.acts.reduce((m, b) => (Math.abs(y - b.mid) < Math.abs(y - m.mid) ? b : m)).a;
+            if (a !== act && Math.abs(scrollY - own) > 140) {
+              face(a);
+              kick = Math.max(kick, 0.8);
+              stop();
+            }
+          }
+          // the note on the big plate goes up as you go down
+          q = clamp((page - at.play[0]) / (at.play[1] - at.play[0]));
+          if (place !== 'play') hand = false;
+          else if (!hand) {
+            const v = Math.round(lerp(40, 940, q));
+            if (v !== +slider.value) {
+              slider.value = v;
+              pitch();
+            }
+          }
+          // the strings are drawn out as they come up, and the page plucks them. Behind each one stands the blur of its swing
+          for (const [i, s] of strings.entries()) {
+            const k = clamp((page + H * (0.95 - 0.03 * i) - s.top) / (H * 0.24));
+            s.far = Math.max(s.far * Math.exp(-1.9 * dt), Math.min(13, Math.abs(rush) * 30) * k);
+            if (s.far < 0.15) s.far = 0;
+            const now = `${k} ${s.far}`;
+            if (now === s.now) continue;
+            s.now = now;
+            s.t += dt;
+            const long = s.wide * (1 - (1 - k) ** 3),
+              arc = (far) =>
+                Array.from({ length: 33 }, (_, j) => {
+                  const u = j / 32;
+                  return `${(u * long).toFixed(1)} ${(far * Math.sin(Math.PI * (i + 1) * u)).toFixed(2)}`;
+                });
+            s.blur.setAttribute('d', `M${arc(s.far).join('L')}L${arc(-s.far).reverse().join('L')}Z`);
+            s.line.setAttribute('d', `M${arc(s.far * Math.cos((38 + 7 * i) * s.t)).join('L')}`);
+          }
+          // each ticket is pushed out as you come to it, and its stub is loose
+          for (const e of tickets) {
+            const k = clamp((page + H * 1.02 - e.top) / (H * 0.5)),
+              left = (1 - k) ** 3,
+              flap = e.sway(Math.abs(rush), e.k, dt),
+              s = `${left.toFixed(4)} ${flap.toFixed(4)}`;
+            if (s === e.s) continue;
+            e.s = s;
+            e.el.style.transform = `translateX(${(left * 74).toFixed(2)}vw) rotate(${(left * 3).toFixed(2)}deg)`;
+            e.stub.style.transform = `rotate(${Math.min(14, left * 8 + flap * 30).toFixed(2)}deg)`;
+          }
+        };
+        if (!still) {
+          measure();
+          new ResizeObserver(measure).observe($('main'));
+          for (const e of ['resize', 'load']) addEventListener(e, measure);
+          document.fonts.ready.then(measure);
+        }
         const where = (dt) => {
+          if (!still) read(dt);
           const H = innerHeight,
             y = scrollY,
             p = playEl.getBoundingClientRect(),
@@ -510,7 +649,17 @@
             was = y;
           }
           if (hold) nav.classList.add('away'); // on a phone the plate stays at the top of the timetable, so the menu waits
-          const now = p.top < H * 0.45 ? 'play' : y > H * 0.4 ? 'times' : shaken || early() ? 'shaken' : 'word';
+          const now =
+            y > at.foot
+              ? 'foot'
+              : p.top < H * 0.45
+                ? 'play'
+                : boxes[0].getBoundingClientRect().top < H - bar.offsetHeight - 40 ||
+                    sand.getBoundingClientRect().bottom < 100
+                  ? 'times' // the sand leaves the word once there's a plate to land on
+                  : shaken || early()
+                    ? 'shaken'
+                    : 'word';
           if (now === 'play') {
             const j = clamp(
               hzs.findLastIndex((h) => hz >= h - 0.01),
@@ -520,26 +669,49 @@
             A = MODES[j];
             B = MODES[j + 1];
             k = smooth(0.3, 0.7, (hz - hzs[j]) / (hzs[j + 1] - hzs[j]));
+            // whose note is this?
+            const m = MODES[k < 0.5 ? j : j + 1],
+              i = ACTS.findIndex((a) => hzOf(a[1]) === hzOf(m)),
+              s = i < 0 ? '' : `${ACTS[i][0]}, ${DAYS[dayOf(i)][0]}`;
+            if (who.textContent !== s) who.textContent = s;
           } else {
             A = B = now === 'times' ? ACTS[act][1] : [2, 3, 1];
             k = 0;
             if (live) setLive(false);
           }
-          word = now === 'word' ? 1 : 0;
+          word = now === 'word' || now === 'foot' ? 1 : 0;
           const goal = word
-            ? { tilt: 0, x: 0, y: (2 * y) / cv.clientHeight, zoom: 1 }
-            : lie(
-                now === 'shaken' ? sand : boxes[now === 'play' ? 1 : 0],
-                now === 'times' ? [0.7, 0.35, 0.8, 0.15, 0.6, 0][act] : now === 'shaken' ? 0.6 : 0,
-              );
+            ? { tilt: 0, x: 0, y: (2 * (now === 'foot' ? y - at.end : y)) / cv.clientHeight, zoom: 1, turn: 0 }
+            : now === 'shaken'
+              ? lie(sand, 0.6)
+              : now === 'times'
+                ? lie(
+                    boxes[0],
+                    [0.7, 0.35, 0.8, 0.15, 0.6, 0][act],
+                    still ? 0 : lerp(-0.35, 0.35, (now_ - at.from) / (at.to - at.from)),
+                    still ? 0 : 0.35,
+                  )
+                : still
+                  ? lie(boxes[1], 0)
+                  : lie(
+                      boxes[1],
+                      keys(q, [
+                        [0, 0.95],
+                        [0.5, 0.5],
+                        [1, 0],
+                      ]),
+                      lerp(-0.8, 0, q),
+                      0.3 * (1 - q),
+                    ); // it starts like a table and ends facing you
           if (now !== place) {
             if (place === 'word') kick = 1.8;
-            if (place) for (const n in S) rest[n] = S[n] - goal[n];
+            if (word) lay(now === 'foot' ? sign : sand);
+            if (place) for (const n in S) rest[n] = now === 'foot' || place === 'foot' ? 0 : S[n] - goal[n];
             place = now;
           }
           for (const n in S) {
             rest[n] = still ? 0 : damp(rest[n], 0, 3.2, dt);
-            if (n === 'tilt') S[n] = still ? goal[n] : damp(S[n], goal[n], 3.6, dt);
+            if (n === 'tilt' || n === 'turn') S[n] = still ? goal[n] : damp(S[n], goal[n], 3.6, dt);
             else S[n] = goal[n] + rest[n];
           }
           return [p.top, endEl.getBoundingClientRect().top];
@@ -569,9 +741,9 @@
               };
             sh(
               gl.VERTEX_SHADER,
-              `layout(location=0) in vec4 s; layout(location=1) in vec3 tg; out vec4 o; ${FIG} uniform float uT, uDt, uE, uWord; uniform vec4 uPt; ${NOISE}
+              `layout(location=0) in vec4 s; layout(location=1) in vec3 tg; out vec4 o; ${FIG} uniform float uT, uDt, uE, uWord, uWind; uniform vec4 uPt; ${NOISE}
   void main(){ vec2 p = s.xy; float z = s.z, vz = s.w, sd = tg.z; vec2 rnd = vec2(hash(p*71.3 + fract(uT) + sd), hash(p.yx*53.7 + fract(uT*1.7) + sd*3.1)) - .5;
-    if (uWord > .5) { vec2 d = tg.xy - p; float far = length(d); p += d*min(1., uDt*(1.6 + 5.*sd)) + rnd*uDt*.35*min(1., far*3.); vz -= 9.*uDt; z += vz*uDt; if (z < 0.) { z = 0.; vz = far > .03 ? .9*sd : (uE > .02 && hash(p*31. + uT) < .06 ? uE*.7 : 0.); } }
+    if (uWord > .5) { vec2 d = tg.xy - p; float far = length(d); p += d*min(1., uDt*(1.6 + 5.*sd)) + rnd*uDt*.35*min(1., far*3.); p.y -= uWind*sd*sd*uDt*9.; /* the page moves on, and loose sand stays behind */ vz -= 9.*uDt; z += vz*uDt; if (z < 0.) { z = 0.; vz = far > .03 ? .9*sd : (uE > .02 && hash(p*31. + uT) < .06 ? uE*.7 : 0.); } }
     else { float f = fig(p), a = min(1., abs(f)*1.5), e = .002; vec2 g = vec2(fig(p + vec2(e, 0.)) - f, fig(p + vec2(0., e)) - f)/e; vec2 pull = -sign(f)*g/(1. + length(g)*.7);
       p += pull*a*smoothstep(.03, .22, a)*uDt*(.4 + 1.3*uE) + rnd*sqrt(uDt)*(.035 + a*(.2 + .5*uE)); if (max(abs(p.x), abs(p.y)) > 1.) { if (max(abs(s.x), abs(s.y)) > 1.08) p = s.xy + (clamp(s.xy, -1., 1.) - s.xy)*min(1., uDt*5.) + rnd*.02; else p = (vec2(hash(p + sd), hash(p.yx - sd))*2. - 1.); }
       if (hash(p*17. + uT*.31 + sd) < uDt*(.05 + .6*uE)) { p = vec2(hash(p.yx*91. + sd + uT), hash(p*37. - sd))*2. - 1.; z = .05 + .2*sd*uE; vz = 0.; }   // a few grains are always thrown somewhere new, which keeps the lines even
@@ -596,7 +768,7 @@
           );
           const metal = G.prog(
             `uniform mat4 uM; void main(){ gl_Position = uM*vec4((vec2(gl_VertexID%2, gl_VertexID/2)*2. - 1.)*1.03, -.012, 1.); }`,
-            `out vec4 o; ${SIDE} void main(){ o = vec4(side(), 1.)*.08; }`,
+            `out vec4 o; uniform float uOn; ${SIDE} void main(){ o = vec4(side(), 1.)*.08*uOn; }`,
           );
           const start = new Float32Array(N * 4),
             tgt = new Float32Array(N * 3);
@@ -619,15 +791,17 @@
           let fat = 1,
             size = 1; // a bigger word needs bigger grains
           // the word, as places to land: what stands on the page, picked at random from the black
+          let laid = sand;
           const spell = (first) => {
             const c = document.createElement('canvas'),
               x = c.getContext('2d', { willReadFrequently: true }),
-              box = sand.getBoundingClientRect(),
+              box = laid.getBoundingClientRect(),
+              low = laid === sign,
               q = Math.min(1, 800 / box.width),
               W = (c.width = (box.width * q) | 0),
               H = (c.height = (box.height * q) | 0);
             if (W < 2 || H < 2) return;
-            for (const e of $$('svg', sand)) {
+            for (const e of low ? [sign] : $$('svg', sand)) {
               const r = e.getBoundingClientRect(),
                 v = e.viewBox.baseVal;
               x.setTransform(
@@ -638,21 +812,26 @@
                 (r.left - box.left) * q,
                 (r.top - box.top) * q,
               );
-              x.fill(new Path2D($('path', e).getAttribute('d')));
+              if (low) {
+                x.fill(new Path2D($('#top1').getAttribute('d')));
+                x.translate(0, 99);
+                x.fill(new Path2D($('#top2').getAttribute('d')));
+              } else x.fill(new Path2D($('path', e).getAttribute('d')));
             }
             const d = x.getImageData(0, 0, W, H).data,
               on = [],
               w = cv.clientWidth,
-              h = cv.clientHeight;
+              h = cv.clientHeight,
+              up = box.top + scrollY - (low ? at.end : 0);
             for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 120) on.push(i);
             fat = clamp(Math.sqrt(on.length / N) / q / 2.1, 0.8, 1.7);
             for (let i = 0; i < N; i++) {
               const p = on[(Math.random() * on.length) | 0];
               tgt[i * 3] = ((((box.left + ((p % W) + Math.random()) / q) / w) * 2 - 1) * 1.13 * w) / h;
-              tgt[i * 3 + 1] = (1 - ((box.top + scrollY + (((p / W) | 0) + Math.random()) / q) / h) * 2) * 1.13;
+              tgt[i * 3 + 1] = (1 - ((up + (((p / W) | 0) + Math.random()) / q) / h) * 2) * 1.13;
               if (first) {
                 start[i * 4] = tgt[i * 3];
-                start[i * 4 + 1] = tgt[i * 3 + 1];
+                start[i * 4 + 1] = tgt[i * 3 + 1] + (low ? 0.7 + 2.4 * Math.random() : 0); // at the foot it's poured in from above
               }
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, bT);
@@ -663,6 +842,11 @@
                 gl.bufferSubData(gl.ARRAY_BUFFER, 0, start);
               }
             gl.bindBuffer(gl.ARRAY_BUFFER, null);
+          };
+          lay = (el) => {
+            if (laid === el) return;
+            laid = el;
+            spell(el === sign);
           };
           spell(true);
           size = fat;
@@ -708,6 +892,7 @@
             gl.uniform1f(u('uDt'), dt);
             gl.uniform1f(u('uE'), Math.max(kick, live ? 0.12 : 0));
             gl.uniform1f(u('uWord'), word);
+            gl.uniform1f(u('uWind'), rush * (innerWidth < 821 ? 0.3 : 1)); // on a phone the headline is right under the word
             gl.uniform4f(u('uPt'), ...pt);
             gl.bindVertexArray(S2[cur].v);
             gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf);
@@ -730,7 +915,7 @@
             if (word && !until && !awake()) return; // the word lies still until somebody touches it
             kick = Math.max(until ? 0.35 : 0, kick - dt * 1.1);
             size = damp(size, word ? fat : 1, 5, dt);
-            if (end < 0) {
+            if (end < 0 && place !== 'foot') {
               if (!clean) {
                 clean = true;
                 gl.clear(gl.COLOR_BUFFER_BIT);
@@ -742,17 +927,23 @@
               asp = W / H,
               D = 4.2 / S.zoom,
               fov = 2 * Math.atan(1.13 / 4.2),
-              e = [0, -Math.sin(S.tilt) * D, Math.cos(S.tilt) * D],
-              M = camera(e, [0, 0, 0], fov, asp, 0.1, 60, [S.x, S.y]);
+              e = [
+                Math.sin(S.turn) * Math.sin(S.tilt) * D,
+                -Math.cos(S.turn) * Math.sin(S.tilt) * D,
+                Math.cos(S.tilt) * D,
+              ],
+              up = [-Math.sin(S.turn), Math.cos(S.turn), 0],
+              M = camera(e, [0, 0, 0], fov, asp, 0.1, 60, [S.x, S.y], up);
             // where the pointer touches the plate
             let pt = [9, 9, 0, 0.3];
             if (last) {
               const f = 1.13 / 4.2,
                 ry = (ptr[1] - S.y) * f,
                 rx = (ptr[0] - S.x) * f * asp,
-                ct = Math.cos(S.tilt),
-                st = Math.sin(S.tilt),
-                dir = [rx, ry * ct + st, ry * st - ct],
+                z = norm(e),
+                x = norm(cross(up, z)),
+                y = cross(z, x),
+                dir = [0, 1, 2].map((i) => x[i] * rx + y[i] * ry - z[i]),
                 q = -e[2] / dir[2];
               pt = [e[0] + dir[0] * q, e[1] + dir[1] * q, still ? 0 : ptr[2], 0.3];
               ptr[2] *= Math.exp(-6 * dt);
@@ -762,13 +953,14 @@
               for (let i = 0; i < 260; i++) step1(0.03, i * 0.137, pt);
             } else step1(dt, t, pt);
             const b = bar.getBoundingClientRect(),
-              dark = [(H - top) * d, (H - end) * d],
-              under = [(H - b.top) * d, (H - b.bottom) * d];
+              low = (H - foot.getBoundingClientRect().top) * d,
+              dark = place === 'foot' ? [low, -1] : [(H - top) * d, (H - end) * d],
+              under = place === 'foot' ? [H * d + 1, low] : [(H - b.top) * d, (H - b.bottom) * d];
             gl.clear(gl.COLOR_BUFFER_BIT);
             if (!word) {
               gl.enable(gl.BLEND);
               gl.bindVertexArray(G.none);
-              metal.use({ uM: M, uDark: dark, uBar: under });
+              metal.use({ uM: M, uDark: dark, uBar: under, uOn: clamp(1.2 - 3 * Math.hypot(rest.x, rest.y)) }); // it flies over words
               gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
               gl.disable(gl.BLEND);
             }

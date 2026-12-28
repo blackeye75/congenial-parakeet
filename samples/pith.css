@@ -360,10 +360,15 @@ legend {
   grid-template-columns: 1.55fr 1fr;
   align-items: center;
 }
+.ugly figure {
+  margin: 0;
+  height: 100%;
+  min-height: 62svh;
+  overflow: hidden;
+}
 .ugly img {
   width: 100%;
   height: 100%;
-  min-height: 62svh;
   object-fit: cover;
 }
 .ugly div {
@@ -390,6 +395,7 @@ legend {
   font-size: clamp(20px, 1.7vw, 26px);
   line-height: 1.35;
   font-weight: 500;
+  min-height: 4.05em;
 }
 .year .t {
   --l: clamp(116px, 13vw, 190px);
@@ -413,6 +419,31 @@ legend {
   inset: 0 auto 0 0;
   border-radius: 99px;
   transform-origin: 0 50%;
+  opacity: 0.35;
+  transition: opacity 0.3s;
+}
+.ripe div > i {
+  opacity: 1;
+}
+/* what's ripe lies on the line */
+.yr img {
+  position: absolute;
+  z-index: 1;
+  left: -38px;
+  top: 50%;
+  width: 80px;
+  height: auto;
+  translate: var(--x, 0) -50%;
+  scale: 0;
+  rotate: -50deg;
+  transition:
+    scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    rotate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  filter: drop-shadow(0 4px 4px #0004);
+}
+.ripe img {
+  scale: 1;
+  rotate: 0deg;
 }
 .mo div {
   display: grid;
@@ -428,7 +459,8 @@ legend {
   position: absolute;
   top: 36px;
   bottom: -10px;
-  left: calc(var(--l) + (100% - var(--l)) * var(--m));
+  left: calc(var(--l) - 2px);
+  translate: var(--x, 0);
   width: 4px;
   border-radius: 9px;
   background: var(--ink);
@@ -436,6 +468,7 @@ legend {
 .how {
   background: var(--lime);
   padding-block: clamp(84px, 10vw, 170px);
+  overflow: clip;
 }
 .how h2 {
   max-width: 11em;
@@ -459,10 +492,103 @@ legend {
 }
 .how li p {
   margin-top: 8px;
-  font-size: 19px;
+  font-size: clamp(19px, 1.45vw, 25px);
   max-width: 25em;
 }
+/* the three days as three slopes, one under the other. The lines and the fruit are drawn by the page */
+.run.down {
+  --p: max(430px, 62svh);
+  position: relative;
+  height: calc(3 * var(--p));
+  margin: clamp(70px, 8vw, 130px) calc(-1 * var(--gut)) 0;
+}
+.run.down ol {
+  margin: 0;
+}
+.run.down li {
+  position: absolute;
+  left: var(--gut);
+  top: 0.8vw;
+  width: min(26em, 40vw);
+}
+.run.down li:nth-child(2) {
+  left: 57%;
+  top: calc(var(--p) + 4.6vw);
+}
+.run.down li:nth-child(3) {
+  top: calc(2 * var(--p) + 0.8vw);
+}
+.run.down li b {
+  border: 0;
+  padding: 14px 0 0;
+  margin: 0 0 clamp(20px, 3vw, 46px);
+  width: max-content;
+  rotate: 6.07deg;
+  transform-origin: 0 0;
+}
+.run.down li:nth-child(2) b {
+  rotate: -6.07deg;
+  margin-bottom: 14px;
+}
+.run svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gate {
+  stroke-width: 8;
+  transform-box: fill-box;
+}
+.gate:last-child {
+  transform-origin: 50% 100%;
+}
+.roll img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  height: auto;
+  will-change: transform;
+  filter: drop-shadow(0 5px 5px #0003);
+}
+.roll span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: -104px 0 0 -30px;
+  padding: 7px 14px 8px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+}
+.crate {
+  position: absolute;
+  container-type: inline-size;
+  --w: 100cqw;
+}
+.crate .front b {
+  font-size: 13cqw;
+}
+.slice {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(100px, 20vw, 420px);
+  aspect-ratio: 1;
+}
 .faq {
+  position: relative;
+  overflow: clip;
   background: #fff;
   display: grid;
   grid-template-columns: 1fr 1.5fr;
@@ -623,7 +749,7 @@ footer small {
   .ugly {
     grid-template-columns: 1fr;
   }
-  .ugly img {
+  .ugly figure {
     min-height: 0;
     height: 62vw;
   }
@@ -634,11 +760,18 @@ footer small {
   .faq {
     display: block;
   }
+  .faq {
+    padding-bottom: calc(max(100px, 20vw) + 44px);
+  }
   .hd p {
     margin-top: 16px;
   }
   .mo i {
     display: none;
+  }
+  .yr img {
+    width: 48px;
+    left: -23px;
   }
   .year .t {
     --l: 112px;
@@ -651,6 +784,31 @@ footer small {
   }
   .how li b {
     font-size: 76px;
+  }
+  .run.down {
+    --p: 360px;
+    margin-bottom: 40px;
+  }
+  .run.down li,
+  .run.down li:nth-child(2) {
+    left: var(--gut);
+    width: 72vw;
+  }
+  .run.down li:nth-child(2) {
+    left: calc(28vw - var(--gut));
+    top: calc(var(--p) + 7.4vw);
+  }
+  .run.down li:nth-child(3) {
+    top: calc(2 * var(--p) + 160px);
+    width: auto;
+  }
+  .run.down li:nth-child(3) b {
+    rotate: none;
+    margin-bottom: 8px;
+  }
+  .roll span,
+  .crate .front span {
+    display: none;
   }
   .faq > div {
     margin-top: 28px;

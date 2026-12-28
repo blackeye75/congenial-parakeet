@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -477,18 +478,23 @@
       </section>
 
       <section id="make">
-        <div class="tx">
-          <h2>Now print one</h2>
-          <p>
-            The paper lies on the carved block, face down. You rub its back with a flat pad, and the colour comes off on
-            the paper. Here it takes five blocks.
-          </p>
-          <ol id="inks"></ol>
-          <p id="note" aria-live="polite"></p>
-          <button type="button" class="btn" id="pull">Print the grey</button>
-        </div>
-        <div id="sheet" role="img" aria-label="The print of Yahagi Bridge at Okazaki, made one colour at a time">
-          <canvas width="1300" height="856"></canvas><i id="pad"></i>
+        <div class="view">
+          <div class="tx">
+            <h2>Now print one</h2>
+            <p>
+              The paper lies on the carved block, face down. You rub its back with a flat pad, and the colour comes off
+              on the paper. Here it takes five blocks.
+            </p>
+            <ol id="inks"></ol>
+            <p id="note" aria-live="off"></p>
+            <button type="button" class="btn" id="pull">Print the grey</button>
+          </div>
+          <div id="bench">
+            <div id="block" aria-hidden="true"><canvas width="650" height="428"></canvas></div>
+            <div id="sheet" role="img" aria-label="The print of Yahagi Bridge at Okazaki, made one colour at a time">
+              <canvas width="1300" height="856"></canvas><i id="pad"></i>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -516,6 +522,7 @@
           </div>
         </dl>
         <button type="button" class="btn" data-ticket>Get a ticket</button>
+        <div id="wall" aria-hidden="true"><b lang="ja">京都</b></div>
       </section>
     </main>
     <footer>
@@ -1055,6 +1062,15 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
           man = $('#man'),
           out = $('#step'),
           prints = $$('#list .st'),
+          make = $('#make'),
+          view = $('.view', make),
+          wall = $('#wall'),
+          // the four big prints are behind paper doors, the small ones are hung one after the other
+          rooms = prints.map((e) => {
+            const two = e.parentElement.classList.contains('pair');
+            return { pr: $('.pr', e), two, late: two && e.previousElementSibling ? 1 : 0 };
+          }),
+          follow = glide(scrollY),
           kmOf = {};
         for (const i in HANG) kmOf[HANG[i]] = STOPS[i][2];
         let marks = [],
@@ -1062,13 +1078,37 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
           size = [1, 1],
           phone = false,
           was = scrollY,
-          last = -1;
+          last = -1,
+          page = scrollY,
+          held = [0, 1],
+          end = 1,
+          stop = 0;
+        // the same traveller, once more, for the last wall
+        const far = man.cloneNode(true);
+        far.removeAttribute('id');
+        $$('[id]', far).forEach((e) => {
+          e.classList.add(e.id);
+          e.removeAttribute('id');
+        });
+        wall.append(far);
         const step = spring(0),
           eye = () => (phone ? size[1] + (innerHeight - size[1]) * 0.42 : innerHeight * 0.5); // the height on the screen where the reader is
         const measure = () => {
           phone = innerWidth < 821;
           unit = phone ? 0.6 : clamp(map.clientWidth / 690, 0.6, 1);
           size = [map.clientWidth, map.clientHeight];
+          const y0 = scrollY,
+            s = make.getBoundingClientRect().top + y0;
+          // what doesn't fit on the screen goes by before the scene is held: a little of the room at the top, or all the words above the print
+          const over = Math.max(0, view.offsetHeight - innerHeight),
+            by = over > 50 ? Math.max(over, $('#bench').offsetTop - 26) : over;
+          view.style.top = -by + 'px';
+          held = [s + by, Math.max(1, make.offsetHeight - view.offsetHeight)];
+          rooms.forEach((o, i) => {
+            o.top = prints[i].getBoundingClientRect().top + y0;
+          });
+          end = document.documentElement.scrollHeight - innerHeight;
+          stop = $('b', wall).offsetLeft + $('b', wall).offsetWidth + 14; // he ends beside the sign for Kyoto
           land.firstChild.style.width = W * unit + 'px';
           const y = scrollY;
           marks = prints.map((e) => {
@@ -1085,6 +1125,7 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
         measure();
         addEventListener('resize', measure);
         addEventListener('load', measure);
+        new ResizeObserver(measure).observe($('main'));
         document.fonts?.ready.then(measure);
         const walkTo = (e) => {
           const a = e.target.closest('a');
@@ -1095,11 +1136,47 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
         };
         $('svg', land).addEventListener('click', walkTo);
         land.addEventListener('focusin', (e) => e.target.matches(':focus-visible') && walkTo(e)); // with the Tab key the road comes to the sign you are on
+        const set = (o, el, k, v) => {
+          if (o[k] !== v) el.style.setProperty(k, (o[k] = v));
+        };
+        const pass = (dt) => {
+          page = follow(scrollY, 7, dt);
+          if (still) return;
+          const H = innerHeight;
+          for (const o of rooms) {
+            const from = page + H - o.top;
+            if (o.two) {
+              const k = clamp((from - H * 0.02 - o.late * H * 0.09) / (H * 0.42));
+              set(o, o.pr, 'translate', `0 ${((1 - k) ** 3 * (90 + o.late * 90)).toFixed(1)}px`);
+            } else {
+              const k = clamp((from - H * 0.16) / (H * 0.4));
+              set(o, o.pr, '--o', (k * k * (3 - 2 * k)).toFixed(4));
+            }
+          }
+          // along the last wall, from right to left, like the prints are read
+          const w = wall.clientWidth,
+            a = clamp((page - end + H * 0.85) / (H * 0.85)),
+            go = (w - stop) * a;
+          if (go !== wall.go) {
+            wall.go = go;
+            stride(far, go / 26);
+            far.style.transform = `translate(${(w - go).toFixed(1)}px,${(-Math.abs(Math.sin(go / 26)) * 3).toFixed(1)}px) rotate(${(-rush * 7).toFixed(2)}deg)`;
+          }
+        };
+        const stride = (who, at) => {
+          const a = Math.sin(at);
+          $('#l1, .l1', who).setAttribute('transform', `rotate(${a * 17} 31 58)`);
+          $('#l2, .l2', who).setAttribute('transform', `rotate(${-a * 17} 32 58)`);
+          return a;
+        };
         const walk = (dt) => {
           const r = list.getBoundingClientRect(),
             y = scrollY;
           nav.classList.toggle('lid', y > 30);
-          const hold = phone && map.getBoundingClientRect().top < 2 && r.bottom > size[1];
+          const hold =
+            phone &&
+            ((map.getBoundingClientRect().top < 2 && r.bottom > size[1]) ||
+              (!still && y > held[0] && y < held[0] + held[1]));
           if (Math.abs(y - was) > 6) {
             nav.classList.toggle('away', y > was && y > innerHeight * 0.5);
             was = y;
@@ -1123,12 +1200,10 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
           last = now;
           const [x, v] = at(now),
             ship = afloat(now),
-            a = Math.sin(now * 2.6);
+            a = stride(man, now * 2.6);
           land.style.transform = `translate3d(${size[0] * (phone ? 0.66 : 0.5) - x * unit}px,${size[1] * (phone ? 0.56 : 0.52) - v * unit}px,0)`;
           man.classList.toggle('afloat', ship);
-          man.style.transform = `translateY(${ship ? Math.sin(now * 1.7) * 2 : -Math.abs(a) * 3}px) rotate(${ship ? Math.sin(now * 1.3) * 2.4 : 0}deg)`;
-          $('#l1').setAttribute('transform', `rotate(${a * 17} 31 58)`);
-          $('#l2').setAttribute('transform', `rotate(${-a * 17} 32 58)`);
+          man.style.transform = `translateY(${ship ? Math.sin(now * 1.7) * 2 : -Math.abs(a) * 3}px) rotate(${ship ? Math.sin(now * 1.3) * 2.4 : -rush * 7}deg)`; // against the wind of his own hurry
           const n = Math.round(now),
             near = STOPS.reduce((p, s) => (Math.abs(s[2] - n) < Math.abs(p[2] - n) ? s : p));
           $('b', out).textContent = n;
@@ -1207,18 +1282,78 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
             }),
         );
         const first = $('#top .pr');
+        let went = 0;
         first.dataset.at = '.66 .72';
+        // the weather in a print moves while you do: with the page at rest it's Hiroshige's own again
+        const wet = still
+          ? []
+          : $$('.pr')
+              .filter((p) => SKY[p.dataset.n])
+              .map((pr) => {
+                const cv = Object.assign(document.createElement('canvas'), { className: 'wx', ariaHidden: true });
+                $('img', pr).after(cv);
+                return { pr, cv, x: cv.getContext('2d'), snow: SKY[pr.dataset.n] === 'snow', k: 0, t: 0 };
+              });
+        const weather = (dt) => {
+          const want = clamp(Math.abs(rush) * 5);
+          for (const w of wet) {
+            const r = w.pr.getBoundingClientRect(),
+              here = r.bottom > 0 && r.top < innerHeight;
+            w.k = damp(w.k, here ? want : 0, want > w.k ? 6 : 1.3, dt);
+            if (w.k < 0.02) {
+              if (w.on) w.cv.style.opacity = +(w.on = false);
+              continue;
+            }
+            const W = (r.width * 0.8) | 0,
+              H = (r.height * 0.8) | 0;
+            if (w.cv.width !== W || w.cv.height !== H) {
+              w.cv.width = W;
+              w.cv.height = H;
+            }
+            w.on = true;
+            w.cv.style.opacity = w.k.toFixed(3);
+            w.t += dt * (1 + rush * 1.6); // it falls slower when you go up with it
+            w.x.clearRect(0, 0, W, H);
+            fall(w.x, W, H, w.t, w.snow, W / 560);
+          }
+        };
         const lay = () => look(first, ...spot(first), [first.clientWidth * 1.05, first.clientHeight * 1.1]);
         if (document.readyState === 'complete') lay();
         else addEventListener('load', lay);
         addEventListener('resize', () => {
           if (on) goal = spot(on);
         });
-        const D = Array.from({ length: 70 }, () => [Math.random(), Math.random(), 0.5 + Math.random()]);
+        const D = Array.from({ length: 90 }, () => [Math.random(), Math.random(), 0.5 + Math.random()]);
+        const fall = (x, W, H, t, snow, z) => {
+          x.lineWidth = 2 * z;
+          for (let i = 0; i < (z === 1 ? 70 : 90); i++) {
+            const [a, c, v] = D[i],
+              q = (((((c + t * (snow ? 0.06 : 1.15) * v) % 1.15) + 1.15) % 1.15) - 0.08) * H;
+            if (snow) {
+              x.fillStyle = '#fff';
+              x.beginPath();
+              x.arc(((a + Math.sin(t * 0.7 + c * 9) * 0.03 + 1) % 1) * W, q, (2.4 * v + 1) * z, 0, 7);
+              x.fill();
+            } else {
+              const X = ((a - (q / H) * 0.42 + 2) % 1.05) * W;
+              x.strokeStyle = i % 3 ? '#12263f55' : '#fff9';
+              x.beginPath();
+              x.moveTo(X, q);
+              x.lineTo(X - 22 * v * z, q + 52 * v * z);
+              x.stroke();
+            }
+          }
+        };
         const peer = (t, dt) => {
           if (!on || !glass.classList.contains('on')) return;
           const b = on.getBoundingClientRect();
           if (b.bottom < 0 || b.top > innerHeight) return;
+          // on the first print it goes along the road with you, from the umbrella up to the bearers
+          if (on === first && !still && page !== went && !first.matches(':hover')) {
+            const q = clamp(page / (innerHeight * 0.75));
+            goal = [lerp(0.66, 0.33, q) * b.width, (0.72 - Math.sin(q * Math.PI) * 0.13 - q * 0.1) * b.height];
+          }
+          went = page;
           const x = still ? goal[0] : fx(goal[0], 9, dt),
             y = still ? goal[1] : fy(goal[1], 9, dt),
             r = glass.offsetWidth / 2;
@@ -1228,28 +1363,13 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
           const s = glass.dataset.sky;
           if (!s) return;
           ink.clearRect(0, 0, 480, 480);
-          ink.lineWidth = 2;
-          for (let i = 0; i < D.length; i++) {
-            const [a, c, v] = D[i],
-              q = (((c + t * (s === 'snow' ? 0.06 : 1.15) * v) % 1.15) - 0.08) * 480;
-            if (s === 'snow') {
-              ink.fillStyle = '#fff';
-              ink.beginPath();
-              ink.arc(((a + Math.sin(t * 0.7 + c * 9) * 0.03 + 1) % 1) * 480, q, 2.4 * v + 1, 0, 7);
-              ink.fill();
-            } else {
-              const X = ((a - (q / 480) * 0.42 + 2) % 1.05) * 480;
-              ink.strokeStyle = i % 3 ? '#12263f55' : '#fff9';
-              ink.beginPath();
-              ink.moveTo(X, q);
-              ink.lineTo(X - 22 * v, q + 52 * v);
-              ink.stroke();
-            }
-          }
+          fall(ink, 480, 480, t, s === 'snow', 1);
         };
 
-        // ---- printing: the colour is there where the paper has been rubbed
+        // ---- printing. For each colour the paper comes up, the next block slides in under it, the paper goes down again, and the pad rubs the colour off, row by row.
+        // Scrolling does it. The button does the next colour by itself, and with the mouse or a finger you can rub it yourself
         const sheet = $('#sheet'),
+          wood = $('#block'),
           cv = $('canvas', sheet),
           x = cv.getContext('2d'),
           pad = $('#pad'),
@@ -1271,27 +1391,161 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
         $('#inks').innerHTML = INK.map(([n, c]) => `<li style="--c:${c}">${n[0].toUpperCase() + n.slice(1)}</li>`).join(
           '',
         );
+        const page_ = () => Object.assign(document.createElement('canvas'), { width: 1300, height: 856 }),
+          LAY = 0.32, // of each colour's part: the paper is down again and the rubbing starts
+          OFF = 0.95; // and here it's done
         let plates = null,
           start = null,
-          done = 1,
-          rub = null,
+          ready = false,
+          s = 0, // how far the print is: 1 for each colour after the dark one
+          done = 0, // how many colours are on the paper
+          own = null, // where the page was when you took over. The scroll has it back a bit further on
+          auto = null, // the button is printing up to here
           cells = new Set(),
-          hand = null;
-        const fresh = () =>
-          (start = (async () => {
-            plates ??= INK.map(([, , , k]) => Object.assign(new Image(), { src: `img/sep-${k}.webp` }));
-            await plates[0].decode().catch(() => {});
-            x.fillStyle = '#e6dccb';
-            x.fillRect(0, 0, 1300, 856);
-            x.drawImage(plates[0], 0, 0);
-            done = 1;
-            cells.clear();
-            say();
-          })());
-        const say = () => {
+          hand = null,
+          key = '',
+          under = -1;
+        const base = page_(),
+          rubbed = page_(),
+          bx = base.getContext('2d'),
+          rx = rubbed.getContext('2d');
+        let have = 0;
+        // the paper with the first n colours on it
+        const upTo = (n) => {
+          if (n === have) return;
+          if (n < have || !have) {
+            bx.fillStyle = '#e6dccb';
+            bx.fillRect(0, 0, 1300, 856);
+            have = 0;
+          }
+          for (; have < n; have++) bx.drawImage(plates[have], 0, 0);
+        };
+        // the block for a colour: what it puts on the paper, the other way round
+        const wx = $('canvas', wood).getContext('2d');
+        const carve = (n) => {
+          if (under === n) return;
+          under = n;
+          const c = document.createElement('canvas'),
+            y = c.getContext('2d', { willReadFrequently: true });
+          c.width = 650;
+          c.height = 428;
+          y.drawImage(plates[n], 0, 0, 650, 428);
+          if (n === 4) {
+            // the last one is the whole print: its own colour is only the pink along the top
+            y.globalCompositeOperation = 'destination-in';
+            const g = y.createLinearGradient(0, 0, 0, 150);
+            g.addColorStop(0, '#000');
+            g.addColorStop(1, '#0000');
+            y.fillStyle = g;
+            y.fillRect(0, 0, 650, 428);
+          }
+          const tint = (col) => {
+            y.globalCompositeOperation = 'source-in';
+            y.fillStyle = col;
+            y.fillRect(0, 0, 650, 428);
+          };
+          wx.setTransform(-1, 0, 0, 1, 650, 0);
+          wx.clearRect(0, 0, 650, 428);
+          tint('#5d3b18');
+          wx.drawImage(c, -2, 3);
+          tint(INK[n][1]);
+          wx.drawImage(c, 0, 0);
+        };
+        // where the pad is at q, 0 to 1: five rows, there and back
+        const way = (q) => {
+          const row = Math.min(q * 5, 4.9999),
+            k = row % 1,
+            z = 0.5 - Math.cos(k * Math.PI) / 2;
+          return [(Math.floor(row) % 2 ? 1 - z : z) * 1300, 90 + q * 690];
+        };
+        const paint = (n, q) => {
+          upTo(n + 1);
+          x.drawImage(base, 0, 0);
+          if (!q) return;
+          rx.globalCompositeOperation = 'source-over';
+          rx.clearRect(0, 0, 1300, 856);
+          rx.lineCap = rx.lineJoin = 'round';
+          rx.beginPath();
+          for (let i = 0, m = Math.max(1, Math.ceil(q * 90)); i <= m; i++) rx.lineTo(...way((q * i) / m));
+          for (const [w, a] of [
+            [R * 2, 0.55],
+            [R * 1.72, 1],
+          ]) {
+            rx.lineWidth = w;
+            rx.globalAlpha = a;
+            rx.stroke();
+          }
+          rx.globalAlpha = 1;
+          rx.globalCompositeOperation = 'source-in';
+          rx.drawImage(plates[n + 1], 0, 0);
+          x.drawImage(rubbed, 0, 0);
+        };
+        const say = (n) => {
+          if (n === done) return;
+          done = n;
+          note.ariaLive = own === null ? 'off' : 'polite';
           $$('#inks li').forEach((e, i) => e.classList.toggle('on', i < done));
           note.textContent = INK[done - 1][2];
           pull.textContent = done < 5 ? `Print the ${INK[done][0]}` : 'Take new paper';
+        };
+        const put = (px, py) =>
+          (pad.style.transform = `translate(${(px / 1300) * sheet.clientWidth}px,${(py / 856) * sheet.clientHeight}px) translate(-50%,-50%) rotate(${px * 0.3 + py * 0.2}deg)`);
+        const pose = (dt) => {
+          const n = Math.min(3, Math.floor(s)),
+            k = s - n,
+            fin = clamp(s - 4), // finished: the block goes, and the print hangs there by itself
+            q = s >= 4 ? 1 : clamp((k - LAY) / (OFF - LAY)),
+            up = smooth(0, 0.13, k) * (1 - smooth(0.2, LAY, k)) * +(s < 4),
+            slide = s >= 4 ? smooth(0, 0.5, fin) : k < 0.12 ? smooth(0.05, 0.12, k) : 1 - smooth(0.13, 0.21, k),
+            say_ = [n, q, up, slide, fin].map((v) => v.toFixed(3)).join(' ');
+          if (say_ === key) return;
+          key = say_;
+          carve(k < 0.12 && s < 4 ? n : n + 1);
+          sheet.style.transform = `translateY(${(-fin * 2).toFixed(2)}%) rotateX(${(up * 79).toFixed(2)}deg) scale(${(1 + fin * 0.03).toFixed(4)})`;
+          sheet.style.setProperty('--l', (up * 0.8).toFixed(3));
+          wood.style.transform = `translateX(${(slide * 118).toFixed(2)}%)`;
+          if (!hand) {
+            paint(n, q);
+            pad.classList.toggle('on', q > 0 && q < 1);
+            if (q > 0 && q < 1) put(...way(q));
+          }
+          say(n + 1 + +(q >= 1));
+        };
+        const print = (dt) => {
+          if (!ready) return;
+          if (auto !== null) {
+            s = Math.min(auto, s + dt / 2.7);
+            if (s >= auto) auto = null;
+          } else if (own !== null) {
+            if (!hand && Math.abs(scrollY - own) > innerHeight * 0.3) own = null;
+          } else if (!still && !view.parentElement.classList.contains('plain')) {
+            const to = clamp(lerp(-0.12, 5, (page - held[0]) / held[1]), 0, 5);
+            s += clamp(to - s, -3.5 * dt, 3.5 * dt);
+          }
+          pose(dt);
+        };
+        const fresh = () =>
+          (start ??= (async () => {
+            plates = INK.map(([, , , k]) => Object.assign(new Image(), { src: `img/sep-${k}.webp` }));
+            await Promise.all(plates.map((p) => p.decode().catch(() => {})));
+            ready = true;
+            poke();
+          })());
+        pull.onclick = async () => {
+          await fresh();
+          if (auto !== null) return;
+          own = scrollY;
+          if (done > 4) s = 0;
+          else if (still) s = done;
+          else {
+            s = Math.max(s, done - 1);
+            auto = done;
+          }
+          pose(0);
+        };
+        const spotOn = (e) => {
+          const r = sheet.getBoundingClientRect();
+          return [((e.clientX - r.left) / r.width) * 1300, ((e.clientY - r.top) / r.height) * 856];
         };
         const press = (px, py) => {
           if (done > 4) return;
@@ -1301,42 +1555,38 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
           x.clip();
           x.drawImage(plates[done], 0, 0);
           x.restore();
-          pad.style.transform = `translate(${(px / 1300) * sheet.clientWidth}px,${(py / 856) * sheet.clientHeight}px) translate(-50%,-50%) rotate(${px * 0.3 + py * 0.2}deg)`;
+          put(px, py);
           for (let i = 0; i < 13; i++)
             for (let j = 0; j < 9; j++) if (Math.hypot(i * 100 + 50 - px, j * 95 + 48 - py) < R) cells.add(i * 9 + j);
-          if (cells.size > 104) finish();
-        };
-        const finish = () => {
-          x.drawImage(plates[done], 0, 0);
-          done++;
-          cells.clear();
-          rub = null;
-          hand = null;
-          pad.classList.remove('on');
-          say();
-        };
-        pull.onclick = async () => {
-          await (start ?? fresh());
-          if (done > 4) return fresh();
-          if (rub !== null) return;
-          await plates[done].decode().catch(() => {});
-          if (still) finish();
-          else {
-            rub = 0;
-            pad.classList.add('on');
+          if (cells.size > 104) {
+            hand = null;
+            cells.clear();
+            s = done; // one more is on
+            pose(0);
           }
         };
-        const spotOn = (e) => {
-          const r = sheet.getBoundingClientRect();
-          return [((e.clientX - r.left) / r.width) * 1300, ((e.clientY - r.top) / r.height) * 856];
-        };
-        sheet.addEventListener('pointerdown', (e) => {
-          if (!plates || done > 4 || rub !== null || !plates[done].complete) return;
+        let touch = null; // a finger that goes up or down scrolls the page, one that goes sideways rubs
+        const take = (e) => {
+          own = scrollY;
+          if (Math.floor(s) + LAY !== s) {
+            cells.clear();
+            s = done - 1 + LAY; // the paper lies on the next block
+            pose(0);
+          }
           hand = spotOn(e);
           pad.classList.add('on');
           press(...hand);
+        };
+        sheet.addEventListener('pointerdown', (e) => {
+          if (!ready || done > 4 || auto !== null) return;
+          if (e.pointerType === 'mouse') take(e);
+          else touch = [e.clientX, e.clientY];
         });
         addEventListener('pointermove', (e) => {
+          if (touch && Math.abs(e.clientX - touch[0]) > 10) {
+            touch = null;
+            take(e);
+          }
           if (!hand) return;
           const p = spotOn(e),
             n = Math.ceil(Math.hypot(p[0] - hand[0], p[1] - hand[1]) / 50);
@@ -1345,36 +1595,25 @@ ${hills}<g transform="translate(${fuji[0] | 0} ${fuji[1] | 0})"><path d="M-190 4
         });
         for (const n of ['pointerup', 'pointercancel'])
           addEventListener(n, () => {
-            hand = null;
-            if (rub === null) pad.classList.remove('on');
+            hand = touch = null;
+            if (auto === null && own !== null) pad.classList.remove('on');
           });
-        const rubbing = (dt) => {
-          if (rub === null) return;
-          const T = 2.1;
-          for (let i = 0; i < 6 && rub !== null; i++) {
-            rub += dt / 6;
-            const q = clamp(rub / T),
-              row = q * 5,
-              k = row % 1,
-              s = 0.5 - Math.cos(k * Math.PI) / 2;
-            press((Math.floor(row) % 2 ? 1 - s : s) * 1300, 90 + q * 690);
-            if (q >= 1 && rub !== null) finish();
-          }
-        };
         new IntersectionObserver(
           (e, o) => {
             if (e[0].isIntersecting) {
               o.disconnect();
-              start ?? fresh();
+              fresh();
             }
           },
           { rootMargin: '600px' },
         ).observe(sheet);
 
         loop((t, dt) => {
+          pass(dt);
           walk(dt);
           peer(t, dt);
-          rubbing(dt);
+          weather(dt);
+          print(dt);
         });
       }
     </script>

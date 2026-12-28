@@ -18,6 +18,11 @@ body {
 :root {
   --gut: clamp(16px, 3.4vw, 56px);
 }
+/* turning a 3D thing with the mouse doesn't mark the words around it */
+canvas {
+  -webkit-user-select: none;
+  user-select: none;
+}
 a {
   color: inherit;
   text-underline-offset: 4px;
@@ -76,6 +81,10 @@ input[type='range']::-moz-range-thumb {
   input:not([type='range'], [type='radio'], [type='checkbox'])
 ):focus-visible {
   outline-offset: -6px;
+}
+/* a slider with its name above it: the ring stays off the name */
+label input[type='range']:focus-visible {
+  outline-offset: -4px;
 }
 #gl,
 .fix {
@@ -273,6 +282,45 @@ footer small {
 .ship div {
   border-top: 2px solid;
   padding-top: 16px;
+}
+/* where the browser can: the line over each answer or question draws itself as you come to it, one after the other */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ship div,
+    .faq details {
+      position: relative;
+      border-top-color: #0000;
+    }
+    .faq details {
+      --k: 3;
+    }
+    .ship div::before,
+    .faq details::before {
+      content: '';
+      position: absolute;
+      inset: -2px 0 auto;
+      height: 2px;
+      background: var(--line, currentColor);
+      transform-origin: 0 0;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: cover calc(4% + var(--k, 0) * 5%) cover calc(26% + var(--k, 0) * 7%);
+    }
+    .ship div:nth-child(2) {
+      --k: 1;
+    }
+    .ship div:nth-child(3) {
+      --k: 2;
+    }
+    .ship div:nth-child(n + 4) {
+      --k: 3;
+    }
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
 }
 .ship dt {
   font-weight: 600;

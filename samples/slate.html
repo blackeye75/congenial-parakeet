@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -156,48 +157,31 @@
         </div>
       </section>
 
-      <section id="metal">
-        <div class="hd">
-          <h2>Coloured by fire, so no two match</h2>
-          <p>There’s no paint on it. Heat turns titanium gold, then violet, then blue. Pick how far we take yours.</p>
-        </div>
-        <div class="heat" role="radiogroup" aria-label="Finish">
-          <label
-            ><input type="radio" name="heat" value="0" checked /><img
-              src="img/slate-raw.webp"
-              width="900"
-              height="640"
-              alt=""
+      <section id="metal" class="full">
+        <div class="stick">
+          <div class="shot">
+            <img src="img/slate-raw.webp" width="900" height="640" alt="" loading="lazy" />
+            <img src="img/slate-half.webp" width="900" height="640" alt="" loading="lazy" />
+            <img src="img/slate-fired.webp" width="900" height="640" alt="" loading="lazy" />
+            <img
+              src="img/slate-open.webp"
+              width="1600"
+              height="900"
+              alt="The card taken apart: a titanium plate, a green layer with a copper coil and a chip, and another titanium plate"
               loading="lazy"
-            /><span>Raw</span></label
-          ><label
-            ><input type="radio" name="heat" value=".5" /><img
-              src="img/slate-half.webp"
-              width="900"
-              height="640"
-              alt=""
-              loading="lazy"
-            /><span>Half fired</span></label
-          ><label
-            ><input type="radio" name="heat" value="1" /><img
-              src="img/slate-fired.webp"
-              width="900"
-              height="640"
-              alt=""
-              loading="lazy"
-            /><span>Fired right across</span></label
-          >
-        </div>
-        <div class="open">
-          <img
-            src="img/slate-open.webp"
-            width="1600"
-            height="900"
-            alt="The card taken apart: a titanium plate, a green layer with a copper coil and a chip, and another titanium plate"
-            loading="lazy"
-          />
-          <div>
-            <h3>Metal, chip, metal</h3>
+            />
+          </div>
+          <div class="one on">
+            <h2>Coloured by fire, so no two match</h2>
+            <p>There’s no paint on it. Heat turns titanium gold, then violet, then blue. Pick how far we take yours.</p>
+            <div class="heat" role="radiogroup" aria-label="Finish">
+              <label><input type="radio" name="heat" value="0" checked /><span>Raw</span></label
+              ><label><input type="radio" name="heat" value=".5" /><span>Half fired</span></label
+              ><label><input type="radio" name="heat" value="1" /><span>Right across</span></label>
+            </div>
+          </div>
+          <div class="two">
+            <h2>Metal, chip, metal</h2>
             <p>
               Two titanium plates with the electronics between them. It’s as thin as any other card, and it weighs
               nineteen grams.
@@ -256,6 +240,7 @@
         <div class="hi">
           <h2 data-end="door">Open it in three steps</h2>
           <p>It takes about four minutes. Have your passport or ID card next to you.</p>
+          <div class="mine"><img src="img/slate-fired.webp" width="900" height="640" alt="" loading="lazy" /></div>
         </div>
         <form novalidate>
           <p class="at" aria-live="polite">Step 1 of 3</p>
@@ -315,46 +300,163 @@
           named(e.target.value);
           $('[name=name]').value = e.target.value;
         };
-        $$('[name=heat]').forEach(
+        const heats = $$('[name=heat]');
+        let own = false;
+        heats.forEach(
           (e) =>
             (e.onchange = () => {
+              own = true;
               fired = +e.value;
               poke();
             }),
         );
+        // the fire runs across it as you scroll, and then it comes apart. mp: how far along that is
+        const shots = $$('.shot img'),
+          [one, two] = [$('.one'), $('.two')];
+        let mp = 0;
+        pin($('#metal'), (p) => {
+          mp = p;
+          if (!own) {
+            fired = smooth(0.1, 0.5, p);
+            heats[fired < 0.25 ? 0 : fired < 0.75 ? 1 : 2].checked = true;
+          }
+          one.classList.toggle('on', p < 0.58);
+          two.classList.toggle('on', p >= 0.58);
+          [1, smooth(0, 0.5, fired), smooth(0.5, 1, fired), smooth(0.58, 0.66, p)].forEach(
+            (v, i) => (shots[i].style.opacity = i < 3 && p > 0.66 ? 0 : v),
+          );
+        });
 
         // ---- the statement: every line that has come up the screen counts, and the total at the bottom follows
-        const lines = $$('#month li').map((e) => ({ e, s: +e.dataset.s || 0, t: +e.dataset.t || 0 })),
+        const lines = $$('#month li').map((e) => ({
+            e,
+            b: $(':scope > b', e),
+            s: +e.dataset.s || 0,
+            t: +e.dataset.t || 0,
+          })),
           had = { s: 1240.3, t: 1100 },
-          shown = { ...had };
+          shown = { ...had },
+          pots = { s: $('#spend'), t: $('#tax') };
         let said = '';
-        add($('#month'), () => {});
+        // a sum thrown from one place to another: up a little, and down with its own weight. Gives the time it's in the air
+        const toss = (a, b, text, how, wait) => {
+          const p = a.getBoundingClientRect(),
+            q = b.getBoundingClientRect(),
+            G = 1500,
+            top = Math.min(p.top, q.top) - 30,
+            up = Math.sqrt(2 * G * (p.top - top)),
+            T = (up + Math.sqrt(2 * G * (q.top - top))) / G,
+            e = document.createElement('b'),
+            size = parseFloat(getComputedStyle(b).fontSize) / parseFloat(getComputedStyle(a).fontSize);
+          e.className = 'fly ' + how;
+          e.setAttribute('aria-hidden', 'true');
+          e.textContent = text;
+          e.style.fontSize = getComputedStyle(a).fontSize;
+          document.body.append(e);
+          const x = p.left < q.left || how === 'tax' ? p.left : p.right - e.offsetWidth;
+          e.animate(
+            Array.from({ length: 25 }, (_, i) => {
+              const k = i / 24,
+                s = k * T;
+              return {
+                transform: `translate(${lerp(x, q.left, k).toFixed(1)}px,${(p.top - up * s + (G * s * s) / 2).toFixed(1)}px) scale(${lerp(1, size, k).toFixed(3)})`,
+                opacity: k > 0.92 ? 0 : 1,
+              };
+            }),
+            { duration: T * 1000, delay: wait * 1000, fill: 'backwards' },
+          ).finished.finally(() => {
+            e.replaceWith();
+            b.animate(
+              { scale: Array.from({ length: 17 }, (_, i) => 1.1 - 0.1 * settle((i / 16) * 0.5, 2.6, 0.4)) },
+              500,
+            );
+          });
+          return T + wait;
+        };
+        const nearMonth = passing($('#month'), () => {});
         frames.push((t, dt) => {
+          if (nearMonth.off) return;
           const at = innerHeight * 0.7,
             sum = { ...had };
           for (const l of lines) {
-            const on = l.e.getBoundingClientRect().top < at;
-            l.e.classList.toggle('on', on);
-            if (on) {
+            const y = l.e.getBoundingClientRect().top,
+              on = y < at;
+            if (on !== !!l.on) {
+              l.on = on;
+              l.e.classList.toggle('on', on);
+              l.due = t;
+              // money that comes in falls down to its pot, and money that goes out comes from there
+              if (on && !still && y > at - 260) {
+                const fly = (a, b, v, how, wait = 0) =>
+                  (l.due = Math.max(l.due, t - 0.04 + toss(a, b, eur(Math.abs(v)), how, wait)));
+                if (l.s > 0) fly(l.b, pots.s, l.s, 'in');
+                if (l.s < 0 && !l.t) fly(pots.s, l.b, l.s, 'out');
+                if (l.t > 0) fly(l.s < 0 ? pots.s : l.b, pots.t, l.t, 'tax', l.s > 0 ? 0.2 : 0);
+                if (l.t < 0) fly(pots.t, l.b, l.t, 'tax');
+              }
+            }
+            if (on && t >= l.due) {
               sum.s += l.s;
               sum.t += l.t;
             }
           }
           for (const k of ['s', 't']) {
-            shown[k] = still ? sum[k] : damp(shown[k], sum[k], 7, dt);
+            shown[k] = still ? sum[k] : damp(shown[k], sum[k], 9, dt);
             if (Math.abs(shown[k] - sum[k]) < 0.5) shown[k] = sum[k];
           }
           const s = eur(shown.s) + eur(shown.t);
           if (s === said) return;
           said = s;
-          $('#spend').textContent = eur(shown.s);
-          $('#tax').textContent = eur(shown.t);
+          pots.s.textContent = eur(shown.s);
+          pots.t.textContent = eur(shown.t);
           $('.sum i').style.transform = `scaleX(${shown.t / (shown.s + shown.t)})`;
         });
 
-        // ---- opening it: three short steps on the page itself
+        // ---- the prices are the figures of an old till: each wheel turns from nought and stops at its number
+        const till = (e, text) => {
+            e.innerHTML = `<span class="sr">${text}</span><span aria-hidden="true">${text.replace(/\d/g, (n) => `<span class="reel" data-n="${n}"><span>${n}</span><i>${[...'0123456789'].join('<br>')}</i></span>`)}</span>`;
+            return $$('.reel', e).map((r) => [$('i', r), +r.dataset.n]);
+          },
+          turn = (wheels, k) => {
+            for (const [e, to] of wheels) {
+              const v = to * (still ? 1 : k),
+                n = Math.floor(v);
+              e.style.transform = `translateY(${(-10 * (n + smooth(0.45, 1, v - n))).toFixed(2)}%)`;
+            }
+          },
+          nine = till($('.nine b'), '€9');
+        passing($('#price .nine'), (c) => turn(nine, (1 - clamp((c - 0.12) / 0.8)) ** 0.7));
+        // what you get is ticked off, what costs extra is rung up, and what we don't do is crossed out
+        for (const e of $$('#price li, #price dl div')) {
+          const cost = $('dd', e),
+            wheels = cost && till(cost, cost.textContent);
+          if (e.closest('.cols > :first-child'))
+            e.insertAdjacentHTML(
+              'beforeend',
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 13l5.500 5.500L20 6"/></svg>',
+            );
+          else if (!cost) e.innerHTML = `<s>${e.textContent}</s>`;
+          passing(e, (c) => {
+            const x = still ? 1 : clamp((0.88 - c) / (cost ? 0.5 : 0.8));
+            e.style.setProperty('--x', x.toFixed(3));
+            if (cost) turn(wheels, x);
+          });
+        }
+
+        // ---- opening it: three short steps on the page itself, on a sheet that is pushed across to you
         const form = $('#open form'),
           sets = $$('fieldset', form);
+        if (!still)
+          add(
+            form,
+            (o, y) => {
+              const k = (1 - clamp((y + vh - o.top) / (vh * 0.7))) ** 2;
+              form.style.transform = k
+                ? `translate(${(k * 9).toFixed(2)}%, ${(k * 150).toFixed(1)}px) rotate(${(k * 7).toFixed(2)}deg)`
+                : '';
+            },
+            () => (form.style.transform = ''),
+          );
         let step = 0;
         $('.jobs').innerHTML = ['Design', 'Writing', 'Building', 'Photos and film', 'Teaching', 'Something else']
           .map(
@@ -390,6 +492,7 @@
             return;
           }
           if (!form.checkValidity()) {
+            form.classList.add('tried');
             form.reportValidity();
             return;
           }
@@ -406,6 +509,7 @@
           $('p', end).textContent =
             `We cut your name on ${day(1).toLocaleDateString('en-GB', { weekday: 'long' })}, and the card comes on ${day(6).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}. The account works from today, and ${$('#pct').value}% of every invoice goes to the pot.`;
           form.replaceWith(end);
+          again?.();
           $('h3', end).focus();
         };
 
@@ -418,6 +522,7 @@
             s.onerror = no;
             document.head.append(s);
           });
+        let again; // throws the card to you once more
         const model = async () => {
           await need('three.js');
           await need('kit3d.js');
@@ -463,7 +568,8 @@
           scene.environmentIntensity = 1.6;
           const W = 3.37,
             H = 2.125,
-            TW = 2048,
+            TW = vw < 821 ? 1280 : 2048,
+            sc = TW / 2048,
             TH = Math.round((TW * H) / W),
             T = document.createElement('canvas'),
             B = document.createElement('canvas');
@@ -497,13 +603,18 @@
           let heat = 0,
             drawn = '';
           const engrave = (x, fill, dim) => {
+            const TW = 2048,
+              TH = 1291,
+              s = name || 'Your name';
+            x.save();
+            x.scale(sc, sc);
             x.fillStyle = fill;
             x.font = '500 118px "Funnel Display", Arial';
             x.textBaseline = 'alphabetic';
             x.fillText('Slate', 120, 208);
-            x.font = '500 92px "Funnel Display", Arial';
-            const s = name || 'Your name',
-              w = x.measureText(s).width;
+            x.font = '500 116px "Funnel Display", Arial';
+            x.font = `500 ${Math.min(116, (116 * 1330) / x.measureText(s).width).toFixed(1)}px "Funnel Display", Arial`; // a long name is cut smaller
+            const w = x.measureText(s).width;
             x.save();
             x.beginPath();
             x.rect(0, TH - 300, 120 + w * (name ? cut : 1), 260);
@@ -523,11 +634,12 @@
             }
             x.restore();
             for (let i = 0; i < 7; i++) x.fillRect(TW - 520, TH - 140 - i * 26, 400 - i * 52, 5);
-            return w;
+            x.restore();
+            return w * sc;
           };
           let tipW = 0;
           const redraw = () => {
-            const k = [name, cut.toFixed(3), heat.toFixed(3)].join('|');
+            const k = name + '|' + cut.toFixed(3);
             if (k === drawn) return;
             drawn = k;
             cx.globalAlpha = 1;
@@ -536,23 +648,6 @@
             cx.fillStyle = '#c9cdd2';
             cx.fillRect(0, 0, TW, TH);
             cx.globalCompositeOperation = 'source-over';
-            if (heat > 0.001) {
-              const g = cx.createRadialGradient(TW * 0.98, TH * 1.02, 0, TW * 0.98, TH * 1.02, TW * 1.25 * heat + 60);
-              [
-                [0, '#9fc6d6'],
-                [0.16, '#2f7fd6'],
-                [0.34, '#3a35d8'],
-                [0.5, '#8a2fc0'],
-                [0.64, '#d0447a'],
-                [0.76, '#e08a3a'],
-                [0.88, '#e9c37a'],
-                [1, '#e9c37a00'],
-              ].forEach(([a, c]) => g.addColorStop(a, c));
-              cx.globalCompositeOperation = 'multiply';
-              cx.fillStyle = g;
-              cx.fillRect(0, 0, TW, TH);
-              cx.globalCompositeOperation = 'source-over';
-            }
             tipW = engrave(cx, '#17211f', 0.42);
             bx.globalAlpha = 1;
             bx.drawImage(brush, 0, 0);
@@ -584,6 +679,7 @@
               anisotropyRotation: Math.PI / 2,
               envMapIntensity: 1.9,
             }),
+            uHeat = { value: 0 },
             back = new THREE.MeshPhysicalMaterial({
               color: '#b9bfc4',
               map: null,
@@ -594,6 +690,24 @@
             }),
             core = new THREE.MeshPhysicalMaterial({ color: '#123b36', roughness: 0.55, clearcoat: 0.4 }),
             gold = new THREE.MeshPhysicalMaterial({ color: '#f0c878', metalness: 1, roughness: 0.22 });
+          // the colours of hot titanium run in from one corner, worked out in the shader so that scrolling doesn't repaint the card. What's cut into it stays readable: the laser goes through the colour, down to bright metal
+          face.onBeforeCompile = (s) => {
+            s.uniforms.uHeat = uHeat;
+            s.fragmentShader = s.fragmentShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+uniform float uHeat;
+vec3 oxide(float q){ vec3 c = mix(vec3(.62,.78,.84), vec3(.18,.50,.84), smoothstep(0., .16, q)); c = mix(c, vec3(.23,.21,.85), smoothstep(.16, .34, q)); c = mix(c, vec3(.54,.18,.75), smoothstep(.34, .5, q)); c = mix(c, vec3(.82,.27,.48), smoothstep(.5, .64, q));
+  c = mix(c, vec3(.88,.54,.23), smoothstep(.64, .76, q)); c = mix(c, vec3(.91,.76,.48), smoothstep(.76, .88, q)); return mix(c, vec3(1.), smoothstep(.88, 1., q)); }`,
+              )
+              .replace(
+                '#include <map_fragment>',
+                `#include <map_fragment>
+{ float q = length((vMapUv - vec2(.98, -.02))*vec2(1., ${(H / W).toFixed(4)}))/(1.25*uHeat + .03), mask = smoothstep(.34, .1, texture2D(bumpMap, vBumpMapUv).r); vec3 c = mix(vec3(1.), pow(oxide(q), vec3(2.2)), smoothstep(0., .04, uHeat));
+  float dark = smoothstep(.36, .30, dot(c, vec3(.3, .55, .15))); diffuseColor.rgb = mix(diffuseColor.rgb*c, mix(diffuseColor.rgb, vec3(2.2), dark), mask); }`,
+              );
+          };
           const chip = group(
             mesh(plateOf(rrect(0.5, 0.4, 0.07), 0.02, 0.006), gold),
             ...[
@@ -639,11 +753,20 @@
           spark.frustumCulled = false;
           const hot = new THREE.PointLight('#ffb84a', 0, 1.6, 1.4);
           top.add(hot);
+          let hotWas = 0;
           const burn = (dt) => {
             const cutting = name && cut < 1 && !still,
               tip = [((120 + tipW * cut) / TW) * W - W / 2, 0.5 * H - ((TH - 160) / TH) * H, 0.09];
             hot.intensity = cutting ? 5 : 0;
             hot.position.set(...tip);
+            // and where the fire is just running, the metal glows
+            const run = still ? 0 : Math.min(7, Math.abs(heat - hotWas) * 380),
+              r = W * (1.25 * heat + 0.03);
+            hotWas = heat;
+            if (!cutting && run > 0.2) {
+              hot.intensity = run;
+              hot.position.set(W * 0.48 - r * 0.86, -H * 0.52 + r * 0.5, 0.35);
+            }
             const a = spark.geometry.attributes.position;
             sv.forEach((s, i) => {
               s.l -= dt;
@@ -684,45 +807,85 @@
             },
             { passive: true },
           );
-          top.position.z = 0.02;
-          bot.position.z = -0.07;
-          const hero = $('#top'),
-            spot = $('.card'),
-            live = opening.live && !opening.read;
-          let box;
-          const from = { t: 0, on: live };
-          const pose = { x: 0.2, y: -0.42, z: 0.1, d: 7.4 },
-            frame = (t, dt) => {
-              const H = hero.getBoundingClientRect();
-              if (H.bottom < 0) return;
-              box = spot.getBoundingClientRect();
-              ax = damp(ax, mx, 4, dt);
-              ay = damp(ay, my, 4, dt);
-              cut = name ? Math.min(1, cut + dt * 1.3) : 0;
-              const was = heat;
-              heat = Math.abs(fired - heat) < 0.01 ? fired : damp(heat, fired, 2.2, still ? 1 : dt);
-              if (still) heat = fired;
-              face.envMapIntensity = 1.05 + heat * 1.7;
-              redraw();
-              burn(dt);
-              // flicked across to you, spinning until the air has slowed it. Only when nobody has seen the picture yet
-              if (from.on) from.t += dt;
-              const go = from.on ? 1 - slide(from.t, 2.4) : 0,
-                fly = from.on ? 1 - settle(from.t, 0.5, 0.75) : 0;
-              card.position.set(fly * 7, still ? 0 : 0.03 * Math.sin(t * 1.1) * smooth(0, 3, t - t0), 0);
-              card.rotation.set(pose.x - ay * 0.2 + go * 1.1, pose.y + ax * 0.32 - go * 15.7, pose.z);
-              cam.zoom = Math.min(box.height, box.width / 1.4) / H.height;
-              G.aim(
-                [0, 0, pose.d],
-                [0, 0, 0],
-                [
-                  ((box.left + box.width / 2 - H.left) / H.width) * 2 - 1,
-                  1 - ((box.top + box.height / 2 - H.top) / H.height) * 2,
-                ],
-              );
-              G.draw();
-              document.documentElement.classList.add('live');
-            };
+          // one card for the whole page. It's drawn in whichever of these three places is on the screen, and lies there as the scroll says: [turned about x, y, z, how far off, how far its layers are apart]
+          let leave = 0,
+            by = 0,
+            at = null,
+            H0 = null;
+          passing($('#top'), (c) => (leave = clamp(-c)));
+          passing($('.mine'), (c) => (by = c));
+          measure(); // these two came after the rest was measured
+          const TOUR = [
+              [0, [0.34, -0.74, 0.1, 8, 0]],
+              [0.1, [0.16, -0.42, 0.05, 7.3, 0]],
+              [0.3, [-0.05, 0.04, 0, 7, 0]],
+              [0.52, [0.12, 0.42, -0.06, 7.2, 0]],
+              [0.6, [0.02, 0.3, 0, 7.5, 0]],
+              [0.88, [-0.98, 0, 0.5, 10.4, 0.78]],
+              [1, [-0.92, -0.06, 0.66, 10.6, 0.84]],
+            ],
+            places = [
+              {
+                host: $('#top'),
+                spot: $('.card'),
+                lie: () => [0.2 - 0.6 * leave, -0.42 + 1.6 * leave, 0.1 - 0.24 * leave, 7.4 - 0.9 * leave, 0],
+              },
+              { host: $('#metal .stick'), spot: $('.shot'), lie: () => keys(mp, TOUR) },
+              { host: $('.mine'), spot: $('.mine'), lie: () => [0.1 + 0.26 * by, -0.16 - 0.62 * by, 0.05, 7.6, 0] },
+            ],
+            from = { t: 0, on: opening.live && !opening.read };
+          again = () => {
+            if (!still) Object.assign(from, { t: 0, on: true });
+          };
+          const frame = (t, dt) => {
+            let best = 0,
+              p = null;
+            for (const q of places) {
+              const r = q.host.getBoundingClientRect(),
+                see = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+              if (see > best) {
+                best = see;
+                p = q;
+                H0 = r;
+              }
+            }
+            if (!p) return;
+            if (p !== at) {
+              if (cv.parentNode !== p.host) p.host.append(cv);
+              at = p;
+            }
+            const box = p.spot.getBoundingClientRect();
+            ax = damp(ax, mx, 4, dt);
+            ay = damp(ay, my, 4, dt);
+            cut = name ? Math.min(1, cut + dt * 1.3) : 0;
+            heat = still || Math.abs(fired - heat) < 0.001 ? fired : damp(heat, fired, own ? 2.2 : 9, dt);
+            face.envMapIntensity = 1.05 + heat * 1.7;
+            uHeat.value = heat;
+            redraw();
+            burn(dt);
+            // flicked across to you, spinning until the air has slowed it. Only when nobody has seen the picture yet
+            if (from.on) from.t += dt;
+            const go = from.on ? 1 - slide(from.t, 2.4) : 0,
+              fly = from.on ? 1 - settle(from.t, 0.5, 0.75) : 0,
+              [x, y, z, d, gap] = p.lie(),
+              free = 1 - clamp(gap * 1.4) * 0.7;
+            top.position.z = 0.02 + gap;
+            bot.position.z = -0.07 - gap;
+            card.position.set(fly * 7, still ? 0 : 0.03 * Math.sin(t * 1.1) * smooth(0, 3, t - t0), 0);
+            // it's held at its lower edge: when the page starts or stops, the top comes after
+            card.rotation.set(x + (rush * 0.42 - ay * 0.2) * free + go * 1.1, y + ax * 0.32 * free - go * 15.7, z);
+            cam.zoom = Math.min(box.height, box.width / 1.4) / H0.height;
+            G.aim(
+              [0, 0, d],
+              [0, 0, 0],
+              [
+                ((box.left + box.width / 2 - H0.left) / H0.width) * 2 - 1,
+                1 - ((box.top + box.height / 2 - H0.top) / H0.height) * 2,
+              ],
+            );
+            G.draw();
+            document.documentElement.classList.add('live');
+          };
           let t0 = 1e9;
           frames.push((t, dt) => {
             t0 = Math.min(t0, t);

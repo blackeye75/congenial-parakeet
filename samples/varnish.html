@@ -27,6 +27,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
+      document.documentElement.className = 'js';
       requestAnimationFrame(() => (document.drawn = true)); // the first frame is out: from now on, no words are hidden
       // a script of the page didn't arrive: ask once more, and after that show every word without it
       addEventListener(
@@ -50,9 +51,6 @@
     <link rel="stylesheet" href="motion.css" />
     <link rel="stylesheet" href="order.css" />
     <link rel="stylesheet" href="varnish.css" />
-    <script>
-      document.documentElement.className = 'js';
-    </script>
   </head>
   <body>
     <nav aria-label="Main">
@@ -112,25 +110,27 @@
           </div>
         </div>
       </section>
-      <section id="look">
-        <div class="lit">
-          <img
-            width="1500"
-            height="1495"
-            data-src="img/varn-adeline.webp"
-            data-small="img/varn-adeline-s.webp"
-            alt="A girl in profile in a green dress, painted in thick strokes"
-          />
+      <section id="look" class="full">
+        <div class="stick">
+          <div class="lit">
+            <img
+              width="1500"
+              height="1495"
+              data-src="img/varn-adeline.webp"
+              data-small="img/varn-adeline-s.webp"
+              alt="A girl in profile in a green dress, painted in thick strokes"
+            />
+          </div>
+          <div class="how">
+            <h2>First, we only look</h2>
+            <div class="lamps" role="group" aria-label="Which lamp"></div>
+            <p id="saw">How you see it at home. It’s kind, and it hides a lot.</p>
+          </div>
         </div>
-        <div class="how">
-          <h2>First, we only look</h2>
-          <div class="lamps" role="group" aria-label="Which lamp"></div>
-          <p id="saw">How you see it at home. It’s kind, and it hides a lot.</p>
-          <small
-            >Adeline Ravoux by Vincent van Gogh, 1890. This page works the lamps out from one photograph. We use real
-            ones.</small
-          >
-        </div>
+        <small
+          >Adeline Ravoux by Vincent van Gogh, 1890. This page works the lamps out from one photograph. We use real
+          ones.</small
+        >
       </section>
       <section id="half">
         <header>
@@ -252,6 +252,7 @@
         </div>
       </section>
       <section id="vow">
+        <div class="board" data-par="0.18" aria-hidden="true"><i></i></div>
         <p data-words>
           Whatever we put on comes off again. It won’t look new, because it isn’t. And where a piece is missing, we
           don’t guess.
@@ -493,7 +494,10 @@
             soak = 0,
             shown = 0,
             turn = 0,
-            over = false;
+            over = false,
+            moved = -1e9,
+            far = 0,
+            held = 0;
           const at = (e) => {
             const r = box.getBoundingClientRect();
             return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
@@ -501,6 +505,7 @@
           box.addEventListener('pointermove', (e) => {
             if (plan?.lock) return;
             plan = null;
+            if (e.movementX || e.movementY) moved = performance.now();
             goal = at(e);
             if (!over) {
               pos = goal;
@@ -541,8 +546,23 @@
             get busy() {
               return !!plan;
             },
+            // the scroll rubs too: along path as far as q, unless your own hand is busy
+            carry: (path, q) => {
+              if (plan || w.done || q <= far || performance.now() - moved < 500) return;
+              const n = Math.ceil((q - far) * 700);
+              for (let i = 1; i <= n; i++) {
+                const p = path(lerp(far, q, i / n));
+                spend(w.rub(held > 0 && pos ? pos : p, p));
+                pos = p;
+                held = 0.5;
+              }
+              far = q;
+              goal = null;
+              over = false;
+            },
             step: (dt) => {
               let was = pos;
+              held -= dt;
               if (plan) {
                 plan.t += dt;
                 const q = Math.min(1, plan.t / plan.time),
@@ -564,7 +584,7 @@
                 pos = [damp(pos[0], goal[0], 24, dt), damp(pos[1], goal[1], 24, dt)];
                 if (!w.done) spend(w.rub(was, pos));
               }
-              const on = (plan || goal) && pos ? 1 : 0;
+              const on = (plan || goal || held > 0) && pos ? 1 : 0;
               shown = damp(shown, on, on ? 18 : 9, dt);
               tip.style.opacity = shown.toFixed(3);
               if (shown > 0.01 && pos) {
@@ -605,6 +625,7 @@
           op = opening(3.4, { need: ['.bed img', '.him img'] });
         let w1 = null,
           h1 = null,
+          all = null,
           used = 0;
         const lay = (d, from) => {
           if (used >= 24) return;
@@ -671,12 +692,13 @@
             });
             bed.append(w1.cv);
             w1.draw(0);
+            all = rows(0.03, 0.97, 0.03, 0.98, w1.R, w1.asp);
             const first = (q) => [0.5 - 0.35 * Math.cos(q * Math.PI * 3), 0.125 + 0.235 * q];
             h1.go(first, 2.5, false, () => {
               if (still) lay(0.9);
             }); // three strokes across the face
             auto.onclick = () => {
-              if (!w1.done) h1.go(rows(0.03, 0.97, 0.03, 0.98, w1.R, w1.asp), 8, true, over);
+              if (!w1.done) h1.go(all, 8, true, over);
             };
           })
           .catch(() => plain());
@@ -689,10 +711,13 @@
           pct.textContent = 'Half clean';
           note.textContent = 'Stopped halfway, for the photograph.';
         };
+        let gone = 0; // how far the first screen has gone
         const near1 = passing(bed, () => {});
+        passing($('#top'), (c) => (gone = clamp((-c - 0.04) / 0.7)));
         frames.push((t, dt) => {
           if (!w1 || (near1.off && !h1.busy)) return;
           if (op() < 0.35) return;
+          h1.carry(all, gone);
           h1.step(dt);
           if (w1.busy() || still) w1.draw(dt);
         });
@@ -721,10 +746,10 @@
           group = $('.lamps');
         let lamp = 0,
           L1 = null,
-          shownOne = still;
+          along = 0; // how far the lamp in use has been carried past the painting
         const light = (i) => {
+          if (i === lamp) return;
           lamp = lit.dataset.lamp = i;
-          shownOne = true;
           $$('button', group).forEach((e, j) => e.setAttribute('aria-pressed', j === i));
           $('#saw').textContent = LIGHT[i][1];
           poke();
@@ -736,25 +761,31 @@
           b.setAttribute('aria-pressed', !i);
           b.onclick = () => {
             $('#saw').setAttribute('aria-live', 'polite');
-            light(i);
+            scrollTo({
+              top: near2.top + (near2.height - vh) * lerp(FROM[i], FROM[i + 1], 0.45),
+              behavior: still ? 'instant' : 'smooth',
+            });
           };
           group.append(b);
         });
         const LAMP = `in vec2 v; out vec4 o; uniform sampler2D a; uniform vec4 k; uniform vec2 l; uniform float asp, all; ${NOISE}
 float L(vec2 p, float q){ return dot(textureLod(a, p, q).rgb, vec3(.3, .55, .15)); } float H(vec2 p){ return (L(p, .5) - L(p, 3.5)) + (L(p, 2.) - L(p, 5.5))*.6; }
 void main(){ vec2 p = vec2(v.x, 1. - v.y), e = 2./vec2(textureSize(a, 0)), g = vec2(H(p + vec2(e.x, 0.)) - H(p - vec2(e.x, 0.)), H(p + vec2(0., e.y)) - H(p - vec2(0., e.y))), r = (l - p)*vec2(asp, 1.); vec3 A = texture(a, p).rgb; float d = length(r), y = L(p, 0.), film = .5 + .3*noise(p*vec2(70., 4.)) + .3*noise(p*vec2(9., 6.) + 4.), reach = mix(exp(-d*d*5.), .8, all);
-  vec3 day = A*(1.04 - .2*p.x), n = normalize(vec3(-g*4.2, 1.)); float f = max(dot(n, normalize(vec3(r, .16))), 0.)*mix(1./(.2 + 5.*d*d), 1., all*.4); vec3 side = (A*.86 + .07)*f*vec3(1., .93, .8)*.62 + A*.03;
+  vec2 w = (p - l)*vec2(asp, 1.); w.x += w.y*.3; float pane = smoothstep(.33, .25, abs(w.x))*smoothstep(.46, .37, abs(w.y))*(1. - .75*smoothstep(.026, .012, abs(w.x)))*(1. - .75*smoothstep(.026, .012, abs(w.y + .04)));
+  vec3 day = A*(mix(.76 + .52*pane, 1.02, all) - .14*p.x), n = normalize(vec3(-g*4.2, 1.)); float f = max(dot(n, normalize(vec3(r, .16))), 0.)*mix(1./(.2 + 5.*d*d), 1., all*.4); vec3 side = (A*.86 + .07)*f*vec3(1., .93, .8)*.62 + A*.03;
   float fix = 0.; for (int i = 0; i < 4; i++) { vec4 s = i == 0 ? vec4(.41, .62, .030, .018) : i == 1 ? vec4(.70, .23, .042, .024) : i == 2 ? vec4(.21, .80, .022, .034) : vec4(.86, .52, .020, .044); fix = max(fix, 1. - smoothstep(.75, 1.15, length((p - s.xy)/s.zw) + (noise(p*60.) - .5)*.7)); }
   float test = step(.05, p.x)*step(p.x, .17)*step(.765, p.y)*step(p.y, .875); vec3 uv = (vec3(.07, .045, .24)*(.3 + y) + vec3(.40, .84, .38)*film*(.26 + .74*y)*(1. - test))*(1. - .9*fix)*reach*1.3 + vec3(.012, .008, .04);
   float thick = .1 + 1.05*L(p, 1.5) + 1.5*max(H(p), 0.), weave = .5 + .5*sin(p.x*asp*1500.)*sin(p.y*1500.); vec3 back = vec3(1., .5, .17)*exp(-3.4*thick)*(1.05 + .22*weave)*mix(exp(-d*d*3.2), .8, all)*1.5 + vec3(.03, .012, .005);
   o = vec4(day*k.x + side*k.y + uv*k.z + back*k.w, 1.); }`;
-        const near2 = passing(lit, (c) => {
-            if (!shownOne && L1 && Math.abs(c) < 0.3) {
-              shownOne = true;
-              setTimeout(() => lamp || light(1), 1200);
-            }
+        const FROM = [0, 0.17, 0.47, 0.74, 1],
+          near2 = pin($('#look'), (p, { in: come, out: go }) => {
+            const i = p < FROM[1] ? 0 : p < FROM[2] ? 1 : p < FROM[3] ? 2 : 3;
+            along = clamp((p - FROM[i]) / (FROM[i + 1] - FROM[i]));
+            if (!i) along = 0.7 * come + 0.3 * along; // the daylight is already moving while the painting comes up
+            if (i > 2) along = 0.6 * along + 0.4 * go; // and the last lamp is still being carried while it leaves
+            light(i);
           }),
-          on = [1, 0, 0, 0]; // once, by itself: the window goes dark and the first lamp comes on
+          on = [1, 0, 0, 0];
         let aim = null,
           here = [0.3, 0.3],
           mapped = null;
@@ -800,11 +831,12 @@ void main(){ vec2 p = vec2(v.x, 1. - v.y), e = 2./vec2(textureSize(a, 0)), g = v
           });
         lit.addEventListener('pointerleave', () => (aim = null));
         const glow = (t, dt) => {
-          const to = aim || [0.5 + 0.34 * Math.sin(t * 0.42), 0.42 + 0.26 * Math.sin(t * 0.61 + 1)];
+          const k = lamp === 2 ? 1 - along : along,
+            to = aim || [lerp(-0.02, 1.02, k) + 0.02 * Math.sin(t * 0.9), 0.36 + 0.24 * Math.sin(k * 5 + 0.4)];
           here =
             still && !aim
               ? [0.3, 0.25]
-              : [damp(here[0], to[0], aim ? 11 : 2.2, dt), damp(here[1], to[1], aim ? 11 : 2.2, dt)];
+              : [damp(here[0], to[0], aim ? 11 : 5, dt), damp(here[1], to[1], aim ? 11 : 5, dt)];
           on.forEach((v, i) => (on[i] = still ? +(i === lamp) : damp(v, +(i === lamp), 5, dt)));
           L1.size(1.5, lit.clientWidth, lit.clientHeight);
           mapped.use({ k: on, l: here, asp: 1500 / 1495, all: still && !aim ? 1 : 0 });
@@ -840,6 +872,25 @@ void main(){ vec2 p = vec2(v.x, 1. - v.y), e = 2./vec2(textureSize(a, 0)), g = v
               r.value = v;
             });
         }
+
+        // They hang on wires: when the page moves off or stops, they go on swinging for a moment, the big ones slower
+        const hung = $$('.wall .hf').map((e) => ({ e, a: 0, v: 0, near: passing(e, () => {}) }));
+        let felt = 0;
+        frames.push((t, dt) => {
+          const jolt = rush - felt;
+          felt = rush;
+          if (still) return;
+          for (const h of hung) {
+            if (h.near.off || (!jolt && Math.abs(h.a) + Math.abs(h.v) < 0.004)) continue;
+            const w = 2 * Math.PI * lerp(1.5, 0.75, clamp(h.near.height / 700));
+            h.v += jolt * 20 * Math.sqrt(420 / Math.max(300, h.near.width));
+            for (let i = 0; i < 4; i++) {
+              h.v -= ((w * w * h.a + 0.22 * w * h.v) * dt) / 4;
+              h.a += (h.v * dt) / 4;
+            }
+            h.e.style.rotate = h.a.toFixed(3) + 'deg';
+          }
+        });
 
         // ---- Your own. The brightest three in a hundred of its points were white once, so their colour is the varnish; dividing by it takes the varnish off
         const easel = $('.easel'),
@@ -931,7 +982,12 @@ void main(){ vec2 p = vec2(v.x, 1. - v.y), e = 2./vec2(textureSize(a, 0)), g = v
                 : 'The whites are still white. It may only need the dust taking off, and we’d tell you so.';
           poke();
         };
-        const near3 = passing(easel, () => {});
+        let tried = false; // it shows the test on ours once, by itself
+        const near3 = passing(easel, (c) => {
+          if (tried || w2 || c > 0.55) return;
+          tried = true;
+          load('img/varn-fish-old.webp').then((im) => w2 || test(im));
+        });
         frames.push((t, dt) => {
           if (!w2 || near3.off) return;
           h2.step(dt);
@@ -1026,6 +1082,20 @@ void main(){ vec2 p = vec2(v.x, 1. - v.y), e = 2./vec2(textureSize(a, 0)), g = v
             done: (a) =>
               `${a[0]}, at ten. ${a[1] === 'Please fetch it' ? 'We’ll ring to agree when we come, and bring a crate.' : 'Carry it upright, with cardboard over the front.'} Please don’t clean it first, not even with bread.`,
           });
+        // ---- The board is varnished, so the window is mirrored in it, and the mirror image slides as you pass. At the very end the last of the coat comes off the page itself
+        if (!still) {
+          const vow = $('#vow'),
+            shine = document.createElement('i');
+          shine.className = 'shine';
+          $('.board', vow).append(shine);
+          passing(vow, (c) => (shine.style.transform = `translateX(${(c * 62).toFixed(2)}vw) skewX(-16deg)`));
+        }
+        const foot = $('footer');
+        foot.insertAdjacentHTML('afterbegin', '<i class="rest" aria-hidden="true"></i>');
+        add(foot, (o, y) => {
+          const p = still ? 1 : clamp((y + vh - o.top) / o.height);
+          $('.rest', foot).style.transform = `translateX(${(101 * p).toFixed(2)}%)`;
+        });
         start();
       }
     </script>
