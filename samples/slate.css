@@ -398,9 +398,15 @@ html {
   inset: 0 auto auto 0;
   font-style: normal;
 }
+.cols li:has(svg) {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
 /* --x: how far you've scrolled past this line, 0 to 1 */
 .cols li svg {
-  float: right;
+  flex: none;
   width: 1.3em;
   height: 1.3em;
   fill: none;
@@ -450,6 +456,8 @@ html {
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  flex: none;
+  white-space: nowrap;
 }
 .cols p {
   margin-top: 16px;

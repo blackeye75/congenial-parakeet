@@ -477,11 +477,15 @@
           tip.textContent =
             !quiet && i !== undefined && has[i] !== !!BAG[i][2]
               ? BAG[i][3]
-              : sum < 5
-                ? 'That’s all you need.'
-                : sum < 7
-                  ? 'That’s fine. You’ll feel it at the zigzags.'
-                  : 'That’s heavy. Something can stay at home.';
+              : !sum
+                ? 'Nothing in it yet.'
+                : sum > 7
+                  ? 'That’s heavy. Something can stay at home.'
+                  : BAG.some((b, j) => b[2] && !has[j])
+                    ? 'Something’s still missing.'
+                    : sum < 5
+                      ? 'That’s all you need.'
+                      : 'That’s fine. You’ll feel it at the zigzags.';
           kg.textContent = sum.toFixed(1) + ' kg';
           if (i !== undefined && !still)
             kg.animate(

@@ -740,7 +740,6 @@ vec3 look2(vec2 p){ float hz = mix(u.x, u.y, smoothstep(0., 1., t)), n = noise(v
           const room = Math.min(W, Hh * 1.02),
             D = room * lerp(small ? 0.4 : 0.32, small ? 0.7 : 0.6, ((L - 4) / 20) ** 0.7),
             u = D / 100,
-            i = Math.min(1, Math.floor(at)),
             cx =
               W *
               keys(at, [

@@ -294,8 +294,7 @@
         let own = -1e9, // where you were when you chose an act yourself: the scroll takes over again a bit further on
           act = 0,
           kick = opening.live && !opening.read ? 2.2 : 0;
-        const names = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1)),
-          NUM = ['no', 'one', 'two', 'three'];
+        const names = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1));
         const face = (i) => {
           act = i;
           const [n, m, , t] = ACTS[i];
@@ -354,7 +353,7 @@
             `<article><div class="main"><p class="fits" hidden>This fits your list</p><h3>${n}</h3><p>${d}</p></div><div class="stub"><p class="fig">€${p}</p><button type="button" class="btn" data-t="${i}"></button></div></article>`,
         ).join('');
         function cards() {
-          const { days, lines } = plan(),
+          const { days } = plan(),
             fit = days.length > 2 ? 1 : days.length ? 0 : -1;
           $$('#tix article').forEach((e, i) => {
             e.classList.toggle('fit', i === fit);

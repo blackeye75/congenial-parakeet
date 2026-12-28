@@ -21,6 +21,13 @@ if (part) {
   pages = pages.filter((_, k) => k % n === i - 1);
 }
 
+const BEST = JSON.parse(
+  fs
+    .readFileSync(path.join(__dirname, 'sites.py'), 'utf8')
+    .match(/BEST = (\[.*\])/)[1]
+    .replaceAll("'", '"'),
+).filter((k) => k !== 'lumen'); // its door is in the way
+
 // the files as a normal host sends them: text compressed, pictures as they are
 const TYPES = {
     html: 'text/html; charset=utf-8',
@@ -255,6 +262,26 @@ const fits = () => {
     ...(on.some(([k]) => k === 'line') && !on.some(([k]) => k === 'button') ? ['no button'] : []),
   ];
 };
+// in an empty page: how much of the screen moved between two pictures, in %, besides going up by `up` px. A held scene stays where it is, so it's compared with itself too
+const moved = async ([a, b, up]) => {
+  const read = async (s) => {
+      const i = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + s)).blob()),
+        x = new OffscreenCanvas(i.width / 2, i.height / 2).getContext('2d'); // half as large: the grain of the pictures doesn't count
+      x.filter = 'grayscale(1)';
+      x.drawImage(i, 0, 0, i.width / 2, i.height / 2);
+      return x.getImageData(0, 0, i.width / 2, i.height / 2);
+    },
+    [p, q] = [await read(a), await read(b)],
+    share = (by) => {
+      let n = 0;
+      const rows = p.height - by - 38; // the menu doesn't count
+      for (let y = 38; y < p.height - by; y++)
+        for (let x = 0; x < p.width; x++)
+          n += Math.abs(p.data[((y + by) * p.width + x) * 4] - q.data[(y * p.width + x) * 4]) > 25;
+      return (100 * n) / rows / p.width;
+    };
+  return Math.min(share(up / 2), share(0));
+};
 // the largest group of layout jumps, counted the way browsers report it: gaps under 1 s, groups up to 5 s
 const jumps = (list) => {
   let best = 0,
@@ -370,6 +397,22 @@ const visit = async (browser, origin, key, phone, looked) => {
       .map((i) => i.src.split('/').pop()),
   );
   if (squashed.length) bad.push(`stretched pictures: ${squashed.slice(0, 4).join(', ')}`);
+  // the 12 best move while you scroll, all the way down
+  if (!phone && BEST.includes(key)) {
+    const eye = await c.newPage(),
+      tall = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight),
+      shot = async (y) => {
+        await p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
+        await p.waitForTimeout(900);
+        return (await p.screenshot({ type: 'jpeg', quality: 60 })).toString('base64');
+      },
+      dull = [];
+    for (let y = 0; y < tall - 60; y += 450)
+      dull.push((await eye.evaluate(moved, [await shot(y), await shot(y + 60), 60])) < 0.4);
+    const at = dull.findIndex((d, i) => d && dull[i + 1] && dull[i + 2]);
+    if (at >= 0) bad.push(`stands still while you scroll, from screen ${(at / 2 + 1).toFixed(1)} on`);
+    await eye.close();
+  }
   if (under.size) bad.push(`under the menu: ${[...under].join(' / ')}`);
   if (dead.size) bad.push(`can’t be pressed: ${[...dead].slice(0, 4).join(' / ')}`);
   if (closed.size) bad.push(`opens too late: ${[...closed].slice(0, 4).join(', ')}`);
