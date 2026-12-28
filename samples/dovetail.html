@@ -350,6 +350,10 @@
               sh = pull * Math.sin(p * 900) * 2;
             x.setTransform(dp, 0, 0, dp, 0, 0);
             x.clearRect(0, 0, W, H);
+            const near = 1 + (W < 821 ? 0.07 : 0.16) * smooth(0.5, 1.05, p); // once it's shut you lean in over it
+            x.translate(c, by + bh / 2);
+            x.scale(near, near);
+            x.translate(-c, -by - bh / 2);
             const E = edge(c - dep / 2, 1),
               fs = Math.min(W < 821 ? W * 0.152 : (W * 0.418 - dep * 0.62 - 36) / 2.3, bh * 0.62);
             const board = (dx, left) => {

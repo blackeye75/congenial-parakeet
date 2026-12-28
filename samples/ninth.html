@@ -196,7 +196,7 @@
       </section>
       <section class="wk" id="week">
         <h2 data-in="lines">This week</h2>
-        <ul>
+        <ul class="gather">
           <li data-in>
             <h3>Monday</h3>
             <span>Bring the first page of something and read it out</span><span>Room 2</span>
@@ -353,6 +353,7 @@
           };
         $('#wm').oninput = wm;
         wm();
+        ride($('.pace'), $('#wm'), 160, 400);
         frames.push((t, dt) => {
           if (rp.off || still) return;
           at = (at + (dt * $('#wm').value) / 60) % (rw.length + 8);

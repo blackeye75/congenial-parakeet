@@ -179,6 +179,9 @@ nav a {
   padding-top: 10px;
   margin: 0;
 }
+.pace dd {
+  padding-left: 16px;
+}
 #rooms {
   background: var(--green);
   color: #f1dcd6;

@@ -355,3 +355,37 @@ button,
     padding: 0 0 20px 6px;
   }
 } /* a narrow colour carries its number upright */
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the paint runs down out of the photos, colour after colour */
+    .sws button {
+      animation: pour linear both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 38%;
+    }
+    .sws :nth-child(even) {
+      animation-range: cover 10% cover 54%;
+    }
+    /* the card with the words, and the code, come along from the side */
+    #cx,
+    .out pre {
+      animation: aside linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 60%;
+    }
+  }
+}
+@keyframes pour {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes aside {
+  from {
+    translate: 12vw;
+  }
+}

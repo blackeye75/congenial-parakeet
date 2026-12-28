@@ -129,9 +129,10 @@ button:hover,
   position: absolute;
   left: 50%;
   top: 60%;
-  width: min(48svh, 74vw);
+  --side: min(48svh, 74vw);
+  width: var(--side);
   aspect-ratio: 1;
-  margin: calc(min(48svh, 74vw) * -0.5) 0 0 calc(min(48svh, 74vw) * -0.5);
+  margin: calc(var(--side) * -0.5) 0 0 calc(var(--side) * -0.5);
   transform-origin: 50% 100%;
   will-change: transform;
   box-shadow: 0 0 0 1px #0002;
@@ -206,6 +207,11 @@ footer small {
   }
 }
 @media (max-width: 820px) and (max-aspect-ratio: 6/5) {
+  /* the label stands under the sleeves here, so they are smaller and higher */
+  #bin i {
+    --side: min(39svh, 74vw);
+    top: 56%;
+  }
   .l {
     max-width: none;
     right: 0;

@@ -314,3 +314,19 @@ section.go output {
     grid-template-columns: 1fr;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the evening goes by: each hour comes along from the right */
+    .even time {
+      animation: later linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 55%;
+    }
+  }
+}
+@keyframes later {
+  from {
+    translate: 11vw;
+  }
+}

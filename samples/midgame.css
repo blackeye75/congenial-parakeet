@@ -197,7 +197,7 @@ nav a {
 }
 .fee table {
   grid-column: 6/13;
-  border-collapse: collapse;
+  border-spacing: 0;
   width: 100%;
 }
 .fee td,
@@ -317,6 +317,11 @@ button:hover,
       animation: draw linear both;
       animation-timeline: view();
       animation-range: cover 4% cover 38%;
+    }
+
+    .said .stagger > *,
+    .fee tr {
+      animation-range-end: cover 56%;
     }
 
     @media (min-width: 821px) {

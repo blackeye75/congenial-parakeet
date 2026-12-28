@@ -268,7 +268,7 @@
         <h2 data-in="lines">What’s in the bags</h2>
         <div data-in>
           <h3>Yours</h3>
-          <ul>
+          <ul class="gather">
             <li>Boots you’ve worn before</li>
             <li>Waterproof top and bottoms</li>
             <li>Two litres of water</li>
@@ -279,7 +279,7 @@
         </div>
         <div data-in style="--i: 2">
           <h3>Ours</h3>
-          <ul>
+          <ul class="gather">
             <li>Map, and a second map</li>
             <li>First aid kit</li>
             <li>Shelter for eight</li>
@@ -437,17 +437,20 @@
           pt = $('#pt'),
           note = $('#note');
         let cw, ch;
-        pin(
+        passing(
           $('#climb'),
-          (p) => {
-            const q = clamp(p / 0.94),
+          (c) => {
+            const q = clamp((0.6 - c) / 1.05), // you set off when the hill comes in, and are back while its foot is still on the screen
               x = Math.min(q * cw, cw - 16),
               y = (yy(at(q)) / 400) * ch;
             $('#cut').setAttribute('width', q * 1000);
             alt.textContent = Math.round(at(q)).toLocaleString('en-GB');
             pt.style.transform = `translate(${x}px,${y}px)`;
             note.textContent = notes.findLast((n) => n[0] <= q)[1];
-            note.style.transform = `translate(${clamp(x + 26, 16, cw - note.offsetWidth - 16)}px,${Math.max(0, y - 76)}px)`;
+            const w = note.offsetWidth,
+              l = clamp(x + 26, 16, cw - w - 16),
+              top = Math.min(...[0, 0.25, 0.5, 0.75, 1].map((f) => yy(at((l + f * w) / cw)))) * (ch / 400); // the highest ground under the note
+            note.style.transform = `translate(${l}px,${Math.max(0, Math.min(y - 76, top - note.offsetHeight - 6))}px)`;
           },
           () => {
             cw = cl.clientWidth;

@@ -547,6 +547,7 @@ const last = (e) => {
   const go = ENDS[e.dataset.end];
   let w = innerWidth;
   fit();
+  if (getComputedStyle(e).textAlign === 'center') e.style.transformOrigin = '50% 100%'; // it grows with the scroll (base.css)
   addEventListener('resize', () => {
     if (innerWidth !== w) {
       w = innerWidth;

@@ -209,3 +209,26 @@ footer small {
     right: 64px;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* each way of wearing it is folded as it goes by */
+    .ways > div {
+      view-timeline: --way;
+    }
+    .ways path {
+      stroke-dasharray: 1 1;
+      animation: fold linear both;
+      animation-timeline: --way;
+      animation-range: cover 4% cover 58%;
+    }
+  }
+}
+@keyframes fold {
+  from {
+    stroke-dashoffset: 1.04;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

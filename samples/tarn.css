@@ -451,3 +451,23 @@ footer {
     top: 70px;
   }
 }
+/* these follow the scroll by themselves, where the browser can */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* you walk along each picture as its row goes by */
+    .wk {
+      view-timeline: --walk;
+    }
+    .wk .pic img {
+      width: 136%;
+      max-width: none;
+      animation: stroll linear both;
+      animation-timeline: --walk;
+    }
+  }
+}
+@keyframes stroll {
+  to {
+    translate: -26.4%;
+  }
+}

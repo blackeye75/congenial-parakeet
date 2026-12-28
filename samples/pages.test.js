@@ -552,6 +552,31 @@ const visit = async (browser, origin, key, phone, looked) => {
     await p.waitForTimeout(300);
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       bad.push('sideways scroll at 2560');
+    // what hangs loose on the way down (.gather, .stagger, the last line) is in its place when the page is over, on the tallest screens too
+    await p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    await p.waitForTimeout(500);
+    const loose = await p.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => /^(end|hang)$/.test(a.animationName) && a.effect.getComputedTiming().progress < 1)
+        .map((a) => a.effect.target)
+        .filter((e) => e.getBoundingClientRect().top < innerHeight)
+        .map((e) => e.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)),
+    );
+    if (loose.length) bad.push(`still hanging at the end: ${loose.join(' / ')}`);
+    // laptops whose browser bars leave a low window: the first screen still ends with its button
+    if (!system && !door)
+      for (const [width, height] of [
+        [1521, 680],
+        [1366, 657],
+        [1280, 600],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await p.waitForTimeout(900);
+        const r = await p.evaluate(fits);
+        if (r.length) bad.push(`first screen at ${width}×${height}: ${r.join(', ')}`);
+      }
     // every button answers to the mouse ([data-is] = the examples on a design system page, drawn in one state)
     await p.mouse.move(-9, -9); // off the page: the button it rests on would look the same both times
     await p.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' });

@@ -147,7 +147,7 @@
       </section>
       <section class="said">
         <h2 data-in="lines">We’ll say no if we’re the wrong people</h2>
-        <div class="g">
+        <div class="g stagger">
           <div data-in>
             <h3>If you’ve already decided</h3>
             <p>You don’t need us to agree with you. Save the money.</p>
@@ -164,7 +164,7 @@
       </section>
       <section class="fee" id="fee">
         <h2 data-in="lines">What it costs</h2>
-        <table>
+        <table class="gather">
           <tr>
             <th scope="row">One long afternoon</th>
             <td>You talk, we ask</td>
@@ -306,14 +306,17 @@
           ln = (a, f) => a.map((v, i) => `${i ? 'L' : 'M'}${Xx(i).toFixed(1)} ${f(v).toFixed(1)}`).join(''),
           fm = (v) => 190 - v * 21,
           fa = (v) => 190 - v * 42;
-        ch.innerHTML = `<defs><clipPath id="rv"><rect x="0" y="-40" height="540" width="0"/></clipPath></defs><path d="M20 190H1180" stroke="#ffffff55" vector-effect="non-scaling-stroke"/><g clip-path="url(#rv)" fill="none" stroke-width="3"><path d="${ln(MAT, fm)}" stroke="#9fd0c5" vector-effect="non-scaling-stroke" stroke-dasharray="7 7"/><path d="${ln(ACT, fa)}" stroke="#fff" vector-effect="non-scaling-stroke"/></g>`;
+        ch.innerHTML = `<defs><clipPath id="rv"><rect x="0" y="-40" height="540" width="0"/></clipPath></defs><path d="M20 190H1180" stroke="#ffffff55" vector-effect="non-scaling-stroke"/><g clip-path="url(#rv)" fill="none" stroke-width="3"><path d="${ln(ACT, fa)}V190H20Z" fill="#9fd0c566"/><path d="${ln(MAT, fm)}" stroke="#9fd0c5" vector-effect="non-scaling-stroke" stroke-dasharray="7 7"/><path d="${ln(ACT, fa)}" stroke="#fff" vector-effect="non-scaling-stroke"/></g>`;
         const lb = document.createElement('div');
         lb.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:18px;font-weight:500';
         lb.innerHTML =
           '<span>Solid: White’s pieces out and working</span><span>Dashed: White’s lead in pieces. By the end he’s ten points down, and he’s won.</span>';
         $('#line h2').after(lb);
         $('#line .stick').style.gridTemplateRows = 'auto auto 1fr';
-        pin($('#line'), (p) => $('#rv rect').setAttribute('width', 20 + 1180 * clamp((p - 0.05) / 0.8)));
+        // the game goes on for as long as the chart is on the screen
+        passing($('#line'), (c) =>
+          $('#rv rect').setAttribute('width', still ? 1200 : 20 + 1180 * clamp((0.6 - c) / 1.1)),
+        );
         start();
       }
     </script>

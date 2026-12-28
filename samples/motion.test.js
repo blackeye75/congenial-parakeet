@@ -34,4 +34,37 @@ for (const [w, h, iw, ih] of [
   const [x, y] = M.cover(w, h, iw, ih);
   assert(Math.max(x, y) === 1 && Math.abs(w / h / ((iw * x) / (ih * y)) - 1) < 1e-9, 'stretched');
 }
+// a slider rides along with the scroll, answers only when its number changes, and stays where a hand puts it
+{
+  let v = '0',
+    heard = 0,
+    scroll,
+    hand;
+  const live = {},
+    input = {
+      get value() {
+        return v;
+      },
+      set value(n) {
+        v = String(Math.round(n));
+      },
+      addEventListener: (type, fn) => (hand = fn),
+      oninput: () => heard++,
+    };
+  new Function('still', '$$', 'passing', 'lerp', 'clamp', src.match(/const ride = [\s\S]*?\n\};/)[0] + 'return ride')(
+    false,
+    () => [live],
+    (el, fn) => (scroll = fn),
+    (a, b, t) => a + (b - a) * t,
+    clamp,
+  )({}, input, 0, 100);
+  scroll(1);
+  assert.deepEqual([v, heard, live.ariaLive], ['0', 0, 'off']);
+  scroll(0);
+  scroll(0.001);
+  assert.deepEqual([v, heard], ['50', 1]);
+  hand();
+  scroll(-1);
+  assert.deepEqual([v, heard, live.ariaLive], ['50', 1, 'polite'], 'the scroll takes the slider out of your hand');
+}
 console.log('ok');

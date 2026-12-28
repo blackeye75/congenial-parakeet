@@ -283,9 +283,52 @@ footer small {
   border-top: 2px solid;
   padding-top: 16px;
 }
-/* where the browser can: the line over each answer or question draws itself as you come to it, one after the other */
+/* where the browser can: what a page ends with follows the scroll too */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* the last big line grows to its size on its way up, a few of them their own way */
+    h2[data-end] {
+      transform-origin: 0 100%;
+      animation: end linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 40%;
+    }
+    [data-end='grow'] {
+      --s: 0.6;
+    }
+    [data-end='prove'] {
+      --s: 0.92 0.55; /* dough rises */
+    }
+    [data-end='spread'] {
+      --s: 0.66 1;
+    }
+    :is([data-end='pour'], [data-end='drip']) {
+      --s: 1 0.55;
+      transform-origin: 0 0;
+    }
+    /* things in rows hang loose when they come in, and close up before the middle. Things side by side hang at three depths */
+    :is(.gather, .gather > tbody) > *,
+    :is(.stagger, .ship) > *,
+    :is(.gather, .stagger) ~ * {
+      animation: hang linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 36%;
+    }
+    :is(.stagger, .ship) > *,
+    :is(.gather, .stagger) ~ * {
+      animation-range-end: cover 26%; /* the page may end soon after them */
+    }
+    :is(.stagger, .ship) > * {
+      --d: 0.4;
+    }
+    :is(.stagger, .ship) > :nth-child(2) {
+      --d: 0.8;
+    }
+    :is(.stagger, .ship) > :nth-child(n + 3),
+    .stagger ~ * {
+      --d: 1.2; /* what comes after them hangs as low, so nothing lies on it */
+    }
+    /* the line over each answer or question draws itself as you come to it, one after the other */
     .ship div,
     .faq details {
       position: relative;
@@ -315,6 +358,16 @@ footer small {
     .ship div:nth-child(n + 4) {
       --k: 3;
     }
+  }
+}
+@keyframes end {
+  from {
+    scale: var(--s, 0.78);
+  }
+}
+@keyframes hang {
+  from {
+    translate: 0 calc(var(--d, 1) * clamp(40px, 7vw, 108px));
   }
 }
 @keyframes draw {
