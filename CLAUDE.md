@@ -12,7 +12,7 @@
   Shared code: `kit.js` (WebGL2 helpers, and `story()` for scroll stories), `kit3d.js` + `three.js` (r169, bundled with esbuild; `studio()` sets up a lit 3D scene), `base.css` (bare layout), `motion.js` + `motion.css` (sites led by photographs), `order.js` + `order.css` (order sheets and the bag), `pile.js` (things that fall and stack).
   `media/<key>.mp4` and `.jpg` are the films and share pictures, `media/p/` the same from a phone, `media/s/` the small pictures of `more.html`. The coastline data in `relay.html` comes from world-atlas (ISC licence, Natural Earth).
   Private claude.ai artifact: https://claude.ai/artifact/9VQwpZU3rqaCzFMWpAWKiQ
-  It holds 512 files at most, so it gets a packed copy: `python3 samples/pack.py NEW_FOLDER`, then publish that folder. In it the design system pages are `system.html#slate` and so on. A normal host takes `samples/` as it is.
+  It holds 512 files at most, so it gets a packed copy: `python3 samples/pack.py NEW_FOLDER`, then publish that folder. In it the design system pages are `system.html#slate` and so on, written by a script. There a script inside the page runs before the stylesheets have arrived, so a script that reads styles belongs in a file (`states.js`). A normal host takes `samples/` as it is.
 - `face-filter-kit/`: face filter kit (web preview, shared shaders, Expo module), moved here from `blackeye75/filtters`.
 - `docs/design-systems/`: reference design systems.
 

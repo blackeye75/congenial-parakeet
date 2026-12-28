@@ -39,19 +39,6 @@
 <section style="background:#f3b7a6;color:#4d1020;--ink:#4d1020;--bg:#f3b7a6"><h2>Do and don’t</h2><div class="dodont"><div><h3 style="margin-bottom:16px">Do</h3><ul class="rl"><li>Let the drop wobble</li><li>List every ingredient</li><li>Round almost everything</li></ul></div><div><h3 style="margin-bottom:16px">Don’t</h3><ul class="rl"><li>Promise younger skin</li><li>Show before and after</li><li>Use white as a ground</li></ul></div></div><p class="sysend" style="margin-top:40px"><a class="btn" href="dew.html">See the site</a></p></section>
 </main>
 
-<script>
-{ // a state without a mouse or a keyboard: every rule for it is copied, with an attribute in place of :hover and the rest
-  const is = { hover: 'hover', 'focus-visible': 'focus', focus: 'focus', 'user-invalid': 'wrong' }, at = /:(hover|focus-visible|focus|user-invalid)(?![-\w])/g, css = [];
-  const read = (rules) => {
-    for (const r of rules) {
-      if (r.selectorText?.match(at)) css.push(r.cssText.replace(at, (_, s) => `[data-is=${is[s]}]`));
-      else if (r.media && (r.conditionText.includes('hover') || matchMedia(r.conditionText).matches)) read(r.cssRules);
-    }
-  };
-  for (const s of document.styleSheets) if (new URL(s.href ?? location).host === location.host) read(s.cssRules);
-  document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
-  for (const f of document.querySelectorAll('.demo.order')) f.style.setProperty('--r', getComputedStyle(document.querySelector('[data-is]')).borderRadius);
-}
-</script>
+<script src="states.js"></script>
 </body>
 </html>

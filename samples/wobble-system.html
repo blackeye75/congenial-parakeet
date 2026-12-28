@@ -39,19 +39,6 @@
 <section style="background:#f7b5c8;color:#3b0a1e;--ink:#3b0a1e;--ground:#f7b5c8"><h2>Do and don’t</h2><div class="dodont"><div><h3 style="margin-bottom:16px">Do</h3><ul class="rl"><li>Let one pot be the whole picture</li><li>Keep the words clear of the wheel</li><li>Show the size and the price while the clay moves</li><li>Make things hop, squash and settle</li></ul></div><div><h3 style="margin-bottom:16px">Don’t</h3><ul class="rl"><li>Use a gradient behind the pot</li><li>Put a pot on a ground of its own colour</li><li>Use grey, or white on yellow</li><li>Set body text in Bagel Fat One</li></ul></div></div><p class="sysend" style="margin-top:40px"><a class="btn" href="wobble.html">See the site</a></p></section>
 </main>
 
-<script>
-{ // a state without a mouse or a keyboard: every rule for it is copied, with an attribute in place of :hover and the rest
-  const is = { hover: 'hover', 'focus-visible': 'focus', focus: 'focus', 'user-invalid': 'wrong' }, at = /:(hover|focus-visible|focus|user-invalid)(?![-\w])/g, css = [];
-  const read = (rules) => {
-    for (const r of rules) {
-      if (r.selectorText?.match(at)) css.push(r.cssText.replace(at, (_, s) => `[data-is=${is[s]}]`));
-      else if (r.media && (r.conditionText.includes('hover') || matchMedia(r.conditionText).matches)) read(r.cssRules);
-    }
-  };
-  for (const s of document.styleSheets) if (new URL(s.href ?? location).host === location.host) read(s.cssRules);
-  document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
-  for (const f of document.querySelectorAll('.demo.order')) f.style.setProperty('--r', getComputedStyle(document.querySelector('[data-is]')).borderRadius);
-}
-</script>
+<script src="states.js"></script>
 </body>
 </html>

@@ -82,7 +82,7 @@ order.show = (d) => {
     { passive: false },
   ); // the page behind stays where it is
   document.body.append(d);
-  d.style.setProperty('--r', getComputedStyle($('.send,.end .btn', d)).borderRadius);
+  d.style.setProperty('--r', getComputedStyle($('.send,.end .btn', d)).borderTopLeftRadius);
   d.showModal();
   if (!still) {
     const way = innerWidth < 640 ? 'Y' : 'X';
