@@ -50,7 +50,7 @@ keys = re.findall(r'data-v="(\w+)"', t)
 for kind in 'sp':
     for i in range(0, len(keys), 11):
         write(f'media/{kind}{i // 11}.json', json.dumps({k: 'data:image/webp;base64,' + base64.b64encode(open(f'media/{kind}/{k}.webp', 'rb').read()).decode() for k in keys[i : i + 11]}, indent=0))
-blank = lambda w, h: f"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}'/%3E"
+blank = lambda w, h: f"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='{w}'%20height='{h}'/%3E"  # %20: srcset cuts an address at a blank
 t = re.sub(r'media/p/\w+\.webp', blank(432, 768), re.sub(r'media/s/\w+\.webp', blank(640, 360), t))
 write('more.html', t.replace('<script src="index.js">', '''<script>
 {
