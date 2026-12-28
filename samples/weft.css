@@ -95,7 +95,9 @@ nav a {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 400 clamp(30px, 4.7vw, 76px)/1.08 'Rufina';
+  font:
+    400 clamp(30px, 4.7vw, 76px)/1.08 'Rufina',
+    serif;
   letter-spacing: -0.035em;
   max-width: 16em;
 }
@@ -268,13 +270,17 @@ nav a {
   margin-top: 22px;
 }
 #eur {
-  font: 400 clamp(44px, 6vw, 96px)/1 'Rufina';
+  font:
+    400 clamp(44px, 6vw, 96px)/1 'Rufina',
+    serif;
   letter-spacing: -0.04em;
   min-width: 4em;
 }
 button,
 .btn {
-  font: 600 18px 'Karla';
+  font:
+    600 18px 'Karla',
+    sans-serif;
   border: 0;
   background: var(--ink);
   color: #fff;

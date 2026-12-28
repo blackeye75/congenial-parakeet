@@ -69,7 +69,9 @@ nav {
   padding-block: clamp(80px, 10.5vw, 165px) !important;
 }
 .lead p {
-  font: 700 clamp(28px, 4.6vw, 74px)/1.06 'Epilogue';
+  font:
+    700 clamp(28px, 4.6vw, 74px)/1.06 'Epilogue',
+    sans-serif;
   letter-spacing: -0.045em;
   max-width: 16em;
 }
@@ -235,7 +237,9 @@ nav {
 }
 button,
 .btn {
-  font: 700 17px 'Epilogue';
+  font:
+    700 17px 'Epilogue',
+    sans-serif;
   background: var(--sun);
   color: #2a0f00;
   border: 0;

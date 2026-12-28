@@ -107,7 +107,9 @@ nav a {
 }
 #tp span {
   white-space: nowrap;
-  font: 900 clamp(40px, 8vh, 76px)/1 'Sofia Sans Extra Condensed';
+  font:
+    900 clamp(40px, 8vh, 76px)/1 'Sofia Sans Extra Condensed',
+    sans-serif;
   color: #cf2f05;
   padding-left: 0.3em;
 }
@@ -144,7 +146,9 @@ nav a {
   padding-block: clamp(80px, 10.5vw, 165px) !important;
 }
 .lead p {
-  font: 800 clamp(40px, 6.8vw, 116px)/0.88 'Sofia Sans Extra Condensed';
+  font:
+    800 clamp(40px, 6.8vw, 116px)/0.88 'Sofia Sans Extra Condensed',
+    sans-serif;
   letter-spacing: -0.02em;
   max-width: 15em;
 }
@@ -161,7 +165,9 @@ nav a {
   gap: 20px;
 }
 #van output {
-  font: 900 clamp(50px, 7vw, 120px)/0.8 'Sofia Sans Extra Condensed';
+  font:
+    900 clamp(50px, 7vw, 120px)/0.8 'Sofia Sans Extra Condensed',
+    sans-serif;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -271,7 +277,9 @@ nav a {
 }
 .calc .r b {
   display: block;
-  font: 900 clamp(60px, 8vw, 140px)/0.8 'Sofia Sans Extra Condensed';
+  font:
+    900 clamp(60px, 8vw, 140px)/0.8 'Sofia Sans Extra Condensed',
+    sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .day {
@@ -295,7 +303,9 @@ nav a {
   margin-top: 6px;
 }
 .day time {
-  font: 900 clamp(36px, 4vw, 64px)/0.9 'Sofia Sans Extra Condensed';
+  font:
+    900 clamp(36px, 4vw, 64px)/0.9 'Sofia Sans Extra Condensed',
+    sans-serif;
 }
 .ask {
   background: var(--go);
@@ -308,7 +318,9 @@ nav a {
 }
 button,
 .btn {
-  font: 700 19px 'Sofia Sans';
+  font:
+    700 19px 'Sofia Sans',
+    sans-serif;
   background: var(--ink);
   color: var(--tape);
   border: 0;

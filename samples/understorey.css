@@ -87,7 +87,9 @@ nav.lid {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 400 clamp(28px, 4.2vw, 66px)/1.16 'Chonburi';
+  font:
+    400 clamp(28px, 4.2vw, 66px)/1.16 'Chonburi',
+    serif;
   letter-spacing: -0.045em;
   max-width: 17em;
 }
@@ -165,7 +167,9 @@ nav.lid {
   --kr: 0 92% 0 92%;
 }
 .lux select {
-  font: 500 18px 'Sarabun';
+  font:
+    500 18px 'Sarabun',
+    sans-serif;
   min-height: 54px;
   width: 100%;
   margin-top: 8px;
@@ -176,7 +180,9 @@ nav.lid {
   border-radius: 0;
 }
 #lx {
-  font: 400 clamp(60px, 8vw, 130px)/1 'Chonburi';
+  font:
+    400 clamp(60px, 8vw, 130px)/1 'Chonburi',
+    serif;
   letter-spacing: -0.06em;
   font-variant-numeric: tabular-nums;
 }
@@ -252,7 +258,9 @@ nav.lid {
 }
 button,
 .btn {
-  font: 600 18px 'Sarabun';
+  font:
+    600 18px 'Sarabun',
+    sans-serif;
   background: var(--ink);
   color: #f6d9d0;
   border: 0;

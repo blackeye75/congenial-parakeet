@@ -86,7 +86,9 @@ nav {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 500 clamp(30px, 4.8vw, 78px)/1.06 'Fredoka';
+  font:
+    500 clamp(30px, 4.8vw, 78px)/1.06 'Fredoka',
+    sans-serif;
   letter-spacing: -0.035em;
   max-width: 16em;
 }
@@ -194,7 +196,9 @@ nav {
 }
 .how b {
   display: block;
-  font: 600 clamp(40px, 4.4vw, 70px)/1 'Fredoka';
+  font:
+    600 clamp(40px, 4.4vw, 70px)/1 'Fredoka',
+    sans-serif;
   letter-spacing: -0.04em;
   margin: 26px 0 8px;
 }
@@ -209,7 +213,9 @@ nav {
 }
 button,
 .btn {
-  font: 600 19px 'Fredoka';
+  font:
+    600 19px 'Fredoka',
+    sans-serif;
   background: var(--sun);
   color: #1b2050;
   border: 0;

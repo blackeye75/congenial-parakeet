@@ -65,7 +65,9 @@ html:not(.js) :is(nav, #dawn .stick) {
   position: absolute;
   right: var(--gut);
   bottom: clamp(20px, 3vw, 44px);
-  font: 400 clamp(70px, 13vw, 230px)/0.8 'Caprasimo';
+  font:
+    400 clamp(70px, 13vw, 230px)/0.8 'Caprasimo',
+    serif;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
@@ -141,7 +143,9 @@ html:not(.js) :is(nav, #dawn .stick) {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 400 clamp(30px, 4.8vw, 76px)/1.06 'Caprasimo';
+  font:
+    400 clamp(30px, 4.8vw, 76px)/1.06 'Caprasimo',
+    serif;
   letter-spacing: -0.035em;
   max-width: 16em;
 }
@@ -162,7 +166,9 @@ html:not(.js) :is(nav, #dawn .stick) {
 }
 #fold b {
   display: block;
-  font: 400 clamp(80px, 13vw, 220px)/0.85 'Caprasimo';
+  font:
+    400 clamp(80px, 13vw, 220px)/0.85 'Caprasimo',
+    serif;
   letter-spacing: -0.05em;
   margin-top: 26px;
   font-variant-numeric: tabular-nums;
@@ -259,7 +265,9 @@ html:not(.js) :is(nav, #dawn .stick) {
   align-items: baseline;
 }
 #hh {
-  font: 400 clamp(40px, 5vw, 80px)/1 'Caprasimo';
+  font:
+    400 clamp(40px, 5vw, 80px)/1 'Caprasimo',
+    serif;
   font-variant-numeric: tabular-nums;
 }
 .ord {
@@ -272,7 +280,9 @@ html:not(.js) :is(nav, #dawn .stick) {
 }
 button,
 .btn {
-  font: 700 18px 'Nunito';
+  font:
+    700 18px 'Nunito',
+    sans-serif;
   background: var(--ink);
   color: #ffe59a;
   border: 0;

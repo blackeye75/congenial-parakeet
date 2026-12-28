@@ -121,7 +121,9 @@ nav a {
   column-gap: var(--w0);
   align-items: center;
   color: #0f6b4a;
-  font: italic 400 clamp(72px, 10.5vw, 200px)/1 'Bodoni Moda';
+  font:
+    italic 400 clamp(72px, 10.5vw, 200px)/1 'Bodoni Moda',
+    serif;
   letter-spacing: -0.04em;
 }
 /* the growing window pushes both words out */
@@ -195,7 +197,9 @@ nav a {
 }
 .lead p {
   grid-column: 3/12;
-  font: 400 clamp(30px, 4.4vw, 70px)/1.12 'Bodoni Moda';
+  font:
+    400 clamp(30px, 4.4vw, 70px)/1.12 'Bodoni Moda',
+    serif;
   letter-spacing: -0.025em;
 }
 .day {
@@ -213,7 +217,9 @@ nav a {
   max-width: 380px;
 }
 .day time {
-  font: italic 400 24px 'Bodoni Moda';
+  font:
+    italic 400 24px 'Bodoni Moda',
+    serif;
 }
 .day h3 {
   margin: 8px 0 14px;
@@ -302,7 +308,9 @@ nav a {
 .eat ul {
   list-style: none;
   padding: 0;
-  font: 400 clamp(26px, 2.9vw, 44px)/1.1 'Bodoni Moda';
+  font:
+    400 clamp(26px, 2.9vw, 44px)/1.1 'Bodoni Moda',
+    serif;
   letter-spacing: -0.02em;
 }
 .eat li {
@@ -313,7 +321,9 @@ nav a {
   border-bottom: 1px solid var(--ink);
 }
 .eat li span {
-  font: 500 18px 'Figtree';
+  font:
+    500 18px 'Figtree',
+    sans-serif;
   letter-spacing: 0;
   align-self: end;
 }
@@ -332,14 +342,18 @@ nav a {
   align-items: center;
   gap: 18px;
   margin-bottom: 28px;
-  font: 400 clamp(30px, 4vw, 60px)/1 'Bodoni Moda';
+  font:
+    400 clamp(30px, 4vw, 60px)/1 'Bodoni Moda',
+    serif;
 }
 .pick output {
   min-width: 5.2em;
 }
 button,
 .btn {
-  font: 600 18px 'Figtree';
+  font:
+    600 18px 'Figtree',
+    sans-serif;
   border: 0;
   border-radius: 99px;
   padding: 0 30px;

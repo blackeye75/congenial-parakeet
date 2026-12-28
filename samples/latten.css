@@ -112,7 +112,9 @@ nav a {
   justify-content: space-between;
 }
 #shop b {
-  font: 400 34px/1 'Italiana';
+  font:
+    400 34px/1 'Italiana',
+    serif;
 }
 #shop .btn {
   background: #f3dfc2;
@@ -123,7 +125,9 @@ nav a {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 400 clamp(32px, 5vw, 82px)/1.04 'Italiana';
+  font:
+    400 clamp(32px, 5vw, 82px)/1.04 'Italiana',
+    serif;
   letter-spacing: -0.03em;
   max-width: 15em;
 }
@@ -142,7 +146,9 @@ nav a {
   width: 100%;
 }
 #deg {
-  font: 400 clamp(80px, 14vw, 240px)/0.85 'Italiana';
+  font:
+    400 clamp(80px, 14vw, 240px)/0.85 'Italiana',
+    serif;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -200,7 +206,9 @@ nav a {
   margin-top: 10px;
 }
 #yr {
-  font: 400 clamp(60px, 8vw, 130px)/0.9 'Italiana';
+  font:
+    400 clamp(60px, 8vw, 130px)/0.9 'Italiana',
+    serif;
   display: block;
   margin-top: 30px;
 }
@@ -221,7 +229,9 @@ nav a {
 }
 button,
 .btn {
-  font: 600 18px 'Gantari';
+  font:
+    600 18px 'Gantari',
+    sans-serif;
   background: var(--ink);
   color: #f3dfc2;
   border: 0;

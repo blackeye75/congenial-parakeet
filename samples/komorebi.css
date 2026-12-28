@@ -158,7 +158,9 @@ nav {
   align-items: start;
 }
 .lead p {
-  font: 400 clamp(26px, 3.3vw, 50px)/1.5 'Shippori Mincho';
+  font:
+    400 clamp(26px, 3.3vw, 50px)/1.5 'Shippori Mincho',
+    serif;
   max-width: 23em;
 }
 .lead .v {
@@ -270,7 +272,9 @@ nav {
   border: 1px solid var(--ink);
   background: #eef0e4;
   color: var(--ink);
-  font: 400 clamp(18px, 1.7vw, 26px)/1 'Shippori Mincho';
+  font:
+    400 clamp(18px, 1.7vw, 26px)/1 'Shippori Mincho',
+    serif;
   letter-spacing: 0.2em;
   padding: 18px 0;
   justify-content: flex-start;
@@ -295,7 +299,9 @@ nav {
 }
 .btn,
 .ask {
-  font: 500 18px 'Zen Kaku Gothic New';
+  font:
+    500 18px 'Zen Kaku Gothic New',
+    sans-serif;
   background: var(--ink);
   color: var(--bg);
   border: 0;

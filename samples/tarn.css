@@ -99,7 +99,9 @@ nav a {
   position: absolute;
   left: var(--gut);
   bottom: 28px;
-  font: 500 clamp(30px, 3.4vw, 50px)/1 'Rethink Sans';
+  font:
+    500 clamp(30px, 3.4vw, 50px)/1 'Rethink Sans',
+    sans-serif;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -107,7 +109,9 @@ nav a {
   padding-block: clamp(80px, 12vw, 185px) !important;
 }
 .lead p {
-  font: 500 clamp(28px, 4.1vw, 64px)/1.16 'Rethink Sans';
+  font:
+    500 clamp(28px, 4.1vw, 64px)/1.16 'Rethink Sans',
+    sans-serif;
   letter-spacing: -0.03em;
   max-width: 22em;
 }
@@ -219,7 +223,9 @@ nav a {
   max-width: 9em;
 }
 .alt {
-  font: 500 clamp(54px, 10vw, 170px)/0.85 'Rethink Sans';
+  font:
+    500 clamp(54px, 10vw, 170px)/0.85 'Rethink Sans',
+    sans-serif;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
@@ -336,7 +342,9 @@ section.go label {
 }
 section.go select,
 section.go button {
-  font: 600 18px 'Hanken Grotesk';
+  font:
+    600 18px 'Hanken Grotesk',
+    sans-serif;
   min-height: 56px;
   padding: 0 22px;
   border-radius: 0;

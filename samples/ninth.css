@@ -119,7 +119,9 @@ nav a {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 400 clamp(28px, 4.4vw, 70px)/1.14 'Young Serif';
+  font:
+    400 clamp(28px, 4.4vw, 70px)/1.14 'Young Serif',
+    serif;
   letter-spacing: -0.03em;
   max-width: 17em;
 }
@@ -158,7 +160,9 @@ nav a {
   --kc: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
 }
 .pace b {
-  font: 400 clamp(60px, 8vw, 130px)/1 'Young Serif';
+  font:
+    400 clamp(60px, 8vw, 130px)/1 'Young Serif',
+    serif;
   letter-spacing: -0.05em;
   display: block;
   font-variant-numeric: tabular-nums;
@@ -251,7 +255,9 @@ nav a {
   font-weight: 500;
 }
 .join input {
-  font: 400 18px 'Work Sans';
+  font:
+    400 18px 'Work Sans',
+    sans-serif;
   min-height: 56px;
   border: 0;
   background: #f1dcd6;
@@ -262,7 +268,9 @@ nav a {
 }
 button,
 .btn {
-  font: 600 18px 'Work Sans';
+  font:
+    600 18px 'Work Sans',
+    sans-serif;
   background: var(--bg);
   color: var(--ink);
   border: 0;

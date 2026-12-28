@@ -101,7 +101,9 @@ nav a {
   align-items: baseline;
 }
 #mv span:first-child {
-  font: 500 24px/1 'Literata';
+  font:
+    500 24px/1 'Literata',
+    serif;
   font-variant-numeric: tabular-nums;
 }
 #mv i {
@@ -126,7 +128,9 @@ nav a {
 }
 .lead p {
   grid-column: 3/12;
-  font: 400 clamp(26px, 3.6vw, 58px)/1.2 'Literata';
+  font:
+    400 clamp(26px, 3.6vw, 58px)/1.2 'Literata',
+    serif;
   letter-spacing: -0.035em;
 }
 .do {
@@ -205,7 +209,9 @@ nav a {
   vertical-align: baseline;
 }
 .fee th {
-  font: 400 23px/1.2 'Literata';
+  font:
+    400 23px/1.2 'Literata',
+    serif;
 }
 .fee td:last-child {
   text-align: right;
@@ -222,7 +228,9 @@ nav a {
 }
 button,
 .btn {
-  font: 500 17px 'Libre Franklin';
+  font:
+    500 17px 'Libre Franklin',
+    sans-serif;
   background: var(--ink);
   color: #fff;
   border: 0;

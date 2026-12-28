@@ -75,7 +75,9 @@ h3 {
   padding-block: clamp(80px, 11vw, 180px) !important;
 }
 .lead p {
-  font: 400 clamp(30px, 4.4vw, 70px)/1.16 'Gloock';
+  font:
+    400 clamp(30px, 4.4vw, 70px)/1.16 'Gloock',
+    serif;
   letter-spacing: -0.02em;
   max-width: 19em;
   margin-left: auto;
@@ -170,7 +172,9 @@ h3 {
   border-top: 1px solid;
 }
 .even time {
-  font: 400 clamp(64px, 9.5vw, 160px)/0.86 'Gloock';
+  font:
+    400 clamp(64px, 9.5vw, 160px)/0.86 'Gloock',
+    serif;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
@@ -237,7 +241,9 @@ h3 {
   gap: 36px 40px;
 }
 .rules dt {
-  font: 400 28px/1.1 'Gloock';
+  font:
+    400 28px/1.1 'Gloock',
+    serif;
   margin-bottom: 10px;
 }
 .rules dd {
@@ -268,7 +274,9 @@ section.go .days button[aria-pressed='true'] {
 }
 button,
 .btn {
-  font: 600 18px 'Albert Sans';
+  font:
+    600 18px 'Albert Sans',
+    sans-serif;
 }
 .btn {
   border: 0;

@@ -88,7 +88,9 @@ nav.lid {
   position: absolute;
   left: var(--gut);
   top: clamp(86px, 13vh, 130px);
-  font: 700 clamp(28px, 3vw, 46px)/1 'Syne';
+  font:
+    700 clamp(28px, 3vw, 46px)/1 'Syne',
+    sans-serif;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
@@ -98,7 +100,9 @@ nav.lid {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 600 clamp(28px, 4.4vw, 70px)/1.08 'Syne';
+  font:
+    600 clamp(28px, 4.4vw, 70px)/1.08 'Syne',
+    sans-serif;
   letter-spacing: -0.045em;
   max-width: 16em;
 }
@@ -145,7 +149,9 @@ nav.lid {
   margin-top: 24px;
 }
 .kel b {
-  font: 700 clamp(44px, 6vw, 96px)/1 'Syne';
+  font:
+    700 clamp(44px, 6vw, 96px)/1 'Syne',
+    sans-serif;
   letter-spacing: -0.06em;
   font-variant-numeric: tabular-nums;
 }
@@ -175,7 +181,9 @@ nav.lid {
 }
 #far output {
   display: block;
-  font: 700 clamp(50px, 7vw, 116px)/1 'Syne';
+  font:
+    700 clamp(50px, 7vw, 116px)/1 'Syne',
+    sans-serif;
   letter-spacing: -0.06em;
   margin-top: 26px;
   font-variant-numeric: tabular-nums;
@@ -233,7 +241,9 @@ nav.lid {
 }
 button,
 .btn {
-  font: 600 18px 'Urbanist';
+  font:
+    600 18px 'Urbanist',
+    sans-serif;
   background: #1c1008;
   color: #ffe9c9;
   border: 0;

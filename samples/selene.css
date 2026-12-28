@@ -131,7 +131,9 @@ nav a {
   gap: 18px;
 }
 #km {
-  font: 400 clamp(34px, 3.6vw, 60px)/1 'Antic Didone';
+  font:
+    400 clamp(34px, 3.6vw, 60px)/1 'Antic Didone',
+    serif;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
@@ -146,7 +148,9 @@ nav a {
   padding-block: clamp(80px, 11vw, 180px) !important;
 }
 .lead p {
-  font: 400 clamp(32px, 5vw, 82px)/1.04 'Antic Didone';
+  font:
+    400 clamp(32px, 5vw, 82px)/1.04 'Antic Didone',
+    serif;
   letter-spacing: -0.045em;
   max-width: 15em;
 }
@@ -269,7 +273,9 @@ nav a {
 }
 .kg b {
   display: block;
-  font: 400 clamp(90px, 17vw, 300px)/0.8 'Antic Didone';
+  font:
+    400 clamp(90px, 17vw, 300px)/0.8 'Antic Didone',
+    serif;
   letter-spacing: -0.07em;
   font-variant-numeric: tabular-nums;
 }
@@ -295,7 +301,9 @@ nav a {
 }
 button,
 .btn {
-  font: 600 18px 'Assistant';
+  font:
+    600 18px 'Assistant',
+    sans-serif;
   background: var(--ink);
   color: #fff;
   border: 0;

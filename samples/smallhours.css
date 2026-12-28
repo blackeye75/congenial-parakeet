@@ -58,7 +58,9 @@ nav.lid {
 }
 #time {
   display: flex;
-  font: 400 clamp(80px, 15.5vw, 270px)/1 'Gloock';
+  font:
+    400 clamp(80px, 15.5vw, 270px)/1 'Gloock',
+    serif;
   height: 1em;
   letter-spacing: 0;
   margin-left: -0.05em;
@@ -135,7 +137,9 @@ nav.lid {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 400 clamp(28px, 4.4vw, 70px)/1.12 'Gloock';
+  font:
+    400 clamp(28px, 4.4vw, 70px)/1.12 'Gloock',
+    serif;
   letter-spacing: -0.025em;
   max-width: 17em;
 }
@@ -156,7 +160,9 @@ nav.lid {
   gap: 20px;
 }
 #train dt {
-  font: 400 27px/1.1 'Gloock';
+  font:
+    400 27px/1.1 'Gloock',
+    serif;
 }
 #train dd {
   margin: 2px 0 0;
@@ -191,7 +197,9 @@ nav.lid {
   --kh: 32px;
 }
 .pend b {
-  font: 400 clamp(44px, 6vw, 96px)/1 'Gloock';
+  font:
+    400 clamp(44px, 6vw, 96px)/1 'Gloock',
+    serif;
   display: block;
   margin-top: 20px;
   font-variant-numeric: tabular-nums;
@@ -274,7 +282,9 @@ nav.lid {
 }
 .ring input,
 .ring textarea {
-  font: 400 20px 'Afacad';
+  font:
+    400 20px 'Afacad',
+    sans-serif;
   color: var(--ink);
   background: #fbeed8;
   border: 0;
@@ -285,7 +295,9 @@ nav.lid {
 }
 button,
 .btn {
-  font: 600 20px 'Afacad';
+  font:
+    600 20px 'Afacad',
+    sans-serif;
   background: var(--ink);
   color: #f4ead2;
   border: 0;

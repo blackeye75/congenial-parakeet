@@ -261,7 +261,9 @@ nav a {
 }
 button,
 .btn {
-  font: 600 17px 'Archivo';
+  font:
+    600 17px 'Archivo',
+    sans-serif;
   background: var(--red);
   color: #fff;
   border: 0;

@@ -307,7 +307,9 @@ pre,
 }
 button,
 .btn {
-  font: 600 18px 'Radio Canada Big';
+  font:
+    600 18px 'Radio Canada Big',
+    sans-serif;
   background: var(--ink);
   color: var(--bg);
   border: 0;

@@ -238,7 +238,9 @@ nav a {
 }
 #plan text {
   fill: var(--pale);
-  font: 500 15px 'Schibsted Grotesk';
+  font:
+    500 15px 'Schibsted Grotesk',
+    sans-serif;
 }
 #plan p {
   margin-top: 20px;
@@ -291,7 +293,9 @@ section.go select {
 }
 button,
 .btn {
-  font: 700 20px 'Schibsted Grotesk';
+  font:
+    700 20px 'Schibsted Grotesk',
+    sans-serif;
   background: var(--ink);
   color: var(--pale);
   border: 0;

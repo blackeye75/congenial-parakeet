@@ -107,7 +107,9 @@ nav.lid {
   position: absolute;
   right: 30px;
   bottom: 0;
-  font: 800 clamp(40px, 4vw, 64px)/0.8 'Darker Grotesque';
+  font:
+    800 clamp(40px, 4vw, 64px)/0.8 'Darker Grotesque',
+    sans-serif;
   letter-spacing: -0.05em;
   color: var(--ink);
   background: var(--bg);
@@ -119,7 +121,9 @@ nav.lid {
   padding-block: clamp(80px, 11vw, 175px) !important;
 }
 .lead p {
-  font: 800 clamp(38px, 6vw, 100px)/0.88 'Darker Grotesque';
+  font:
+    800 clamp(38px, 6vw, 100px)/0.88 'Darker Grotesque',
+    sans-serif;
   letter-spacing: -0.05em;
   max-width: 14em;
 }
@@ -228,11 +232,15 @@ nav.lid {
   border: 2px solid #1d0a03;
   padding: 16px 18px;
   min-height: 96px;
-  font: 500 17px 'Mukta';
+  font:
+    500 17px 'Mukta',
+    sans-serif;
 }
 .slots button b {
   display: block;
-  font: 800 34px/1 'Darker Grotesque';
+  font:
+    800 34px/1 'Darker Grotesque',
+    sans-serif;
   letter-spacing: -0.03em;
 }
 .slots button[aria-pressed='true'] {
@@ -245,7 +253,9 @@ nav.lid {
 }
 .btn,
 button.go {
-  font: 600 18px 'Mukta';
+  font:
+    600 18px 'Mukta',
+    sans-serif;
   background: #1d0a03;
   color: #ffe6da;
   border: 0;
