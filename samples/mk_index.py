@@ -1,11 +1,14 @@
 # Writes the two pages that show the samples: index.html with the best thirteen and your address, more.html with all the others.
 import json
+import re
 from html import escape
 from urllib.parse import quote
 from sites import KINDS, BEST, S, FONTS
 ME, SITE = json.load(open('me.json')), {s[0]: s for s in S}
 best, rest = [SITE[k] for k in BEST], [s for s in S if s[0] not in BEST]
-MAIL = f'mailto:{ME["email"]}?subject={quote("A website for my business")}&amp;body={quote("What we do:\n\nWho our customers are:\n\nThe sample I liked:\n")}'
+TO, ASK = ME['contact'], quote('What we do:\n\nWho our customers are:\n\nThe sample I liked:\n')  # an email address, or a WhatsApp number with its country code
+assert '@' in TO or re.fullmatch(r'\+[1-9][0-9 ()-]{7,}', TO), 'me.json: contact is an email address, or a WhatsApp number that starts with + and the country code'
+MAIL = f'mailto:{TO}?subject={quote("A website for my business")}&amp;body={ASK}' if '@' in TO else f'https://wa.me/{re.sub(r"[^0-9]", "", TO)}?text={ASK}'
 PRICE = f'<p class="price">Websites like these start at {escape(ME["price"])}.</p>' if ME['price'] else ''
 
 def name(s):  # the name in the site's own lettering
@@ -53,7 +56,7 @@ open('index.html', 'w').write(page(f'{ME["name"]}, websites for small companies'
 {lumen(best[-1])}
 </section>
 <a class="rest" href="more.html"><span>{len(rest)} more samples</span><i aria-hidden="true">{''.join(f'<b style="background:{s[3]}"></b>' for s in rest)}</i></a>
-<section id="hire"><h2>Tell me about your business</h2><div><p>Three things are enough: what you do, who your customers are, and which sample you liked. I’ll write back with questions and a price.</p>{PRICE}<a class="btn" href="{MAIL}">Write to me</a><p class="mail"><a href="{MAIL}">{escape(ME["email"])}</a><button type="button" id="copy">Copy the address</button></p></div></section>
+<section id="hire"><h2>Tell me about your business</h2><div><p>Three things are enough: what you do, who your customers are, and which sample you liked. I’ll write back with questions and a price.</p>{PRICE}<a class="btn" href="{MAIL}">Write to me</a><p class="mail"><a href="{MAIL}">{escape(TO)}</a><button type="button" id="copy">Copy the {"address" if "@" in TO else "number"}</button></p></div></section>
 </main>
 <footer><p>{escape(ME["name"])}</p><small>The businesses, people and prices in the samples are made up.</small></footer>'''))
 

@@ -414,7 +414,7 @@ const enter = (
           continue;
         }
         const word = document.createElement('span');
-        word.style.cssText = 'display:inline-block;white-space:nowrap';
+        word.style.cssText = 'display:inline-block;white-space:nowrap;pointer-events:none'; // flying letters pass over buttons
         if (by === 'words') {
           word.textContent = b;
           parts.push(word);
@@ -444,6 +444,7 @@ const enter = (
   } // the font's own letter pairs are kept
   const D = Math.min(2.4, 5.2 / (z * 2 * Math.PI * f)),
     N = 28,
+    step = Math.min(gap, 0.4 / parts.length), // nobody waits for the last letter: all of them are on their way within 0.4 s
     K = (j) =>
       Array.from({ length: N + 1 }, (_, i) => ({
         transform: i === N ? 'none' : from(1 - settle((i / N) * D, f, z), j),
@@ -454,8 +455,11 @@ const enter = (
   return Promise.all(
     parts.map(
       (e, i) =>
-        e.animate(K(i), { duration: D * 1000, delay: (delay + order(i, parts.length) * gap) * 1000, fill: 'backwards' })
-          .finished,
+        e.animate(K(i), {
+          duration: D * 1000,
+          delay: (delay + order(i, parts.length) * step) * 1000,
+          fill: 'backwards',
+        }).finished,
     ),
   ).then(
     () => {

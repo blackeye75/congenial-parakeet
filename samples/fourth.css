@@ -129,6 +129,9 @@ html:not(.js) :is(nav, #dawn .stick) {
   margin-top: 14px;
   max-width: 32ch;
 }
+#dawn h1 {
+  white-space: nowrap; /* the letters are separate, so a line could break between them */
+}
 #dawn h1 span {
   display: inline-block;
   transform-origin: 50% 88%;

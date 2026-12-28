@@ -133,6 +133,7 @@ nav b {
 .set .fit {
   margin-top: clamp(36px, 5vw, 72px);
   user-select: none;
+  -webkit-user-select: none;
 }
 .fit div {
   white-space: nowrap;

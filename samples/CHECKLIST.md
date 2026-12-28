@@ -20,11 +20,12 @@ The 20 findings of the review, in order. A box is ticked only after the result w
 - [ ] **2. Nobody can hire you from these pages.**
   - [x] What you do, and one contact button at the top and at the bottom of the main page
   - [x] One line at the end of every sample that leads to it
+  - [x] The contact can be an email address or a WhatsApp number, and a long name or a price pushes nothing off a phone screen
   - [ ] Your real name, contact and starting price, in `me.json` (then run `./build.sh`)
 - [x] **3. 57 samples are too many for one page.** 12 best plus Lumen on the main page, the rest on a second page. Phones play one clip at a time.
 - [x] **4. The first screen doesn't say what the business is.** One clear line and one button on every first screen, on phones too.
 - [x] **5. The same rooms, on different businesses.** No picture is on two sites, and the shown sites have pictures of the real product and work.
-- [x] **6. The headline comes late, and it blinks.** Readable within 2.5 seconds on a slow phone line, and never hidden again.
+- [x] **6. The headline comes late, and it blinks.** Readable within 2.5 seconds on a slow phone line and after about one second on a computer, and never hidden or covered again.
 - [x] **7. Two first pictures are far too heavy.** Slow phone line: the chair shows after 1 second (it was 11), the planet after 3 (it was 14).
 - [x] **8. Phones have no menu.** Every site keeps the one link that leads to the action.
 - [x] **9. The pages are very long, and they hold you in place.** At most one held scene per page, about half as tall on phones.

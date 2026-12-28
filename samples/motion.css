@@ -196,9 +196,6 @@ main > .side:first-child > .stick {
 .js [data-in='lines']:not(.seen) {
   visibility: hidden;
 }
-.js.ready [data-in='lines']:not(.seen) {
-  visibility: visible;
-}
 .js [data-in='lines'] .ln > span {
   transform: translateY(116%);
   transition: transform 1.15s cubic-bezier(0.16, 0.84, 0.24, 1);

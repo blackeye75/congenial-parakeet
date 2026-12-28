@@ -478,8 +478,9 @@
           B = A,
           k = 0,
           word = 1,
-          place = 'word';
-        const S = { tilt: 0, x: 0, y: 0, zoom: 1 },
+          place = '';
+        const early = () => op() < 0.75 && !opening.read, // until it walks into the word, the sand lies beside the text and not on it
+          S = { tilt: 0, x: 0, y: 0, zoom: 1 },
           rest = { tilt: 0, x: 0, y: 0, zoom: 0 };
         const lie = (el, tilt) => {
           const r = el.getBoundingClientRect(),
@@ -509,7 +510,7 @@
             was = y;
           }
           if (hold) nav.classList.add('away'); // on a phone the plate stays at the top of the timetable, so the menu waits
-          const now = p.top < H * 0.45 ? 'play' : y > H * 0.4 ? 'times' : shaken ? 'shaken' : 'word';
+          const now = p.top < H * 0.45 ? 'play' : y > H * 0.4 ? 'times' : shaken || early() ? 'shaken' : 'word';
           if (now === 'play') {
             const j = clamp(
               hzs.findLastIndex((h) => hz >= h - 0.01),
@@ -533,7 +534,7 @@
               );
           if (now !== place) {
             if (place === 'word') kick = 1.8;
-            for (const n in S) rest[n] = S[n] - goal[n];
+            if (place) for (const n in S) rest[n] = S[n] - goal[n];
             place = now;
           }
           for (const n in S) {
@@ -706,7 +707,7 @@
             gl.uniform1f(u('uT'), t % 61);
             gl.uniform1f(u('uDt'), dt);
             gl.uniform1f(u('uE'), Math.max(kick, live ? 0.12 : 0));
-            gl.uniform1f(u('uWord'), op() < 0.75 && !opening.read ? 0 : word);
+            gl.uniform1f(u('uWord'), word);
             gl.uniform4f(u('uPt'), ...pt);
             gl.bindVertexArray(S2[cur].v);
             gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf);

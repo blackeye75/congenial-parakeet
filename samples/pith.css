@@ -115,7 +115,7 @@ button,
   position: relative;
   container-type: inline-size;
   --w: 100cqw;
-  width: min(94%, 74svh, 800px);
+  width: min(94%, 74svh, 1100px);
   aspect-ratio: 1/0.66;
   cursor: pointer;
   margin-bottom: 18px;

@@ -129,7 +129,8 @@ if (rest && !calm) {
   rest.addEventListener('pointerleave', () => bars.forEach((b) => (b.style.scale = '')));
 }
 
-const copy = document.getElementById('copy');
+const copy = document.getElementById('copy'),
+  said = copy?.textContent;
 copy?.addEventListener('click', async () => {
   const a = copy.previousElementSibling;
   try {
@@ -139,7 +140,7 @@ copy?.addEventListener('click', async () => {
     getSelection().selectAllChildren(a);
     copy.textContent = 'Press copy now';
   }
-  setTimeout(() => (copy.textContent = 'Copy the address'), 2400);
+  setTimeout(() => (copy.textContent = said), 2400);
 });
 
 for (const b of $$('.pick button'))

@@ -84,6 +84,12 @@ const watch = () => {
     }
     return o >= min;
   };
+  // what e is stacked in, when that's 3D like the pages of a book: there the browser lists things in page order, not by depth, and a page that has turned over still counts
+  window.__pile = (e) => {
+    let pile;
+    for (let n = e; n; n = n.parentElement) if (getComputedStyle(n).transformStyle !== 'flat') pile = n;
+    return pile;
+  };
   // what a style sheet fades in is there when that ends, even while the page is too busy to look
   const since = (e) => {
     let t = 0;
@@ -93,19 +99,38 @@ const watch = () => {
           t = Math.max(t, a.startTime + a.effect.getComputedTiming().endTime);
     return t || performance.now();
   };
+  // a filled shape lies on it, like a curtain. Pictures and drawings don't count: they can be see-through
+  const over = (e) => {
+      const r = e.getBoundingClientRect();
+      const pile = __pile(e);
+      return (
+        [0.2, 0.5, 0.8].filter((f) => {
+          for (const o of document.elementsFromPoint(r.left + r.width * f, r.top + r.height / 2)) {
+            if (o.contains(e) || e.contains(o)) return false;
+            if (pile?.contains(o)) continue;
+            if (__shown(o, 0.5) && !/, 0(\.[0-4]\d*)?\)$|transparent/.test(getComputedStyle(o).backgroundColor))
+              return true;
+          }
+        }).length > 1
+      );
+    },
+    touch = document.createElement('style');
+  touch.textContent = '*{pointer-events:auto!important}'; // also finds what the mouse goes through
   // once in every frame, so it sees what a person sees (the browser reports its first paint too late to rely on)
   const look = () => {
+    if (!touch.isConnected) document.head?.append(touch);
     if (scrollY < 4)
       for (const [k, q] of [
         ['headline', 'main h1:not(.sr), #loader .logo'],
         ['line', 'main .what, #loader .mid .mono'],
         ['button', 'main .btn, main button, #enter button'],
       ]) {
-        const e = [...document.querySelectorAll(q)].find((e) => __shown(e));
+        const e = [...document.querySelectorAll(q)].find((e) => __shown(e) && !over(e));
         if (e && !m.seen[k]) m.seen[k] = since(e);
         if (!e && m.seen[k] && !m.gone.includes(k)) m.gone.push(k);
       }
-    if (!m.stop) requestAnimationFrame(look);
+    if (m.stop) touch.remove();
+    else requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
 };
@@ -174,7 +199,13 @@ const buried = () =>
           return false;
       }
       const top = document.elementFromPoint(x, y);
-      if (!top || (e.closest('label') || e).contains(top) || top.closest('label')?.contains(e)) return false;
+      if (
+        !top ||
+        __pile(e)?.contains(top) ||
+        (e.closest('label') || e).contains(top) ||
+        top.closest('label')?.contains(e)
+      )
+        return false;
       for (let t = top; t && !t.contains(e); t = t.parentElement)
         if (
           __shown(t, 0.1) &&
@@ -513,7 +544,11 @@ const visit = async (browser, origin, key, phone, looked) => {
         while (w.nextNode()) {
           const words = w.currentNode.data.trim().split(/\s+/).filter(Boolean).length;
           let e = w.currentNode.parentElement;
-          if (!words || e.closest('script, style, dialog, [hidden], [aria-hidden=true], .sr')) continue;
+          if (
+            !words ||
+            e.closest('script, style, dialog, [hidden], [aria-hidden=true], .sr, details:not([open]) > :not(summary)')
+          )
+            continue;
           n[0] += words;
           let o = e.checkVisibility({ visibilityProperty: true }) ? 1 : 0;
           for (; e; e = e.parentElement) o *= getComputedStyle(e).opacity;

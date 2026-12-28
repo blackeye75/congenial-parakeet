@@ -46,6 +46,7 @@ nav {
     transform 0.4s;
 }
 code,
+pre,
 .hx {
   font-family: 'Fragment Mono', monospace;
   font-size: 16px;
@@ -88,6 +89,7 @@ code,
 }
 #see .hi {
   position: absolute;
+  z-index: 1; /* the words stay in front of the falling colours */
   left: var(--gut);
   bottom: clamp(20px, 3vw, 44px);
   background: var(--bg);

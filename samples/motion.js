@@ -362,8 +362,12 @@ const start = () => {
       es.forEach(({ target: e, isIntersecting: on }) => {
         if (!on) return;
         io.unobserve(e);
+        if (e.dataset.in === 'lines' && !still) {
+          lines(e); // cut now, not at the start: the lettering is there, and the phone may have been turned
+          void e.offsetWidth; // the lines stand below their edge before they may rise
+          setTimeout(e.plain, 900 + 90 * e.children.length);
+        }
         e.classList.add('seen');
-        if (e.plain) setTimeout(e.plain, still ? 0 : 900 + 90 * e.children.length);
         if (e.dataset.count) count(e);
       }),
     { rootMargin: '0px 0px -9% 0px' },
@@ -385,10 +389,8 @@ const start = () => {
     go(t0);
   };
   const ready = () => {
-    for (const e of $$('[data-in=lines]')) lines(e);
     $$('[data-in],[data-count]').forEach((e) => io.observe(e));
     measure();
-    document.documentElement.classList.add('ready');
     poke();
   };
   Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(ready);

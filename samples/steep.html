@@ -160,7 +160,7 @@
         $('#b').onclick = buy;
         const cv = $('#gl'),
           G = glStart(cv, { antialias: false }),
-          okf = G?.gl.getExtension('EXT_color_buffer_float') && (G.gl.getExtension('OES_texture_float_linear'), 1);
+          okf = ['EXT_color_buffer_float', 'EXT_color_buffer_half_float'].some((e) => G?.gl.getExtension(e)); // 16 bits are enough, and some iPhones have only those
         if (!G || !okf) {
           document.body.classList.add('nogl');
           $('#clock').style.display = 'none';

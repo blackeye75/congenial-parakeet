@@ -373,7 +373,7 @@
             fill.style.transform = `${at} scale(${w + 1 / vw},${g})`;
             name.style.color = on2(c);
             name.textContent = c;
-            name.style.opacity = w * vw > 100 || (vw < 821 && w * vw > 24) ? smooth(0.8, 1, g) : 0;
+            name.style.opacity = (vw < 821 ? !fall0 && w * vw > 24 : w * vw > 100) ? smooth(0.8, 1, g) : 0;
             name.style.transform = at;
             b.style.visibility = g > 0 && Math.abs(h) < 1 ? 'visible' : 'hidden';
             const tx = lerp(clamp(dx, 34, vw - 34), (x + w / 2) * vw, smooth(0.2, 0.5, up)),
