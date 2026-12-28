@@ -51,11 +51,12 @@ The 20 findings of the review, in order. A box is ticked only after the result w
 
 Five sites didn't move, or looked wrong, when the page was scrolled. After them every other site got the same strict check.
 
-- [x] **Halden stood still.** The walk up to the hut goes with the scroll, and so do the hut, the evening and the rucksack after it.
-- [x] **Slate: the name on the card.** What you type stands on the card, and can be read from every side the card turns to.
+- [x] **Halden stood still after the walk.** The hut comes up out of the ground and fills with people, the evening goes by, and the rucksack fills as you scroll.
+- [x] **Slate: further down, the cards stood still and had no name on them.** Now it's one card with the name you typed. It turns, takes its colours and opens as you scroll, and the name is larger and stays readable.
 - [x] **wobble: the pot didn't turn.** It turns on the wheel, faster while you scroll, and takes its glaze further down the page.
 - [x] **Varnish stopped at 15% clean.** The swab works on as you scroll, until your own hand takes it.
 - [x] **Vane: holes in the red line, words over the painting, the time cut by the menu.** One whole line, words on their own ground, and the menu leaves before a headline gets under it.
+- [x] **The preview films hardly scrolled, and at every loop two pictures lay over each other.** They scroll through the page now, and the start pushes the end up out of view, like scrolling on.
 - [x] **The other seven of the 12 best** (Seventy-two, PITH, Verglas, relay_, hum, Stops, Harrow & Pell). Something follows the scroll on every screen, on phones too.
 - [x] **The 44 sites on the second page.** The same, down to their lists, prices and last lines.
 - [x] **Low laptop windows.** Headline, line and button of every first screen fit and never touch each other, also in a window only 600 pixels high. Words on a button stay on one line.
