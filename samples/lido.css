@@ -354,6 +354,8 @@ button,
   font:
     600 18px 'Figtree',
     sans-serif;
+  white-space: nowrap;
+  max-width: 100%;
   border: 0;
   border-radius: 99px;
   padding: 0 30px;

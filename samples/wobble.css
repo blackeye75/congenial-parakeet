@@ -407,6 +407,8 @@ html {
 }
 #shelf .btn {
   margin-top: 10px;
+  white-space: nowrap;
+  max-width: 100%;
 }
 @media (hover: hover) {
   #shelf li:hover svg {

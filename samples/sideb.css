@@ -170,6 +170,7 @@ button:hover,
 .info .nx {
   display: flex;
   gap: 8px;
+  white-space: nowrap;
 }
 .solid {
   background: #0c0c0c;

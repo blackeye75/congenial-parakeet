@@ -393,3 +393,13 @@ footer {
     margin-top: 8px;
   }
 }
+/* room for the longest answer, so nothing jumps when it changes */
+#say {
+  margin-top: 16px;
+  min-height: 2lh;
+}
+@media (max-width: 340px) {
+  #say {
+    min-height: 3lh;
+  }
+}

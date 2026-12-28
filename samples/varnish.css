@@ -47,6 +47,8 @@ h3 {
   font: 400 18px/1 var(--font);
   border: 0;
   border-radius: 2px;
+  white-space: nowrap;
+  max-width: 100%;
 }
 .line {
   padding: 0 4px;

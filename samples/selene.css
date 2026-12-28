@@ -359,3 +359,11 @@ button,
     translate: 0 -46%;
   }
 }
+/* room for the longest name, so the slider stays where it is */
+@media (min-width: 821px) and (max-width: 1800px), (max-width: 350px) {
+  #mt {
+    display: grid;
+    align-items: end;
+    min-height: 2lh;
+  }
+}

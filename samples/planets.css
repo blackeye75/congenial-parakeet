@@ -263,6 +263,8 @@ footer {
   margin-top: auto;
 }
 .how li .btn {
+  white-space: nowrap;
+  max-width: 100%;
   background: var(--ink);
   color: #fff;
 }

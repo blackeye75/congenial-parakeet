@@ -427,6 +427,28 @@ const visit = async (browser, origin, key, phone, looked) => {
     bad.push(
       `jumps ${cls.toFixed(2)}: ${[...new Set(shifts.filter((s) => s[1] > 0.01).map((s) => s[2]))].slice(0, 4).join(', ')}`,
     );
+  // a longer answer pushes nothing: the page keeps its height, and the slider its place, wherever it stands
+  const pushed = await p.evaluate(() =>
+    [...document.querySelectorAll('main input[type=range]')]
+      .filter((i) => {
+        const was = i.value,
+          tall = [],
+          at = [],
+          set = (v) => {
+            i.value = v;
+            i.dispatchEvent(new Event('input', { bubbles: true }));
+          };
+        for (let k = 0; k <= 60; k++) {
+          set(+i.min + (k / 60) * ((+i.max || 100) - i.min));
+          tall.push(document.documentElement.scrollHeight);
+          at.push(i.getBoundingClientRect().top);
+        }
+        set(was);
+        return [tall, at].some((l) => Math.max(...l) - Math.min(...l) > 4);
+      })
+      .map((i) => i.id || i.ariaLabel),
+  );
+  if (pushed.length) bad.push(`the page jumps when you move the slider: ${pushed.join(', ')}`);
   note.push(`${(await p.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toFixed(1)} screens`);
   // a scene that holds the page still while you scroll: one at most
   const held = await p.evaluate(
@@ -552,6 +574,23 @@ const visit = async (browser, origin, key, phone, looked) => {
     await p.waitForTimeout(300);
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       bad.push('sideways scroll at 2560');
+    // laptops whose browser bars leave a low window: the first screen still ends with its button
+    if (!system && !door) {
+      await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await p.waitForTimeout(2500); // the scene glides back to its start
+      for (const [width, height] of [
+        [1521, 680],
+        [1366, 657],
+        [1280, 600],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await p.waitForTimeout(900);
+        const r = await p.evaluate(fits);
+        if (r.length) bad.push(`first screen at ${width}×${height}: ${r.join(', ')}`);
+      }
+      await p.setViewportSize({ width: 2560, height: 1300 });
+      await p.waitForTimeout(900); // the page gets its new length before it's scrolled to its end
+    }
     // what hangs loose on the way down (.gather, .stagger, the last line) is in its place when the page is over, on the tallest screens too
     await p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
     await p.waitForTimeout(500);
@@ -564,19 +603,6 @@ const visit = async (browser, origin, key, phone, looked) => {
         .map((e) => e.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)),
     );
     if (loose.length) bad.push(`still hanging at the end: ${loose.join(' / ')}`);
-    // laptops whose browser bars leave a low window: the first screen still ends with its button
-    if (!system && !door)
-      for (const [width, height] of [
-        [1521, 680],
-        [1366, 657],
-        [1280, 600],
-      ]) {
-        await p.setViewportSize({ width, height });
-        await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-        await p.waitForTimeout(900);
-        const r = await p.evaluate(fits);
-        if (r.length) bad.push(`first screen at ${width}×${height}: ${r.join(', ')}`);
-      }
     // every button answers to the mouse ([data-is] = the examples on a design system page, drawn in one state)
     await p.mouse.move(-9, -9); // off the page: the button it rests on would look the same both times
     await p.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' });

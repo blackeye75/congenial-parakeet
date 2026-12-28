@@ -453,10 +453,8 @@ input[type='range']::-moz-range-thumb {
   border: 3px solid var(--ink);
 }
 .bill {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 22px;
+  display: grid;
+  gap: 6px;
   max-width: none !important;
   margin-top: 12px;
   font-size: 17px;
@@ -468,6 +466,12 @@ input[type='range']::-moz-range-thumb {
   line-height: 1;
   letter-spacing: -0.07em;
   font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  /* room for the longest line, so the plans stay where they are */
+  #for {
+    min-height: 2lh;
+  }
 }
 .plans {
   display: grid;

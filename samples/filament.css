@@ -307,6 +307,12 @@ footer {
     bottom: 20px;
   }
 }
+/* room for the longest answer, so nothing jumps when it changes */
+@media (max-width: 500px) {
+  #ks {
+    min-height: 2lh;
+  }
+}
 /* these follow the scroll by themselves, where the browser can */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

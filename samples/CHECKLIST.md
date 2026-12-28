@@ -46,3 +46,18 @@ The 20 findings of the review, in order. A box is ticked only after the result w
 ## Nice to have
 
 - [x] **20. Buttons don't react to the mouse.** One shared rule.
+
+## Second look: motion while you scroll
+
+Five sites didn't move, or looked wrong, when the page was scrolled. After them every other site got the same strict check.
+
+- [x] **Halden stood still.** The walk up to the hut goes with the scroll, and so do the hut, the evening and the rucksack after it.
+- [x] **Slate: the name on the card.** What you type stands on the card, and can be read from every side the card turns to.
+- [x] **wobble: the pot didn't turn.** It turns on the wheel, faster while you scroll, and takes its glaze further down the page.
+- [x] **Varnish stopped at 15% clean.** The swab works on as you scroll, until your own hand takes it.
+- [x] **Vane: holes in the red line, words over the painting, the time cut by the menu.** One whole line, words on their own ground, and the menu leaves before a headline gets under it.
+- [x] **The other seven of the 12 best** (Seventy-two, PITH, Verglas, relay_, hum, Stops, Harrow & Pell). Something follows the scroll on every screen, on phones too.
+- [x] **The 44 sites on the second page.** The same, down to their lists, prices and last lines.
+- [x] **Low laptop windows.** Headline, line and button of every first screen fit and never touch each other, also in a window only 600 pixels high. Words on a button stay on one line.
+- [x] **Nothing jumps when a slider moves.** The page keeps its height, even when the sentence beside it gets longer.
+- [x] **A test for it.** `pages.test.js` turns every page a little, all the way down, and fails where a site stands still.

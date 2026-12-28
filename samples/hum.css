@@ -492,7 +492,12 @@ input[type='range']::-moz-range-thumb {
 }
 #tix .btn {
   padding: 0 18px;
-  text-wrap: balance;
+  white-space: nowrap;
+}
+@media (min-width: 821px) and (max-width: 1439px) {
+  #tix .btn {
+    padding: 0 1.1vw;
+  }
 }
 #tix .fits {
   grid-area: 1/1;

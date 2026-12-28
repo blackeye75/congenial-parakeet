@@ -56,7 +56,10 @@ nav a {
 }
 #door .big span {
   position: absolute;
-  top: 50%;
+  top: min(
+    50%,
+    100% - clamp(24px, 4vw, 60px) - 232px - 0.36em
+  ); /* in a low window the letters move up, clear of the line and the button */
   translate: 0 -50%;
 }
 #door .big span:first-child {
@@ -109,6 +112,9 @@ nav a {
 }
 #door .hi.wall {
   color: var(--ink);
+}
+#door .hi .btn {
+  white-space: nowrap;
 }
 #door .hi:not(.wall) .btn {
   background: var(--bg);
