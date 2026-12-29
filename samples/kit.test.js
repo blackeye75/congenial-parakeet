@@ -101,4 +101,56 @@ assert.equal(drop(0, 3, 9.81), 3);
   assert(at < 2.4, `there in ${at}`);
   console.log('scroll', before.toFixed(2), after.toFixed(2), 'flick', top.toFixed(1), 'screens/s', at.toFixed(2) + 's');
 }
+// how fine a scene is drawn: a fast computer keeps all its dots, one that the dots hold up gets fewer until its frames come in time, and where something else is slow it doesn't get blurred for nothing
+{
+  const crisp = get('crisp'),
+    ends = (ms) => {
+      const f = crisp(1.5);
+      let d = 1.5;
+      for (let i = 0, t = 0; i < 600; i++) d = f((t += ms(d) / 1000));
+      return d;
+    };
+  assert.equal(
+    ends(() => 8),
+    1.5,
+    'fast',
+  );
+  const d = ends((d) => Math.max(8, 30 * (d / 1.5) ** 2));
+  assert(d < 1.3 && 30 * (d / 1.5) ** 2 < 21.5, `held up by its dots ${d}`);
+  assert.equal(ends((d) => Math.max(8, 200 * d * d)) <= 0.75, true, 'never above what it can do');
+  assert(Math.abs(ends(() => 40) - 1.5) < 1e-9, 'slow for another reason');
+}
+// taking hold of a thing: it follows the hand, and gets the speed the hand had when it let go, but none if it had stopped
+{
+  const grab = get('grab'),
+    on = {},
+    list = () => ({ set: new Set(), add: (n) => box.add(n), remove: () => {} }),
+    box = new Set(),
+    el = {
+      addEventListener: (n, f) => (on[n] = f),
+      getBoundingClientRect: () => ({ left: 100, top: 50 }),
+      setPointerCapture: () => {},
+      classList: list(),
+      parentNode: { classList: list() },
+      clientWidth: 400,
+      clientHeight: 300,
+    },
+    e = (timeStamp, clientX, clientY) => ({ timeStamp, clientX, clientY, preventDefault: () => {} });
+  let went = [0, 0],
+    v;
+  grab(el, { move: (x, y) => (went = [went[0] + x, went[1] + y]), drop: (...a) => (v = a) });
+  on.pointermove(e(0, 5, 5));
+  assert.deepEqual(went, [0, 0], 'only passing over it');
+  on.pointerdown(e(0, 200, 100));
+  for (let i = 1; i <= 20; i++) on.pointermove(e(i * 10, 200 + 5 * i, 100 - 2 * i));
+  on.pointerup(e(205, 300, 60));
+  assert.deepEqual(went, [100, -40]);
+  assert(Math.abs(v[0] - 500) < 1 && Math.abs(v[1] + 200) < 1, `let go at ${v}`);
+  on.pointerdown(e(1000, 0, 0));
+  on.pointermove(e(1010, 90, 0));
+  on.pointerup(e(1400, 90, 0));
+  assert.deepEqual(v, [0, 0], 'it had stopped before');
+  on.keydown({ key: 'ArrowRight', preventDefault: () => {} });
+  assert.equal(went[0], 226, 'by key');
+}
 console.log('ok');

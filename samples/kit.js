@@ -113,21 +113,26 @@ const project = (m, p) => {
 const glStart = (cv, opt = {}) => {
   const gl = cv.getContext('webgl2', { antialias: true, alpha: false, ...opt });
   if (!gl) return null;
-  const sh = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-    return s;
-  };
-  const prog = (vs, fs) => {
+  const build = (vs, fs) => {
     const p = gl.createProgram(),
-      loc = {};
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      both = [
+        [gl.VERTEX_SHADER, vs],
+        [gl.FRAGMENT_SHADER, fs],
+      ].map(([type, src]) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src);
+        gl.compileShader(s);
+        gl.attachShader(p, s);
+        return s;
+      });
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-    const at = (n) => (loc[n] ??= gl.getUniformLocation(p, n));
+    return [p, both];
+  };
+  const done = ([p, both]) => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+      throw Error(both.map((s) => gl.getShaderInfoLog(s)).join('') + gl.getProgramInfoLog(p));
+    const loc = {},
+      at = (n) => (loc[n] ??= gl.getUniformLocation(p, n));
     return {
       p,
       use: (o) => {
@@ -141,6 +146,15 @@ const glStart = (cv, opt = {}) => {
       },
       int: (n, v) => gl.uniform1i(at(n), v),
     };
+  };
+  const prog = (vs, fs) => done(build(vs, fs));
+  // the same for a long shader, which Windows can take seconds to build: the page goes on meanwhile
+  const later = async (vs, fs) => {
+    const b = build(vs, fs),
+      side = gl.getExtension('KHR_parallel_shader_compile');
+    while (side && !gl.getProgramParameter(b[0], side.COMPLETION_STATUS_KHR))
+      await new Promise((r) => setTimeout(r, 20));
+    return done(b);
   };
   // vertex array from [program, name, size, data, divisor]
   const vao = (q, list, index) => {
@@ -181,7 +195,7 @@ const glStart = (cv, opt = {}) => {
       gl.bindVertexArray(none);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-  return { gl, prog, vao, size, quad, none };
+  return { gl, prog, later, vao, size, quad, none };
 };
 const QUAD =
   'out vec2 v; void main(){ v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(v*2. - 1., 0., 1.); }'; // one triangle over the whole screen, v = 0..1
@@ -257,6 +271,76 @@ const heave = (now, dt) => {
     rush += (w.rv * dt) / 4;
   }
   if (Math.abs(rush) < 2e-4 && Math.abs(w.rv) < 2e-3) rush = w.rv = 0;
+};
+// something on the page to take hold of: with the mouse in every direction, with a finger as soon as it starts sideways (touch-action: pan-y leaves up and down to the page), and with the left and right keys.
+// on.take(x, y): where in the box; on.move(dx, dy, x, y): how far the hand went; on.drop(vx, vy): how fast it let go, in pixels a second, 0 if it had stopped first. The box around it gets the class "used" the first time, for a hint that can go then
+const grab = (el, on) => {
+  let trail = null;
+  const at = (e) => {
+      const r = el.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    },
+    used = () => el.parentNode.classList.add('used');
+  el.tabIndex = 0;
+  el.addEventListener('mousedown', (e) => e.preventDefault()); // or it would mark the words it's pulled across
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || trail) return;
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('held');
+    trail = [[e.timeStamp, e.clientX, e.clientY]];
+    on.take?.(...at(e));
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!trail) return;
+    const [, x, y] = trail.at(-1);
+    trail.push([e.timeStamp, e.clientX, e.clientY]);
+    while (trail.length > 2 && trail[0][0] < e.timeStamp - 90) trail.shift();
+    on.move(e.clientX - x, e.clientY - y, ...at(e));
+    used();
+  });
+  const drop = (e) => {
+    if (!trail) return;
+    const a = trail[0],
+      z = trail.at(-1),
+      s = (z[0] - a[0]) / 1000;
+    trail = null;
+    el.classList.remove('held');
+    on.drop(...(s > 0 && e.timeStamp - z[0] < 60 ? [(z[1] - a[1]) / s, (z[2] - a[2]) / s] : [0, 0]));
+  };
+  for (const e of ['pointerup', 'pointercancel']) el.addEventListener(e, drop);
+  el.addEventListener('keydown', (e) => {
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!way) return;
+    e.preventDefault();
+    on.move(way * 36, 0, el.clientWidth / 2, el.clientHeight / 2);
+    used();
+  });
+};
+// how many dots a scene draws for each pixel of the page. Fewer while its frames come late, unless that doesn't help: then it isn't the drawing. Ask it once for each frame drawn, with the time in seconds
+const crisp = (most = 2, least = 0.75) => {
+  let d = most,
+    n = -30, // the first frames are always slow
+    from = 0,
+    last = 0,
+    was = 0;
+  return (t) => {
+    if (was < 0 || still) return d;
+    if (t - last > 1) n = Math.min(n, 0); // it was out of sight
+    last = t;
+    if (n++ <= 0) from = t;
+    else if (n > 24) {
+      const each = (t - from) / 24;
+      n = 0;
+      if (was && each > was * 0.93) {
+        d /= 0.85;
+        was = -1;
+      } else if (each > 0.021 && d > least) {
+        d *= 0.85;
+        was = each;
+      } else was = 0;
+    }
+    return d;
+  };
 };
 // calls draw(seconds, dt) every frame; with reduced motion only when something changed (scroll, size, or poke())
 let poke = () => {};

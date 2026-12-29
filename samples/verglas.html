@@ -6,7 +6,7 @@
     <title>Verglas perfume, in layers</title>
     <meta
       name="claude:search"
-      content="Sample web shop for a perfume house called Verglas. Three scents live in one glass bottle with layers of liquid that part when it rests; you shake it by dragging. A bar at the bottom switches between Rain, Ember and Frost, and with it the whole page: colours, words, bottle shape, notes and prices. A second scene shows how each scent changes over eight hours. With samples, refills and a working bag."
+      content="Sample web shop for a perfume house called Verglas. Three scents live in one glass bottle, drawn live in 3D, with layers of liquid that stay level and part when it rests. Scrolling turns the bottle over, and every turn brings the next scent; with the mouse or a finger you take hold of it and shake it. A bar at the bottom switches between Rain, Ember and Frost, and with it the whole page: colours, words, bottle shape, notes and prices. A second scene shows how each scent changes over eight hours. With samples, refills and a working bag."
     />
     <!-- mk_tags.py -->
     <meta
@@ -72,16 +72,24 @@
           <div class="view">
             <picture class="still"
               ><source
-                media="(min-aspect-ratio:13/25) and (max-aspect-ratio:19/20), (max-width:820px) and (min-aspect-ratio:13/25) and (max-aspect-ratio:6/5)"
+                media="(max-width:400px) and (min-aspect-ratio:7/12) and (max-aspect-ratio:19/20), (min-width:401px) and (max-width:599px) and (min-height:481px) and (min-aspect-ratio:18/25), (min-width:600px) and (max-width:820px) and (min-height:481px) and (min-aspect-ratio:4/5), (min-width:821px) and (min-aspect-ratio:18/25) and (max-aspect-ratio:19/20)"
                 srcset="img/vg-rain-short.webp" />
-              <source media="(max-width:820px) and (max-aspect-ratio:6/5)" srcset="img/vg-rain-tall.webp" />
+              <source media="(max-aspect-ratio:19/20)" srcset="img/vg-rain-tall.webp" />
+              <source
+                media="(min-width:1101px) and (max-height:760px), (min-width:821px) and (max-width:1100px)"
+                srcset="img/vg-rain-low.webp" />
               <img
                 src="img/vg-rain-wide.webp"
                 width="1600"
                 height="1000"
                 alt="A round glass bottle with three layers of green liquid, in front of the word Rain"
             /></picture>
-            <canvas id="gl" aria-hidden="true"></canvas>
+            <canvas
+              id="bottle"
+              class="bottle"
+              role="img"
+              aria-label="The bottle in 3D. The left and right arrow keys turn it"
+            ></canvas>
             <div class="lead">
               <h1><span>Shake it,</span> then wear it</h1>
               <p class="what">
@@ -91,6 +99,10 @@
                 <button class="btn main" id="add" type="button">Add Rain, €118</button
                 ><a class="btn" href="#samples">Three samples, €9</a>
               </div>
+              <p class="hint" aria-hidden="true">
+                <svg viewBox="0 0 34 20"><path d="M4 7c0 11 26 11 26 0M1 11l3-5 5 3M33 11l-3-5-5 3" /></svg>Drag to
+                shake it
+              </p>
             </div>
           </div>
         </div>
@@ -296,6 +308,7 @@
         };
         const pick = (i) => {
           own = true;
+          $('.view').classList.add('off'); // no more hint
           pickBar.style.setProperty('--p', 1);
           choose(i, 1);
         };
@@ -366,26 +379,27 @@
           }
         });
 
-        // ---- the first scene is held. Scrolling turns and shakes the bottle, and brings the next scent
-        const CUT = [0, 0.32, 0.66, 1];
-        let along = 0,
-          auto = 0;
-        const scene = still
-          ? add($('.hold'), () => {}, floor)
-          : pin(
-              $('.hold'),
-              (p) => {
-                along = p;
-                $('nav').classList.toggle('bare', p < 1); // nothing passes under the menu here, so it needs no ground to cut the bottle
-                const i = (p > CUT[1] - (auto > 0 ? 0.05 : 0)) + (p > CUT[2] - (auto > 1 ? 0.05 : 0)),
-                  by = i - auto;
-                auto = i;
-                if (own) return;
-                if (by) choose(i, Math.sign(by));
-                pickBar.style.setProperty('--p', clamp((p - CUT[i]) / (CUT[i + 1] - CUT[i])).toFixed(3));
-              },
-              floor,
-            );
+        // ---- the first scene is held. The bottle goes over once for each scent: slowly while it stands, fast while it's upside down, and there the next scent takes its place
+        const TURNS = 2.15, // in the whole scene. The last scent stands up a little before the end
+          CUT = [0, 0.5 / TURNS, 1.5 / TURNS, 1],
+          scene = add($('.hold'), () => {}, floor),
+          along = () => Math.max(0, (scrollY - scene.top) / Math.max(1, scene.height - vh)); // 0 to 1 while it's held, and on from there as it leaves
+        let auto = 0,
+          before = -1;
+        if (!still)
+          frames.push(() => {
+            const p = along();
+            if (p === before) return;
+            before = p;
+            $('nav').classList.toggle('bare', p < 1); // nothing passes under the menu here, so it needs no ground to cut the bottle
+            $('.view').classList.toggle('off', own || p > 0.04);
+            const i = (p > CUT[1] - (auto > 0 ? 0.02 : 0)) + (p > CUT[2] - (auto > 1 ? 0.02 : 0)),
+              by = i - auto;
+            auto = i;
+            if (own) return;
+            if (by) choose(i, Math.sign(by));
+            pickBar.style.setProperty('--p', clamp((p - CUT[i]) / (CUT[i + 1] - CUT[i])).toFixed(3));
+          });
 
         // ---- what hangs swings with the speed of the page, each thing in its own time
         const swing = (w, z, push) => {
@@ -451,103 +465,217 @@
 
         // ---- the refill: empty, filling, full
         const steps = $$('#refill li');
-        let level = 0,
-          step = -1;
-        const tank = passing($('.tank'), (k) => {
-          const q = clamp((0.6 - k) / 0.85),
-            s = q < 0.26 ? 0 : q < 0.8 ? 1 : 2;
-          level = smooth(0.26, 0.82, q);
-          if (s === step) return;
-          step = s;
-          $('.tank').dataset.at = s;
-          steps.forEach((e, i) => e.classList.toggle('on', i === s));
+        let step = -1;
+        const pouring = (c) => clamp((0.45 - c) / 0.85), // how far along that is, from where the picture stands on the screen
+          tank = passing($('.tank'), (k) => {
+            const q = pouring(k),
+              s = q < 0.26 ? 0 : q < 0.8 ? 1 : 2;
+            if (s === step) return;
+            step = s;
+            $('.tank').dataset.at = s;
+            steps.forEach((e, i) => e.classList.toggle('on', i === s));
+          });
+
+        // ---- how a bottle stands, as quaternions [x, y, z, w]. spin(x, y, z) turns about that axis as far as it is long, arc is the way back
+        const mul = ([a, b, c, d], [e, f, g, h]) => [
+            d * e + a * h + b * g - c * f,
+            d * f - a * g + b * h + c * e,
+            d * g + a * f - b * e + c * h,
+            d * h - a * e - b * f - c * g,
+          ],
+          spin = (x, y, z) => {
+            const a = Math.hypot(x, y, z),
+              s = a > 1e-9 ? Math.sin(a / 2) / a : 0.5;
+            return [x * s, y * s, z * s, Math.cos(a / 2)];
+          },
+          arc = ([x, y, z, w]) => {
+            const s = Math.hypot(x, y, z),
+              k = s > 1e-9 ? (2 * Math.atan2(s, Math.abs(w)) * (w < 0 ? -1 : 1)) / s : 2;
+            return [x * k, y * k, z * k];
+          },
+          axes = ([x, y, z, w]) => [
+            [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)],
+            [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)],
+            [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)],
+          ];
+        // let go, a bottle runs on and stands up again like a skittle: two or three swings to and fro. Its turn about the upright axis just runs out: it gets as far as its speed divided by DRAG
+        const DRAG = 1.2;
+        const settle = (q, v, dt) => {
+          const n = Math.ceil(dt / 0.012),
+            h = dt / n;
+          for (let i = 0; i < n; i++) {
+            const [x, y, z] = axes(q)[1],
+              s = Math.hypot(x, z),
+              pull = s > 1e-3 ? (32 * Math.atan2(s, y)) / s : y < 0 ? 1e4 : 0; // balanced on its cap, it falls to one side
+            v = [v[0] - (z * pull + 2.3 * v[0]) * h, v[1] * (1 - DRAG * h), v[2] + (x * pull - 2.3 * v[2]) * h];
+            q = mul(spin(v[0] * h, v[1] * h, v[2] * h), q);
+          }
+          const l = Math.hypot(...q);
+          return [q.map((a) => a / l), v];
+        };
+        // what the liquid makes of it. It stays level, runs on when the glass stops and swings back, is drawn into a hollow when it's spun, and its layers mix when it's shaken: all the way by hand, a little by the scroll
+        const slosh = () => {
+          let was = null,
+            w = [0, 0, 0],
+            [x, z, vx, vz, whirl, sep] = [0, 0, 0, 0, 0, 1];
+          return (q, dt, hand) => {
+            if (still) return { n: [0, 1, 0], cup: 0, wave: 0, sep };
+            const d = was ? mul(q, [-was[0], -was[1], -was[2], was[3]]) : [0, 0, 0, 1],
+              now = arc(d).map((a) => clamp(a / Math.max(dt, 0.004), -20, 20)),
+              hard = Math.hypot(...now);
+            was = q;
+            vx += (now[0] - w[0]) * 0.5;
+            vz += (now[2] - w[2]) * 0.5;
+            w = now;
+            for (let i = 0; i < 4; i++) {
+              vx -= ((100 * x + 1.7 * vx) * dt) / 4; // 1.6 times a second
+              vz -= ((100 * z + 1.7 * vz) * dt) / 4;
+              x = clamp(x + (vx * dt) / 4, -0.6, 0.6);
+              z = clamp(z + (vz * dt) / 4, -0.6, 0.6);
+            }
+            whirl = damp(whirl, w[1], 1.6, dt);
+            sep = clamp(
+              hard > 3 ? Math.max(sep - (hard - 3) * 0.14 * dt, Math.min(sep, hand ? 0 : 0.4)) : sep + 0.22 * dt,
+            );
+            return {
+              n: norm([-z, 1, x]),
+              cup: Math.min(0.5, whirl * whirl * 0.013),
+              wave: Math.min(0.03, Math.hypot(vx, vz) * 0.006),
+              sep,
+            };
+          };
+        };
+        // 1200 points spread evenly through the inside of each bottle. However it's turned, the same share of them lies under the surface, so there's always as much liquid in it
+        const HOLLOW = [
+          (x, y, z) => Math.max(Math.hypot(x, y * 1.03, z) - 1.08, -y - 0.86),
+          (x, y, z) => {
+            const a = Math.abs(x) / (1 - 0.16 * y),
+              b = Math.abs(z) / (1 - 0.16 * y);
+            return Math.max(a * 0.866 + b * 0.5 - 0.8, b - 0.8, Math.abs(y) - 1.04);
+          },
+          (x, y, z) => {
+            const c = Math.cos(y * 0.62),
+              s = Math.sin(y * 0.62);
+            return Math.max(Math.abs(c * x + s * z) - 0.8, Math.abs(c * z - s * x) - 0.56, Math.abs(y) - 1);
+          },
+        ].map((far) => {
+          const p = [];
+          for (let i = 1; p.length < 3600; i++) {
+            const [x, y, z] = [0.8191725134, 0.6710436067, 0.5497004779].map((k) => ((i * k) % 1) * 2.4 - 1.2);
+            if (far(x, y, z) < -0.11) p.push(x, y - 0.15, z);
+          }
+          return p;
+        });
+        // how high, along the direction n, each of the shares comes up in bottle i
+        const heights = new Float32Array(1200),
+          under = (i, n, shares) => {
+            for (let k = 0; k < 1200; k++)
+              heights[k] = HOLLOW[i][3 * k] * n[0] + HOLLOW[i][3 * k + 1] * n[1] + HOLLOW[i][3 * k + 2] * n[2];
+            heights.sort();
+            return shares.map((s) => {
+              const x = clamp(s) * 1199,
+                k = Math.min(1198, Math.floor(x));
+              return s > 0 ? lerp(heights[k], heights[k + 1], x - k) : heights[0] - 0.05;
+            });
+          };
+        W.forEach((s, i) => {
+          under(i, [0, 1, 0], [0]);
+          s.part = [-0.46, s.full - 0.3, s.full].map((y) => heights.findIndex((h) => h > y) / 1200); // where its layers end when it stands
+          s.rgb = [s.bg, s.ink, ...s.c].map(rgb);
         });
 
-        // ---- the bottle: glass, air and liquid, followed ray by ray, with the name behind it bent by what it passes through
-        const FS = `in vec2 v; out vec4 o; uniform vec2 res, tilt; uniform vec3 bg, ink, c0, c1, c2, sh, pos; uniform float up, gap, yaw, pitch, lev, sep, strip, cell, time, dark, tanf; uniform sampler2D words;
+        // ---- the glass, the air and the liquid, followed ray by ray, with the name behind them bent by what it passes through
+        const FS = `in vec2 v; out vec4 o; uniform vec2 res, lay; uniform vec3 bg, ink, c0, c1, c2, sh, pos, ex, ey, ez, top, mark; uniform float up, gap, lev, sep, strip, cell, time, dark, tanf, cup, wave; uniform sampler2D words; uniform int zero;
 ${NOISE}
 const float TH = .11, ZB = -1.75;
 mat2 rot(float a){ float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
 float box(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.)/k; return min(a, b) - h*h*k*.25; } float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+// the glass: round, twisted slab or hexagon, and its neck
 float outer(vec3 p){ float d = 0.; vec3 q = p; q.y += .15;
   if(sh.x > .001) d += sh.x*smax(length(q*vec3(1., 1.03, 1.)) - 1.08, -q.y - .86, .16);
   if(sh.y > .001){ vec3 r = q; r.xz = rot(q.y*.62)*r.xz; d += sh.y*box(r, vec3(.8, 1., .56), .1)*.86; }
-  if(sh.z > .001){ vec3 r = q; float k = 1. - .16*r.y; vec2 h = abs(r.xz)/k; d += sh.z*smax(max(h.y*.866 + h.x*.5, h.x) - .8, abs(r.y) - 1.04, .1)*.9; }
+  if(sh.z > .001){ vec3 r = q; float k = 1. - .16*r.y; vec2 h = abs(r.xz)/k; d += sh.z*smax(max(h.x*.866 + h.y*.5, h.y) - .8, abs(r.y) - 1.04, .1)*.9; }
   float n = length(p.xz) - .23; n = max(n, abs(p.y - 1.02) - .3); return smin(d, n, .16); }
-float solid(vec3 p, out float id){ vec3 q = p - vec3(0, 1.52, 0); float s = length(q) - .36, b = box(vec3(rot(.4)*q.xz, q.y).xzy, vec3(.34, .3, .34), .05), h = max(max(abs(q.x)*.866 + abs(q.z)*.5, abs(q.z)) - .34 + q.y*.16, abs(q.y) - .34); float cap = sh.x*s + sh.y*b + sh.z*h*.9;
+// cap 0, collar 1 and tube 2. Far from them a rough distance will do
+float solid(vec3 p, out float id){ id = 2.; float far = min(length(p.xz) - .09, 1.1 - p.y); if(far > .12) return far;
+  vec3 q = p - vec3(0, 1.52, 0); float s = length(q) - .36, b = box(vec3(rot(.4)*q.xz, q.y).xzy, vec3(.34, .3, .34), .05), h = max(max(abs(q.x)*.866 + abs(q.z)*.5, abs(q.z)) - .34 + q.y*.16, abs(q.y) - .34), cap = sh.x*s + sh.y*b + sh.z*h*.9;
   float col = max(length(p.xz) - .27, abs(p.y - 1.17) - .06), tube = max(length(p.xz + vec2(.05*sin(p.y*1.2), 0)) - .034, abs(p.y - .1) - 1.); id = cap < min(col, tube) ? 0. : col < tube ? 1. : 2.; return min(cap, min(col, tube)); }
-vec3 grad(vec3 p){ vec2 e = vec2(.0025, 0); float d = outer(p); return normalize(vec3(outer(p + e.xyy), outer(p + e.yxy), outer(p + e.yyx)) - d); }
-vec3 gradS(vec3 p){ vec2 e = vec2(.002, 0); float i, d = solid(p, i); return normalize(vec3(solid(p + e.xyy, i), solid(p + e.yxy, i), solid(p + e.yyx, i)) - d); }
-float surf(vec3 p){ return lev + dot(tilt, p.xz) + .012*sin(p.x*5. + time*2.)*length(tilt)*4.; }
+// which way a surface faces, from four points round it. They start at a number the compiler can't know, or it would write the whole shape out four times
+vec3 grad(vec3 p, bool hard){ vec3 n = vec3(0); float i; for(int k = zero; k < 4; k++){ vec3 e = .5773*(2.*vec3(((k + 3) >> 1) & 1, (k >> 1) & 1, k & 1) - 1.); n += e*(hard ? solid(p + .002*e, i) : outer(p + .0025*e)); } return normalize(n); }
+vec3 W(vec3 d){ return d.x*ex + d.y*ey + d.z*ez; } vec3 L(vec3 d){ return vec3(dot(d, ex), dot(d, ey), dot(d, ez)); } // from the bottle into the room, and back
 // the words sit on one long strip behind the bottle. A word that leaves fades before it reaches the text below
-float letter(vec2 q, float lod){ vec2 u = vec2(q.x/cell + .5, strip*gap - (q.y - up)/(cell*.46)); float row = floor(u.y/gap + .5); u.y -= row*gap; if(u.x < 0. || u.x > 1. || abs(u.y) > .49 || row < 0. || row > 2.) return 0.; return textureLod(words, vec2(u.x, (row + .5 + u.y)/3.), lod).r*smoothstep(up - cell*.2, up - cell*.165, q.y); }
-vec3 back(vec2 q, float lod){ vec3 c = bg*(1. - .1*smoothstep(1.5, 5., length(q))); c = mix(c, ink, letter(q, lod));
-  vec2 s = q - pos.xy - vec2(.55, -.6); float d = length(s*vec2(1., .82)); vec3 tint = mix(c1, c2, .4); c = mix(c, c*mix(tint, vec3(.25), .45), .55*exp(-d*d*.95)*(1. - dark*.7)); return c + tint*(dark*.5 + .16)*exp(-dot(s + vec2(-.25, .2), s + vec2(-.25, .2))*2.6); }
+float letter(vec2 q, float lod){ vec2 u = vec2(q.x/cell + .5, strip*gap - (q.y - up)/(cell*.46)); float row = floor(u.y/gap + .5); u.y -= row*gap; if(u.x < 0. || u.x > 1. || abs(u.y) > .49 || row < 0. || row > 2.) return 0.; return textureLod(words, vec2(u.x, (row + .5 + u.y)/4.), lod).r*smoothstep(up - cell*.2, up - cell*.165, q.y); }
+vec3 back(vec2 q, float ink1){ vec3 c = bg*(1. - .1*smoothstep(1.5, 5., length(q))); c = mix(c, ink, ink1);
+  vec2 s = q - pos.xy - W(vec3(0, -.25, 0)).xy - vec2(.55, -.35); vec3 tint = mix(c1, c2, .4); c = mix(c, c*mix(tint, vec3(.25), .45), .55*exp(-dot(s*vec2(1., .82), s*vec2(1., .82))*.95)*(1. - dark*.7)); s += vec2(-.25, .2); return c + tint*(dark*.5 + .16)*exp(-dot(s, s)*2.6); }
 vec3 env(vec3 d){ vec3 c = bg*mix(.45, 1.02, smoothstep(-.7, .7, d.y)); c = mix(c, vec3(.05), dark*.4); float a = atan(d.x, d.z); float l = smoothstep(.22, .16, abs(a + .95))*smoothstep(.75, .6, abs(d.y - .1)) + .8*smoothstep(.1, .06, abs(a - 1.15))*smoothstep(.8, .6, abs(d.y)) + smoothstep(.72, .82, d.y)*.9; c *= 1. - .6*smoothstep(.3, .1, abs(abs(a) - 1.75)); return c + l*vec3(1.5); }
-vec3 W(vec3 d){ d.yz = rot(-pitch)*d.yz; d.xz = rot(-yaw)*d.xz; return d; } vec3 L(vec3 d){ d.xz = rot(yaw)*d.xz; d.yz = rot(pitch)*d.yz; return d; }
-vec3 liquid(float y){ float w = .05*sin(y*0. + time*.4); vec3 l = mix(c2, c1, smoothstep(-.52, -.4, y + w)); l = mix(l, c0, smoothstep(lev - .36, lev - .24, y - w)); return mix(mix(c1, c2, .35), l, sep); }
-vec3 outside(vec3 p, vec3 d, float lod){ p = W(p) + pos; d = W(d); vec3 e = env(d); if(d.z > -.04) return e; vec2 q = p.xy + d.xy*(ZB - p.z)/d.z; vec3 b = mix(back(q, lod), bg, letter(q, lod)*.28*(1. - dark)); vec2 g = q - pos.xy; b += dark*mix(c1, c0, .35)*1.1*exp(-dot(g, g)*.22);   // Ember is lit from behind
+// how high above the liquid's surface. The surface stays level however the bottle stands, and is drawn into a hollow when it's spun
+float over(vec3 p){ float h = dot(p, top); return h - lev - cup*(dot(p, p) - h*h - .4) - wave*sin(p.x*6. + p.z*4. + time*8.); }
+vec3 liquid(float h){ vec3 l = mix(c2, c1, smoothstep(lay.x - .06, lay.x + .06, h)); l = mix(l, c0, smoothstep(lay.y - .06, lay.y + .06, h)); return mix(mix(c1, c2, .35), l, sep); }
+vec3 outside(vec3 p, vec3 d){ p = W(p) + pos; d = W(d); vec3 e = env(d); if(d.z > -.04) return e; vec2 q = p.xy + d.xy*(ZB - p.z)/d.z; float l = letter(q, 1.); vec3 b = mix(back(q, l), bg, l*.28*(1. - dark)); vec2 g = q - pos.xy - W(vec3(0, -.25, 0)).xy; b += dark*mix(c1, c0, .35)*1.1*exp(-dot(g, g)*.22);   // Ember is lit from behind
   return mix(e*.7, b, smoothstep(-.06, -.3, d.z)); }
-vec3 metal(vec3 p, vec3 d, float id){ vec3 n = gradS(p), r = W(reflect(d, n)); float f = pow(1. - max(dot(-d, n), 0.), 4.); if(id > 1.5) return mix(vec3(.85), bg, .3); if(id > .5) return env(r)*vec3(.95, .93, .9)*.8; vec3 b = mix(ink*.3, ink*.75, dark); return b*(.5 + .5*W(n).y*.6 + .3) + env(r)*(.1 + .8*f)*.55; }
-vec3 trace(vec3 ro, vec3 rd, out float hit, out float near){ hit = 0.; near = 1e3; vec3 oc = ro - vec3(0, .25, 0); float b = dot(oc, rd), h = b*b - dot(oc, oc) + 3.1; if(h < 0.) return vec3(0); vec3 p = ro + rd*max(0., -b - sqrt(h)), T = vec3(1), R = vec3(0); int m = 0, ev = 0; float id;
-  for(int i = 0; i < 130; i++){ float u = outer(p), s = solid(p, id), d; if(s < .002){ hit = 1.; return R + T*metal(p, rd, id); }
-    if(m == 0){ near = min(near, min(u, s)); if(dot(p - ro, rd) > 12.) return vec3(0); if(u < .0015){ hit = 1.; vec3 n = grad(p); float f = .04 + .96*pow(1. - max(dot(-rd, n), 0.), 5.); R += T*f*env(W(reflect(rd, n))); T *= 1. - f; rd = refract(rd, n, .667); m = 1; p += rd*.012; continue; } d = min(u, s); }
-    else if(m == 1){ float c = u + TH; if(u > -.0012){ vec3 n = grad(p); if(dot(rd, n) > 0.){ vec3 a = refract(rd, -n, 1.47), g = refract(rd, -n, 1.5), e = refract(rd, -n, 1.535); if(dot(e, e) < .1 || dot(g, g) < .1){ if(++ev > 5) return R + T*env(W(rd)); rd = reflect(rd, -n); p += rd*.012; continue; } vec3 g1 = outside(p, g, 1.); return R + T*vec3(outside(p, a, 1.).r, g1.g, outside(p, e, 1.).b); } }
-      if(c < .001){ vec3 n = grad(p); if(dot(rd, n) < 0.){ if(p.y < surf(p)) m = 2; else { vec3 r = refract(rd, n, 1.5); if(dot(r, r) < .1){ if(++ev > 5) return R + T*env(W(rd)); rd = reflect(rd, n); } else { rd = r; m = 3; } } p += rd*.012; continue; } } d = min(max(-u, .004), s); if(c > 0.) d = min(d, max(c, .004)); }
-    else { float c = -(u + TH), y = p.y - surf(p); if(m == 2){ if(c < .001){ m = 1; p += rd*.004; continue; } if(y > -.0015 && rd.y > 0.){ vec3 r = refract(rd, vec3(0, -1, 0), 1.38); if(dot(r, r) < .1) { rd = reflect(rd, vec3(0, -1, 0)); if(++ev > 5) return R + T*env(W(rd)); } else { rd = r; m = 3; } p += rd*.01; continue; } d = min(min(c, max(-y, .004)), s); T *= pow(liquid(p.y), vec3(d*1.15)); }
-      else { if(c < .001){ vec3 n = -grad(p); rd = refract(rd, n, .667); m = 1; p += rd*.012; if(++ev > 6) return R + T*env(W(rd)); continue; } if(y < .0015 && rd.y < 0.){ float f = .03 + .97*pow(1. + rd.y, 5.); R += T*f*env(W(reflect(rd, vec3(0, 1, 0)))); T *= 1. - f; rd = refract(rd, vec3(0, 1, 0), .725); m = 2; p += rd*.01; continue; } d = min(min(c, max(y, .004)), s); } }
-    p += rd*d*(m == 0 ? .9 : .92); }
+vec3 metal(vec3 p, vec3 d, float id){ if(id > 1.5) return mix(vec3(.85), bg, .3); vec3 n = grad(p, true), e = env(W(reflect(d, n))); if(id > .5) return e*vec3(.95, .93, .9)*.8; return mix(ink*.3, ink*.75, dark)*(.8 + .3*W(n).y) + e*(.1 + .8*pow(1. - max(dot(-d, n), 0.), 4.))*.55; }
+// follows one ray. m says what it's in: 0 the room, 1 glass, 2 liquid, 3 the air above it
+vec3 trace(vec3 ro, vec3 rd, out float hit, out float near){ hit = 0.; near = 1e3; vec3 oc = ro - vec3(0, .33, 0); float b = dot(oc, rd), h = b*b - dot(oc, oc) + 2.5; if(h < 0.) return vec3(0); h = sqrt(h); float way = max(0., -b - h), id; vec3 p = ro + rd*way, T = vec3(1), R = vec3(0); float was = 9.; int m = 0, ev = 0;
+  for(int i = zero; i < 130; i++){ float u = outer(p), s = solid(p, id), c = u + TH, y = over(p), d;
+    if(s < .002){ hit = 1.; return R + T*metal(p, rd, id); }
+    bool rim = m == 0 ? u < .002 : m == 1 && u > -.003, wall = m == 1 ? c < .003 : m > 1 && c > -.003, face = !wall && (m == 2 ? y > -.003 : m == 3 && y < .003);
+    if(rim || wall || face){ vec3 n = face ? normalize(top - 2.*cup*(p - top*dot(p, top))) : grad(p, false); float k = dot(rd, n);
+      if(m == 0 || (k > 0.) == (rim || (wall ? m > 1 : m == 2))){ int to = rim ? 1 - m : wall ? (m > 1 ? 1 : y < 0. ? 2 : 3) : 5 - m; if(k > 0.) n = -n; hit = 1.;
+        if(rim && p.z > .1){ vec2 g = vec2(p.x/mark.y + .5, (p.y - mark.x)/(mark.y*.46)); if(max(abs(g.x - .5), abs(g.y)) < .49){ float a = textureLod(words, vec2(g.x, (3.5 - g.y)/4.), mark.z).r*.94; R += T*a*mix(c0, vec3(1), .45)*(.86 + .2*W(n).y + .1*abs(k)); T *= 1. - a; } }
+        vec3 r = refract(rd, n, m + to == 3 ? 1. : (m == 1 ? 1.5 : m == 2 ? 1.38 : 1.)/(to == 1 ? 1.5 : to == 2 ? 1.38 : 1.));
+        if(to == 0 && dot(refract(rd, n, 1.535), vec3(1)) != 0.){ vec3 e = vec3(0); for(int q = zero; q < 3; q++) e += outside(p, refract(rd, n, 1.47 + .0325*float(q)))*vec3(q == 0, q == 1, q == 2); return R + T*e; }   // each colour leaves the glass its own way
+        if(to == 0 || dot(r, r) < .1){ if(++ev > 5) break; rd = reflect(rd, n); }
+        else { if(m == 0 || (m == 3 && to == 2)){ float f = .04 + .96*pow(1. - abs(k), 5.); R += T*f*env(W(reflect(rd, n))); T *= 1. - f; } else if(m == 3 && ++ev > 6) break; rd = r; m = to; }
+        was = rim ? 9. : -9.; p += rd*.012; continue; } }
+    if(m == 0){ if(way > h - b) break; near = min(near, min(u, s)); d = max(min(u, s)*.9, .001); way += d; }
+    else if(m == 1){ d = min(max(u < was ? c : -u, .01), s); }
+    else { d = min(min(max(-c, .006), max(abs(y)*.8, .008)), s); if(m == 2) T *= pow(liquid(dot(p, top)), vec3(d*1.15)); }
+    was = u; p += rd*d; }
   return hit > 0. ? R + T*env(W(rd)) : vec3(0); }
-void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.4), rd = normalize(vec3(s*tanf, -1.)); vec2 q = rd.xy/-rd.z*(ro.z - ZB); vec3 c = back(q, 0.); float hit, near; vec3 g = trace(L(ro - pos), L(rd), hit, near); if(hit > .5) c = g; else c = mix(c, c*.55, smoothstep(.012, 0., near)*.6);
+void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.4), rd = normalize(vec3(s*tanf, -1.)); float hit, near; vec3 c = trace(L(ro - pos), L(rd), hit, near);
+  if(hit < .5){ vec2 q = rd.xy/-rd.z*(ro.z - ZB); c = back(q, letter(q, 0.)); c = mix(c, c*.55, smoothstep(.012, 0., near)*.6); }
   c += (hash(gl_FragCoord.xy + fract(time)) - .5)/160.; o = vec4(c, 1); }`;
-        const cv = $('#gl'),
-          stage = $('.view'),
-          flat = (s) => [
-            ...rgb(s.bg),
-            ...rgb(s.ink),
-            ...s.c.flatMap(rgb),
-            ...s.s,
-            s.full,
-            s.w === 'Ember' ? 1 : 0,
-            W.indexOf(s),
-          ];
         const start3d = async () => {
-          const G = glStart(cv, { antialias: false });
+          const G = glStart(document.createElement('canvas'), { antialias: false });
           if (!G) {
+            $('#bottle').remove();
             shake = () => {
               $('.still').innerHTML =
                 `<img class="one" src="img/vg-${W[now].w.toLowerCase()}.webp" width="900" height="1100" alt="" style="--h:${$('.lead').offsetTop}px">`;
             };
             return;
           }
-          await Promise.race([
-            document.fonts.load('600 100px "Grenze Gotisch"', 'RainEmbrFost'),
-            new Promise((r) => setTimeout(r, 1800)),
-          ]).catch(() => {});
           const { gl } = G,
-            q = G.prog(QUAD, FS),
+            hid = gl.canvas,
+            [q] = await Promise.all([
+              G.later(QUAD, FS),
+              Promise.race([
+                document.fonts.load('600 100px "Grenze Gotisch"', 'RainEmbrFostVgl'),
+                new Promise((r) => setTimeout(r, 1800)),
+              ]).catch(() => {}),
+            ]),
             c = document.createElement('canvas'),
             x = c.getContext('2d'),
             CW = 2048,
             CH = CW * 0.46;
+          // the three words behind the bottles and the name on the glass, one under the other
           c.width = CW;
-          c.height = CH * 3;
+          c.height = CH * 4;
           x.fillStyle = '#fff';
-          W.forEach((s, i) => {
+          [...W.map((s) => s.w), 'Verglas'].forEach((s, i) => {
             x.font = '600 1000px "Grenze Gotisch",serif';
-            const m = x.measureText(s.w),
+            const m = x.measureText(s),
               w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
               h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
               k = Math.min((CW * 0.98) / w, (CH * 0.7) / h);
             x.save();
             x.translate(CW / 2, CH * (i + 0.5));
             x.scale(k, k);
-            x.fillText(s.w, m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2);
+            x.fillText(s, m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2);
             x.restore();
           });
-          const tx = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, tx);
+          gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c);
           gl.generateMipmap(gl.TEXTURE_2D);
           for (const [n, v] of [
@@ -557,195 +685,301 @@ void main(){ vec2 s = (v*2. - 1.)*vec2(res.x/res.y, 1.); vec3 ro = vec3(0, 0, 7.
             ['WRAP_T', 'CLAMP_TO_EDGE'],
           ])
             gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${n}`], gl[v]);
-          let to = flat(W[now]),
-            cur = [...to],
-            yaw = 0.5,
-            spin = 0,
-            held = null,
-            when = 0,
-            tilt = [0, 0],
-            tv = [0, 0],
-            sep = 1,
-            mx = 0,
-            my = 0,
-            ax = 0,
-            ay = 0,
-            fast = 1.5,
-            slow = 0,
-            beat = 0,
-            was = 0,
-            lev = -1.05,
-            low = false; // the bottle stands down in the refill
-          shake = (by) => {
-            to = flat(W[now]);
-            if (still) cur = [...to];
-            else if (by) spin += 7 * by;
-            poke();
-          };
-          cv.onpointerdown = (e) => {
-            held = e.clientX;
-            when = e.timeStamp;
-            cv.setPointerCapture(e.pointerId);
-            cv.classList.add('held');
-          };
-          cv.onpointermove = (e) => {
-            if (held === null) return;
-            const d = e.clientX - held,
-              s = Math.max(0.008, (e.timeStamp - when) / 1000);
-            held = e.clientX;
-            when = e.timeStamp;
-            spin = clamp(lerp(spin, (d / s) * 0.005, 0.4), -9, 9);
-            if (still) {
-              yaw += d * 0.01;
-              sep = 0;
-              poke();
-            }
-          };
-          cv.onpointerup = cv.onpointercancel = (e) => {
-            held = null;
-            if (e.timeStamp - when > 90) spin = 0;
-            cv.classList.remove('held');
-          };
-          addEventListener(
-            'pointermove',
-            (e) => {
-              mx = (e.clientX / innerWidth) * 2 - 1;
-              my = (e.clientY / innerHeight) * 2 - 1;
+
+          // the places a bottle stands in: the first scene, the three scents side by side, and the refill
+          const place = (box, cv = document.createElement('canvas')) => {
+              cv.classList.add('bottle');
+              if (!cv.parentNode) box.append(cv);
+              return Object.assign(
+                add(cv, () => {}),
+                { ctx: cv.getContext('2d', { alpha: false }) },
+              );
             },
-            { passive: true },
-          );
-          // on computers the big word stands between the menu and the text columns: [its width, its height above the middle] in half screens, and how far right the bottle stands
+            stage = place($('.view'), $('#bottle')),
+            panels = $$('.three button').map((b) => place(b)),
+            tub = place($('.tank'));
+          tub.el.setAttribute('role', 'img');
+          tub.el.setAttribute('aria-label', 'The refill bottle in 3D. The left and right arrow keys turn it');
+          for (const o of panels) o.el.setAttribute('aria-hidden', 'true');
+          let gone = false;
+          hid.addEventListener('webglcontextlost', () => {
+            gone = true; // the pictures come back
+            for (const o of [stage, tub, ...panels]) o.el.classList.remove('live');
+          });
+          measure();
+          const sharp = crisp(1.5);
+          let dots = 1.5;
+          // how a place is looked at, in units of the bottle. tan: how much of its height is seen, y: how high the middle of the bottle stands, aside: how far to the right, in shares of the width, and the word behind it: up, cell (its width) and gap to the next
           let box = '';
-          const room = () => {
-            const w = cv.clientWidth,
-              h = $('.view').clientHeight,
-              flat = h < 481,
-              small = w < 1101 && !flat,
-              floor = (flat ? h - pickBar.offsetHeight : Math.min($('.lead').offsetTop, small ? h : edge)) - 12,
-              k = w + ' ' + h + ' ' + floor;
-            if (k !== box[3]) {
-              const c = Math.min(w * (flat ? 0.62 : 0.76), h * 1.3, (floor - 58) / 0.322),
-                y = Math.min(h * 0.29, floor - c * 0.161);
-              box = [(c / h) * 2, 1 - (y / h) * 2, small ? 0.3 : 0, k];
+          const photo = $('.still img'),
+            upright = matchMedia('(max-width: 820px) and (min-height: 481px), (max-aspect-ratio: 19/20)'); // the words are under the bottle
+          const view = {
+            // on computers the big word stands between the menu and the text columns. In a low or a small window its place is fixed, and in a small one bottle and word go to the right, off the text
+            room: () => {
+              const { width: w, height: h } = stage,
+                low = h < 761 || w < 1101,
+                floor = Math.min($('.lead').offsetTop, edge) - 12,
+                half = 0.28 * 9.15,
+                word = low ? h * 0.872 : Math.min(w * 0.76, h * 1.216, (floor - 58) / 0.322),
+                y = low ? h * 0.2255 : Math.min(h * 0.29, floor - word * 0.161);
+              return {
+                tan: 0.28,
+                y: 0.23,
+                up: half * (1 - (y / h) * 2),
+                cell: (half * word * 2) / h,
+                aside: w < 1101 && h > 480 ? 0.185 : 0,
+              };
+            },
+            // on phones the bottle stands between the menu and the headline, whatever height is left there. The word behind it is as wide as in the still picture
+            hall: () => {
+              const { width: w, height: h } = stage,
+                a = 68,
+                b = $('.lead').offsetTop - 14,
+                H = Math.min(b - a, w),
+                off = h / 2 - (a + b) / 2,
+                u = 2.99 / H,
+                far = (18.3 * u) / 14.8,
+                word = Math.min(w * 0.97, H * (photo.currentSrc.includes('short') ? 1.2 : 0.96));
+              return { tan: (u * h) / 14.8, y: off * u, up: (off + 0.147 * H) * far, cell: word * far, gap: 5 };
+            },
+          };
+          const look = () => {
+            const k = [stage.width, stage.height, $('.lead').offsetTop, edge, photo.currentSrc].join();
+            if (k !== box[0]) box = [k, upright.matches ? view.hall() : view.room()];
+            return box[1];
+          };
+
+          // draws one bottle into the corner of the hidden canvas, and copies it to its place.
+          // b: how much of each scent it is, how it stands, what its liquid does, how full it is, and the ground it stands before
+          const draw = (o, v, b, t) => {
+            const w = Math.round(o.width * dots),
+              h = Math.round(o.height * dots),
+              all = Math.round(w * (1 + 2 * (v.aside || 0))), // its middle lies to the right, the rest is outside
+              cv = o.el,
+              [ex, ey, ez] = axes(b.q),
+              level = [dot(ex, b.n), dot(ey, b.n), dot(ez, b.n)],
+              lay = [0, 0, 0],
+              of = (f) => W.reduce((a, s, i) => (b.w[i] ? a.map((n, k) => n + b.w[i] * f(s)[k]) : a), [0, 0, 0]);
+            if (w < 2 || h < 2) return;
+            o.v = v; // for the hand
+            W.forEach((s, i) => {
+              if (b.w[i])
+                under(
+                  i,
+                  level,
+                  s.part.map((a) => a * b.full),
+                ).forEach((y, k) => (lay[k] += b.w[i] * y));
+            });
+            if (cv.width !== w || cv.height !== h) {
+              cv.width = w;
+              cv.height = h;
             }
-            return box;
-          };
-          // on phones the bottle stands between the menu and the headline, whatever height is left there. The word behind its neck always fills the width
-          const hall = () => {
-            const w = stage.clientWidth,
-              h = $('.view').clientHeight,
-              a = 68,
-              b = $('.lead').offsetTop - 14,
-              H = Math.min(b - a, w * 1.1),
-              mid = (a + b) / 2,
-              u = 2.99 / H,
-              tan = (u * h) / 14.8,
-              far = (18.3 * tan) / h;
-            return { tan, y: (h / 2 - mid) * u - 0.445, up: (h / 2 - mid + 0.147 * H) * far, cell: 0.96 * w * far };
-          };
-          // one picture. at: how the bottle stands, w and h: the size of the frame
-          const draw = (at, w, h, t) => {
-            const tall = w / h < 0.95,
-              tanf = tall ? 0.3 : 0.262,
-              half = tanf * (7.4 + 1.75),
-              u = (i) => at.cur.slice(i, i + 3),
-              wide = !tall && !at.pos && room(),
-              phone = tall && !at.pos && hall();
+            if (hid.width < w || hid.height < h) {
+              hid.width = Math.max(hid.width, w);
+              hid.height = Math.max(hid.height, h);
+            }
+            gl.viewport(0, 0, all, h);
             q.use({
-              res: [w, h],
-              bg: u(0),
-              ink: u(3),
-              c0: u(6),
-              c1: u(9),
-              c2: u(12),
-              sh: u(15),
-              lev: at.cur[18],
-              dark: at.cur[19],
-              strip: at.cur[20],
-              gap: tall ? 5 : 2,
-              up: at.up ?? (phone ? phone.up : wide ? half * wide[1] : half * 0.42),
-              pos: at.pos || [
-                (wide ? ((half * w) / h) * wide[2] : 0) + at.jog[0],
-                (phone ? phone.y : -0.12 + 0.04 * Math.sin(t * 0.8)) + at.jog[1],
-                0,
-              ],
-              yaw: at.yaw + at.cur[20] * 1.9,
-              pitch: at.pitch,
-              tilt: at.tilt,
-              sep: at.sep,
-              cell: phone ? phone.cell : wide ? half * wide[0] : Math.min(((half * 2 * w) / h) * 0.76, half * 2.6),
+              res: [all, h],
+              bg: b.tone.slice(0, 3),
+              ink: b.tone.slice(3, 6),
+              dark: b.tone[6],
+              c0: of((s) => s.rgb[2]),
+              c1: of((s) => s.rgb[3]),
+              c2: of((s) => s.rgb[4]),
+              sh: of((s) => s.s),
+              strip: b.w[1] + 2 * b.w[2],
+              gap: v.gap || 2,
+              up: v.up ?? 99,
+              cell: v.cell || 1,
+              tanf: v.tan,
+              pos: [-0.35 * ey[0], v.y - 0.35 * ey[1], -0.35 * ey[2]],
+              ex,
+              ey,
+              ez,
+              top: level,
+              lay: lay.slice(0, 2),
+              lev: lay[2],
+              cup: b.cup,
+              wave: b.wave,
+              sep: b.sep,
+              mark: [-0.36, 1.05, Math.max(0, Math.log2((1950 * 14.8 * v.tan) / h))],
               time: t,
-              tanf: at.tanf || (phone ? phone.tan : tanf),
             });
             q.int('words', 0);
             G.quad();
-          };
-          frames.push((t, dt) => {
-            const end = scene.top + scene.height;
-            if (sy + vh > tank.top - vh * 0.25 && sy > end + vh * 0.1) low = true;
-            else if (sy < end) low = false;
-            const host = low ? $('.tank') : stage;
-            if (cv.parentNode !== host) host.append(cv);
-            if (low ? sy > tank.top + tank.height || sy + vh < tank.top : sy > end) return;
-            if (!still) {
-              slow = lerp(slow, dt, 0.05);
-              if (slow > 0.03 && fast > 0.7) {
-                fast *= 0.85;
-                slow = 0.016;
-              }
-            } // draw fewer pixels on slower machines
-            G.size(fast, cv.clientWidth, host.clientHeight);
-            ax = damp(ax, mx, 3, dt);
-            ay = damp(ay, my, 3, dt);
-            spin = damp(spin, 0, 2.2, dt);
-            if (!still) yaw += (spin + 0.16) * dt;
-            cur = cur.map((v, i) => damp(v, to[i], i === 20 ? 4.2 : 3.4, dt));
-            // as fast as the page moves, so hard it is shaken: three and a half times a second, up and down
-            const hard = Math.min(1, Math.abs(rush) * 1.3);
-            beat += 22 * dt;
-            const jog = [0.035 * hard * Math.sin(beat * 0.5), 0.1 * hard * Math.sin(beat)];
-            if (!low)
-              it.style.transform = hard
-                ? `translateY(${(jog[1] * -70).toFixed(1)}px) rotate(${(rush * -3.5).toFixed(2)}deg)`
-                : '';
-            // the liquid leans against the turn and swings back, and mixes when the bottle turns or shakes fast
-            const push = [spin * 0.05 * Math.cos(yaw) + ax * 0.02, spin * 0.05 * Math.sin(yaw)];
-            tv[0] += (rush - was) * 2.6;
-            tv[1] -= (rush - was) * 1.7;
-            was = rush;
-            for (const i of [0, 1]) {
-              tv[i] += ((push[i] - tilt[i]) * 42 - tv[i] * 3.2) * dt;
-              tilt[i] = clamp(tilt[i] + tv[i] * dt, -0.5, 0.5);
-            }
-            sep = clamp(sep + (Math.abs(spin) > 1.4 || hard > 0.15 ? -Math.abs(spin) * 0.5 - hard * 2.4 : 0.22) * dt);
-            const at = {
-              cur,
-              yaw: yaw + ax * 0.25 + along * 5.2,
-              pitch: 0.1 - ay * 0.1 + (still ? 0 : 0.05 * Math.sin(t * 0.6)) + rush * 0.12,
-              tilt,
-              sep,
-              jog,
-            };
-            if (low) {
-              const want = lerp(-1.05, cur[18], level);
-              lev = still ? want : damp(lev, want, 5, dt);
-              if (Math.abs(want - lev) > 0.03) sep = damp(sep, 0.1, 3, dt); // it goes in mixed
-              Object.assign(at, {
-                cur: cur.map((v, i) => (i === 18 ? lev : v)),
-                pos: [jog[0], jog[1] - 0.435, 0],
-                up: 99,
-                yaw: at.yaw + level * 2,
-              });
-            }
-            draw(at, cv.width, cv.height, t);
+            o.ctx.drawImage(hid, 0, hid.height - h, w, h, 0, 0, w, h);
             cv.classList.add('live');
+          };
+
+          // ---- the hand. It takes hold of a point of the glass, and that point stays under it: pulled at the belly the bottle turns, pulled by the cap it tips
+          let off = [0, 0, 0, 1], // how far the hand has taken it from where the scroll puts it
+            run = [0, 0, 0], // how fast it runs on after that
+            held = false,
+            touched = -9, // when
+            spot = [0, 0],
+            mx = 0,
+            my = 0,
+            ax = 0,
+            ay = 0;
+          for (const o of [stage, tub]) {
+            const arm = (dx, dy) => {
+              const u = (14.8 * o.v.tan) / o.height,
+                a = clamp((spot[0] - o.width * (0.5 + (o.v.aside || 0))) * u, -1, 1),
+                b = clamp((o.height / 2 - spot[1]) * u - o.v.y, -1.5, 1.5),
+                c = Math.sqrt(Math.max(0.1, 1.1 - a * a - b * b)),
+                k = u / (a * a + b * b + c * c);
+              return [c * dy * k, c * dx * k, (-a * dy - b * dx) * k];
+            };
+            grab(o.el, {
+              take: () => {
+                held = true;
+                run = [0, 0, 0];
+              },
+              move: (dx, dy, x, y) => {
+                spot = [x, y];
+                off = mul(spin(...arm(dx, dy)), off);
+                touched = performance.now() / 1000;
+                poke();
+              },
+              drop: (vx, vy) => {
+                held = false;
+                if (!still) run = arm(vx, vy).map((v) => clamp(v, -14, 14));
+              },
+            });
+          }
+          // it turns a little towards the mouse, wherever that is on the page. In a panel, the bottle there does
+          const eye = ({ clientX: x, clientY: y }, r) => [
+            ((x - r.left) / r.width) * 2 - 1,
+            ((y - r.top) / r.height) * 2 - 1,
+          ];
+          if (!still)
+            addEventListener(
+              'pointermove',
+              (e) => {
+                if (e.pointerType === 'mouse')
+                  [mx, my] = eye(e, { left: 0, top: 0, width: innerWidth, height: innerHeight });
+              },
+              { passive: true },
+            );
+          for (const o of panels) {
+            o.to = o.at = [0, 0];
+            if (still) continue;
+            o.el.parentNode.addEventListener('pointermove', (e) => {
+              if (e.pointerType === 'mouse') o.to = eye(e, o.el.getBoundingClientRect());
+            });
+            o.el.parentNode.addEventListener('pointerleave', () => (o.to = [0, 0]));
+          }
+          shake = (by) => {
+            if (by && own && !still) {
+              run = [0.8 * by, 2 * Math.PI * DRAG * by, -2.5 * by]; // it's whirled round once, and the new scent is in it
+              touched = performance.now() / 1000;
+            }
+            poke();
+          };
+
+          // ---- every frame: where the scroll puts each bottle, and what the hand and the liquid add to that. All of it from the page's own position in this frame, so nothing runs after the scroll
+          const over = (a) => spin(-0.419 * a, 0, -0.908 * a), // head over heels, a little towards you
+            stands = (a = 0) => spin(0.1, a - 0.35, 0),
+            tone = [...W[now].rgb[0], ...W[now].rgb[1], now === 2 ? 1 : 0],
+            only = (i) => W.map((_, k) => +(k === i)),
+            half = 0.055; // of the scene, on either side of a change of scent
+          let part = only(now),
+            born = 0,
+            nudged = still,
+            leans = 0,
+            y0 = scrollY;
+          frames.push((t, dt) => {
+            const y = scrollY,
+              sees = (o) => y + vh > o.top && y < o.top + o.height,
+              first = y < scene.top + scene.height,
+              shown = panels.filter(sees);
+            for (const o of [stage, tub, ...panels]) if (!(o === stage ? first : sees(o))) o.flow = null;
+            const by = Math.abs(y - y0) / vh;
+            y0 = y;
+            if (gone || (!first && !shown.length && !sees(tub))) return;
+            if (!born) born = t;
+            else if (!nudged && t - born > 0.9) {
+              nudged = true;
+              if (touched < 0 && y < vh * 0.02) run = [0, 0.2, -2.2]; // a small push shows that it's no picture
+            }
+            dots = Math.min(devicePixelRatio || 1, sharp(t));
+            ax = damp(ax, mx, 4, dt);
+            ay = damp(ay, my, 4, dt);
+            W[now].rgb
+              .slice(0, 2)
+              .flat()
+              .concat(now === 2 ? 1 : 0)
+              .forEach((v, i) => (tone[i] = still ? v : damp(tone[i], v, 5.5, dt)));
+            if (!held && !still) {
+              [off, run] = settle(off, run, dt);
+              const back = Math.exp(-4 * by); // the scroll takes it back
+              off = spin(...arc(off).map((v) => v * back));
+              run = run.map((v) => v * back);
+            }
+            const p = along(),
+              a = smooth(CUT[1] - half, CUT[1] + half, p),
+              b = smooth(CUT[2] - half, CUT[2] + half, p),
+              s = t - born,
+              hand = held || t - touched < 1.5,
+              turned = (base) => mul(spin(ay * 0.16, ax * 0.4, 0), mul(off, base)),
+              pour = (o, q, more, v) => {
+                o.flow ??= slosh();
+                const does = o.flow(q, dt, hand);
+                draw(o, v, { q, w: part, tone, full: 1, ...does, ...more }, t);
+                return does;
+              };
+            part = still ? only(now) : own ? part.map((v, i) => damp(v, +(i === now), 4, dt)) : [1 - a, a - b, b];
+            part = part.map((v) => (v < 0.002 ? 0 : v));
+            // the three scents: each goes over once while it crosses the screen, and leans towards the mouse
+            for (const o of shown) {
+              const i = panels.indexOf(o),
+                c = still ? 0 : M.cross(y, o.top, o.height, vh) + (o.width < vw * 0.5 ? (1 - i) * 0.09 : 0),
+                wide = o.width > o.height * 1.2,
+                u = wide ? o.height / 3.2 : Math.min(o.width / 3.3, o.height / 3.9); // pixels to one unit
+              o.at = o.at.map((v, k) => damp(v, o.to[k], 6, dt));
+              pour(
+                o,
+                mul(
+                  spin(o.at[1] * 0.35, o.at[0] * 0.8, -o.at[0] * 0.25),
+                  mul(over(-(c + 1.9 * c ** 3)), stands(c * 1.4 + (i - 1) * 0.25)),
+                ),
+                { w: only(i), tone: [...W[i].rgb[0], ...W[i].rgb[1], +(i === 2)] },
+                {
+                  tan: o.height / 14.8 / u,
+                  aside: wide ? 0.2 : 0,
+                  y: wide ? 0 : (o.height * 0.09) / u,
+                },
+              );
+            }
+            // the refill: it comes in on its head, empty, is stood up and filled, and turns round to show
+            if (sees(tub)) {
+              const c = M.cross(y, tub.top, tub.height, vh),
+                k = pouring(c),
+                tip = still ? 0 : 1 - smooth(0.8, 0.12, c);
+              pour(
+                tub,
+                turned(mul(over(2.7 * tip), stands(still ? 0 : 1.6 * c + 0.3))),
+                { full: smooth(0.26, 0.82, k), sep: still ? 1 : smooth(0.8, 1, k) },
+                { tan: tub.width / tub.height < 0.95 ? 0.3 : 0.262, y: -0.085 },
+              );
+            }
+            if (first) {
+              const k = TURNS * p * 2 * Math.PI,
+                q = still
+                  ? stands()
+                  : mul(over(k - 0.7 * Math.sin(k)), stands(0.8 * Math.sin(k) + 0.1 * Math.sin(s * 0.5)));
+              const { n } = pour(stage, turned(mul(spin(0, 0, still ? 0 : 0.03 * Math.sin(s * 0.9)), q)), {}, look()),
+                lean = Math.abs(n[0]) < 0.03 ? 0 : (n[0] * 0.35).toFixed(3); // the first words lean with the liquid
+              if (lean !== leans) it.style.rotate = (leans = lean) + 'rad';
+            }
           });
         };
         choose(0);
         document.fonts.ready.then(fit);
         document.fonts.ready.then(floor);
-        addEventListener('load', () => start3d().catch(console.error));
         start();
+        requestAnimationFrame(() => setTimeout(() => start3d().catch(console.error))); // after the first picture is on the screen
       }
     </script>
   </body>
