@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lumen Studio</title>
-<meta name="claude:search" content="Portfolio website of Lumen Studio, a design and development studio, set in a night landscape with hills, stars, fireflies and a still lake. A 3D logo made of up to 78,000 WebGL particles pulses every two seconds and leans toward the cursor. Headline letters split into colours under the cursor, and the camera flies over the lake to the About and Contact pages. It comes in violet, lime or red, with a loading screen and sound if you want it.">
+<meta name="claude:search" content="An immersive portfolio website for a design and development studio, set in a night landscape of hills, stars, fireflies and a still lake. A 3D logo made of twenty thousand shaded WebGL particles pulses every two seconds and stretches toward the cursor like a magnet. Headline letters turn italic with a prism colour split under the cursor, and the scene pans with mouse movement. Violet, lime or red palette, loading screen with sound option, like an award-winning agency site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -57,8 +57,7 @@ p{margin:0}
 .logo{font:400 26px "Instrument Serif",Georgia,serif;text-decoration:none;letter-spacing:.01em}
 .logo span{color:var(--acc)}
 #loader .mid .mono{color:var(--mute);max-width:30ch}
-#enter{display:grid;gap:12px;justify-items:center;margin-top:36px;opacity:0;transform:translateY(10px);transition:.3s;animation:door .3s .9s forwards}   /* the buttons come even while the scene is still being built */
-@keyframes door{to{opacity:1;transform:none}}
+#enter{display:grid;gap:12px;justify-items:center;margin-top:36px;opacity:0;transform:translateY(10px);transition:.6s}
 #enter.on{opacity:1;transform:none}
 .pill{min-height:46px;padding:0 24px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
 .pill:hover{background:var(--acc);color:var(--accink)}
@@ -617,7 +616,6 @@ body.ab:not(.lift) #gl{z-index:10}
       <button class="textbtn" id="noSound" type="button">Enter without sound</button>
     </div>
   </div>
-  <script>document.getElementById('enter').onclick = e => { const b = e.target.closest('button'); if (b && !window.early) { window.early = b.id; b.style.opacity = .6; } };   // a press before the scene is ready is carried out as soon as it is</script>
   <div class="row mono" id="lrow"><span>Experience</span><span class="x">is loading…</span><span class="x">please</span><span class="x">wait</span><b id="pct">000%</b><span>out of</span><span>100%</span></div>
 </div>
 
@@ -2539,12 +2537,9 @@ const pjArt = (cv, kind, k) => {
     for (let i = 0; i < 22; i++) { g.strokeStyle = `hsla(${160 + i*4},85%,${45 + i*1.5}%,.85)`; g.lineWidth = 3; g.beginPath();
       for (let x = 0; x <= w; x += 8) { const y = h*.15 + i*h*.035 + Math.sin(x/w*6 + i*.45)*h*.05; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
   } else if (kind === 'blobs') {
-    g.fillStyle = '#120a1f'; g.fillRect(0, 0, w, h);   // soft edges from gradients: Safari ignores a blur set on a canvas
-    for (const [c, x, y, r] of [['#9047ff', .3, .3, .35], ['#ff4fd8', .7, .45, .3], ['#3dd6ff', .4, .75, .32], ['#c6ff3d', .75, .8, .18]]) {
-      const e = w*r + 80, q = g.createRadialGradient(w*x, h*y, 0, w*x, h*y, e);
-      for (const [s, o] of [[-80, 'ff'], [-40, 'd7'], [0, '80'], [40, '28'], [80, '00']]) q.addColorStop((w*r + s)/e, c + o);
-      g.fillStyle = q; g.fillRect(0, 0, w, h);
-    }
+    g.fillStyle = '#120a1f'; g.fillRect(0, 0, w, h); g.filter = 'blur(40px)';
+    for (const [c, x, y, r] of [['#9047ff', .3, .3, .35], ['#ff4fd8', .7, .45, .3], ['#3dd6ff', .4, .75, .32], ['#c6ff3d', .75, .8, .18]]) { g.fillStyle = c; g.beginPath(); g.arc(w*x, h*y, w*r, 0, 7); g.fill(); }
+    g.filter = 'none';
   } else if (kind === 'bars') {
     g.fillStyle = lg(0, 0, 0, h, '#e9f1e2', '#c9dcc0'); g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9; i++) { const bh = h*(.2 + R()*.55); g.fillStyle = ['#2f5d3a', '#78a35a', '#e0b13c', '#d9673b'][i % 4]; g.beginPath(); g.roundRect(w*.08 + i*w*.095, h*.9 - bh, w*.07, bh, w*.035); g.fill(); }
@@ -2569,11 +2564,8 @@ plist.innerHTML = PJ.map((p, i) => `<li class="pj"><a href="#work" data-i="${i}"
     <div class="ptw"><span class="pic" aria-hidden="true">↳</span><h3 class="ptl">${p.name}</h3></div></div></a></li>`).join('');
 const PJC = [...plist.querySelectorAll('.pj')].map((li, i) => ({li, a: li.querySelector('a'), wrap: li.querySelector('.pa'), cv: li.querySelector('canvas'),
   po: li.querySelector('.po'), tex: null, hover: 0, hv: null, dark: 0, dk: null, dec: null, dp: 0, dt: null}));
-// drawn one at a time once the letters are here (or after 1.8 s), so the door doesn't wait for pictures far below it; pjRest() draws what is left at once
-let pjAt = 0;
-const pjNext = () => { const c = PJC[pjAt]; if (!c) return false; pjArt(c.cv, PJ[pjAt].art, pjAt); pjAt++; if (c.tex) pjUpload(c); return true; };
-const pjRest = () => { while (pjNext()); }, pjGo = () => { if (pjNext()) setTimeout(pjGo, 40); };
-{ const late = setTimeout(pjGo, 1800); document.fonts.ready.then(() => { clearTimeout(late); pjAt = 0; setTimeout(pjGo, 40); }); }
+const pjDraw = () => PJC.forEach((c, i) => pjArt(c.cv, PJ[i].art, i));
+pjDraw(); document.fonts.ready.then(() => { pjDraw(); for (const c of PJC) if (c.tex) pjUpload(c); });
 // their hover: ripple 0->1 linear .9s (out .6s from where it is), darken .2 over .3s, and the data sheet decodes in
 // over .7s (out .35s); a click sound with sound on
 const pjHoverOK = matchMedia('(hover: hover) and (min-width: 1025px)');
@@ -2865,7 +2857,7 @@ let awOK = false;
 if (pjOn()) { try { awInit(); awOK = true; $('awards').classList.add('gl'); } catch (e) { console.warn(e); } }
 
 // ---------- about art ----------
-const abArt = $('abArt'); setTimeout(() => pjArt(abArt, 'blobs', 11), 900);
+const abArt = $('abArt'); pjArt(abArt, 'blobs', 11);
 const abStep = () => {
   const w = abArt.parentElement.getBoundingClientRect();
   if (w.bottom < 0 || w.top > H) return;
@@ -3048,7 +3040,6 @@ const wrInk = (o, h, now) => {   // the sheet at hover h, their glyph decode
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, o.tex); pjUpload(o); gl.generateMipmap(gl.TEXTURE_2D);
 };
 const wrInit = () => {
-  pjRest();
   const VS = `uniform float uF, uAsp, uCY, uD, uR, uTilt, uSh;
     vec4 proj(vec3 p){ vec3 r = p - vec3(0., uCY, uR + uD); float s = sin(uTilt), c = cos(uTilt); float w = -s*r.y - c*r.z; return vec4(r.x*uF/uAsp, (c*r.y - s*r.z)*uF - uSh*w, 0., w); }`;
   const G = wr.gl = {quad:gl.createBuffer(), lay:gl.createBuffer(), smp:gl.createSampler(), sheet:[]};
@@ -3722,18 +3713,17 @@ const enter=withSound=>{
   setTimeout(()=>$('loader').remove(),900);
   setTimeout(textOn, reduce?0:950);   // after the glitch entrance, hand the headline to WebGL
 };
-$('enter').onclick = null;
 $('withSound').addEventListener('click',()=>enter(true));
 $('noSound').addEventListener('click',()=>enter(false));
 {
-  const s0=performance.now(), dur=reduce?0:Math.max(0,1400-s0);   // whoever waited for a slow line doesn't wait again here
-  let fontsOk=false; document.fonts.ready.then(()=>fontsOk=true); setTimeout(()=>fontsOk=true,Math.max(0,1800-s0));   // nobody waits at the door for a font
+  const s0=performance.now(), dur=reduce?0:1800;
+  let fontsOk=false; document.fonts.ready.then(()=>fontsOk=true); setTimeout(()=>fontsOk=true,4000);
   const tick=now=>{
     let k=dur?Math.min(1,(now-s0)/dur):1; if(!fontsOk) k=Math.min(k,.9);
     const v=Math.round((1-(1-k)**3)*100);
     if (!$('pct')) return;   // entered before the count was done
     $('pct').textContent=String(v).padStart(3,'0')+'%'; $('lrow').style.setProperty('--p',v+'%');
-    if(v<100) requestAnimationFrame(tick); else if (window.early) $(window.early).click(); else { $('enter').classList.add('on'); $('withSound').focus({preventScroll:true}); }
+    if(v<100) requestAnimationFrame(tick); else { $('enter').classList.add('on'); $('withSound').focus({preventScroll:true}); }
   };
   requestAnimationFrame(tick);
 }
